@@ -39,9 +39,14 @@
 	function keydown(event: KeyboardEvent) {
 		if (event.key === 'Escape') dismiss();
 		if (!children || event.key !== 'Tab') return;
-		const controls = [...sheet.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)')];
+		const controls = [
+			...sheet.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)')
+		];
 		const edge = event.shiftKey ? controls[0] : controls.at(-1);
-		if (document.activeElement === edge || !controls.includes(document.activeElement as HTMLElement)) {
+		if (
+			document.activeElement === edge ||
+			!controls.includes(document.activeElement as HTMLElement)
+		) {
 			event.preventDefault();
 			(event.shiftKey ? controls.at(-1) : controls[0])?.focus();
 		}
@@ -51,11 +56,25 @@
 <svelte:window onkeydown={keydown} />
 
 <div class="ins-over" role="presentation" onclick={dismiss}></div>
-<div class="ins-sheet" role="dialog" aria-modal="true" aria-label={title} {style} tabindex={children ? -1 : undefined} bind:this={sheet}>
+<div
+	class="ins-sheet"
+	role="dialog"
+	aria-modal="true"
+	aria-label={title}
+	{style}
+	tabindex={children ? -1 : undefined}
+	bind:this={sheet}
+>
 	<div class="ins-sheet-head">
 		<b>{title}</b>
 		{#if !children}<span class="ins-dim">ответы сервера на команды осмотра</span>{/if}
-		<button class="ins-x" type="button" aria-label="Закрыть" disabled={!dismissible} onclick={dismiss}>✕</button>
+		<button
+			class="ins-x"
+			type="button"
+			aria-label="Закрыть"
+			disabled={!dismissible}
+			onclick={dismiss}>✕</button
+		>
 	</div>
 	{#if children}
 		{@render children()}
@@ -69,7 +88,9 @@
 			{/each}
 		</div>
 		<div class="ins-sheet-foot">
-			{#if oncopy}<Button variant="ghost" onclick={oncopy}>{copied ? 'Скопировано' : 'Скопировать всё'}</Button>{/if}
+			{#if oncopy}<Button variant="ghost" onclick={oncopy}
+					>{copied ? 'Скопировано' : 'Скопировать всё'}</Button
+				>{/if}
 			<Button variant="ghost" onclick={dismiss}>Закрыть</Button>
 		</div>
 	{/if}
