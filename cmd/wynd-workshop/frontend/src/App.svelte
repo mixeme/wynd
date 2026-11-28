@@ -1407,7 +1407,9 @@
 				oninput={() => (p.domainCheck = undefined)}
 			/>
 			{#if p.domainOk}
-				<span class="ins-mark ok wide">✓ {p.domainCheck?.text}</span>
+				<div class="ins-note">
+					<span class="ins-mark ok wide">✓ {p.domainCheck?.text}</span>
+				</div>
 			{:else}
 				<Button
 					variant="ghost"
