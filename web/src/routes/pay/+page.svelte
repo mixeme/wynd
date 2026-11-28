@@ -64,7 +64,11 @@
 			// Шлюзу нужен уже новый статус: после возврата сразу «Ждём ответа»,
 			// а не прошлая заявка. Заодно он ложится в кеш статусов.
 			await fetchPayStatus(origin).catch(() => undefined);
-			goto('/circles');
+			// Запись /pay заменяется, а не остаётся под «Ждём ответа» (C166):
+			// иначе «Назад» шагает на /pay, тот видит pending и снова уводит
+			// на улицу — вспышка экрана оплаты и растущая история, а к экранам
+			// позади неё не вернуться.
+			void goto('/circles', { replaceState: true });
 		} catch (err) {
 			error = authErrorHint(err);
 			loading = false;
@@ -90,7 +94,9 @@
 			const status = await fetchPayStatus(origin);
 			if (!status.has_requisites || status.pending) {
 				redirecting = true;
-				goto('/circles');
+				// Заявка уже отправлена или платить некуда: /pay в истории не
+				// держим по той же причине, что и после отправки (C166).
+				void goto('/circles', { replaceState: true });
 				return;
 			}
 			const compression = await fetchCompression(origin);
