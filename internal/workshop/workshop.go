@@ -7,12 +7,19 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
 	"time"
 )
+
+// ModeExternalProxy — установка C70: HTTPS и сайт обслуживает веб-сервер на
+// другой машине, здесь только Wynd, порт открыт лишь для веб-сервера.
+// Пустой режим — прежний: свой Caddy или чужой веб-сервер на этой же машине,
+// как решит осмотр (профили прежних версий).
+const ModeExternalProxy = "external-proxy"
 
 // ServerProfile contains local connection preferences, never credentials or SSH output.
 type ServerProfile struct {
@@ -25,8 +32,18 @@ type ServerProfile struct {
 	AutoConnect bool         `json:"auto_connect"`
 	// Root — каталог установки на этом сервере (план «другой каталог»).
 	// Пусто — /opt/wynd: профили прежних версий.
-	Root      string       `json:"root,omitempty"`
-	LastCheck *ServerCheck `json:"last_check,omitempty"`
+	Root string `json:"root,omitempty"`
+	// Mode — режим установки (C70): пусто — прежний, иначе ModeExternalProxy.
+	Mode string `json:"mode,omitempty"`
+	// Bind — адрес интерфейса этой машины, на котором слушает Wynd (C70).
+	Bind string `json:"bind,omitempty"`
+	// ProxyAddr — локальный адрес машины с веб-сервером (C70).
+	ProxyAddr string `json:"proxy_addr,omitempty"`
+	// SiteURL — публичный адрес сайта, https://домен (C70).
+	SiteURL string `json:"site_url,omitempty"`
+	// SiteChecked — сайт проверен после настройки веб-сервера (C70).
+	SiteChecked bool         `json:"site_checked,omitempty"`
+	LastCheck   *ServerCheck `json:"last_check,omitempty"`
 }
 
 // ServerCheck is explicitly historical; reconnect and inspect before any remote change.
@@ -168,7 +185,24 @@ func validateProfile(p ServerProfile) error {
 	if p.Name == "" || len(p.Name) > 200 || len(p.Host) > 253 || len(p.User) > 128 || strings.ContainsAny(p.Name, "\r\n\x00") {
 		return errors.New("Укажите короткое имя сервера")
 	}
+	if p.Mode != "" && p.Mode != ModeExternalProxy {
+		return errors.New("Неизвестный режим установки")
+	}
 	return nil
+}
+
+// lanAddress accepts only a concrete unicast IPv4 address: 0.0.0.0, ::, сетевой
+// и широковещательный адреса как «безопасное значение по умолчанию» не годятся.
+func lanAddress(value string) (string, error) {
+	ip := net.ParseIP(strings.TrimSpace(value))
+	if ip == nil || ip.To4() == nil {
+		return "", errors.New("Укажите адрес вида 192.168.1.20")
+	}
+	v4 := ip.To4()
+	if v4[0] == 0 || v4.IsUnspecified() || v4.Equal(net.IPv4bcast) {
+		return "", errors.New("Укажите адрес вида 192.168.1.20")
+	}
+	return v4.String(), nil
 }
 
 func (w *Workshop) find(id string) *profileSession {
@@ -289,6 +323,20 @@ func (w *Workshop) SaveProfile(p ServerProfile) (ServerProfile, error) {
 		} else if p.Root != old.Root && old.LastCheck != nil && old.LastCheck.Installed {
 			return ServerProfile{}, errors.New("Каталог установки этого сервера уже известен — он меняется переездом, а не правкой профиля")
 		}
+		// Режим C70 и его адреса задаёт отдельный вызов SetExternalProxy;
+		// правка имени и доступа в форме профиля их не сбрасывает.
+		if p.Mode == "" {
+			p.Mode, p.SiteChecked = old.Mode, old.SiteChecked
+		}
+		if p.Bind == "" {
+			p.Bind = old.Bind
+		}
+		if p.ProxyAddr == "" {
+			p.ProxyAddr = old.ProxyAddr
+		}
+		if p.SiteURL == "" {
+			p.SiteURL = old.SiteURL
+		}
 	}
 	// Password-based auto-connect is enabled only by SetAutoConnect after
 	// successful authentication and storage. Editing access invalidates it.
@@ -339,6 +387,68 @@ func (w *Workshop) SetInstallRoot(id, root string) error {
 		return err
 	}
 	s.wizard.Root = l.Root()
+	return nil
+}
+
+// SetExternalProxy сохраняет режим C70 и его адреса (кадр C70.2): адрес
+// интерфейса этой машины, локальный адрес машины с веб-сервером и домен сайта.
+// Домен нормализуется (схема и путь отрезаются молча — кадр «Домен сайта»),
+// адреса принимаются только конкретные IPv4. Смена адресов сбрасывает отметку
+// «сайт проверен»: проверять заново.
+func (w *Workshop) SetExternalProxy(id, bind, proxyAddr, domain string) error {
+	bindIP, err := lanAddress(bind)
+	if err != nil {
+		return err
+	}
+	proxyIP, err := lanAddress(proxyAddr)
+	if err != nil {
+		return err
+	}
+	if bindIP == proxyIP {
+		return errors.New("Адрес машины с веб-сервером должен отличаться от адреса машины с Wynd")
+	}
+	site := NormalizeDomain(domain)
+	if site == "" {
+		return errors.New("Укажите домен сайта, например wynd.example.org")
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	s := w.find(id)
+	if s == nil {
+		return ErrProfileMissing
+	}
+	if s.active || s.running || s.owner != "" || s.target != "" {
+		return ErrProfileBusy
+	}
+	old := s.profile
+	s.profile.Mode = ModeExternalProxy
+	s.profile.Bind, s.profile.ProxyAddr = bindIP, proxyIP
+	s.profile.SiteURL = "https://" + site
+	s.profile.SiteChecked = false
+	if err := w.saveLocked(); err != nil {
+		s.profile = old
+		return err
+	}
+	return nil
+}
+
+// SetSiteChecked отмечает исход проверки сайта C70 (кадры C70.5–C70.7).
+func (w *Workshop) SetSiteChecked(id string, ok bool) error {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	s := w.find(id)
+	if s == nil {
+		return ErrProfileMissing
+	}
+	if s.profile.Mode != ModeExternalProxy {
+		return errors.New("Сайт проверяется только в режиме веб-сервера на другой машине")
+	}
+	old := s.profile.SiteChecked
+	s.profile.SiteChecked = ok
+	if err := w.saveLocked(); err != nil {
+		s.profile.SiteChecked = old
+		return err
+	}
 	return nil
 }
 

@@ -37,6 +37,23 @@ func (a *App) SetAutoConnect(id string, on bool) error {
 	return a.workshop.SetAutoConnect(id, on)
 }
 
+// SetExternalProxy сохраняет режим C70 и адреса «машина с Wynd / машина с
+// веб-сервером / домен сайта» (кадры C70.1–C70.2).
+func (a *App) SetExternalProxy(id, bind, proxyAddr, domain string) error {
+	if a.profileError != nil {
+		return a.profileError
+	}
+	return a.workshop.SetExternalProxy(id, bind, proxyAddr, domain)
+}
+
+// SetSiteChecked отмечает проверку сайта C70 (кадры C70.5–C70.7).
+func (a *App) SetSiteChecked(id string, ok bool) error {
+	if a.profileError != nil {
+		return a.profileError
+	}
+	return a.workshop.SetSiteChecked(id, ok)
+}
+
 func (a *App) RemoveProfile(id string) error {
 	if a.profileError != nil {
 		return a.profileError
