@@ -16,7 +16,16 @@ import (
 // администратору: ответ админа не ждёт релея, сбой — строка в журнале.
 
 // paySignal — служебный пуш с собственным текстом, как напоминание в jobs/pay.go.
+// Тот же сигнал идёт и в живую ленту аккаунта (план 66): у окна пуша нет, а
+// решение по заявке должно поднимать ворота подписки без перезагрузки (C165).
+// Пока доступ закрыт, поток /sync сервер рвёт — живых слушателей в этот момент
+// обычно нет; их узнаёт первое после одобрения открытие потока (клиент).
 func (s *Server) paySignal(ctx context.Context, accountID, title, body string) {
+	s.liveSignal(accountID, push.Signal{
+		Type:  "subscription",
+		Title: title,
+		Body:  body,
+	})
 	if s.Push == nil || strings.TrimSpace(body) == "" {
 		return
 	}

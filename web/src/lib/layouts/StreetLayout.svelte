@@ -72,7 +72,13 @@
 	import { deleteGroup, listGroups, putGroup } from '$lib/idb/db';
 	import { registerRefetch } from '$lib/sync/sync';
 	import { initSession, loadSessions } from '$lib/session/session.svelte';
-	import { dismissPayBanner, fetchPayStatus, formatPayDate, type PayStatus } from '$lib/pay/pay';
+	import {
+		dismissPayBanner,
+		fetchPayStatus,
+		formatPayDate,
+		registerPayRefetch,
+		type PayStatus
+	} from '$lib/pay/pay';
 	import type { SessionRecord } from '$lib/idb/db';
 
 	// Возврат из круга (C97): строки прошлого захода — в первый кадр, без
@@ -188,6 +194,23 @@
 				unsubs = loaded.map((session) =>
 					registerRefetch({ origin: session.origin, refetch: refresh })
 				);
+				// Решение по подписке (C165): полосы оплаты улицы перечитывают
+				// статус сами — только своей уличной сессии, как и refresh().
+				for (const session of loaded) {
+					unsubs.push(
+						registerPayRefetch(session.origin, () => {
+							if (!streetSession || session.origin !== streetSession.origin) return;
+							const seq = ++refreshSeq;
+							void fetchPayStatus(session.origin)
+								.then((status) => {
+									if (seq === refreshSeq) payStatus = status;
+								})
+								.catch(() => {
+									if (seq === refreshSeq) payStatus = undefined;
+								});
+						})
+					);
+				}
 			});
 		return () => unsubs.forEach((u) => u());
 	});
