@@ -516,7 +516,10 @@ AAB собирать из `android-v0.1.5` или новее, редакция `
 Утверждённые формы подключены, действия и зазоры сверены в Chromium.
 Добавление из нативного окна Wails пройдено на локальной SSH-заглушке.
 Нужен живой прогон на пробном Docker-стенде со своим Caddy и
-отдельными DNS-именами Wynd и Push. [Сверка форм](../visual/reviews/wynd-push-window-2026-11-28/README.md) ·
+отдельными DNS-именами Wynd и Push. `push.wynd.mixfed.ru` и
+`push.wynd2.mixfed.ru` уже разрешаются в DNS и ведут на соответствующие
+рабочие серверы Wynd. Для прогона пока нужен отдельный стенд.
+[Сверка форм](../visual/reviews/wynd-push-window-2026-11-28/README.md) ·
 [Локальная проверка ntfy](wynd-push-ntfy-local-2026-11-28.md) ·
 [Нативный прогон Wails](wynd-push-native-2026-11-28.md).
 
