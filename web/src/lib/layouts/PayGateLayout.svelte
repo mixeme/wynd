@@ -19,6 +19,7 @@
 	import FormLayout from '$lib/layouts/FormLayout.svelte';
 	import { displayHost } from '$lib/auth/origin';
 	import {
+		cachedPayStatus,
 		fetchPayStatus,
 		isPayGatewayBlocked,
 		isPayGatewayPending,
@@ -27,6 +28,7 @@
 		payGatewayExpiredHint,
 		payGatewayPendingHint,
 		payGatewayPendingSubtitle,
+		registerPayRefetch,
 		type PayStatus
 	} from '$lib/pay/pay';
 	import { serverParam, sessionForParam, setClosedServers } from '$lib/pay/closed.svelte';
@@ -60,7 +62,21 @@
 	const pending = $derived(isPayGatewayPending(status, gateIdx >= 0));
 	const gateTitle = $derived(page.state.closedTitle ?? session?.name ?? 'Доступ закрыт');
 
+	// Сервер не ответил — не тупик (C63): его круги на улочке скажут, что он
+	// не отвечает (7.38, 7.40). Закрытый подпиской круг сервер всё равно не
+	// отдаст; вход, отозванный сервером, уберёт фоновая сверка (C99), а
+	// запросы к нему всё равно ответят 401.
+	async function refreshStatuses(): Promise<void> {
+		const loaded = sessions;
+		const got = await Promise.all(
+			loaded.map((s) => fetchPayStatus(s.origin).catch(() => undefined))
+		);
+		statuses = got;
+		setClosedServers(loaded.filter((_, i) => isPayGatewayBlocked(got[i])).map((s) => s.origin));
+	}
+
 	onMount(() => {
+		const unsubs: Array<() => void> = [];
 		void initSession()
 			.then(() => loadSessions())
 			.then(async (loaded) => {
@@ -69,24 +85,28 @@
 					return;
 				}
 				sessions = loaded;
-				// Улочка и её снимок — первый кадр (C109): стартовый показ не ждёт
-				// статуса оплаты. Шлюз появится сам, как только закрытый сервер
-				// ответит (`closedIdx` пересчитается от `statuses`).
-				loading = false;
-				// Сервер не ответил — не тупик (C63): его круги на улочке скажут,
-				// что он не отвечает (7.38, 7.40). Закрытый подпиской круг сервер
-				// всё равно не отдаст; вход, отозванный сервером, уберёт фоновая
-				// сверка (C99), а запросы к нему всё равно ответят 401.
-				void Promise.all(loaded.map((s) => fetchPayStatus(s.origin).catch(() => undefined))).then(
-					(got) => {
-						statuses = got;
-						setClosedServers(closedIdx.map((i) => loaded[i].origin));
-					}
+				// Последний известный статус — шлюз сразу, без ожидания ответа:
+				// возврат с «Я оплатил» (и из настроек, и из поиска) не показывает
+				// круги закрытого сервера второй раз. Холодный старт без кеша живёт
+				// как было (C109): улочка — первый кадр, шлюз появится сам, как
+				// только закрытый сервер ответит (`closedIdx` пересчитается).
+				statuses = loaded.map((s) => cachedPayStatus(s.origin));
+				setClosedServers(
+					loaded.filter((_, i) => isPayGatewayBlocked(statuses[i])).map((s) => s.origin)
 				);
+				loading = false;
+				void refreshStatuses();
+				// Решение по подписке доходит живым кадром notify или первым
+				// открытием потока после отказа (C165): ворота поднимаются сами,
+				// без перезагрузки.
+				for (const s of loaded) {
+					unsubs.push(registerPayRefetch(s.origin, () => void refreshStatuses()));
+				}
 			})
 			.finally(() => {
 				loading = false;
 			});
+		return () => unsubs.forEach((u) => u());
 	});
 </script>
 

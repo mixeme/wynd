@@ -1,5 +1,5 @@
 import { WORD, plural } from '$lib/format/plural';
-import { apiJson } from '$lib/api/client';
+import { apiJson, normalizeOrigin } from '$lib/api/client';
 
 export interface PayBanner {
 	text: string;
@@ -23,8 +23,45 @@ export interface PayStatus {
 	instance_name?: string;
 }
 
+// Последний полученный статус каждого сервера — на жизнь страницы, до
+// перезагрузки. Шлюз оплаты встаёт по нему сразу при возврате на улочку
+// (с «Я оплатил», из настроек, из поиска): круги закрытого сервера не
+// показываются второй раз, пока едет свежий ответ. Свежий ответ поправит.
+const statusCache = new Map<string, PayStatus>();
+
+export function cachedPayStatus(origin: string): PayStatus | undefined {
+	return statusCache.get(origin);
+}
+
 export async function fetchPayStatus(origin: string): Promise<PayStatus> {
-	return apiJson<PayStatus>(origin, '/pay/status');
+	const status = await apiJson<PayStatus>(origin, '/pay/status');
+	statusCache.set(origin, status);
+	return status;
+}
+
+/**
+ * Живое обновление статуса подписки (C165). Решение по заявке сервер несёт
+ * рамкой event: notify с типом subscription — тем же правилом, что пуш;
+ * шлюз («Доступ закрыт») и полосы оплаты перечитывают /pay/status сами,
+ * без перезагрузки. Пока доступ закрыт, поток /sync сервер рвёт, и живого
+ * кадра нет: перечитывание делает и первое после этого открытие потока.
+ */
+const payRefetches: Array<{ origin: string; refetch: () => void }> = [];
+
+export function registerPayRefetch(origin: string, refetch: () => void): () => void {
+	const entry = { origin: normalizeOrigin(origin), refetch };
+	payRefetches.push(entry);
+	return () => {
+		const index = payRefetches.indexOf(entry);
+		if (index >= 0) payRefetches.splice(index, 1);
+	};
+}
+
+export function triggerPayRefetch(origin: string): void {
+	const key = normalizeOrigin(origin);
+	for (const entry of payRefetches) {
+		if (entry.origin === key) entry.refetch();
+	}
 }
 
 export async function submitPayRequest(
