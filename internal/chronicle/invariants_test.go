@@ -711,6 +711,36 @@ func TestInvariantReactionAcceptsKnownKeys(t *testing.T) {
 	}
 }
 
+// Инвариант (C134): в записанной строке журнала о реакции — знак, а не ключ
+// из API: «поставила реакцию ❤️», не «реакцию heart».
+func TestInvariantReactionSummaryStoresSign(t *testing.T) {
+	e := newTestEnv(t)
+	circle, _, _, err := e.ch.CreateCircle(e.ctx, chronicle.CreateCircleInput{
+		Name: "Семья", OwnerAccountID: "owner", OwnerName: "Аня",
+		OwnerGender: chronicle.GenderFemale, Now: e.at(0),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := e.post(circle.ID, "owner", "запись", "2026-08-01", e.at(0))
+	if _, err := e.ch.SetReaction(e.ctx, chronicle.ReactionInput{
+		CircleID: circle.ID, AccountID: "owner", PostID: p.ID, Emoji: "heart", Now: e.at(1),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	var summary string
+	if err := e.ch.DB().QueryRowContext(e.ctx, `
+		SELECT summary FROM events
+		WHERE circle_id = ? AND summary LIKE '%реакцию%'
+		ORDER BY seq DESC LIMIT 1
+	`, circle.ID).Scan(&summary); err != nil {
+		t.Fatal(err)
+	}
+	if want := "Аня поставила реакцию ❤️"; summary != want {
+		t.Fatalf("summary: got %q, want %q", summary, want)
+	}
+}
+
 // Инвариант: снятие названия дня — своя запись журнала. Прежние названия
 // остаются в журнале, день становится безымянным и из поиска уходит; новое
 // название после снятия — следующая запись.

@@ -114,7 +114,29 @@ func summaryCommentEdited(g Gender, name string) string {
 	return fmt.Sprintf("%s %s комментарий", name, past(g, "отредактировал", "отредактировала"))
 }
 
+// reactionSigns — знак реакции по ключу. В событиях и API ключ (heart, laugh…),
+// а служебная строка журнала — текст для глаз: «Аня поставила реакцию ❤️»,
+// а не «реакцию heart» (C134). Неизвестный ключ остаётся как есть: старые
+// записи и чужие значения не переписываем.
+var reactionSigns = map[string]string{
+	"heart":    "❤️",
+	"laugh":    "😄",
+	"surprise": "😮",
+	"anger":    "😠",
+	"like":     "👍",
+	"sad":      "😢",
+	"party":    "🎉",
+}
+
+func reactionSign(key string) string {
+	if sign, ok := reactionSigns[key]; ok {
+		return sign
+	}
+	return key
+}
+
 func summaryReactionSet(g Gender, name, emoji string) string {
+	emoji = reactionSign(emoji)
 	if g == GenderNone {
 		return fmt.Sprintf("Реакция %s: %s", emoji, name)
 	}
