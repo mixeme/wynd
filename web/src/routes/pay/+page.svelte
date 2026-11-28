@@ -61,6 +61,9 @@
 		try {
 			const blobId = await uploadBlob(origin, file);
 			await submitPayRequest(origin, { blob_id: blobId, comment: comment.trim() });
+			// Шлюзу нужен уже новый статус: после возврата сразу «Ждём ответа»,
+			// а не прошлая заявка. Заодно он ложится в кеш статусов.
+			await fetchPayStatus(origin).catch(() => undefined);
 			goto('/circles');
 		} catch (err) {
 			error = authErrorHint(err);
