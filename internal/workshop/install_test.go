@@ -175,6 +175,9 @@ func (h *fakeHost) handle(command string, stdin []byte) (string, int) {
 		change()
 		h.files[installDir+"/.env"] = string(stdin)
 		return "", 0
+	case strings.HasPrefix(command, "systemctl daemon-reload && systemctl enable --now "+portGuardName):
+		change()
+		return "", 0
 	case strings.HasPrefix(command, "cat > "):
 		change()
 		path := strings.TrimSuffix(strings.Fields(command)[2], ".new")
