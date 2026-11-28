@@ -2,6 +2,7 @@ package workshop
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -124,5 +125,97 @@ func TestPortGuardRules(t *testing.T) {
 	if !strings.Contains(rule, "-C DOCKER-USER") || !strings.Contains(rule, "|| iptables -I DOCKER-USER") ||
 		!strings.Contains(rule, "! -s 192.168.1.10") || !strings.Contains(rule, "--ctstate NEW") {
 		t.Fatalf("правило: %s", rule)
+	}
+}
+
+// C70: план проверяет адреса и порт; установка идёт тем же StartInstall, а
+// проверка сайта сверяет метку экземпляра и отказывает, когда домен указывает
+// на машину с Wynd.
+func TestExternalPlanAndSiteCheck(t *testing.T) {
+	fastPolls(t)
+	host := newFakeHost()
+	sess := dialHost(t, host)
+	rep := ParseInspection(cleanUbuntu, "root", time.Unix(1791460003, 0))
+	w := &Wizard{Version: "9.9.9"}
+	w.session, w.report = sess, &rep
+
+	plan := w.MakeExternalPlan(context.Background(), "185.12.34.56", "185.12.34.57", "apache", "https://family.example.ru")
+	if !plan.OK || len(plan.Install) != 3 || !strings.Contains(plan.Install[1], "185.12.34.57") ||
+		!strings.Contains(plan.Install[2], "настройку для вашего веб-сервера") {
+		t.Fatalf("план C70: %+v", plan)
+	}
+	if st := w.ExternalState(); st.Bind != "185.12.34.56" || st.ProxyAddr != "185.12.34.57" || st.SiteKind != ProxyApache || st.SiteURL != "https://family.example.ru" {
+		t.Fatalf("состояние C70: %+v", st)
+	}
+	spec := w.specLocked(plan)
+	if spec.Mode != ModeExternalProxy || spec.Bind != "185.12.34.56" || spec.ProxyAddr != "185.12.34.57" {
+		t.Fatalf("spec установки: %+v", spec)
+	}
+	if got := strings.Join(func() []string {
+		var ids []string
+		for _, s := range w.progress.Steps {
+			ids = append(ids, s.ID)
+		}
+		return ids
+	}(), " "); got != "docker place image files guard start check" {
+		t.Fatalf("шаги прогресса: %s", got)
+	}
+	if _, _, err := w.ExternalSiteConfig("apache"); err != nil {
+		t.Fatal(err)
+	}
+	name, content, err := w.ExternalSiteConfig("")
+	if err != nil || name != "family.example.ru.conf" || !strings.Contains(content, "ProxyPass / http://185.12.34.56:7676/") {
+		t.Fatalf("файл настройки: %q %v", name, err)
+	}
+
+	// Проверка сайта: домен уводит на машину с Wynd — отказ без запросов.
+	w.Resolver = fakeResolver{"family.example.ru": {"185.12.34.56"}}
+	if res := w.CheckExternalSite(context.Background()); res.OK || !strings.Contains(res.Message, "указывает на машину с Wynd") {
+		t.Fatalf("домен на нашу машину: %+v", res)
+	}
+
+	// Домен указывает на машину с веб-сервером; сайт отвечает тем же
+	// экземпляром, что установлен, — успех.
+	w.Resolver = fakeResolver{"family.example.ru": {"185.12.34.57"}}
+	w.Probe = func(context.Context, string) (string, error) { return `{"instance":"probe-abc123"}`, nil }
+	if res := w.CheckExternalSite(context.Background()); !res.OK || !strings.Contains(res.Message, "Ответил установленный Wynd") {
+		t.Fatalf("годный сайт: %+v", res)
+	}
+	if st := w.ExternalState(); st.SiteCheck == nil || !st.SiteCheck.OK {
+		t.Fatalf("отметка проверки не сохранена: %+v", st)
+	}
+
+	// По адресу отвечает другой экземпляр — отказ.
+	w.Probe = func(context.Context, string) (string, error) { return `{"instance":"someone-else"}`, nil }
+	if res := w.CheckExternalSite(context.Background()); res.OK || !strings.Contains(res.Message, "не тот Wynd") {
+		t.Fatalf("чужой экземпляр: %+v", res)
+	}
+	// Сайт не ответил — причина и совет.
+	w.Probe = func(context.Context, string) (string, error) { return "", errors.New("timeout") }
+	if res := w.CheckExternalSite(context.Background()); res.OK || !strings.Contains(res.Message, "не отвечает") {
+		t.Fatalf("молчащий сайт: %+v", res)
+	}
+}
+
+func TestExternalPlanRefusals(t *testing.T) {
+	fastPolls(t)
+	host := newFakeHost()
+	sess := dialHost(t, host)
+	rep := ParseInspection(cleanUbuntu, "root", time.Unix(1791460003, 0))
+	w := &Wizard{Version: "9.9.9"}
+	w.session, w.report = sess, &rep
+
+	if p := w.MakeExternalPlan(context.Background(), "185.12.34.56", "185.12.34.57", "lighttpd", "family.example.ru"); p.OK {
+		t.Fatal("неизвестный веб-сервер принят")
+	}
+	if p := w.MakeExternalPlan(context.Background(), "10.0.0.1", "185.12.34.57", "nginx", "family.example.ru"); p.OK || p.Message == "" {
+		t.Fatal("чужой адрес принят")
+	}
+	busy := ParseInspection(strings.Replace(cleanUbuntu, "## ports\n",
+		"## ports\nLISTEN 0      4096          0.0.0.0:7676      0.0.0.0:*    users:((\"nginx\",pid=1,fd=1))\n", 1),
+		"root", time.Unix(1791460003, 0))
+	w.report = &busy
+	if p := w.MakeExternalPlan(context.Background(), "185.12.34.56", "185.12.34.57", "nginx", "family.example.ru"); p.OK || !strings.Contains(p.Message, "7676") {
+		t.Fatalf("занятый порт: %+v", p)
 	}
 }

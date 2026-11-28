@@ -9,6 +9,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"net"
 	"strings"
 )
 
@@ -300,4 +301,219 @@ func ExternalProxySpec(rep Report, bind, proxyAddr, domain string) (Spec, error)
 		}
 	}
 	return spec, nil
+}
+
+// externalState — выбор режима C70 в мастере: адреса кадра C70.2 и результат
+// проверки сайта (кадры C70.5–C70.7).
+type externalState struct {
+	Bind      string
+	ProxyAddr string
+	SiteKind  string
+	SiteURL   string
+	// SiteChecked — последний исход проверки сайта; сохраняется в профиле окном.
+	SiteChecked *ExternalSiteCheck
+}
+
+// ExternalState — состояние режима C70 для окна.
+type ExternalState struct {
+	Bind      string             `json:"bind,omitempty"`
+	ProxyAddr string             `json:"proxy_addr,omitempty"`
+	SiteKind  string             `json:"site_kind,omitempty"`
+	SiteURL   string             `json:"site_url,omitempty"`
+	SiteCheck *ExternalSiteCheck `json:"site_check,omitempty"`
+}
+
+// ExternalSiteCheck — исход проверки сайта C70.
+type ExternalSiteCheck struct {
+	OK      bool   `json:"ok"`
+	Message string `json:"message"`
+	Advice  string `json:"advice,omitempty"`
+}
+
+// ExternalState отдаёт окну выбранные адреса и последнюю проверку сайта.
+func (w *Wizard) ExternalState() ExternalState {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.external == nil {
+		return ExternalState{}
+	}
+	st := ExternalState{Bind: w.external.Bind, ProxyAddr: w.external.ProxyAddr, SiteKind: w.external.SiteKind, SiteURL: w.external.SiteURL}
+	if w.external.SiteChecked != nil {
+		c := *w.external.SiteChecked
+		st.SiteCheck = &c
+	}
+	return st
+}
+
+// MakeExternalPlan — план режима C70 (кадр C70.3): по осмотру проверяет адреса,
+// свободный порт 7676 и домен; строки плана — из принятого кадра.
+func (w *Wizard) MakeExternalPlan(ctx context.Context, bind, proxyAddr, siteKind, domain string) Plan {
+	switch strings.ToLower(strings.TrimSpace(siteKind)) {
+	case ProxyNginx, ProxyApache, ProxyCaddy:
+		siteKind = strings.ToLower(strings.TrimSpace(siteKind))
+	default:
+		return Plan{Message: "Выберите веб-сервер: Apache, nginx или Caddy"}
+	}
+	w.mu.Lock()
+	sess, rep, version := w.session, w.report, w.Version
+	w.mu.Unlock()
+	if sess == nil || rep == nil {
+		return Plan{Message: "Сначала подключитесь к серверу и дождитесь осмотра"}
+	}
+	// Версия — как в обычном плане: свежая из хранилища, если она известна.
+	wynd := version
+	if reg, ok := w.Image.(RegistryImage); ok {
+		if latest, found := reg.Latest(ctx, sess, rep.Arch); found {
+			wynd = latest
+		}
+	}
+	spec, err := ExternalProxySpec(*rep, bind, proxyAddr, domain)
+	if err != nil {
+		return Plan{Message: err.Error(), Advice: "Проверьте адреса и домен на этом экране."}
+	}
+	root := w.Root
+	if root == "" {
+		root = DefaultLayout().Root()
+	}
+	plan := Plan{
+		OK:      true,
+		Domain:  spec.Domain,
+		Version: wynd,
+		Install: []string{
+			"Wynd и каталог данных " + root + " на " + spec.Bind + ".",
+			"К Wynd из локальной сети сможет обращаться только ваш веб-сервер (" + spec.ProxyAddr + ").",
+			"Готовую настройку для вашего веб-сервера дадим после установки — применить её нужно будет самостоятельно.",
+		},
+		Duration:  "около минуты",
+		CanBuild:  w.Source != nil,
+		FixClock:  spec.FixClock,
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.session == nil || w.report == nil {
+		return Plan{Message: "Сначала подключитесь к серверу и дождитесь осмотра"}
+	}
+	if w.progress.Running {
+		return Plan{Message: "Установка ещё идёт"}
+	}
+	w.external = &externalState{Bind: spec.Bind, ProxyAddr: spec.ProxyAddr, SiteKind: siteKind, SiteURL: "https://" + spec.Domain}
+	w.plan = &plan
+	w.progress = Progress{Steps: StepTitles(w.specLocked(plan))}
+	return plan
+}
+
+// ClearExternal забывает режим C70: человек вернулся к выбору «на этой машине».
+func (w *Wizard) ClearExternal() {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.external = nil
+}
+
+// ExternalSiteConfig — готовый файл настройки для выбранного веб-сервера
+// (кадр C70.4): имя и содержимое; секретов в нём нет.
+func (w *Wizard) ExternalSiteConfig(kind string) (string, string, error) {
+	w.mu.Lock()
+	ext := w.external
+	w.mu.Unlock()
+	if ext == nil {
+		return "", "", errors.New("Сначала выберите режим «веб-сервер на другой машине»")
+	}
+	switch kind {
+	case "":
+		kind = ext.SiteKind
+	case ProxyNginx, ProxyApache, ProxyCaddy:
+	default:
+		return "", "", errors.New("Выберите веб-сервер: Apache, nginx или Caddy")
+	}
+	domain := strings.TrimPrefix(ext.SiteURL, "https://")
+	name, content := ExternalSiteFile(kind, Spec{Mode: ModeExternalProxy, Domain: domain, Bind: ext.Bind, ProxyAddr: ext.ProxyAddr})
+	return name, content, nil
+}
+
+// CheckExternalSite проверяет сайт (кадры C70.5–C70.7): домен не должен
+// указывать на машину с Wynd; HTTPS отвечает, сертификат подходит; ответил
+// тот же экземпляр Wynd, что установлен, — сверяем по метке /api/v1/probe
+// (она случайна у каждого процесса и секретов не несёт).
+func (w *Wizard) CheckExternalSite(ctx context.Context) ExternalSiteCheck {
+	w.mu.Lock()
+	sess, ext, probeFn, testCert := w.session, w.external, w.Probe, w.TestCert
+	resolver := w.Resolver
+	w.mu.Unlock()
+	if ext == nil {
+		return ExternalSiteCheck{Message: "Этот сервер не в режиме «веб-сервер на другой машине»"}
+	}
+	if sess == nil {
+		return ExternalSiteCheck{Message: "Нет связи с сервером", Advice: "Подключитесь к серверу заново."}
+	}
+	domain := strings.TrimPrefix(ext.SiteURL, "https://")
+	if resolver == nil {
+		resolver = net.DefaultResolver
+	}
+	addrs, err := resolver.LookupHost(ctx, domain)
+	if err != nil {
+		return ExternalSiteCheck{
+			Message: "Домен пока не находится",
+			Advice:  "Проверьте запись домена: он должен указывать на машину с веб-сервером. Изменения DNS иногда расходятся по сети за несколько минут.",
+		}
+	}
+	for _, a := range addrs {
+		if a == ext.Bind {
+			return ExternalSiteCheck{
+				Message: "Домен указывает на машину с Wynd",
+				Advice:  "Домен должен указывать на машину с веб-сервером, а не на эту. Исправьте запись в панели домена и повторите проверку.",
+			}
+		}
+	}
+	probe := probeFn
+	if probe == nil {
+		probe = httpProbe
+		if testCert {
+			probe = untrustedProbe
+		}
+	}
+	body, err := probe(ctx, ext.SiteURL+"/api/v1/probe")
+	if err != nil {
+		return ExternalSiteCheck{
+			Message: "Сайт пока не отвечает",
+			Advice:  "Проверьте, что настройки предложенные Мастерской применены на машине с веб-сервером, и повторите проверку.",
+		}
+	}
+	var site struct {
+		Instance string `json:"instance"`
+	}
+	if json.Unmarshal([]byte(body), &site) != nil || site.Instance == "" {
+		return ExternalSiteCheck{Message: "По адресу отвечает не Wynd", Advice: "Проверьте, что домен открывает сайт Wynd, а не другую страницу."}
+	}
+	res, err := sess.Exec(ctx, "curl -fsS --max-time 20 "+shQuote("http://"+ext.Bind+":7676/api/v1/probe"), nil, shortTimeout)
+	if err != nil {
+		return ExternalSiteCheck{Message: "Нет связи с сервером", Advice: "Подключитесь к серверу заново и повторите проверку."}
+	}
+	var local struct {
+		Instance string `json:"instance"`
+	}
+	if res.Code != 0 || json.Unmarshal([]byte(res.Output), &local) != nil || local.Instance == "" {
+		return ExternalSiteCheck{Message: "Wynd на машине не ответил", Advice: "Проверьте, что контейнер Wynd запущен, и повторите проверку."}
+	}
+	if local.Instance != site.Instance {
+		return ExternalSiteCheck{
+			Message: "По адресу отвечает не тот Wynd",
+			Advice:  "Веб-сервер направляет запросы не на эту машину. Проверьте адрес в настройке сайта: нужен " + ext.Bind + ":7676.",
+		}
+	}
+	ok := ExternalSiteCheck{OK: true, Message: "Сайт открылся. Соединение защищено. Ответил установленный Wynd."}
+	w.mu.Lock()
+	if w.external == ext {
+		c := ok
+		ext.SiteChecked = &c
+	}
+	w.mu.Unlock()
+	return ok
+}
+
+// ExternalSiteFileResult — готовый файл настройки для окна (кадр C70.4):
+// имя, содержимое или причина отказа.
+type ExternalSiteFileResult struct {
+	Name    string `json:"name,omitempty"`
+	Content string `json:"content,omitempty"`
+	Message string `json:"message,omitempty"`
 }

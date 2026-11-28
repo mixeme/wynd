@@ -107,6 +107,9 @@ type Wizard struct {
 	progress Progress
 	// state — страница сервера, где Wynd уже стоит (пульт).
 	state *ServerPage
+	// external — режим C70 «веб-сервер на другой машине»: адреса кадра C70.2
+	// и исход проверки сайта; nil — прежнее поведение по осмотру.
+	external *externalState
 	// Переезд (9а–9г): подключение к новому серверу и его план.
 	target    *Session
 	tInput    ConnectInput
@@ -437,7 +440,11 @@ func (w *Wizard) specLocked(plan Plan) Spec {
 	if plan.Build && w.Source != nil {
 		image = w.Source
 	}
-	return Spec{Domain: plan.Domain, PushDomain: plan.PushDomain, Version: plan.Version, Image: image, FixClock: plan.FixClock, Proxy: plan.Proxy, TestCert: w.TestCert, Probe: w.Probe, Root: w.Root}
+	spec := Spec{Domain: plan.Domain, PushDomain: plan.PushDomain, Version: plan.Version, Image: image, FixClock: plan.FixClock, Proxy: plan.Proxy, TestCert: w.TestCert, Probe: w.Probe, Root: w.Root}
+	if w.external != nil {
+		spec.Mode, spec.Bind, spec.ProxyAddr = ModeExternalProxy, w.external.Bind, w.external.ProxyAddr
+	}
+	return spec
 }
 
 // StartInstall запускает установку по плану и сразу возвращает её состояние;
