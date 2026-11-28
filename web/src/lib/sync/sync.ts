@@ -1,4 +1,4 @@
-import { ApiError, apiFetch, normalizeOrigin } from '$lib/api/client';
+import { ApiError, apiFetch, isPaymentRequired, normalizeOrigin } from '$lib/api/client';
 import { dropParticipantSession, isSessionRejected } from '$lib/session/session.svelte';
 import { invalidateSnapshots, type SnapshotKind } from '$lib/api/snapshots';
 import { getCursor, getSession, listSessions, putCursor } from '$lib/idb/db';
@@ -6,6 +6,7 @@ import { drainQueueFor } from '$lib/queue/queue';
 import { isTransportError } from '$lib/queue/transport';
 import { forgetServer, reportServerSilent, reportServerUp } from '$lib/session/connection.svelte';
 import { notifyFromSignal } from '$lib/desktop/notify';
+import { triggerPayRefetch } from '$lib/pay/pay';
 
 export interface SyncEvent {
 	seq: number;
@@ -212,6 +213,9 @@ export async function handleSyncFrame(origin: string, raw: string): Promise<void
 		// сервер тем же правилом, что для пуша; окно показывает toast, когда
 		// интерфейса не видно. В браузере моста нет — кадр молча пропускается.
 		if (typeof event.circle_id === 'string' && typeof event.type === 'string') {
+			// Сигнал подписки — решение по заявке (C165): шлюз и полосы оплаты
+			// перечитывают /pay/status сами, ворота поднимаются без перезагрузки.
+			if (event.type === 'subscription') triggerPayRefetch(origin);
 			notifyFromSignal(
 				event as { circle_id?: string; type?: string; title?: string; body?: string }
 			);
@@ -229,6 +233,10 @@ export async function handleSyncFrame(origin: string, raw: string): Promise<void
 async function runSyncLoop(origin: string, signal: AbortSignal): Promise<void> {
 	const key = normalizeOrigin(origin);
 	let attempt = 0;
+	// Доступ был закрыт подпиской: живого сигнала в это время быть не могло —
+	// сервер рвёт поток запертому (API-2). Первое открытие потока после отказа
+	// значит, что решение могло пройти, — ворота перечитывают статус (C165).
+	let payGateSeen = false;
 	while (!signal.aborted) {
 		// У каждой попытки своя отмена. Она закрывает поток, который замолчал
 		// (без неё соединение оставалось занятым, а их у браузера шесть на
@@ -284,6 +292,7 @@ async function runSyncLoop(origin: string, signal: AbortSignal): Promise<void> {
 				} else {
 					reportServerUp(origin);
 				}
+				if (isPaymentRequired(err)) payGateSeen = true;
 				await pause(retryDelayMs(attempt++));
 				continue;
 			}
@@ -297,6 +306,12 @@ async function runSyncLoop(origin: string, signal: AbortSignal): Promise<void> {
 			attempt = 0;
 			void drainQueueFor(origin);
 			reportServerUp(origin);
+			// Доступ снова открыт (C165): экраны ворот и полосы оплаты
+			// перечитывают /pay/status сами, человек входит без перезагрузки.
+			if (payGateSeen) {
+				payGateSeen = false;
+				triggerPayRefetch(origin);
+			}
 
 			try {
 				await readSSE(res.body, turn.signal, (data) => handleSyncFrame(origin, data));

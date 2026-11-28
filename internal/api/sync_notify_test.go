@@ -77,6 +77,49 @@ func TestSSENotifyFrameForNewPost(t *testing.T) {
 	}
 }
 
+// Решение по подписке доходит и до живой ленты (C165): рамка event: notify
+// с типом subscription — тем же правилом, что пуш. У окна пуша нет, для него
+// это единственный живой канал; открытые экраны перечитывают /pay/status сами.
+func TestSSENotifyFrameForPayDecision(t *testing.T) {
+	srv, caps, _, _ := setupAPI(t)
+	token, _ := registerSession(t, srv, caps, "pay-live@example.com")
+	admin := adminToken(t, srv)
+	enableSubscription(t, srv, admin)
+
+	var accountID string
+	if err := srv.Auth.DB().QueryRowContext(t.Context(),
+		`SELECT id FROM accounts WHERE email = ?`, "pay-live@example.com").Scan(&accountID); err != nil {
+		t.Fatal(err)
+	}
+	// Первая выдача открывает учётке доступ: без срока поток /sync сервер рвёт.
+	if rec := doJSON(t, srv, http.MethodPut, "/api/v1/admin/pay/accounts/"+accountID, admin,
+		map[string]any{"days": 7}); rec.Code != http.StatusOK {
+		t.Fatalf("выдача без заявки: %d %s", rec.Code, rec.Body.String())
+	}
+
+	body := make(chan string, 1)
+	go func() { body <- openSSEFor(t, srv, token, 3*time.Second) }()
+	time.Sleep(300 * time.Millisecond)
+
+	// Вторая выдача при живом потоке: участник открыт, сигнал приходит сразу.
+	if rec := doJSON(t, srv, http.MethodPut, "/api/v1/admin/pay/accounts/"+accountID, admin,
+		map[string]any{"days": 7}); rec.Code != http.StatusOK {
+		t.Fatalf("продление: %d %s", rec.Code, rec.Body.String())
+	}
+
+	select {
+	case got := <-body:
+		if !strings.Contains(got, "event: notify") {
+			t.Fatal("в потоке нет рамки notify после решения по подписке")
+		}
+		if !strings.Contains(got, `"type":"subscription"`) {
+			t.Fatalf("рамка notify не сигнала подписки:\n%s", got)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("поток не закрылся")
+	}
+}
+
 // Тишина на срок глушит и живой сигнал: рамки notify нет, sync-события есть.
 func TestSSENotifyRespectsMute(t *testing.T) {
 	srv, caps, _, _ := setupAPI(t)
