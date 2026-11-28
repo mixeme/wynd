@@ -17,6 +17,9 @@ type env struct {
 	caps *auth.CaptureCodes
 	ctx  context.Context
 	t0   time.Time
+	// clock — управляемые часы сервиса (UseClock): проверки сроков видят
+	// это время, а не календарь машины; двигается e.advance.
+	clock time.Time
 }
 
 func newEnv(t *testing.T) *env {
@@ -35,14 +38,21 @@ func newEnv(t *testing.T) *env {
 	if err != nil {
 		t.Fatalf("auth.New: %v", err)
 	}
-	return &env{
-		auth: svc,
-		ch:   ch,
-		caps: caps,
-		ctx:  context.Background(),
-		t0:   time.Date(2026, 8, 30, 10, 0, 0, 0, time.UTC),
+	e := &env{
+		auth:  svc,
+		ch:    ch,
+		caps:  caps,
+		ctx:   context.Background(),
+		t0:    time.Date(2026, 8, 30, 10, 0, 0, 0, time.UTC),
+		clock: time.Date(2026, 8, 30, 10, 0, 0, 0, time.UTC),
 	}
+	svc.UseClock(func() time.Time { return e.clock })
+	return e
 }
+
+// advance двигает управляемые часы: срок сессии и порог записи активности
+// идут по ним, а не по реальному времени.
+func (e *env) advance(d time.Duration) { e.clock = e.clock.Add(d) }
 
 func (e *env) bootstrap(t *testing.T) {
 	t.Helper()

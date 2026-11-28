@@ -48,7 +48,7 @@ func (s *Service) RequestEmailChange(ctx context.Context, in RequestEmailChangeI
 	}
 	when := in.Now.UTC()
 	if when.IsZero() {
-		when = time.Now().UTC()
+		when = s.nowUTC()
 	}
 	acc, err := s.AccountByID(ctx, in.AccountID)
 	if err != nil {
@@ -84,7 +84,7 @@ func (s *Service) RequestEmailChange(ctx context.Context, in RequestEmailChangeI
 func (s *Service) ConfirmEmailChange(ctx context.Context, in ConfirmEmailChangeInput) (EmailChange, error) {
 	when := in.Now.UTC()
 	if when.IsZero() {
-		when = time.Now().UTC()
+		when = s.nowUTC()
 	}
 	in.Now = when
 	key := limiterKey(in.ClientIP)

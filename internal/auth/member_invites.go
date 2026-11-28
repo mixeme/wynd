@@ -19,7 +19,7 @@ func (s *Service) CreateMemberInvite(ctx context.Context, in CreateMemberInviteI
 	}
 	when := in.Now.UTC()
 	if when.IsZero() {
-		when = time.Now().UTC()
+		when = s.nowUTC()
 	}
 
 	tx, err := s.db.BeginTx(ctx, nil)
@@ -156,7 +156,7 @@ func (s *Service) MemberInviteTargets(ctx context.Context, circleID string, now 
 func (s *Service) HasPendingCircleJoin(ctx context.Context, accountID, circleID string, now time.Time) (bool, error) {
 	when := now.UTC()
 	if when.IsZero() {
-		when = time.Now().UTC()
+		when = s.nowUTC()
 	}
 	return s.hasPendingCircleJoin(ctx, accountID, circleID, when)
 }
@@ -167,7 +167,7 @@ func (s *Service) ListPendingCircleJoins(ctx context.Context, accountID string) 
 		SELECT circle_id FROM pending_circle_joins
 		WHERE account_id = ? AND expires_at IS NOT NULL AND expires_at > ?
 		ORDER BY created_at
-	`, accountID, formatTime(time.Now().UTC()))
+	`, accountID, formatTime(s.nowUTC()))
 	if err != nil {
 		return nil, err
 	}

@@ -84,7 +84,7 @@ func (s *Service) SessionByToken(ctx context.Context, token string, kind Session
 	if err != nil {
 		return Session{}, err
 	}
-	if !time.Now().UTC().Before(sess.ExpiresAt) {
+	if !s.nowUTC().Before(sess.ExpiresAt) {
 		return Session{}, ErrExpired
 	}
 	return sess, nil
@@ -102,7 +102,7 @@ func SessionID(token string) string {
 // сессию; пустая метка устройство не затирает.
 func (s *Service) TouchSession(ctx context.Context, token, device string) error {
 	hash := hashSessionToken(token)
-	now := time.Now().UTC()
+	now := s.nowUTC()
 	s.touchMu.Lock()
 	if last, ok := s.touchSeen[hash]; ok && now.Sub(last) < sessionTouchEvery {
 		s.touchMu.Unlock()

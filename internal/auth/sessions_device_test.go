@@ -70,6 +70,9 @@ func TestTouchSessionSlidesExpiry(t *testing.T) {
 	res := loginSession(t, e, email, "", e.t0)
 	before := res.ExpiresAt
 
+	// Активность — позже входа: last_seen должен сдвинуться, а срок —
+	// продлиться от нового «сейчас» управляемых часов.
+	e.advance(time.Minute)
 	if err := e.auth.TouchSession(e.ctx, res.Token, "Wynd Android"); err != nil {
 		t.Fatalf("touch: %v", err)
 	}

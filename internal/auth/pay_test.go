@@ -211,7 +211,7 @@ func TestGrantPayAccountDaysFromEmptyFuturePast(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	emptyStatus, err := e.auth.PayStatus(e.ctx, res.Account.ID, time.Now().UTC())
+	emptyStatus, err := e.auth.PayStatus(e.ctx, res.Account.ID, e.t0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -223,12 +223,12 @@ func TestGrantPayAccountDaysFromEmptyFuturePast(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := readExpires(t, e, res.Account.ID)
-	want := time.Now().UTC().AddDate(0, 0, 30)
+	want := e.t0.AddDate(0, 0, 30)
 	if got.Sub(want).Abs() > 5*time.Second {
 		t.Fatalf("empty+30: got %s want ~%s", got, want)
 	}
 
-	future := time.Now().UTC().AddDate(0, 0, 10)
+	future := e.t0.AddDate(0, 0, 10)
 	if _, err := e.auth.DB().ExecContext(e.ctx, `
 		UPDATE accounts SET subscription_expires_at = ? WHERE id = ?
 	`, future.Format(time.RFC3339Nano), res.Account.ID); err != nil {
@@ -243,7 +243,7 @@ func TestGrantPayAccountDaysFromEmptyFuturePast(t *testing.T) {
 		t.Fatalf("future+5: got %s want ~%s", got, want)
 	}
 
-	past := time.Now().UTC().AddDate(0, 0, -10)
+	past := e.t0.AddDate(0, 0, -10)
 	if _, err := e.auth.DB().ExecContext(e.ctx, `
 		UPDATE accounts SET subscription_expires_at = ? WHERE id = ?
 	`, past.Format(time.RFC3339Nano), res.Account.ID); err != nil {
@@ -253,7 +253,7 @@ func TestGrantPayAccountDaysFromEmptyFuturePast(t *testing.T) {
 		t.Fatal(err)
 	}
 	got = readExpires(t, e, res.Account.ID)
-	want = time.Now().UTC().AddDate(0, 0, 5)
+	want = e.t0.AddDate(0, 0, 5)
 	if got.Sub(want).Abs() > 5*time.Second {
 		t.Fatalf("past+5: got %s want ~%s", got, want)
 	}
@@ -268,7 +268,7 @@ func TestGrantPayAccountDaysFromEmptyFuturePast(t *testing.T) {
 	if got.Year() == 9999 {
 		t.Fatal("days after unlimited should count from today")
 	}
-	want = time.Now().UTC().AddDate(0, 0, 10)
+	want = e.t0.AddDate(0, 0, 10)
 	if got.Sub(want).Abs() > 5*time.Second {
 		t.Fatalf("unlimited then 10: got %s want ~%s", got, want)
 	}
@@ -327,7 +327,7 @@ func TestEnableSubscriptionGrantsTransitionTerm(t *testing.T) {
 		}
 		ids[email] = res.Account.ID
 	}
-	now := time.Now().UTC()
+	now := e.t0
 	live := now.AddDate(0, 0, 10)
 	for email, at := range map[string]string{
 		"past@example.com":    now.AddDate(0, 0, -3).Format(time.RFC3339Nano),
@@ -348,7 +348,7 @@ func TestEnableSubscriptionGrantsTransitionTerm(t *testing.T) {
 	if err := e.auth.SetPaySubscriptionSettings(e.ctx, auth.PaySubscriptionSettings{Required: true, RemindDays: 7, GrantDays: 30}); err != nil {
 		t.Fatal(err)
 	}
-	want := time.Now().UTC().AddDate(0, 0, 30)
+	want := e.t0.AddDate(0, 0, 30)
 	for _, email := range []string{"none@example.com", "past@example.com"} {
 		if got := readExpires(t, e, ids[email]); got.Sub(want).Abs() > 5*time.Second {
 			t.Fatalf("%s: %s, ждали ~%s", email, got, want)
