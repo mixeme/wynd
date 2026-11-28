@@ -41,7 +41,7 @@ func (s *Service) gateBootstrapToken(ctx context.Context, token, expectedToken, 
 func (s *Service) ConfirmBootstrapToken(ctx context.Context, token, expectedToken, clientIP string, now time.Time) error {
 	when := now.UTC()
 	if when.IsZero() {
-		when = time.Now().UTC()
+		when = s.nowUTC()
 	}
 	if err := s.gateBootstrapToken(ctx, token, expectedToken, clientIP, when); err != nil {
 		return err
@@ -73,7 +73,7 @@ func ValidatePassword(password string) error {
 func (s *Service) Bootstrap(ctx context.Context, in BootstrapInput, expectedToken string) error {
 	when := in.Now.UTC()
 	if when.IsZero() {
-		when = time.Now().UTC()
+		when = s.nowUTC()
 	}
 	if err := s.gateBootstrapToken(ctx, in.Token, expectedToken, in.ClientIP, when); err != nil {
 		return err
@@ -133,7 +133,7 @@ func (s *Service) Bootstrap(ctx context.Context, in BootstrapInput, expectedToke
 func (s *Service) AdminLogin(ctx context.Context, in AdminLoginInput) (Session, error) {
 	when := in.Now.UTC()
 	if when.IsZero() {
-		when = time.Now().UTC()
+		when = s.nowUTC()
 	}
 	if in.Password == "" {
 		return Session{}, ErrInvalid
@@ -210,7 +210,7 @@ func (s *Service) SetAdminPassword(ctx context.Context, password string, when ti
 		return ErrWeakPassword
 	}
 	if when.IsZero() {
-		when = time.Now().UTC()
+		when = s.nowUTC()
 	}
 	var n int
 	if err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM admin_credentials WHERE id = 1`).Scan(&n); err != nil {
@@ -258,7 +258,7 @@ func (s *Service) ChangeAdminPassword(ctx context.Context, current, next string,
 		return ErrWeakPassword
 	}
 	if when.IsZero() {
-		when = time.Now().UTC()
+		when = s.nowUTC()
 	}
 	var hash string
 	err := s.db.QueryRowContext(ctx, `SELECT password_hash FROM admin_credentials WHERE id = 1`).Scan(&hash)

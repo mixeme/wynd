@@ -35,7 +35,7 @@ func (s *Service) SetInstanceName(ctx context.Context, name string) error {
 	}
 	_, err := s.db.ExecContext(ctx, `
 		UPDATE instance_settings SET name = ?, updated_at = ? WHERE id = 1
-	`, name, formatTime(time.Now().UTC()))
+	`, name, formatTime(s.nowUTC()))
 	return err
 }
 
@@ -104,7 +104,7 @@ func (s *Service) SetAccountBlocked(ctx context.Context, id string, blocked bool
 	}
 	// Ссылки, выданные заблокированным, отзываются вместе с ним: иначе его
 	// приглашения продолжали приводить людей в круг (аудит 2026-09-22, SEC-9).
-	if err := s.revokeInvitesCreatedBy(ctx, id, formatTime(time.Now().UTC())); err != nil {
+	if err := s.revokeInvitesCreatedBy(ctx, id, formatTime(s.nowUTC())); err != nil {
 		return err
 	}
 	return nil
@@ -193,7 +193,7 @@ func (s *Service) RevokeInvite(ctx context.Context, id string) error {
 	if id == "" {
 		return ErrInvalid
 	}
-	now := formatTime(time.Now().UTC())
+	now := formatTime(s.nowUTC())
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err

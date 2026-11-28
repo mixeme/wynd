@@ -52,7 +52,7 @@ func (s *Service) createInvite(ctx context.Context, in CreateInviteInput, unlimi
 	}
 	when := in.Now.UTC()
 	if when.IsZero() {
-		when = time.Now().UTC()
+		when = s.nowUTC()
 	}
 
 	token, err := newInviteToken()
@@ -116,7 +116,7 @@ func (s *Service) AcceptInvite(ctx context.Context, in AcceptInviteInput) error 
 	}
 	when := in.Now.UTC()
 	if when.IsZero() {
-		when = time.Now().UTC()
+		when = s.nowUTC()
 	}
 
 	inv, err := s.inviteByToken(ctx, in.Token)

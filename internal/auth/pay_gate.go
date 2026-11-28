@@ -185,7 +185,7 @@ func (s *Service) GrantPayAccount(ctx context.Context, accountID string, days in
 	}
 	next := subscriptionUnlimitedExpiry()
 	if !unlimited {
-		base := subscriptionExtendBase(current, time.Now().UTC())
+		base := subscriptionExtendBase(current, s.nowUTC())
 		next = formatTime(base.AddDate(0, 0, days))
 	}
 	if _, err := tx.ExecContext(ctx, `

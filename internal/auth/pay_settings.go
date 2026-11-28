@@ -108,7 +108,7 @@ func (s *Service) SetPayRequisites(ctx context.Context, requisites string) error
 	}
 	_, err := s.db.ExecContext(ctx, `
 		UPDATE instance_settings SET pay_requisites = ?, updated_at = ? WHERE id = 1
-	`, requisites, formatTime(time.Now().UTC()))
+	`, requisites, formatTime(s.nowUTC()))
 	return err
 }
 
@@ -161,7 +161,7 @@ func (s *Service) SetPayDonateSettings(ctx context.Context, in PayDonateSettings
 			pay_donate_text = ?, pay_donate_show = ?, pay_donate_dismissible = ?,
 			pay_donate_until = NULLIF(?, ''), pay_donate_version = ?, updated_at = ?
 		WHERE id = 1
-	`, text, show, dismissible, until, version, formatTime(time.Now().UTC()))
+	`, text, show, dismissible, until, version, formatTime(s.nowUTC()))
 	return err
 }
 
@@ -171,7 +171,7 @@ func (s *Service) PaySubscriptionSettings(ctx context.Context) (PaySubscriptionS
 	if err != nil {
 		return PaySubscriptionSettings{}, err
 	}
-	without, err := s.countWithoutSubscription(ctx, time.Now().UTC())
+	without, err := s.countWithoutSubscription(ctx, s.nowUTC())
 	if err != nil {
 		return PaySubscriptionSettings{}, err
 	}
@@ -193,7 +193,7 @@ func (s *Service) SetPaySubscriptionSettings(ctx context.Context, in PaySubscrip
 	if in.Required {
 		required = 1
 	}
-	now := time.Now().UTC()
+	now := s.nowUTC()
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err

@@ -91,7 +91,7 @@ func (s *Service) CompleteCircleJoin(ctx context.Context, in CompleteCircleJoinI
 	}
 	when := in.Now.UTC()
 	if when.IsZero() {
-		when = time.Now().UTC()
+		when = s.nowUTC()
 	}
 	ok, err := s.hasPendingCircleJoin(ctx, in.AccountID, in.CircleID, when)
 	if err != nil {
@@ -140,7 +140,7 @@ func (s *Service) ClaimInvite(ctx context.Context, accountID, token string, now 
 	}
 	when := now.UTC()
 	if when.IsZero() {
-		when = time.Now().UTC()
+		when = s.nowUTC()
 	}
 	inv, err := s.inviteByToken(ctx, token)
 	if err != nil {

@@ -3,7 +3,6 @@ package auth
 import (
 	"context"
 	"fmt"
-	"time"
 )
 
 func (s *Service) loadInstance(ctx context.Context) (RegistrationMode, string, bool, error) {
@@ -31,7 +30,7 @@ func (s *Service) SetRegistrationMode(ctx context.Context, mode RegistrationMode
 	_, err := s.db.ExecContext(ctx, `
 		UPDATE instance_settings SET registration_mode = ?, updated_at = ?
 		WHERE id = 1
-	`, string(mode), formatTime(time.Now().UTC()))
+	`, string(mode), formatTime(s.nowUTC()))
 	return err
 }
 
@@ -56,6 +55,6 @@ func (s *Service) SetNameErasure(ctx context.Context, allow bool) error {
 	}
 	_, err := s.db.ExecContext(ctx, `
 		UPDATE instance_settings SET allow_name_erasure = ?, updated_at = ? WHERE id = 1
-	`, v, formatTime(time.Now().UTC()))
+	`, v, formatTime(s.nowUTC()))
 	return err
 }

@@ -26,7 +26,7 @@ func (s *Service) Register(ctx context.Context, in RegisterInput) error {
 	}
 	when := in.Now.UTC()
 	if when.IsZero() {
-		when = time.Now().UTC()
+		when = s.nowUTC()
 	}
 
 	// Лимит проверяется до поиска учётки: иначе перебор адресов не бьёт по
@@ -75,7 +75,7 @@ func (s *Service) RequestCode(ctx context.Context, in RequestCodeInput) error {
 	}
 	when := in.Now.UTC()
 	if when.IsZero() {
-		when = time.Now().UTC()
+		when = s.nowUTC()
 	}
 	// Тот же порядок, что в Register: лимит до поиска учётки (AUTH-2).
 	if err := s.chargeRate(ctx, in.ClientIP, email, when); err != nil {
@@ -178,7 +178,7 @@ func (s *Service) issueCode(ctx context.Context, in issueCodeInput) error {
 func (s *Service) Verify(ctx context.Context, in VerifyInput) (VerifyResult, error) {
 	when := in.Now.UTC()
 	if when.IsZero() {
-		when = time.Now().UTC()
+		when = s.nowUTC()
 	}
 	in.Now = when
 	key := limiterKey(in.ClientIP)
@@ -209,7 +209,7 @@ func (s *Service) verify(ctx context.Context, in VerifyInput) (VerifyResult, err
 	}
 	when := in.Now.UTC()
 	if when.IsZero() {
-		when = time.Now().UTC()
+		when = s.nowUTC()
 	}
 
 	var pendingID, flow, inviteID, inviteName, codeHash string

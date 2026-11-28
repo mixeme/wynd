@@ -83,7 +83,26 @@ type Service struct {
 	// в памяти процесса — карту можно чистить при перезапуске без вреда.
 	touchMu   sync.Mutex
 	touchSeen map[string]time.Time
+
+	// Источник времени для проверок сроков: сессии, коды, приглашения,
+	// подписки. nil — реальное UTC; тесты подставляют управляемые часы,
+	// чтобы сроки не зависели от календаря машины.
+	now func() time.Time
 }
+
+// nowUTC — время для проверок сроков: подставленные часы или реальное UTC.
+// Отдельный метод, чтобы литеральная сборка Service в белоящичных тестах
+// оставалась валидной без часов.
+func (s *Service) nowUTC() time.Time {
+	if s.now != nil {
+		return s.now()
+	}
+	return time.Now().UTC()
+}
+
+// UseClock подменяет источник времени — для тестов: срок сессии и порог
+// записи активности перестают зависеть от реального календаря машины.
+func (s *Service) UseClock(now func() time.Time) { s.now = now }
 
 // New wraps a migrated SQLite store.
 func New(st store.Store, ch *chronicle.Chronicle, mailer CodeDelivery, loopback bool) (*Service, error) {

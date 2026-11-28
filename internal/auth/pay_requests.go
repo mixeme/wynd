@@ -132,7 +132,7 @@ func (s *Service) CreatePayRequest(ctx context.Context, accountID, blobID, comme
 	if err != nil {
 		return "", err
 	}
-	now := formatTime(time.Now().UTC())
+	now := formatTime(s.nowUTC())
 	// Предусловия — внутри той же транзакции (BEGIN IMMEDIATE через DSN):
 	// два параллельных POST давали две pending-заявки, и админ мог утвердить
 	// обе (аудит 2026-09-22). Индекс idx_pay_requests_one_pending — страховка.
@@ -198,7 +198,7 @@ func (s *Service) ApprovePayRequest(ctx context.Context, id string, days int, un
 	if !unlimited && (days < 1 || days > MaxPayGrantDays) {
 		return ErrInvalid
 	}
-	now := time.Now().UTC()
+	now := s.nowUTC()
 	resolved := formatTime(now)
 	// Одна транзакция и guard по статусу: два параллельных approve продлевали
 	// срок дважды, а approve поверх reject переписывал отказ (аудит 2026-09-22).
@@ -262,7 +262,7 @@ func (s *Service) ApprovePayRequest(ctx context.Context, id string, days int, un
 // оставлял отклонённую заявку с живым файлом, который потом не удалял никто
 // (план 42, PAY-3).
 func (s *Service) RejectPayRequest(ctx context.Context, id string, blobsDir string) error {
-	now := formatTime(time.Now().UTC())
+	now := formatTime(s.nowUTC())
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
