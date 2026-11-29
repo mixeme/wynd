@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"gitea.mixdep.ru/mix/wynd/internal/relver"
 	"gitea.mixdep.ru/mix/wynd/internal/releasepages"
+	"gitea.mixdep.ru/mix/wynd/internal/relver"
 	"gitea.mixdep.ru/mix/wynd/internal/selfupdate"
 )
 
