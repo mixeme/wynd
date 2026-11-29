@@ -134,6 +134,12 @@
 			createError = String(err);
 		}
 	}
+	// Первый запуск не должен запирать на создании ключа: с 12а открывается
+	// утверждённый экран «Ключи подписи», где выбираются уже существующие файлы.
+	function toKeys() {
+		keyError = '';
+		screen = 'keys';
+	}
 	async function create() {
 		if (!canCreate || creating) return;
 		creating = true;
@@ -375,7 +381,8 @@
 	const exeFile = $derived(check?.exe ?? selectedRelease?.exe ?? '');
 	// Android-подпись ведёт себя иначе (свой ключ, публикация по releaseReady);
 	// остальное окно получает из Go.
-	const isAndroid = $derived(['android', 'push'].includes((check ?? selectedRelease)?.product ?? ''));
+	const isAndroidProduct = (product?: string) => product === 'android' || product === 'push';
+	const isAndroid = $derived(isAndroidProduct((check ?? selectedRelease)?.product));
 	// Подписанный APK уже в черновике: подписи не будет — сверка и публикация.
 	const signedDraft = $derived(Boolean(check?.signed && check?.draft));
 	// 12б: черновики остаются на виду, опубликованные — одной строкой.
@@ -413,6 +420,7 @@
 			{#if createError}<Notice tone="bad" alert>{createError}</Notice>{/if}
 			<FootBar>
 				<Button variant={canCreate ? 'colored' : 'off'} loading={creating} loadingLabel="Создаём…" onclick={() => void create()}>Создать ключ</Button>
+				<Button variant="ghost" onclick={toKeys}>Уже есть ключи</Button>
 			</FootBar>
 		{:else if screen === 'list' && st}
 			<!-- Кадр 12б. -->
@@ -423,15 +431,17 @@
 			</FieldLine>
 			<p class="ins-sub">
 				Ключи подписи
-				<TextButton class="link under" onclick={() => (screen = 'keys')}>настроить</TextButton>
+				<TextButton class="link under" onclick={toKeys}>настроить</TextButton>
 			</p>
 			{#if !st.key_exists}
-				<Notice tone="bad" title="Ключ не найден: {st.key_path}">
-					<FootBar>
-						<Button variant="ghost" onclick={() => void otherKey()}>Выбрать</Button>
-						<TextButton class="link under" onclick={() => (screen = 'create')}>создать новый</TextButton>
-					</FootBar>
-				</Notice>
+				<div class="mt-16">
+					<Notice tone="bad" title="Ключ не найден: {st.key_path}">
+						<FootBar>
+							<Button variant="ghost" onclick={() => void otherKey()}>Выбрать</Button>
+							<TextButton class="link under" onclick={() => (screen = 'create')}>создать новый</TextButton>
+						</FootBar>
+					</Notice>
+				</div>
 			{/if}
 			{#if keyError}<Notice tone="bad" alert>{keyError}</Notice>{/if}
 			{#if listError}<Notice tone="bad" alert>{listError}</Notice>{/if}
@@ -453,7 +463,8 @@
 						{#if r.draft && r.signed}
 							<!-- Ключ не нужен: подпись уже в выпуске, остаётся проверить и опубликовать. -->
 							<TextButton class="link under" onclick={() => void openRelease(r)}>опубликовать</TextButton>
-						{:else if !r.signed && st?.key_exists}
+						{:else if !r.signed && (st?.key_exists || (isAndroidProduct(r.product) && st?.key_store_exists))}
+							<!-- Android и Wynd Push подписываются своим ключом: ключ Windows им не нужен. -->
 							<TextButton class="link under" onclick={() => void openRelease(r)}>подписать</TextButton>
 						{/if}
 					{/snippet}
@@ -494,7 +505,7 @@
 					Ключ программ под Windows
 					<span class="ins-dim">— {st.key_exists ? st.key_path : 'файл не найден'}</span>
 					{#snippet action()}
-						<TextButton class="link under" onclick={() => void otherKey()}>другой</TextButton>
+						<TextButton class="link under" onclick={() => void otherKey()}>{st?.key_exists ? 'другой' : 'выбрать'}</TextButton>
 						{#if !st?.key_exists}<TextButton class="link under" onclick={() => (screen = 'create')}>создать</TextButton>{/if}
 					{/snippet}
 				</MarkRow>

@@ -328,10 +328,18 @@ async function drive() {
   }
   if (params.get("keys") === "1") {
     await tick(1200);
-    const link = button("настроить");
+    // ?key=missing — с 12а на «Ключи подписи» ведёт «Уже есть ключи».
+    const link = button("настроить") ?? button("Уже есть ключи");
     if (!link) throw new Error("кадр: нет строки ключей");
     link.click();
     await tick(400);
+  }
+  if (params.get("tolist") === "1") {
+    // С «Ключей» обратно к выпускам: ?key=missing&keys=1&tolist=1.
+    const link = button("К выпускам");
+    if (!link) throw new Error("кадр: нет кнопки «К выпускам»");
+    link.click();
+    await tick(900);
   }
   if (params.get("androidcreate") === "1") {
     // Экран создания ключа Android: из кадра «ключ не выбран» по «Создать».
