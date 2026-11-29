@@ -434,14 +434,12 @@
 				<TextButton class="link under" onclick={toKeys}>настроить</TextButton>
 			</p>
 			{#if !st.key_exists}
-				<div class="mt-16">
-					<Notice tone="bad" title="Ключ не найден: {st.key_path}">
-						<FootBar>
-							<Button variant="ghost" onclick={() => void otherKey()}>Выбрать</Button>
-							<TextButton class="link under" onclick={() => (screen = 'create')}>создать новый</TextButton>
-						</FootBar>
-					</Notice>
-				</div>
+				<Notice tone="bad" title="Ключ не найден: {st.key_path}">
+					<FootBar>
+						<Button variant="ghost" onclick={() => void otherKey()}>Выбрать</Button>
+						<TextButton class="link under" onclick={() => (screen = 'create')}>создать новый</TextButton>
+					</FootBar>
+				</Notice>
 			{/if}
 			{#if keyError}<Notice tone="bad" alert>{keyError}</Notice>{/if}
 			{#if listError}<Notice tone="bad" alert>{listError}</Notice>{/if}
