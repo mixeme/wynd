@@ -104,3 +104,38 @@ func TestVerifySignature(t *testing.T) {
 		t.Fatalf("подменённый exe принят: %v", err)
 	}
 }
+
+// Инвариант (аудит 2026-11-29): новый выпуск только с Windows-файлом не
+// скрывает более старый пригодный Linux-выпуск. Каждая сборка берёт самый
+// новый выпуск, в котором есть её подписанный файл, — как у окна.
+func TestPickReleaseSkipsNewerWithoutLinuxAsset(t *testing.T) {
+	// Псевдоним, а не новый тип: ghRelease.Assets объявлен анонимной
+	// структурой, и литерал должен быть с ним одного типа.
+	type asset = struct {
+		Name string `json:"name"`
+		URL  string `json:"browser_download_url"`
+	}
+	now := time.Date(2026, 11, 10, 12, 0, 0, 0, time.UTC)
+	old := now.Add(-10 * 24 * time.Hour)
+	exeOnly := []asset{
+		{"wynd-workshop.exe", "https://x/exe"},
+		{"wynd-workshop.exe.sig", "https://x/exe.sig"},
+	}
+	linux := append(append([]asset{}, exeOnly...),
+		asset{"Wynd-Workshop-0.3.0-x86_64.AppImage", "https://x/app"},
+		asset{"Wynd-Workshop-0.3.0-x86_64.AppImage.sig", "https://x/app.sig"},
+	)
+	rels := []ghRelease{
+		{TagName: "workshop-v0.4.0", PublishedAt: old, Assets: exeOnly},
+		{TagName: "workshop-v0.3.0", PublishedAt: old, Assets: linux},
+	}
+
+	up := pickRelease(rels, "0.2.0", now, updateAppImage, "/home/u/Wy-Workshop.AppImage")
+	if !up.Available || up.Version != "0.3.0" || up.fileURL != "https://x/app" {
+		t.Fatalf("Linux: %+v", up)
+	}
+	win := pickRelease(rels, "0.2.0", now, updateExe, "")
+	if !win.Available || win.Version != "0.4.0" {
+		t.Fatalf("Windows: %+v", win)
+	}
+}
