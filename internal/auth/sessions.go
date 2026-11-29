@@ -90,11 +90,28 @@ func (s *Service) SessionByToken(ctx context.Context, token string, kind Session
 	return sess, nil
 }
 
+// sessionIDLen — длина короткого идентификатора сессии: 16 hex-знаков хеша.
+const sessionIDLen = 16
+
 // SessionID — короткий открытый идентификатор сессии для списка и отзыва:
 // префикс хеша токена. Хеш 256-битного случайного токена сам по себе
 // доступ не даёт, но наружу целиком его всё равно не отдаём (план 72).
 func SessionID(token string) string {
-	return hashSessionToken(token)[:16]
+	return hashSessionToken(token)[:sessionIDLen]
+}
+
+// validSessionID принимает только полный короткий идентификатор: иначе
+// префикс из одного знака сносил все свои сессии с таким началом хеша (C171).
+func validSessionID(id string) bool {
+	if len(id) != sessionIDLen {
+		return false
+	}
+	for _, c := range id {
+		if (c < '0' || c > '9') && (c < 'a' || c > 'f') {
+			return false
+		}
+	}
+	return true
 }
 
 // TouchSession записывает активность: last_seen_at и скользящий
@@ -161,7 +178,12 @@ func (s *Service) ListSessions(ctx context.Context, accountID string, kind Sessi
 }
 
 // RevokeSessionByID deletes the account's session by its open id (SessionID).
+// Короткий или неполный id отвергается: отзыв по префиксу хеша сносил
+// несколько своих сессий (C171).
 func (s *Service) RevokeSessionByID(ctx context.Context, accountID string, kind SessionKind, id string) error {
+	if !validSessionID(id) {
+		return ErrNotFound
+	}
 	res, err := s.db.ExecContext(ctx, `
 		DELETE FROM sessions
 		WHERE account_id = ? AND kind = ? AND substr(token_hash, 1, ?) = ?
