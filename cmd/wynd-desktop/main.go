@@ -15,7 +15,6 @@ import (
 	"log"
 	"net"
 	"net/http"
-	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -722,17 +721,16 @@ func (a *App) ApplySelfUpdate() string {
 // ReleasesPage — страница выпусков программ Wynd.
 func (a *App) ReleasesPage() { _ = application.Get().Browser.OpenURL(desktop.ReleasesPage) }
 
-// windowOrigin — origin страницы окна: сборка Wails на Windows открывается
-// по http://wails.localhost/, `wails dev` — на localhost. Чужому сайту,
+// windowOrigin — точный origin страницы окна: сборка Wails на Windows
+// открывается по http://wails.localhost/, на Linux — wails://localhost
+// (замер 24.11), `wails dev` — на http://localhost:34115. Чужому сайту,
 // узнавшему случайный порт, локальный API ответы не читает: без своего origin
-// в Access-Control-Allow-Origin браузер ответ отбрасывает.
+// в Access-Control-Allow-Origin браузер ответ отбрасывает. Другие порты и
+// схемы на localhost не принимаются (C170): иначе страница любого местного
+// веб-сервера читала бы /__secrets.
 func windowOrigin(origin string) bool {
-	u, err := url.Parse(origin)
-	if err != nil || u.Host == "" {
-		return false
-	}
-	switch strings.ToLower(u.Hostname()) {
-	case "wails.localhost", "localhost", "127.0.0.1", "::1":
+	switch strings.ToLower(origin) {
+	case "http://wails.localhost", "wails://localhost", "http://localhost:34115":
 		return true
 	}
 	return false
