@@ -19,6 +19,7 @@
 		type MergeInfo,
 		type SplitInfo
 	} from './api';
+	import { joinPath } from '$lib/format/path';
 
 	// Вкладка «Архивы» (план 45, кадры 11а–11г): сервер не нужен — всё на
 	// этом компьютере. Исходные файлы не меняются.
@@ -86,7 +87,7 @@
 	async function refreshMerge() {
 		merge = mergePaths.length ? await backend().MergeInfo(mergePaths) : undefined;
 		if (merge?.suggest && mergePaths.length && !mergeOut) {
-			mergeOut = dir(mergePaths[0]) + '\\' + merge.suggest;
+			mergeOut = joinPath(dir(mergePaths[0]), merge.suggest);
 		}
 	}
 	async function chooseMergeOut() {
@@ -128,10 +129,11 @@
 		const p = await backend().PickArchive(true);
 		if (!p) return;
 		fullPath = p;
+		error = '';
 		full = await backend().FullInfo(p);
 		password = '';
 		const base = p.slice(dir(p).length + 1).replace(/\.wynd$/i, '');
-		fullOut = dir(p) + '\\' + base + ' — весь круг.zip';
+		fullOut = joinPath(dir(p), base + ' — весь круг.zip');
 	}
 	async function chooseFullOut() {
 		const p = await backend().PickSave(fullOut.slice(dir(fullOut).length + 1));
