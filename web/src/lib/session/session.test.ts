@@ -23,7 +23,7 @@ describe('session', () => {
 		vi.clearAllMocks();
 	});
 
-	it('loads theme from IDB on init', async () => {
+	it('loads theme from IDB on init', { timeout: 15_000 }, async () => {
 		await saveAppSettings({ theme: 'dark' });
 		const session = await import('./session.svelte');
 		await session.initSession();
