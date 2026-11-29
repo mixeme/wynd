@@ -157,10 +157,10 @@ func moveSteps(old *Session, spec MoveSpec) []step {
 		return []step{rootStep(errors.New("Папка переезжает со своим именем: каталог на новом сервере должен называться так же — " + path.Base(oldLayout.Root()) + ". Для другого имени переносите одни данные."))}
 	}
 	install := "Wynd " + spec.Version + " на новом сервере"
-	sendTar, pullDir, moved := moveTarAt(oldLayout), path.Dir(layout.Root()), "Папка Wynd перенесена"
+	sendTar, moved := moveTarAt(oldLayout), "Папка Wynd перенесена"
 	if spec.DataOnly {
 		install = "Wynd " + spec.Version + " и Caddy на новом сервере"
-		sendTar, pullDir, moved = dataTarAt(oldLayout), layout.Root(), "Данные Wynd перенесены"
+		sendTar, moved = dataTarAt(oldLayout), "Данные Wynd перенесены"
 	}
 	if spec.Foreign != nil {
 		sendTar = spec.Foreign.sendTar()
@@ -218,16 +218,24 @@ func moveSteps(old *Session, spec MoveSpec) []step {
 					return err
 				}
 				known := spec.OldIP + " " + fields[0] + " " + fields[1]
-				pull := "set -e; printf '%s\\n' " + shQuote(known) + " > " + moveKnown +
-					"; mkdir -p " + pullDir + " && ssh -i " + moveKey + " -o UserKnownHostsFile=" + moveKnown +
-					" -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 root@" + spec.OldIP + " | tar -C " + pullDir + " --numeric-owner -xpf -"
-				// Владельцы — числами: у uid 100 и 101 Wynd в контейнере на разных
-				// системах разные имена, по именам tar раздал бы файлы чужим.
-				_, pullErr := r.must(ctx, pull, imageTimeout)
+				// Архив старого сервера — недоверенный: он принимается в
+				// промежуточный каталог, проверяется и только потом встаёт на
+				// место (moveStage; аудит 2026-11-29).
+				stage := moveStage{root: layout.Root(), oldIP: spec.OldIP, dataOnly: spec.DataOnly}
+				_, pullErr := r.must(ctx, stage.pullCmd(known), imageTimeout)
+				var placed string
+				if pullErr == nil {
+					var placeErr error
+					placed, placeErr = r.must(ctx, stage.placeCmd(), imageTimeout)
+					pullErr = placeErr
+				}
 				// Ключ — с обоих серверов, даже если перенос не вышел.
 				_, _ = onOld(ctx, r, old, "sed -i '/ "+moveKeyLabel+"$/d' /root/.ssh/authorized_keys", shortTimeout)
 				_, _ = r.sh(ctx, "rm -f "+moveKey+" "+moveKey+".pub "+moveKnown, shortTimeout)
 				if pullErr != nil {
+					if message, advice, ok := stageFailure(placed); ok {
+						return &StepError{Message: message, Advice: advice}
+					}
 					return pullErr
 				}
 				mark.Transferred = true
@@ -369,7 +377,8 @@ func CancelMoveAt(ctx context.Context, old, sess *Session, l Layout, foreign *Fo
 	}
 	_, _ = onOld(ctx, r, old, "sed -i '/ "+moveKeyLabel+"$/d' /root/.ssh/authorized_keys", shortTimeout)
 	if sess != nil {
-		_, _ = r.sh(ctx, "cd "+l.ShellRoot()+" 2>/dev/null && docker compose down 2>&1; rm -rf "+l.Root()+" "+moveKey+" "+moveKey+".pub "+moveKnown, packageTimeout)
+		// Промежуточный каталог приёма уходит вместе с папкой (moveStage).
+		_, _ = r.sh(ctx, "cd "+l.ShellRoot()+" 2>/dev/null && docker compose down 2>&1; rm -rf "+ShellPath(l.Root())+" "+ShellPath((moveStage{root: l.Root()}).stageDir())+" "+moveKey+" "+moveKey+".pub "+moveKnown, packageTimeout)
 	}
 	return r.log, nil
 }
