@@ -28,10 +28,8 @@ final class InterfaceCatalog {
             if (version != 0 && version != VERSION) {
                 throw new IOException("Unknown interface catalog version");
             }
-            if (version == 0) {
-                data.put("version", VERSION);
-                storage.write(data.toString());
-            }
+            boolean upgradeVersion = version == 0;
+            if (upgradeVersion) data.put("version", VERSION);
             JSONArray servers = data.getJSONArray("servers");
             if (servers.length() > 32) throw new IOException("Invalid interface catalog");
             java.util.HashSet<String> origins = new java.util.HashSet<>();
@@ -44,6 +42,9 @@ final class InterfaceCatalog {
             String selected = data.getString("selected");
             if (!origins.contains(selected) && !(selected.isEmpty() && servers.length() == 0)) throw new IOException("Invalid selection");
             normalizeSource();
+            // Файл переписываем только после успешной проверки: битый каталог
+            // остаётся на диске как был, а не заменяется «исправленным».
+            if (upgradeVersion) storage.write(data.toString());
         } else {
             data = new JSONObject().put("version", VERSION).put("selected", "").put("source", "embedded").put("servers", new JSONArray());
             if (initial != null && !initial.trim().isEmpty()) {
