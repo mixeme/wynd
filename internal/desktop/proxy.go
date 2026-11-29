@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"io"
+	"mime"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
@@ -81,6 +82,18 @@ func newReverseProxy(u *url.URL, injectBridge bool, apiBase string) *httputil.Re
 	marker := []byte(`<script>window.__wyndDesktop={"origin":` + strconv.Quote(u.String()) +
 		`,"apiBase":` + strconv.Quote(apiBase) + `};</script>`)
 	rp.ModifyResponse = func(res *http.Response) error {
+		if !injectBridge {
+			// Чужой сервер (/__srv) — только данные. Его страница, открытая на
+			// origin окна, получила бы мешок сессий и мост оболочки: документный
+			// ответ отдаётся вложением в песочнице, ограничение сервера на
+			// встраивание остаётся его собственным (аудит 2026-11-29).
+			if isPage(res.Header.Get("Content-Type")) {
+				res.Header.Set("Content-Disposition", "attachment")
+				res.Header.Add("Content-Security-Policy", "sandbox; default-src 'none'")
+			}
+			res.Header.Set("X-Content-Type-Options", "nosniff")
+			return nil
+		}
 		res.Header.Del("X-Frame-Options")
 		if values := res.Header.Values("Content-Security-Policy"); len(values) > 0 {
 			rewritten := make([]string, 0, len(values))
@@ -337,6 +350,18 @@ func serverOnlyPath(path string) bool {
 	return false
 }
 
+// isPage — ответ, который браузер открывает как документ с исполнением скриптов.
+func isPage(contentType string) bool {
+	media, _, err := mime.ParseMediaType(contentType)
+	if err != nil {
+		media = strings.ToLower(strings.TrimSpace(contentType))
+	}
+	if media == "text/html" || media == "application/xhtml+xml" {
+		return true
+	}
+	return strings.HasSuffix(media, "+xml") || media == "text/xml" || media == "application/xml"
+}
+
 func (p *Proxy) serve(w http.ResponseWriter, r *http.Request, path string) {
 	p.mu.RLock()
 	rp := p.rp
@@ -365,6 +390,13 @@ func (p *Proxy) serveForeign(w http.ResponseWriter, r *http.Request) {
 		tail = ""
 	}
 	key := scheme + "://" + host
+	// Переход рамкой или окном: страница чужого сервера на origin окна
+	// исполняется с правами оболочки, поэтому не открывается вовсе.
+	switch r.Header.Get("Sec-Fetch-Dest") {
+	case "document", "iframe", "frame", "embed", "object":
+		http.Error(w, "Чужой сервер отдаёт только данные", http.StatusForbidden)
+		return
+	}
 	p.mu.Lock()
 	target, allowed := p.allowed[key]
 	if !allowed {
