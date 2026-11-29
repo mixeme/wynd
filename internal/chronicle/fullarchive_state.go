@@ -202,6 +202,11 @@ func (c *Chronicle) CircleFrozenAt(ctx context.Context, circleID string) (*time.
 // UnfreezeCircle — «Отменить — оживить круг» (6.28, 6.29, 6.30): круг снова
 // пишет, в ленте — «Кот оживил круг».
 func (c *Chronicle) UnfreezeCircle(ctx context.Context, circleID, accountID string, now time.Time) error {
+	// Оживление круга — действие владельца; проверка живёт в методе (C177),
+	// а не только в обработчике.
+	if err := c.RequireOwner(ctx, circleID, accountID); err != nil {
+		return err
+	}
 	now = utcOrNow(now)
 	actor, err := c.membership(ctx, c.db, circleID, accountID)
 	if err != nil {

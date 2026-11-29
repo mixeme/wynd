@@ -131,6 +131,11 @@ func (c *Chronicle) GetMove(ctx context.Context, id string) (*CircleMove, error)
 // транзакцией, в ленте — «Кот начал перенос круга» (3.14). Круг, который уже
 // замер (под архив с удалением или под другой перенос), — ErrMoveBusy.
 func (c *Chronicle) StartMove(ctx context.Context, circleID, accountID, token, tokenHash string, now time.Time) (*CircleMove, error) {
+	// Владельца требует сам метод, а не только обработчик (C177): новый
+	// вызывающий не забудет проверку.
+	if err := c.RequireOwner(ctx, circleID, accountID); err != nil {
+		return nil, err
+	}
 	id, err := newID()
 	if err != nil {
 		return nil, err
@@ -348,6 +353,9 @@ func (c *Chronicle) AcceptMove(ctx context.Context, id string, posts, names int,
 
 // CancelMove — «Отменить перенос» (6.34, 6.35): ключ гаснет, круг оживает.
 func (c *Chronicle) CancelMove(ctx context.Context, circleID, accountID string, now time.Time) (*CircleMove, error) {
+	if err := c.RequireOwner(ctx, circleID, accountID); err != nil {
+		return nil, err
+	}
 	now = utcOrNow(now)
 	m, err := c.LiveMove(ctx, circleID)
 	if err != nil {
