@@ -29,15 +29,20 @@
 - **Документы:** в [плане 76](../plans/76-wynd-push.plan.md) обновлены шапка
   и шаг 5; эта передача.
 - **Проверки:** `assembleStandardDebug` — успешно. `testStandardDebugUnitTest`
-  — успешно (тесты адреса и известных серверов). `lintStandardDebug` —
-  успешно (отчёт `app/build/reports/lint-results-standardDebug.html`).
-- **Контракт без экранов (коммит `b7e6268b`):** `ServerAddress` — https,
-  публичный хост, без пути/запроса/учётных данных; `KnownServers` — известные
-  адреса и активный, миграция из подписок, `ensure` при подписке; read-only
-  `ServerListProvider` (`content://<applicationId>.servers/servers`, колонки
-  `address`, `active`). Проверено на OPPO: запрос отдал
-  `https://push.wynd2.mixfed.ru`, `content insert` отклонён, список не
-  изменился. Экраны подтверждения и список адресов не делались — ждут кадров.
+  — успешно, 17 тестов (адрес, известные серверы, переключение). `lintStandardDebug`
+  — успешно (отчёт `app/build/reports/lint-results-standardDebug.html`).
+- **Контракт без экранов (коммиты `b7e6268b`, `cf119a22`):**
+  `ServerAddress` — https, публичный хост, без пути/запроса/учётных данных;
+  `KnownServers` — известные адреса и активный, миграция из подписок, `ensure`
+  при подписке; read-only `ServerListProvider`
+  (`content://<applicationId>.servers/servers`, колонки `address`, `active`);
+  `ServerSwitcher.activate` — смена активного сервера и перерегистрация всех
+  UP-подписок (новый `up*`-топик, новый endpoint приложению, сброс
+  `lastNotificationId`), сериализация с регистрацией через `UpSync.mutex`.
+  Проверено на OPPO: запрос списка отдал `https://push.wynd2.mixfed.ru`,
+  `content insert` отклонён, список не изменился. Осталось: экраны
+  подтверждения и списка адресов (ждут кадров), instrumentation-тесты и живая
+  смена сервера с чужим UP-приложением.
 
 ## Открыто и дальше
 
@@ -48,9 +53,10 @@
    Google Play; F-Droid — позже вместе с Wynd. Кадры строки и экрана
    обновления — до кода.
 3. **Шаг 6:** exported Activity подтверждения и экраны списка адресов; UI ещё
-   не делался, ждёт кадров. Невизуальная основа уже в `b7e6268b`: проверка
-   адреса, известные адреса, read-only provider. Дальше — `activate` с
-   повторной регистрацией UP-подписок, экраны, instrumentation-тесты.
+   не делался, ждёт кадров. Ядро уже в `b7e6268b` и `cf119a22`: проверка
+   адреса, известные адреса, read-only provider, `activate` с перерегистрацией
+   UP-подписок. Дальше — экраны, instrumentation-тесты и живая смена сервера
+   с чужим UP-приложением.
 4. **Шаг 7:** Android Wynd — передача `push_server` в доставщик и умный выбор;
    кадры изменённого экрана настроек.
 5. **Шаг 8:** живая приёмка на OPPO/realme и выпуск Wynd Push 0.1.0.
@@ -117,7 +123,7 @@
 - Основной репозиторий: HEAD `23faba89` (параллельные сессии ушли вперёд);
   изменён только `docs/plans/76-wynd-push.plan.md` и эта передача,
   untracked `.zcode/`.
-- `wynd-push`: чисто, HEAD `b7e6268b`, `main` отправлен в Gitea; тег `v1.25.2`
+- `wynd-push`: чисто, HEAD `cf119a22`, `main` отправлен в Gitea; тег `v1.25.2`
   отправлен.
 - OPPO `aa8d50d0`: установлен `mixeme.wynd.push.debug` 0.1.0-debug, тёмная
   тема, тестовая подписка `push.wynd2.mixfed.ru/upframetest8291`; на стенде
