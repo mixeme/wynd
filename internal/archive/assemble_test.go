@@ -220,7 +220,7 @@ func TestReadableFromFull(t *testing.T) {
 	}
 }
 
-// C169: не-ZIP без строки шифрования — не полный архив, а не «нужен пароль».
+// C179: не-ZIP без строки шифрования — не полный архив, а не «нужен пароль».
 func TestReadableFromFullRejectsForeignFile(t *testing.T) {
 	dir := t.TempDir()
 	bad := filepath.Join(dir, "bad.wynd")

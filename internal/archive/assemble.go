@@ -491,7 +491,7 @@ func ReadableFromFull(fullPath, password, outPath string) error {
 
 // IsEncryptedFull — нужен ли пароль: зашифрованный .wynd начинается строкой
 // EncryptedMagic и не является ZIP. Любой другой не-ZIP — не архив: раньше
-// такой файл показывал поле пароля и отвечал «Пароль не подошёл» (C169).
+// такой файл показывал поле пароля и отвечал «Пароль не подошёл» (C179).
 func IsEncryptedFull(path string) bool {
 	if isZip(path) {
 		return false
