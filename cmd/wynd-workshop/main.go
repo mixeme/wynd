@@ -369,6 +369,14 @@ func (a *App) Disconnect(id string) error {
 }
 
 func main() {
+	// --smoke-test — проверка запуска окна в CI/Xvfb (Linux-сборка, план 45):
+	// приложение открывает окно и само закрывается.
+	smokeTest := false
+	for _, arg := range os.Args[1:] {
+		if arg == "--smoke-test" {
+			smokeTest = true
+		}
+	}
 	factory := func() *workshop.Wizard {
 		return &workshop.Wizard{
 			Dialer: devDialer(),
@@ -412,6 +420,13 @@ func main() {
 		Frameless: true,
 		URL:       "/",
 	})
+	if smokeTest {
+		go func() {
+			time.Sleep(5 * time.Second)
+			log.Printf("smoke: окно запущено")
+			program.Quit()
+		}()
+	}
 	if err := program.Run(); err != nil {
 		log.Fatal(err)
 	}
