@@ -1593,10 +1593,23 @@ func startStep(spec Spec) step {
 	}
 }
 
+// errProbeRedirect — сайт увёл проверку на другой адрес. Переадресацию не
+// проходим: проверяем именно введённый домен, а не то, куда он перенаправил.
+var errProbeRedirect = errors.New("сайт перенаправляет на другой адрес")
+
+func probeClient(transport http.RoundTripper) *http.Client {
+	return &http.Client{
+		Transport: transport,
+		CheckRedirect: func(*http.Request, []*http.Request) error {
+			return errProbeRedirect
+		},
+	}
+}
+
 // httpProbe открывает адрес с этого компьютера. Сертификат проверяется как
 // в браузере: непроверенный сайт — отказ.
 func httpProbe(ctx context.Context, url string) (string, error) {
-	return httpGet(ctx, http.DefaultClient, url)
+	return httpGet(ctx, probeClient(http.DefaultTransport), url)
 }
 
 // untrustedProbe — то же, но сертификату не верим: для проб с проверочным
@@ -1605,7 +1618,7 @@ func untrustedProbe(ctx context.Context, url string) (string, error) {
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.TLSClientConfig = &tls.Config{InsecureSkipVerify: true} //nolint:gosec // только Spec.TestCert
 	defer transport.CloseIdleConnections()
-	return httpGet(ctx, &http.Client{Transport: transport}, url)
+	return httpGet(ctx, probeClient(transport), url)
 }
 
 func httpGet(ctx context.Context, client *http.Client, url string) (string, error) {

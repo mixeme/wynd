@@ -3,6 +3,8 @@ package workshop
 import (
 	"context"
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -232,6 +234,44 @@ func TestRestoreExternal(t *testing.T) {
 	empty.RestoreExternal("192.168.1.20", "192.168.1.10", "https://family.example.ru", "lighttpd")
 	if got := empty.ExternalState(); got.Bind == "" || got.SiteKind != "" {
 		t.Fatalf("неизвестный вид сервера: %+v", got)
+	}
+}
+
+// Профиль — обычный файл: в чужой сайт и в файлы настройки из него не
+// попадают не-адреса и не-https домен.
+func TestRestoreExternalRejectsEditedProfile(t *testing.T) {
+	cases := []struct {
+		bind, proxy, site string
+	}{
+		{"192.168.1.20; rm -rf /", "192.168.1.10", "https://family.example.ru"},
+		{"192.168.1.20", "не адрес", "https://family.example.ru"},
+		{"192.168.1.20", "192.168.1.10", "http://family.example.ru"},
+		{"192.168.1.20", "192.168.1.10", "https://family.example.ru\u2028evil.example"},
+	}
+	for _, c := range cases {
+		w := &Wizard{}
+		w.RestoreExternal(c.bind, c.proxy, c.site, "apache")
+		if got := w.ExternalState(); got.Bind != "" || got.SiteURL != "" {
+			t.Fatalf("принят испорченный профиль %+v: %+v", c, got)
+		}
+	}
+	// Вид сервера не сохранился — файл не выдаём молча под Apache.
+	w := &Wizard{}
+	w.RestoreExternal("192.168.1.20", "192.168.1.10", "https://family.example.ru", "lighttpd")
+	if _, _, err := w.ExternalSiteConfig(""); err == nil {
+		t.Fatal("без вида веб-сервера выдан файл")
+	}
+}
+
+// Переадресацию проверка не проходит: проверяем введённый домен, а не то,
+// куда он увёл.
+func TestProbeRefusesRedirect(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/other", http.StatusFound)
+	}))
+	defer srv.Close()
+	if _, err := httpProbe(context.Background(), srv.URL); !errors.Is(err, errProbeRedirect) {
+		t.Fatalf("переадресация прошла: %v", err)
 	}
 }
 

@@ -477,9 +477,24 @@ func (w *Wizard) ClearExternal() {
 // адреса и готовый файл для веб-сервера (кадр C70.4). Уже выбранный в этом
 // сеансе режим не перетирается.
 func (w *Wizard) RestoreExternal(bind, proxyAddr, siteURL, siteKind string) {
-	if bind == "" || proxyAddr == "" {
+	// Значения приходят из servers.json и могли быть изменены вручную: в
+	// файлы настройки и в проверку сайта пускаем только настоящие адреса и
+	// https-домен, иначе строка из профиля ушла бы в чужой сайт.
+	var err error
+	if bind, err = lanAddress(bind); err != nil {
 		return
 	}
+	if proxyAddr, err = lanAddress(proxyAddr); err != nil {
+		return
+	}
+	if !strings.HasPrefix(siteURL, "https://") {
+		return
+	}
+	domain := NormalizeDomain(strings.TrimPrefix(siteURL, "https://"))
+	if domain == "" {
+		return
+	}
+	siteURL = "https://" + domain
 	if kind, ok := normalizeProxyKind(siteKind); ok {
 		siteKind = kind
 	} else {
@@ -507,6 +522,11 @@ func (w *Wizard) ExternalSiteConfig(kind string) (string, string, error) {
 		kind = ext.SiteKind
 	case ProxyNginx, ProxyApache, ProxyCaddy:
 	default:
+		return "", "", errors.New("Выберите веб-сервер: Apache, nginx или Caddy")
+	}
+	if kind == "" {
+		// В профиле вид веб-сервера мог не сохраниться; молча давать Apache
+		// нельзя — человек получит не тот файл.
 		return "", "", errors.New("Выберите веб-сервер: Apache, nginx или Caddy")
 	}
 	domain := strings.TrimPrefix(ext.SiteURL, "https://")
@@ -556,6 +576,12 @@ func (w *Wizard) CheckExternalSite(ctx context.Context) ExternalSiteCheck {
 		}
 	}
 	body, err := probe(ctx, ext.SiteURL+"/api/v1/probe")
+	if errors.Is(err, errProbeRedirect) {
+		return ExternalSiteCheck{
+			Message: "Сайт перенаправляет на другой адрес",
+			Advice:  "Проверка идёт прямо на ваш домен; переадресацию не проходим. Уберите перенаправление с домена на другой сайт или проверьте настройку веб-сервера.",
+		}
+	}
 	if err != nil {
 		return ExternalSiteCheck{
 			Message: "Сайт пока не отвечает",

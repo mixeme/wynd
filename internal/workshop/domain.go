@@ -7,6 +7,7 @@ import (
 	"net"
 	"strings"
 	"time"
+	"unicode"
 )
 
 // DomainCheck — указывает ли адрес будущего сайта на этот сервер.
@@ -38,7 +39,11 @@ func NormalizeDomain(raw string) string {
 			return ""
 		}
 		for _, r := range label {
-			ok := r == '-' || (r >= '0' && r <= '9') || (r >= 'a' && r <= 'z') || r > 127
+			// Не-ASCII — только буквы и цифры: разделители строк и прочие
+			// управляющие символы в домене рвут YAML compose и файлы настройки
+			// веб-сервера, поэтому имя с ними не принимаем (C70, C188).
+			ok := r == '-' || (r >= '0' && r <= '9') || (r >= 'a' && r <= 'z') ||
+				(r > 127 && (unicode.IsLetter(r) || unicode.IsDigit(r)))
 			if !ok {
 				return ""
 			}
