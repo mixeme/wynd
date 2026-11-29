@@ -1388,35 +1388,57 @@ const installMark = "установщик Wynd"
 // наличию чужая установка за свою не считается.
 func placeScript(l Layout) string {
 	return `root=` + l.ShellRoot() + `
-if [ -L "$root" ]; then echo '@symlink'; exit 0; fi
+if [ -L "$root" ]; then echo ` + shQuote(placeSymlink) + `; exit 3; fi
 if [ -e "$root" ] && [ -n "$(ls -A "$root" 2>/dev/null)" ]; then
-  if [ ! -f "$root/compose.yaml" ]; then echo '@foreign'; exit 0; fi
-  if ! grep -qF ` + shQuote(installMark) + ` "$root/compose.yaml" 2>/dev/null; then echo '@othercompose'; exit 0; fi
+  if [ ! -f "$root/compose.yaml" ]; then echo ` + shQuote(placeForeign) + `; exit 4; fi
+  if ! grep -qF ` + shQuote(installMark) + ` "$root/compose.yaml" 2>/dev/null; then echo ` + shQuote(placeOtherCompose) + `; exit 5; fi
 fi
-echo '@free'`
+echo ` + shQuote(placeFree) + ``
 }
 
+// Ответы проверки каталога: решение — по коду выхода, маркер в выводе —
+// только для журнала. stderr сервера (sudo, профиль оболочки) подмешивается
+// к stdout, и сравнение целой строки от такого шума отказывало бы открыто:
+// установка пошла бы в чужую папку, а «удалить с данными» стёрла бы её
+// (аудит 2026-11-29). Неизвестный код — тоже отказ.
+const (
+	placeFree         = "@free"
+	placeSymlink      = "@symlink"
+	placeForeign      = "@foreign"
+	placeOtherCompose = "@othercompose"
+)
+
 // placementRefusal переводит ответ проверки в слова отказа; nil — можно писать.
-func placementRefusal(out, root string) *StepError {
-	switch strings.TrimSpace(out) {
-	case "@symlink":
+func placementRefusal(res ExecResult, root string) *StepError {
+	// Свободен — только код 0 с нашим маркером: пустой или укороченный ответ
+	// скрипта не считается свободным.
+	if res.Code == 0 && strings.Contains(res.Output, placeFree) {
+		return nil
+	}
+	switch res.Code {
+	case 3:
 		return &StepError{
 			Message: "Каталог установки — ссылка",
 			Advice:  "Мастерская не ставит в каталог-ссылку: при удалении она может увести в другую папку. Укажите настоящий каталог на сервере.",
 		}
-	case "@foreign":
+	case 4:
 		return &StepError{
 			Message: "В каталоге " + root + " уже лежат другие файлы",
 			Advice:  "Возьмите пустой каталог или папку, где Мастерская уже ставила Wynd. Чужое содержимое Мастерская не перезаписывает.",
 		}
-	case "@othercompose":
+	case 5:
 		return &StepError{
 			Message: "В каталоге " + root + " уже есть свой compose.yaml",
 			Advice:  "Это не установка Мастерской: её файл подписан иначе. Возьмите пустой каталог — чужую настройку Мастерская не перезаписывает.",
 		}
 	}
-	return nil
+	return &StepError{
+		Message: "Проверить каталог " + root + " не получилось",
+		Advice:  "Нажмите «Повторить». Что ответил сервер — в «подробностях».",
+	}
 }
+
+// placementRefusal переводит ответ проверки в слова отказа; nil — можно писать.
 
 // placeStep — каталог установки до записи: пустой, наш или отказ. Ссылку не
 // принимаем: проверка перед разрушительным действием должна смотреть на тот
@@ -1430,7 +1452,7 @@ func placeStep(spec Spec) step {
 			if err != nil {
 				return err
 			}
-			if refusal := placementRefusal(res.Output, r.layout.Root()); refusal != nil {
+			if refusal := placementRefusal(res, r.layout.Root()); refusal != nil {
 				return refusal
 			}
 			return nil
@@ -1799,7 +1821,7 @@ func Rollback(ctx context.Context, sess *Session, spec Spec, keepData bool) ([]L
 		if err != nil {
 			return nil, nil, err
 		}
-		if refusal := placementRefusal(res.Output, layout.Root()); refusal != nil {
+		if refusal := placementRefusal(res, layout.Root()); refusal != nil {
 			return nil, nil, refusal
 		}
 	}

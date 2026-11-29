@@ -245,13 +245,16 @@ func TestInspectionNamesKnownRoot(t *testing.T) {
 
 // Каталог установки проверяется до записи: ссылка и чужая непустая папка —
 // отказ, своя установка (compose.yaml на месте) проходит. Проверка — на том же
-// пути, что и запись.
+// пути, что и запись. Решение — по коду выхода: stderr сервера (sudo,
+// профиль оболочки) подмешивается к stdout, сравнение целой строки от такого
+// шума отказало бы открыто (аудит 2026-11-29).
 func TestPlaceScript(t *testing.T) {
 	def := placeScript(DefaultLayout())
 	if !strings.Contains(def, "root=/opt/wynd") ||
 		!strings.Contains(def, `[ -L "$root" ]`) ||
 		!strings.Contains(def, `[ ! -f "$root/compose.yaml" ]`) ||
-		!strings.Contains(def, "'@symlink'") || !strings.Contains(def, "'@foreign'") {
+		!strings.Contains(def, "'@symlink'; exit 3") || !strings.Contains(def, "'@foreign'; exit 4") ||
+		!strings.Contains(def, "'@othercompose'; exit 5") {
 		t.Fatalf("проверка каталога по умолчанию: %s", def)
 	}
 	l, err := NewLayout("/srv/Мой wynd")
@@ -265,24 +268,35 @@ func TestPlaceScript(t *testing.T) {
 }
 
 // Чужая установка узнаётся не по одному наличию compose.yaml: без нашего
-// признака она «своей» не считается, и отказ говорит об этом прямо.
+// признака она «своей» не считается, и отказ говорит об этом прямо. Шум
+// сервера в выводе не отменяет отказ, и неизвестный ответ — тоже отказ.
 func TestPlacementRefusal(t *testing.T) {
-	cases := map[string]string{
-		"@symlink":      "ссылка",
-		"@foreign":      "другие файлы",
-		"@othercompose": "свой compose.yaml",
+	cases := map[int]struct{ marker, want string }{
+		3: {placeSymlink, "ссылка"},
+		4: {placeForeign, "другие файлы"},
+		5: {placeOtherCompose, "свой compose.yaml"},
 	}
-	for out, want := range cases {
-		r := placementRefusal(out, "/srv/wynd")
-		if r == nil || !strings.Contains(r.Message, want) {
-			t.Fatalf("%s: %+v", out, r)
+	for code, c := range cases {
+		r := placementRefusal(ExecResult{Output: c.marker + "\n" + "посторонний шум", Code: code}, "/srv/wynd")
+		if r == nil || !strings.Contains(r.Message, c.want) {
+			t.Fatalf("%d: %+v", code, r)
 		}
 	}
-	if r := placementRefusal("@free", "/srv/wynd"); r != nil {
-		t.Fatalf("свободный каталог отклонён: %+v", r)
+	for _, res := range []ExecResult{
+		{Output: placeFree, Code: 0},
+		{Output: "sudo: unable to resolve host хост\n" + placeFree, Code: 0},
+	} {
+		if r := placementRefusal(res, "/srv/wynd"); r != nil {
+			t.Fatalf("свободный каталог отклонён: %+v", r)
+		}
+	}
+	for _, res := range []ExecResult{{Output: "что-то", Code: 1}, {Output: "", Code: 255}, {}} {
+		if r := placementRefusal(res, "/srv/wynd"); r == nil {
+			t.Fatalf("неизвестный ответ пропущен: %+v", res)
+		}
 	}
 	script := placeScript(DefaultLayout())
-	if !strings.Contains(script, `grep -qF 'установщик Wynd'`) || !strings.Contains(script, "'@othercompose'") {
+	if !strings.Contains(script, `grep -qF 'установщик Wynd'`) || !strings.Contains(script, placeOtherCompose) {
 		t.Fatalf("проверка подписи compose: %s", script)
 	}
 }

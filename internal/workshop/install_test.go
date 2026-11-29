@@ -168,6 +168,9 @@ func (h *fakeHost) handle(command string, stdin []byte) (string, int) {
 			}
 		}
 		return "", 1
+	case strings.HasPrefix(command, "root=") && strings.Contains(command, "ls -A"):
+		// проверка каталога установки (placeScript): у подделки он свободен
+		return placeFree + "\n", 0
 	case strings.HasPrefix(command, "mkdir -p "):
 		return "", 0
 	case strings.HasPrefix(command, "if [ -f "):
