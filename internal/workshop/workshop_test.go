@@ -30,6 +30,15 @@ func addProfile(t *testing.T, w *Workshop, host string) ServerProfile {
 	return p
 }
 
+func addRememberedProfile(t *testing.T, w *Workshop, host string) ServerProfile {
+	t.Helper()
+	p, err := w.SaveProfile(ServerProfile{Name: "Семейный сервер", Host: host, User: "root", Remember: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
 func TestWorkshopProfilesSurviveRestartWithoutSecrets(t *testing.T) {
 	w, _ := testWorkshop(t)
 	p := addProfile(t, w, "family.example.org")
@@ -214,6 +223,28 @@ func (v *blockedDeleteVault) Delete(host, user string) error {
 	return v.memVault.Delete(host, user)
 }
 
+// countingVault считает обращения к связке: профиль без сохранённого пароля
+// не должен её будить (C167).
+type countingVault struct {
+	memVault
+	gets, sets, deletes int
+}
+
+func (v *countingVault) Get(host, user string) (string, bool) {
+	v.gets++
+	return v.memVault.Get(host, user)
+}
+
+func (v *countingVault) Set(host, user, password string) error {
+	v.sets++
+	return v.memVault.Set(host, user, password)
+}
+
+func (v *countingVault) Delete(host, user string) error {
+	v.deletes++
+	return v.memVault.Delete(host, user)
+}
+
 func TestWorkshopVaultFailureStillRemovesProfile(t *testing.T) {
 	// C167: недоступная связка ключей — не ошибка программы. Убрать сервер из
 	// списка можно и без неё; секрет остаётся в системе, профиль уходит.
@@ -223,7 +254,7 @@ func TestWorkshopVaultFailureStillRemovesProfile(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer w.Close()
-	p := addProfile(t, w, "one.example.org")
+	p := addRememberedProfile(t, w, "one.example.org")
 	_ = vault.memVault.Set(p.Host, p.User, "pw")
 	if err := w.RemoveProfile(p.ID); err != nil {
 		t.Fatalf("remove with unavailable vault: %v", err)
@@ -236,6 +267,31 @@ func TestWorkshopVaultFailureStillRemovesProfile(t *testing.T) {
 	}
 }
 
+func TestWorkshopRemoveProfileSkipsVaultWithoutRememberOrKeys(t *testing.T) {
+	// C167: «Убрать из списка» не будит связку ключей для профиля, который
+	// пароль не хранит: без сеансовой шины D-Bus Secret Service отвечает
+	// только через 120 с на каждое обращение.
+	vault := &countingVault{memVault: memVault{}}
+	w, err := OpenWorkshop(filepath.Join(t.TempDir(), "servers.json"), func() *Wizard { return &Wizard{Vault: vault} })
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer w.Close()
+	keys := addProfile(t, w, "keys.example.org")
+	plain, err := w.SaveProfile(ServerProfile{Name: "Без запоминания", Host: "plain.example.org", User: "root"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range []ServerProfile{keys, plain} {
+		if err := w.RemoveProfile(p.ID); err != nil {
+			t.Fatalf("remove profile: %v", err)
+		}
+	}
+	if vault.gets+vault.sets+vault.deletes != 0 {
+		t.Fatalf("vault touched for profile without saved password: get=%d set=%d delete=%d", vault.gets, vault.sets, vault.deletes)
+	}
+}
+
 func TestWorkshopLocalPreferenceDoesNotWaitForVaultRemoval(t *testing.T) {
 	vault := &blockedDeleteVault{memVault: memVault{}, entered: make(chan struct{}), release: make(chan struct{})}
 	w, err := OpenWorkshop(filepath.Join(t.TempDir(), "servers.json"), func() *Wizard { return &Wizard{Vault: vault} })
@@ -243,7 +299,7 @@ func TestWorkshopLocalPreferenceDoesNotWaitForVaultRemoval(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer w.Close()
-	p, q := addProfile(t, w, "one.example.org"), addProfile(t, w, "two.example.org")
+	p, q := addRememberedProfile(t, w, "one.example.org"), addProfile(t, w, "two.example.org")
 	w.SetAutoConnect(q.ID, true)
 	done := make(chan error, 1)
 	go func() { done <- w.RemoveProfile(p.ID) }()

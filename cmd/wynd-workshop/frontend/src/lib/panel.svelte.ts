@@ -359,8 +359,11 @@ export class Panel {
 		const serial = ++this.savedRequest;
 		const address = this.input.profile().host,
 			login = this.input.profile().user;
+		// C167: у профиля с ключом пароля в связке нет — не будим её.
 		const next =
-			address.trim() && login.trim() ? await this.api.HasSavedPassword(address, login) : false;
+			!this.input.profile().use_keys && address.trim() && login.trim()
+				? await this.api.HasSavedPassword(address, login)
+				: false;
 		if (serial === this.savedRequest && address === this.input.profile().host && login === this.input.profile().user)
 			this.saved = next;
 	}

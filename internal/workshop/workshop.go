@@ -771,9 +771,12 @@ func (w *Workshop) RemoveProfile(id string) error {
 	defer func() { w.mu.Lock(); s.active, s.removing = false, false; w.mu.Unlock() }()
 	var password string
 	var saved bool
-	if !shared && vault != nil {
+	// C167: профиль без «Запомнить» и с ключом пароля в связке не имеет — не
+	// будим её ради уборки. Без сеансовой шины D-Bus Secret Service отвечает
+	// только через 120 с на каждое обращение, и удаление сервера висит.
+	if !shared && p.Remember && !p.UseKeys && vault != nil {
 		password, saved = vault.Get(p.Host, p.User)
-		// C167: недоступная связка ключей — не повод оставлять профиль. Человек
+		// Недоступная связка ключей — не повод оставлять профиль. Человек
 		// просил убрать сервер из списка; если система не даёт удалить секрет,
 		// он остаётся в связке, а профиль всё равно уходит.
 		_ = vault.Delete(p.Host, p.User)
