@@ -93,6 +93,33 @@ export function androidPushStatus(op: 'status' | 'enable' | 'disable' = 'status'
 	return request<AndroidPushStatus>(op);
 }
 
+export interface AndroidPushServer {
+	address: string;
+	active: boolean;
+}
+
+export interface AndroidPushServers {
+	installed: boolean;
+	package?: string;
+	servers: AndroidPushServer[];
+	active?: string;
+}
+
+/** Known push servers of the installed deliverer; empty when it is absent. */
+export function androidPushServers() {
+	return request<AndroidPushServers>('servers');
+}
+
+/** Ask the deliverer to add the address without switching delivery. */
+export function ensureAndroidPushServer(address: string) {
+	return request<{ started: boolean }>('ensureServer', { address });
+}
+
+/** Ask the deliverer to switch delivery to the address; the user confirms there. */
+export function activateAndroidPushServer(address: string) {
+	return request<{ started: boolean }>('activateServer', { address });
+}
+
 function identity(session: SessionRecord) {
 	return { account: session.account_id, origin: session.origin || window.location.origin };
 }

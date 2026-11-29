@@ -2,6 +2,10 @@ package mixeme.wynd;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Build;
 import android.webkit.WebView;
 
@@ -10,6 +14,7 @@ import androidx.webkit.WebMessageCompat;
 import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.unifiedpush.android.connector.UnifiedPush;
@@ -20,6 +25,13 @@ import java.util.Collections;
 /** Exposes a registration only to the selected, top-level Wynd interface. */
 final class PushBridge {
     static final int PERMISSION_REQUEST = 4106;
+    static final int SERVER_CONFIRM_REQUEST = 4107;
+    private static final String ACTION_ENSURE_SERVER = "mixeme.wynd.push.action.ENSURE_SERVER";
+    private static final String ACTION_ACTIVATE_SERVER = "mixeme.wynd.push.action.ACTIVATE_SERVER";
+    private static final String EXTRA_SERVER_ADDRESS = "mixeme.wynd.push.extra.ADDRESS";
+    private static final String SERVER_ACTIVITY = "io.heckel.ntfy.servers.ServerConfirmActivity";
+    /** Release first: a debug Wynd may talk to the release deliverer and vice versa. */
+    private static final String[] SERVER_PACKAGES = {"mixeme.wynd.push", "mixeme.wynd.push.debug"};
     private static volatile WeakReference<PushBridge> current = new WeakReference<>(null);
 
     private final Activity activity;
@@ -62,10 +74,14 @@ final class PushBridge {
                                 yield status("");
                             }
                             case "ensure", "published", "remove" -> registration(operation, request);
+                            case "servers" -> servers();
+                            case "ensureServer" -> startServerConfirmation(ACTION_ENSURE_SERVER, request);
+                            case "activateServer" -> startServerConfirmation(ACTION_ACTIVATE_SERVER, request);
                             default -> throw new IllegalArgumentException("Unknown push operation");
                         };
                         respond(id, reply, result);
                     } catch (JSONException | RuntimeException error) {
+                        android.util.Log.w("WyndPushBridge", "push request failed", error);
                         if (id > 0) respond(id, reply, null);
                     }
                 });
@@ -98,6 +114,80 @@ final class PushBridge {
             reply.put("published", result.optString("published", ""));
         }
         return reply;
+    }
+
+    /**
+     * Known servers of the Wynd Push deliverer (read-only ContentProvider).
+     * The provider is public: Wynd may read the list, changes still need the
+     * confirmation screen.
+     */
+    private JSONObject servers() throws JSONException {
+        JSONArray list = new JSONArray();
+        String active = null;
+        boolean installed = false;
+        String foundPackage = null;
+        for (String pkg : SERVER_PACKAGES) {
+            if (!installedPackage(pkg)) continue;
+            installed = true;
+            Cursor cursor = null;
+            try {
+                cursor = activity.getContentResolver().query(
+                        Uri.parse("content://" + pkg + ".servers/servers"),
+                        new String[]{"address", "active"}, null, null, null);
+                if (cursor == null) continue;
+                int addressIndex = cursor.getColumnIndex("address");
+                int activeIndex = cursor.getColumnIndex("active");
+                if (addressIndex < 0 || activeIndex < 0) continue;
+                while (cursor.moveToNext()) {
+                    String address = cursor.getString(addressIndex);
+                    if (address == null || address.isEmpty()) continue;
+                    boolean isActive = cursor.getInt(activeIndex) == 1;
+                    list.put(new JSONObject().put("address", address).put("active", isActive));
+                    if (isActive) active = address;
+                }
+                foundPackage = pkg;
+                break;
+            } catch (RuntimeException ignored) {
+                // A broken provider must not break the settings screen.
+            } finally {
+                if (cursor != null) cursor.close();
+            }
+        }
+        JSONObject result = new JSONObject().put("installed", installed).put("servers", list);
+        if (foundPackage != null) result.put("package", foundPackage);
+        if (active != null) result.put("active", active);
+        return result;
+    }
+
+    /** Opens the deliverer's confirmation screen; the address is checked there. */
+    private JSONObject startServerConfirmation(String action, JSONObject request) throws JSONException {
+        String address = request.getString("address");
+        if (address.isEmpty() || address.length() > 2048) throw new IllegalArgumentException("Invalid address");
+        for (String pkg : SERVER_PACKAGES) {
+            if (!installedPackage(pkg)) continue;
+            try {
+                activity.startActivityForResult(new Intent(action)
+                        .setClassName(pkg, SERVER_ACTIVITY)
+                        .putExtra(EXTRA_SERVER_ADDRESS, address), SERVER_CONFIRM_REQUEST);
+                return new JSONObject().put("started", true);
+            } catch (ActivityNotFoundException | SecurityException ignored) {
+                // Try the other package.
+            }
+        }
+        return new JSONObject().put("started", false);
+    }
+
+    private boolean installedPackage(String pkg) {
+        try {
+            activity.getPackageManager().getPackageInfo(pkg, 0);
+            return true;
+        } catch (android.content.pm.PackageManager.NameNotFoundException | RuntimeException error) {
+            return false;
+        }
+    }
+
+    void serverResult() {
+        changed();
     }
 
     private JSONObject status(String reason) throws JSONException {

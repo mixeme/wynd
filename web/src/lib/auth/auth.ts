@@ -14,6 +14,8 @@ export interface InstanceInfo {
 	bootstrapped: boolean;
 	code_delivery?: 'log' | 'mail';
 	source_url?: string;
+	/** Адрес push-сервера установки (шаг 7 плана 76): доставщик получает его от Wynd. */
+	push_server?: string;
 	/** Значок «GDPR» у имени сервера (1.2) и выбор «Стереть моё имя и фото» (7.14). */
 	allow_name_erasure?: boolean;
 }

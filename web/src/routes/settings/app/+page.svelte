@@ -6,11 +6,17 @@
 		loadInterfaces,
 		type InterfaceSource
 	} from '$lib/android/interfaces';
-	import { androidPushAvailable, androidPushStatus } from '$lib/android/push';
+	import {
+		activateAndroidPushServer,
+		androidPushAvailable,
+		androidPushServers,
+		androidPushStatus,
+		type AndroidPushServers
+	} from '$lib/android/push';
 	import { androidSecretsAvailable } from '$lib/android/secrets';
 	import { setAndroidPushEnabled } from '$lib/push/push';
 	import NumberField from '$ui/forms/NumberField.svelte';
-	import { onMount } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
 	import { androidUpdate, setAndroidImmediate } from '$lib/android/update.svelte';
 	import Chip from '$ui/forms/Chip.svelte';
 	import ChipGroup from '$ui/forms/ChipGroup.svelte';
@@ -101,6 +107,18 @@
 	let pushBusy = $state(true);
 	let pushError = $state('');
 	let pushDistributorMissing = $state(false);
+	// Сервер уведомлений установки (шаг 7 плана 76): адрес приходит с сервера,
+	// известные адреса и активный читаются у доставщика.
+	let pushServer = $state('');
+	let pushServerState = $state<AndroidPushServers | null>(null);
+	let pushServerBusy = $state(false);
+	let pushServerError = $state('');
+	const pushServerInstalled = $derived(pushServerState?.installed === true);
+	const pushServerKnown = $derived(
+		!!pushServer &&
+			(pushServerState?.servers.some((item) => item.address === pushServer) ?? false)
+	);
+	const pushServerActive = $derived(pushServerState?.active === pushServer);
 
 	const themes: { key: Theme; label: string }[] = [
 		{ key: 'system', label: 'Как в системе' },
@@ -114,6 +132,31 @@
 
 	function currentDefaults(): AppNotifyDefaults {
 		return { posts, comments_mine: commentsMine, reactions };
+	}
+
+	async function loadPushServers() {
+		if (!nativePush) return;
+		try {
+			pushServerState = await androidPushServers();
+		} catch {
+			pushServerState = null;
+		}
+	}
+
+	async function switchPushServer() {
+		if (!pushServer || pushServerBusy) return;
+		pushServerBusy = true;
+		pushServerError = '';
+		try {
+			const result = await activateAndroidPushServer(pushServer);
+			if (!result.started) {
+				pushServerError = 'Wynd Push не открылся. Установите приложение и попробуйте снова.';
+			}
+		} catch {
+			pushServerError = 'Не удалось открыть подтверждение. Попробуйте ещё раз.';
+		} finally {
+			pushServerBusy = false;
+		}
 	}
 
 	async function togglePush(enabled: boolean) {
@@ -137,8 +180,7 @@
 		}
 	}
 
-	async function toggleAutostart(next: boolean) {
-		if (!auto || autostartBusy) return;
+	async function toggleAutostart(next: boolean) {		if (!auto || autostartBusy) return;
 		const before = !next;
 		autostartBusy = true;
 		autostartError = '';
@@ -212,10 +254,13 @@
 				.then((status) => (pushEnabled = status.enabled && status.allowed))
 				.catch(() => (pushError = 'Не удалось прочитать настройку уведомлений.'))
 				.finally(() => (pushBusy = false));
+			void loadPushServers();
+			window.addEventListener('wynd:android-push', onPushChanged);
 		}
 		if (interfaceOrigin) {
 			const card = await loadServerCard(interfaceOrigin);
 			interfaceName = card.info?.name || displayHost(interfaceOrigin);
+			pushServer = card.info?.push_server || '';
 		}
 		if (androidInterfaces) {
 			void loadInterfaces()
@@ -254,6 +299,9 @@
 		baseline = currentDefaults();
 		ready = true;
 	});
+
+	const onPushChanged = () => void loadPushServers();
+	onDestroy(() => window.removeEventListener('wynd:android-push', onPushChanged));
 </script>
 
 <FormLayout shell app title="Приложение" onback={navigateBack}>
@@ -330,6 +378,31 @@
 				>: установите одно и включите переключатель ещё раз.
 			</Hint>
 		{:else if pushError}<Hint class="mt-8">{pushError}</Hint>{/if}
+		{#if pushEnabled && pushServer}
+			{#if pushServerInstalled}
+				<SettingsRow
+					title="Сервер уведомлений"
+					subtitle={pushServerActive
+						? `${displayHost(pushServer)} · активен`
+						: pushServerKnown
+							? `${displayHost(pushServer)} · нажмите, чтобы переключить`
+							: `${displayHost(pushServer)} · нажмите, чтобы подключить`}
+					onclick={pushServerActive ? undefined : () => void switchPushServer()}
+					chevron={!pushServerActive}
+					opacity={pushServerBusy ? 0.6 : 1}
+				/>
+			{:else}
+				<Hint class="mt-8">
+					Сервер советует приложение Wynd Push, но его нет на телефоне. Подойдёт любой
+					доставщик из <a class="under" href="https://unifiedpush.org/users/distributors/">списка</a>.
+				</Hint>
+			{/if}
+		{:else if pushEnabled}
+			<Hint class="mt-8">
+				Сервер не назначает адрес доставки: уведомления идут через внешний доставщик.
+			</Hint>
+		{/if}
+		{#if pushServerError}<Hint class="mt-8">{pushServerError}</Hint>{/if}
 	{/if}
 	<SectionLabel>Уведомления по умолчанию</SectionLabel>
 	<Hint class="mt-8 mb-8">Для новых кругов и тех, где настройки уведомлений не менялись.</Hint>
