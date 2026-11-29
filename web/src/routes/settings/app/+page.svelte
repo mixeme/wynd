@@ -26,6 +26,7 @@
 	import ServerRow from '$ui/data/ServerRow.svelte';
 	import SettingsRow from '$ui/data/SettingsRow.svelte';
 	import Switch from '$ui/forms/Switch.svelte';
+	import TextButton from '$ui/forms/TextButton.svelte';
 	import FormLayout from '$lib/layouts/FormLayout.svelte';
 	import { authErrorHint } from '$lib/auth/auth';
 	import { formatBytes } from '$lib/format/bytes';
@@ -114,11 +115,8 @@
 	let pushServerBusy = $state(false);
 	let pushServerError = $state('');
 	const pushServerInstalled = $derived(pushServerState?.installed === true);
-	const pushServerKnown = $derived(
-		!!pushServer &&
-			(pushServerState?.servers.some((item) => item.address === pushServer) ?? false)
-	);
 	const pushServerActive = $derived(pushServerState?.active === pushServer);
+	const serverLabel = $derived(interfaceName ? `Сервер «${interfaceName}»` : 'Сервер');
 
 	const themes: { key: Theme; label: string }[] = [
 		{ key: 'system', label: 'Как в системе' },
@@ -379,22 +377,37 @@
 			</Hint>
 		{:else if pushError}<Hint class="mt-8">{pushError}</Hint>{/if}
 		{#if pushEnabled && pushServer}
-			{#if pushServerInstalled}
+			{#if pushServerState === null}
+				<Hint class="mt-8">Не удалось прочитать настройку доставщика.</Hint>
+			{:else if pushServerInstalled}
 				<SettingsRow
 					title="Сервер уведомлений"
-					subtitle={pushServerActive
-						? `${displayHost(pushServer)} · активен`
-						: pushServerKnown
-							? `${displayHost(pushServer)} · нажмите, чтобы переключить`
-							: `${displayHost(pushServer)} · нажмите, чтобы подключить`}
-					onclick={pushServerActive ? undefined : () => void switchPushServer()}
-					chevron={!pushServerActive}
+					subtitle={displayHost(pushServer)}
+					chevron={false}
 					opacity={pushServerBusy ? 0.6 : 1}
 				/>
+				<Hint class="mt-8">
+					{#if pushServerActive}
+						{serverLabel} сообщил этот адрес. Уведомления идут через него.
+					{:else}
+						{serverLabel} сообщил этот адрес. Сейчас уведомления идут через {pushServerState.active
+							? displayHost(pushServerState.active)
+							: 'другой сервер'}. Переключение не обязательно.
+						<div class="mt-8">
+							<TextButton
+								variant="link"
+								disabled={pushServerBusy}
+								onclick={() => void switchPushServer()}>Переключить на этот адрес</TextButton
+							>
+						</div>
+					{/if}
+				</Hint>
 			{:else}
 				<Hint class="mt-8">
-					Сервер советует приложение Wynd Push, но его нет на телефоне. Подойдёт любой
-					доставщик из <a class="under" href="https://unifiedpush.org/users/distributors/">списка</a>.
+					Приложение Wynd Push на телефоне не установлено. Подойдёт любой доставщик из <a
+						class="under"
+						href="https://unifiedpush.org/users/distributors/">списка</a
+					>.
 				</Hint>
 			{/if}
 		{:else if pushEnabled}
