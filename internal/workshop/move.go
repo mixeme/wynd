@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"path"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -112,6 +113,24 @@ func transferKeyLine(command, pub string) string {
 	return `restrict,command="` + command + `" ` + pub
 }
 
+// movePublicKey — ключ для переноса, как его назвал новый сервер: одна
+// строка «ssh-ed25519 <ключ>» с необязательным комментарием. Строка для
+// authorized_keys СТАРОГО сервера собирается из него: перевод строки дал бы
+// вторую, не ограниченную запись (аудит 2026-11-29). Комментарий сервера
+// отбрасывается — Мастерская ставит свой, и по нему же ключ потом убирается.
+var movePublicKeyRe = regexp.MustCompile(`^(ssh-ed25519 [A-Za-z0-9+/=]{40,80})( +[^\s"]{1,128})?$`)
+
+func movePublicKey(raw string) (string, bool) {
+	m := movePublicKeyRe.FindStringSubmatch(strings.TrimSpace(raw))
+	if m == nil {
+		return "", false
+	}
+	return m[1], true
+}
+
+// hostKeyRe — открытый ключ хоста: тип и base64, как их пишет ssh-keygen.
+var hostKeyRe = regexp.MustCompile(`^(ssh-ed25519|ecdsa-sha2-nistp(256|384|521)|ssh-rsa) [A-Za-z0-9+/=]{40,1000}$`)
+
 func markCmdAt(path string, m MoveMark) string {
 	b, _ := json.Marshal(m)
 	return "printf '%s\\n' " + shQuote(string(b)) + " > " + shQuote(path)
@@ -199,21 +218,24 @@ func moveSteps(old *Session, spec MoveSpec) []step {
 					r.note("перенесено раньше")
 					return nil
 				}
-				pub, err := r.must(ctx, "test -f "+moveKey+" || ssh-keygen -q -t ed25519 -N '' -C "+moveKeyLabel+" -f "+moveKey+"; cat "+moveKey+".pub", shortTimeout)
+				out, err := r.must(ctx, "test -f "+moveKey+" || ssh-keygen -q -t ed25519 -N '' -C "+moveKeyLabel+" -f "+moveKey+"; cat "+moveKey+".pub", shortTimeout)
 				if err != nil {
 					return err
 				}
-				pub = strings.TrimSpace(pub)
+				pub, ok := movePublicKey(out)
+				if !ok {
+					return &StepError{Message: "Новый сервер не назвал ключ для переноса", Advice: "Нажмите «Повторить»."}
+				}
 				hostKey, err := onOld(ctx, r, old, "cat /etc/ssh/ssh_host_ed25519_key.pub 2>/dev/null || cat /etc/ssh/ssh_host_ecdsa_key.pub", shortTimeout)
 				if err != nil {
 					return err
 				}
 				fields := strings.Fields(hostKey)
-				if len(fields) < 2 {
+				if len(fields) < 2 || !hostKeyRe.MatchString(fields[0]+" "+fields[1]) {
 					return &StepError{Message: "Старый сервер не назвал свой ключ", Advice: "Нажмите «Повторить»."}
 				}
 				// Старый отдаёт по этому ключу только архив папки Wynd.
-				line := transferKeyLine(sendTar, pub)
+				line := transferKeyLine(sendTar, pub) + " " + moveKeyLabel
 				if _, err := onOld(ctx, r, old, "umask 077; mkdir -p /root/.ssh && grep -qF "+shQuote(pub)+" /root/.ssh/authorized_keys 2>/dev/null || printf '%s\\n' "+shQuote(line)+" >> /root/.ssh/authorized_keys", shortTimeout); err != nil {
 					return err
 				}
