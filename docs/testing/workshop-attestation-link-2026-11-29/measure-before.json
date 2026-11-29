@@ -1,0 +1,101 @@
+[
+  {
+    "scene": "7a-selfbar",
+    "size": "1024x760",
+    "file": "before-7a-selfbar-1024x760.png",
+    "frame": {
+      "w": 1024,
+      "h": 760,
+      "x": 0,
+      "y": 0
+    },
+    "bar": {
+      "w": 1022,
+      "h": 57.84375,
+      "top": 35
+    },
+    "actions": {
+      "left": 678.640625,
+      "right": 1007,
+      "w": 328.359375,
+      "overflow": false
+    },
+    "head": {
+      "h": 19.5,
+      "scrollW": 646,
+      "clientW": 646
+    },
+    "labels": [
+      "Обновить и перезапустить",
+      "Позже",
+      "Что нового"
+    ],
+    "bodyScroll": 1185
+  },
+  {
+    "scene": "7a-selfbar",
+    "size": "760x560",
+    "file": "before-7a-selfbar-760x560.png",
+    "frame": {
+      "w": 760,
+      "h": 560,
+      "x": 0,
+      "y": 0
+    },
+    "bar": {
+      "w": 758,
+      "h": 57.84375,
+      "top": 35
+    },
+    "actions": {
+      "left": 414.640625,
+      "right": 743,
+      "w": 328.359375,
+      "overflow": false
+    },
+    "head": {
+      "h": 19.5,
+      "scrollW": 382,
+      "clientW": 382
+    },
+    "labels": [
+      "Обновить и перезапустить",
+      "Позже",
+      "Что нового"
+    ],
+    "bodyScroll": 1200
+  },
+  {
+    "scene": "7a-selfbar",
+    "size": "680x480",
+    "file": "before-7a-selfbar-680x480.png",
+    "frame": {
+      "w": 680,
+      "h": 480,
+      "x": 0,
+      "y": 0
+    },
+    "bar": {
+      "w": 678,
+      "h": 57.84375,
+      "top": 35
+    },
+    "actions": {
+      "left": 334.640625,
+      "right": 663,
+      "w": 328.359375,
+      "overflow": false
+    },
+    "head": {
+      "h": 19.5,
+      "scrollW": 302,
+      "clientW": 302
+    },
+    "labels": [
+      "Обновить и перезапустить",
+      "Позже",
+      "Что нового"
+    ],
+    "bodyScroll": 1200
+  }
+]

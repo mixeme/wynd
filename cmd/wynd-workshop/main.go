@@ -410,6 +410,12 @@ func (a *App) ApplySelfUpdate() string {
 // ReleasesPage — страница выпусков Мастерской.
 func (a *App) ReleasesPage() { _ = application.Get().Browser.OpenURL(workshop.ReleasesPage) }
 
+// AttestationsPage — удостоверения сборки выпуска (план 78): ссылка
+// «Проверить сборку» в полосе обновления.
+func (a *App) AttestationsPage() {
+	_ = application.Get().Browser.OpenURL(workshop.AttestationsPage)
+}
+
 // CopyText кладёт текст в буфер обмена.
 func (a *App) CopyText(text string) bool {
 	return application.Get().Clipboard.SetText(text)

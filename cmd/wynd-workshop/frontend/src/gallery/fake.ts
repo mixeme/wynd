@@ -269,7 +269,8 @@ export function makeBackend(over: Fake): Fake {
 		CheckSelfUpdate: () => ({ available: false }),
 		SelfUpdateProgress: () => ({ done: 0, total: 0 }),
 		ApplySelfUpdate: () => '',
-		ReleasesPage: () => undefined
+		ReleasesPage: () => undefined,
+		AttestationsPage: () => undefined
 	};
 
 	const all = { ...base, ...over };

@@ -20,7 +20,8 @@
 		class: className = '',
 		onapply,
 		onhide,
-		onreleases
+		onreleases,
+		onattest
 	}: {
 		/** Готовая строка заголовка: «Вышла версия 0.5.5», «Вышла Мастерская 0.5.0». */
 		head: string;
@@ -42,6 +43,8 @@
 		onapply: () => void;
 		onhide: () => void;
 		onreleases: () => void;
+		/** Проверка удостоверения сборки: ссылка есть, только если передана. */
+		onattest?: () => void;
 	} = $props();
 
 	// Процент на кнопке: «Скачиваем 46 %…»; без размера — «Обновляем…».
@@ -75,6 +78,9 @@
 		<TextButton disabled={busy} onclick={onhide}>Позже</TextButton>
 		{#if attestation}
 			<TextButton onclick={onreleases}>Что нового</TextButton>
+		{/if}
+		{#if onattest}
+			<TextButton onclick={onattest}>Проверить сборку</TextButton>
 		{/if}
 	</div>
 </div>

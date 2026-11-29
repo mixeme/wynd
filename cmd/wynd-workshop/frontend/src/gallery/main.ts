@@ -75,6 +75,12 @@ if (params.get('size') === 'baseline') {
 	frame.style.width = '1024px';
 	frame.style.height = '760px';
 }
+// ?size=760x560 — живой размер окна, ?size=680x480 — минимальный (план 78).
+const exact = params.get('size')?.match(/^(\d+)x(\d+)$/);
+if (exact) {
+	frame.style.width = `${exact[1]}px`;
+	frame.style.height = `${exact[2]}px`;
+}
 
 if (params.has('run')) {
 	const saved: Record<string, Item[]> = (() => {

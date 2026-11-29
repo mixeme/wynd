@@ -467,6 +467,7 @@ export interface Backend {
 	SelfUpdateProgress(): Promise<UpdateProgress>;
 	ApplySelfUpdate(): Promise<string>;
 	ReleasesPage(): Promise<void>;
+	AttestationsPage(): Promise<void>;
 }
 
 export interface BuildLogChunk {

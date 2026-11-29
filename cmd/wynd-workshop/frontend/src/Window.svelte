@@ -266,6 +266,7 @@
 			onapply={() => void applySelf()}
 			onhide={() => (selfHidden = true)}
 			onreleases={() => void backend().ReleasesPage()}
+			onattest={selfUp.attestation ? () => void backend().AttestationsPage() : undefined}
 		/>
 	{/if}
 	<div class="ins-content">

@@ -235,6 +235,8 @@ export const SCENES: Scene[] = [
 	{ name: '10c-self-bad', fake: { CheckSelfUpdate: () => ({ available: true, version: '0.2.0' }), ApplySelfUpdate: () => 'signature' }, acts: [{ click: 'Обновить и перезапустить' }] },
 	// 10ж (общая полоса UpdateBar): ход скачивания внутри полосы, высота прежняя.
 	{ name: '10zh-self-progress', fake: { ...toPult(pult), CheckSelfUpdate: () => ({ available: true, version: '0.2.0', attestation: 'https://github.com/' }), SelfUpdateProgress: () => ({ done: 8200000, total: 17952256 }), ApplySelfUpdate: never }, acts: [...go, { click: 'Обновить и перезапустить' }] },
+	// 10и (план 78): «Проверить сборку» после «Что нового» в полосе обновления.
+	{ name: '10i-self-attest', fake: { ...toPult(pult), CheckSelfUpdate: () => ({ available: true, version: '0.2.0', notes: ['Обновляется сама'], attestation: 'https://github.com/' }) }, acts: go },
 	{ name: '7z-foreign-service', fake: { ...toPult(foreignService), Inspect: () => foreignFound }, acts: go },
 	{ name: '7z-foreign-stopped', fake: { ...toPult(foreignStopped), Inspect: () => foreignFound }, acts: go },
 	{

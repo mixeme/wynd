@@ -27,8 +27,8 @@ const ReleasesURL = "https://api.github.com/repos/mixeme/wynd/releases?per_page=
 const ReleasesPage = "https://github.com/mixeme/wynd/releases"
 
 // AttestationsPage — удостоверения сборки репозитория: GitHub Actions,
-// тег и происхождение файлов выпуска. Сюда ведёт «проверить» (10б,
-// решение 4 плана 45), а не страница выпуска.
+// тег и происхождение файлов выпуска. Сюда ведут «проверить» на 12в и
+// «Проверить сборку» в полосе обновления (план 78), а не страница выпуска.
 const AttestationsPage = "https://github.com/mixeme/wynd/attestations"
 
 // workshopTag — метка выпуска Мастерской: «workshop-v0.2.0».
@@ -176,6 +176,21 @@ func pickRelease(rels []ghRelease, current string, now time.Time, kind updateKin
 		}
 		n, ok := relver.Number(v)
 		if !ok || !relver.Less(cur, n) || best != nil && !relver.Less(bestN, n) {
+			continue
+		}
+		// Выпуск без файла и подписи для этой сборки не предлагаем: иначе
+		// максимальный тег с одним Windows-файлом скрывал бы более старый, но
+		// пригодный Linux-выпуск (аудит 2026-11-29). Правило то же, что у окна.
+		hasFile, hasSig := false, false
+		for _, a := range r.Assets {
+			if kind.matchesAsset(a.Name) {
+				hasFile = true
+			}
+			if strings.HasSuffix(a.Name, ".sig") && kind.matchesAsset(strings.TrimSuffix(a.Name, ".sig")) {
+				hasSig = true
+			}
+		}
+		if !hasFile || !hasSig {
 			continue
 		}
 		best, bestN = r, n
