@@ -423,13 +423,10 @@ test('optional Push installation passes its checked choice to the selected profi
 	await ui.set(pushInput(), 'example.net');
 	await ui.click('Сервер уведомлений Wynd Push');
 	await ui.click('Дальше — план');
-	// C70.1: сначала выбор, где будет веб-сервер; «на этой машине» — прежний путь.
-	await ui.click('Выбрать этот способ');
 	assert.deepEqual(ui.calls.find(([name]) => name === 'MakePlan'), ['MakePlan', 'a', 'wynd.example.org']);
 	await ui.click('Назад');
 	await ui.click('Сервер уведомлений Wynd Push');
 	await ui.click('Дальше — план');
-	await ui.click('Выбрать этот способ');
 	assert.deepEqual(ui.calls.find(([name]) => name === 'MakePlanWithPush'),
 		['MakePlanWithPush', 'a', 'wynd.example.org', 'example.net']);
 });

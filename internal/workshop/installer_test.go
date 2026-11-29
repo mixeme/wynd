@@ -428,27 +428,6 @@ func TestParseInspectionCleanServer(t *testing.T) {
 	}
 }
 
-// C70: отдельная проверка порта Wynd — кадр C70.3 «Порт свободен».
-func TestPort7676Finding(t *testing.T) {
-	free := ParseInspection(cleanUbuntu, "root", time.Unix(1791460003, 0))
-	if f := findings(free)["port7676"]; f.Level != LevelOK || f.Text != "Порт 7676 свободен" || free.Blocked() {
-		t.Fatalf("свободный порт: %+v", f)
-	}
-	busy := strings.Replace(cleanUbuntu, "## ports\n",
-		"## ports\nLISTEN 0      4096          0.0.0.0:7676      0.0.0.0:*    users:((\"nginx\",pid=1,fd=1))\n", 1)
-	rep := ParseInspection(busy, "root", time.Unix(1791460003, 0))
-	f := findings(rep)["port7676"]
-	if f.Level != LevelBlock || !strings.Contains(f.Text, "nginx") || !rep.Blocked() || rep.Port7676 != "nginx" {
-		t.Fatalf("чужой порт: %+v blocked=%v", f, rep.Blocked())
-	}
-	ownOutput := strings.Replace(busy, "nginx", "docker-proxy", 1) +
-		"## own7676\nwynd-wynd-1 ghcr.io/mixeme/wynd:0.58.3\n"
-	own := ParseInspection(ownOutput, "root", time.Unix(1791460003, 0))
-	if f := findings(own)["port7676"]; f.Level != LevelOK || own.Port7676 != "wynd" {
-		t.Fatalf("свой Wynd на порту: %+v", f)
-	}
-}
-
 func replaceSection(out, name, body string) string {
 	start := strings.Index(out, "## "+name+"\n")
 	if start < 0 {

@@ -359,26 +359,6 @@ export type RemoteDirectoryList =
 
 export type RemoteDirectoryCreation = { ok: true; path: string } | { ok: false; message: string };
 
-export interface ExternalSiteCheck {
-	ok: boolean;
-	message: string;
-	advice?: string;
-}
-
-export interface ExternalState {
-	bind?: string;
-	proxy_addr?: string;
-	site_kind?: string;
-	site_url?: string;
-	site_check?: ExternalSiteCheck;
-}
-
-export interface ExternalSiteFile {
-	name?: string;
-	content?: string;
-	message?: string;
-}
-
 export interface Backend {
 	Profiles(): Promise<ServerProfile[]>;
 	SaveProfile(profile: ServerProfile): Promise<ServerProfile>;
@@ -393,14 +373,6 @@ export interface Backend {
 	CheckDomain(domain: string): Promise<DomainCheck>;
 	MakePlan(domain: string): Promise<Plan>;
 	MakePlanWithPush(domain: string, pushDomain: string): Promise<Plan>;
-	MakeExternalPlan(bind: string, proxyAddr: string, siteKind: string, domain: string): Promise<Plan>;
-	ExternalState(): Promise<ExternalState>;
-	ClearExternal(): Promise<ExternalState>;
-	ExternalSiteConfig(kind: string): Promise<ExternalSiteFile>;
-	CheckExternalSite(): Promise<ExternalSiteCheck>;
-	SetExternalProxy(id: string, bind: string, proxyAddr: string, domain: string): Promise<void>;
-	SetSiteChecked(id: string, ok: boolean): Promise<void>;
-	SaveTextFile(name: string, content: string): Promise<string>;
 	ChooseBuild(on: boolean): Promise<Plan>;
 	StartInstall(): Promise<Progress>;
 	InstallProgress(): Promise<Progress>;
@@ -470,11 +442,6 @@ const PROFILE_METHODS = new Set([
 	'CheckDomain',
 	'MakePlan',
 	'MakePlanWithPush',
-	'MakeExternalPlan',
-	'ExternalState',
-	'ClearExternal',
-	'ExternalSiteConfig',
-	'CheckExternalSite',
 	'ChooseBuild',
 	'StartInstall',
 	'InstallProgress',

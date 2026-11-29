@@ -49,9 +49,6 @@ type Report struct {
 	Addresses []string `json:"addresses"`
 	// Proxy — чужой веб-сервер на 80/443 («nginx», «apache», «caddy») или пусто.
 	Proxy string `json:"proxy,omitempty"`
-	// Port7676 — кто слушает порт Wynd: пусто — свободен, «wynd» — наш
-	// контейнер из этой папки, иначе имя программы (проверка режима C70).
-	Port7676 string `json:"port_7676,omitempty"`
 	// Arch — архитектура, как её зовут образы: «amd64», «arm64» или пусто.
 	Arch string `json:"-"`
 	// Git — на сервере есть git: сборке из открытого кода ставить его не надо.
@@ -150,7 +147,6 @@ echo '## wyndup'; ` + l.RunningFilter() + `
 echo '## wyndelse'; { pgrep -x wynd; docker ps -a --format '{{.Image}}' | grep wynd; grep -lsE '^ExecStart=.*wynd' /etc/systemd/system/*.service; } 2>/dev/null
 echo '## foreignsite'; for f in $(grep -RlsE '(127\.0\.0\.1|localhost):7676' /etc/apache2/sites-enabled /etc/nginx/sites-enabled /etc/nginx/conf.d ` + path.Dir(caddyConfig) + ` 2>/dev/null); do grep -qsF ` + shQuote(siteMark) + ` "$f" || echo "$f"; done
 echo '## ownproxy'; docker ps --filter label=com.docker.compose.project.working_dir=` + l.Root() + ` --filter publish=443 --format '{{.Names}} {{.Image}}' 2>/dev/null
-echo '## own7676'; docker ps --filter label=com.docker.compose.project.working_dir=` + l.Root() + ` --filter publish=7676 --format '{{.Names}} {{.Image}}' 2>/dev/null
 `
 }
 
@@ -234,8 +230,6 @@ func ParseInspectionAt(out, user string, now time.Time, l Layout) Report {
 	add(dockerFinding(first(sec["docker"]), first(sec["compose"])))
 	proxy, f := portsFinding(sec["ports"], first(sec["ownproxy"]))
 	rep.Proxy = proxy
-	add(f)
-	rep.Port7676, f = port7676Finding(sec["ports"], first(sec["own7676"]))
 	add(f)
 	if proxy == ProxyApache {
 		rep.ApacheMods = missingMods(sec[proxy])
@@ -535,47 +529,6 @@ func portsFinding(lines []string, ownProxy string) (string, Finding) {
 		}
 	}
 	return "", unusualWebServer("ports")
-}
-
-// port7676Finding читает те же строки `ss -H -ltnp`: кто слушает будущий порт
-// Wynd. Для режима «веб-сервер на другой машине» (C70) это проверка кадра
-// C70.3 — «порт свободен»; занятый чужой программой порт останавливает план
-// раньше, чем установка упадёт на запуске.
-func port7676Finding(lines []string, own string) (string, Finding) {
-	proc := ""
-	for _, line := range lines {
-		fields := strings.Fields(line)
-		if len(fields) < 4 {
-			continue
-		}
-		local := fields[3]
-		i := strings.LastIndex(local, ":")
-		if i < 0 {
-			continue
-		}
-		port, err := strconv.Atoi(local[i+1:])
-		if err != nil || port != 7676 {
-			continue
-		}
-		proc = "неизвестная программа"
-		if _, rest, ok := strings.Cut(line, `users:(("`); ok {
-			if p, _, ok := strings.Cut(rest, `"`); ok && p != "" {
-				proc = p
-			}
-		}
-	}
-	if proc == "" {
-		return "", Finding{ID: "port7676", Level: LevelOK, Text: "Порт 7676 свободен", Plan: "его займёт Wynd"}
-	}
-	// Наш Wynd из этой папки уже слушает порт — это не помеха.
-	if proc == "docker-proxy" && own != "" {
-		return "wynd", Finding{ID: "port7676", Level: LevelOK, Text: "Порт 7676 слушает Wynd из этой папки"}
-	}
-	return proc, Finding{
-		ID: "port7676", Level: LevelBlock,
-		Text:   "Порт 7676 занят: " + proc,
-		Advice: "Освободите порт 7676: его занимает другая программа, а Wynd работает на нём.",
-	}
 }
 
 // certRenewFields разбирает строку секции certrenew («domain=… end=… ours=…»).

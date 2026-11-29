@@ -73,9 +73,6 @@ func (h *fakeHost) handle(command string, stdin []byte) (string, int) {
 		if strings.HasSuffix(command, "/api/v1/instance'") {
 			return `{"version":"9.9.9","bootstrapped":false}`, 0
 		}
-		if strings.HasSuffix(command, "/api/v1/probe'") {
-			return `{"instance":"probe-abc123"}`, 0
-		}
 		return "ok", 0
 	case strings.Contains(command, "docker compose down"):
 		change()
@@ -177,9 +174,6 @@ func (h *fakeHost) handle(command string, stdin []byte) (string, int) {
 	case strings.HasPrefix(command, "umask 077; tmp=$(mktemp "+installDir+"/.env.XXXXXX)"):
 		change()
 		h.files[installDir+"/.env"] = string(stdin)
-		return "", 0
-	case strings.HasPrefix(command, "systemctl daemon-reload && systemctl enable --now "+portGuardName):
-		change()
 		return "", 0
 	case strings.HasPrefix(command, "cat > "):
 		change()

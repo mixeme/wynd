@@ -109,44 +109,6 @@ func (a *App) MakePlanWithPush(id string, domain, pushDomain string) (workshop.P
 	})
 }
 
-// MakeExternalPlan — план режима C70 «веб-сервер на другой машине» (кадр C70.3).
-func (a *App) MakeExternalPlan(id, bind, proxyAddr, siteKind, domain string) (workshop.Plan, error) {
-	return profileCall(a, id, false, func(w *workshop.Wizard) workshop.Plan {
-		return w.MakeExternalPlan(a.ctx, bind, proxyAddr, siteKind, domain)
-	})
-}
-
-// ExternalState — адреса режима C70 и последняя проверка сайта.
-func (a *App) ExternalState(id string) (workshop.ExternalState, error) {
-	return profileCall(a, id, false, func(w *workshop.Wizard) workshop.ExternalState { return w.ExternalState() })
-}
-
-// ClearExternal — вернуться к выбору «на этой машине».
-func (a *App) ClearExternal(id string) (workshop.ExternalState, error) {
-	return profileCall(a, id, false, func(w *workshop.Wizard) workshop.ExternalState {
-		w.ClearExternal()
-		return w.ExternalState()
-	})
-}
-
-// ExternalSiteConfig — готовый файл настройки для выбранного веб-сервера (кадр C70.4).
-func (a *App) ExternalSiteConfig(id, kind string) (workshop.ExternalSiteFileResult, error) {
-	return profileCall(a, id, false, func(w *workshop.Wizard) workshop.ExternalSiteFileResult {
-		name, content, err := w.ExternalSiteConfig(kind)
-		if err != nil {
-			return workshop.ExternalSiteFileResult{Message: err.Error()}
-		}
-		return workshop.ExternalSiteFileResult{Name: name, Content: content}
-	})
-}
-
-// CheckExternalSite — проверка сайта C70 (кадры C70.5–C70.7).
-func (a *App) CheckExternalSite(id string) (workshop.ExternalSiteCheck, error) {
-	return profileCall(a, id, false, func(w *workshop.Wizard) workshop.ExternalSiteCheck {
-		return w.CheckExternalSite(a.ctx)
-	})
-}
-
 // ChooseBuild переключает способ: собрать Wynd на сервере или скачать готовый.
 func (a *App) ChooseBuild(id string, on bool) (workshop.Plan, error) {
 	return profileCall(a, id, false, func(w *workshop.Wizard) workshop.Plan { return w.ChooseBuild(on) })
@@ -397,22 +359,6 @@ func (a *App) CopyText(text string) bool {
 	return application.Get().Clipboard.SetText(text)
 }
 
-// SaveTextFile сохраняет готовый файл настройки на этом компьютере (C70.4):
-// диалог сохранения и запись. Пустой путь — человек отменил.
-func (a *App) SaveTextFile(name, content string) (string, error) {
-	path, _ := application.Get().Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
-		Filename: name,
-		Filters:  []application.FileFilter{{DisplayName: "Файл настройки", Pattern: "*" + filepath.Ext(name)}},
-	}).PromptForSingleSelection()
-	if path == "" {
-		return "", nil
-	}
-	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
-		return "", errors.New("Не удалось сохранить файл: " + err.Error())
-	}
-	return path, nil
-}
-
 // Version — номер версии Мастерской для полосы заголовка (своя рамка окна).
 func (a *App) Version() string { return workshop.WorkshopVersion }
 
@@ -423,14 +369,6 @@ func (a *App) Disconnect(id string) error {
 }
 
 func main() {
-	// --smoke-test — проверка запуска окна в CI/Xvfb (Linux-сборка, план 45):
-	// приложение открывает окно и само закрывается.
-	smokeTest := false
-	for _, arg := range os.Args[1:] {
-		if arg == "--smoke-test" {
-			smokeTest = true
-		}
-	}
 	factory := func() *workshop.Wizard {
 		return &workshop.Wizard{
 			Dialer: devDialer(),
@@ -474,13 +412,6 @@ func main() {
 		Frameless: true,
 		URL:       "/",
 	})
-	if smokeTest {
-		go func() {
-			time.Sleep(5 * time.Second)
-			log.Printf("smoke: окно запущено")
-			program.Quit()
-		}()
-	}
 	if err := program.Run(); err != nil {
 		log.Fatal(err)
 	}

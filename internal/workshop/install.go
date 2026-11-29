@@ -92,13 +92,6 @@ type Spec struct {
 	// Proxy — чужой веб-сервер, за который встаёт Wynd (ProxyNginx,
 	// ProxyCaddy); пусто — ставим свой Caddy.
 	Proxy string
-	// Mode — режим C70: HTTPS и сайт на веб-сервере другой машины
-	// (ModeExternalProxy); пусто — прежнее поведение по Proxy.
-	Mode string
-	// Bind — адрес этой машины, на котором слушает Wynd (режим C70).
-	Bind string
-	// ProxyAddr — локальный адрес машины с веб-сервером (режим C70).
-	ProxyAddr string
 	// TestCert — сертификат проверочного сервера Let's Encrypt: браузеры ему не
 	// верят. Только для проб разработчика — у настоящего центра пять
 	// сертификатов на адрес в неделю.
@@ -607,17 +600,7 @@ func steps(spec Spec) []step {
 	if spec.FixClock {
 		list = append(list, clockStep())
 	}
-	list = append(list, placeStep(spec), imageStep(spec), filesStep(spec))
-	if spec.Mode == ModeExternalProxy {
-		// C70: правило ограничения источника — до открытия порта, Caddy и
-		// сертификата здесь нет, сайт проверяется отдельно (кадры C70.4–C70.7).
-		list = append(list, externalGuardStep(spec), startStep(spec), externalCheckStep(spec))
-		if push.Domain != "" {
-			list = append(list, pushHealthStep(push))
-		}
-		return list
-	}
-	list = append(list, startStep(spec))
+	list = append(list, placeStep(spec), imageStep(spec), filesStep(spec), startStep(spec))
 	switch spec.Proxy {
 	case "":
 		list = append(list, certStep(spec))
@@ -1279,9 +1262,6 @@ func buildCodeFailure(code int) *StepError {
 // ComposeFile — /opt/wynd/compose.yaml: то же, что deploy/docker/compose.yaml,
 // но с готовым образом вместо сборки из исходников.
 func ComposeFile(spec Spec) string {
-	if spec.Mode == ModeExternalProxy {
-		return externalProxyCompose(spec)
-	}
 	if spec.Proxy != "" {
 		return ownProxyCompose(spec)
 	}
@@ -1355,10 +1335,7 @@ type installFile struct{ path, content string }
 func installFilesAt(l Layout, spec Spec) (files []installFile, dirs string) {
 	files = []installFile{{l.Compose(), ComposeFile(spec)}}
 	dirs = "mkdir -p " + ShellPath(l.Data())
-	if spec.Mode == ModeExternalProxy {
-		// Маркер режима C70: обновление и удаление узнают его по серверу.
-		files = append(files, installFile{l.Root() + "/" + externalProxyFile, externalProxyMark(spec)})
-	} else if spec.Proxy == "" {
+	if spec.Proxy == "" {
 		files = append(files, installFile{l.Caddyfile(), CaddyFile(spec)})
 		dirs += " " + ShellPath(l.Caddy()+"/data") + " " + ShellPath(l.Caddy()+"/config")
 	}
