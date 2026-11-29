@@ -192,8 +192,10 @@
 	}
 	let akeyPath = $state('');
 	let createReturn = $state<Screen>('release');
+	let createPush = $state(false);
 	function goAndroidCreate() {
 		createReturn = screen === 'keys' ? 'keys' : 'release';
+		createPush = (check ?? selectedRelease)?.product === 'push';
 		akeyPath = st?.key_store_path ?? '';
 		pass1 = pass2 = '';
 		createError = '';
@@ -214,7 +216,9 @@
 		creating = true;
 		createError = '';
 		try {
-			const res = await backend().CreateKeystore(akeyPath, pass1);
+			const res = createPush
+				? await backend().CreatePushKeystore(akeyPath, pass1)
+				: await backend().CreateKeystore(akeyPath, pass1);
 			if (!res.ok) {
 				createError = res.message ?? 'Создать ключ не получилось';
 				return;
@@ -371,7 +375,7 @@
 	const exeFile = $derived(check?.exe ?? selectedRelease?.exe ?? '');
 	// Android-подпись ведёт себя иначе (свой ключ, публикация по releaseReady);
 	// остальное окно получает из Go.
-	const isAndroid = $derived((check ?? selectedRelease)?.product === 'android');
+	const isAndroid = $derived(['android', 'push'].includes((check ?? selectedRelease)?.product ?? ''));
 	// Подписанный APK уже в черновике: подписи не будет — сверка и публикация.
 	const signedDraft = $derived(Boolean(check?.signed && check?.draft));
 	// 12б: черновики остаются на виду, опубликованные — одной строкой.
@@ -560,7 +564,7 @@
 			{#if signSteps.length}<StepList steps={signSteps} />{/if}
 			{#if releaseDone}
 				<Notice tone="note" title={published ? 'Выпуск подписан и опубликован' : 'Выпуск подписан'}>
-					{#if check?.product === 'android'}
+					{#if check?.product === 'android' || check?.product === 'push'}
 						{doneDetail}
 					{:else}
 						{check?.key_in_release ? 'Подпись проверена открытым ключом из репозитория.' : 'Подпись проверена открытой частью выбранного ключа.'}

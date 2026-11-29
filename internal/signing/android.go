@@ -36,20 +36,25 @@ const (
 )
 
 // Тексты итога для окна (Result.Detail) и объяснение черновика без публикации.
-const (
-	androidDetailPublished = "Файл wynd-android.apk и его контрольная сумма выложены в выпуск на GitHub. Подпись APK сверена с эталонным сертификатом из тега. Временные файлы на этом компьютере удалены."
-	androidDetailBlocked   = "Файл wynd-android.apk и его контрольная сумма выложены в черновик. Выпуск не опубликован: публикация заблокирована. Временные файлы на этом компьютере удалены."
-)
+func androidDetailPublished(p *product) string {
+	return fmt.Sprintf("Файл %s и его контрольная сумма выложены в выпуск на GitHub. Подпись APK сверена с эталонным сертификатом из тега. Временные файлы на этом компьютере удалены.", p.Exe)
+}
+
+func androidDetailBlocked(p *product) string {
+	return fmt.Sprintf("Файл %s и его контрольная сумма выложены в черновик. Выпуск не опубликован: публикация заблокирована. Временные файлы на этом компьютере удалены.", p.Exe)
+}
 
 // androidAssetNote — пояснение к файлам выпуска. Рядом с подписанным APK
 // в выпуске остаётся исходный unsigned: подпись встраивается в файл, и по
 // исходному проверяется удостоверение сборки. Без строки два APK на странице
 // выпуска выглядят как выбор.
-const androidAssetNote = "\n\nУстанавливать нужно **`wynd-android.apk`**. Файл `wynd-android-unsigned.apk` — тот же APK до подписи, для проверки удостоверения сборки; установить его нельзя."
+func androidAssetNote(p *product) string {
+	return fmt.Sprintf("\n\nУстанавливать нужно **`%s`**. Файл `%s` — тот же APK до подписи, для проверки удостоверения сборки; установить его нельзя.", p.Exe, p.Unsigned)
+}
 
 // androidReleaseBody — описание выпуска: «Что нового» и пояснение про файлы.
-func androidReleaseBody(notes string) string {
-	return notes + androidAssetNote + "\n"
+func androidReleaseBody(p *product, notes string) string {
+	return notes + androidAssetNote(p) + "\n"
 }
 
 // androidKeyAlias — alias постоянного ключа в keystore (план 50).
@@ -256,17 +261,17 @@ func apkCertDigest(out string) (string, error) {
 
 // androidCertDigest — отпечаток эталонного сертификата из тега: PEM → DER →
 // SHA-256. Без эталона подписывать нельзя: нечем сверить ключ.
-func (g GitHub) androidCertDigest(ctx context.Context, tag string) (string, error) {
-	raw, err := g.fileE(ctx, androidCertPath, tag)
+func (g GitHub) androidCertDigest(ctx context.Context, tag string, prod *product) (string, error) {
+	raw, err := g.fileE(ctx, prod.CertPath, tag)
 	if err != nil {
 		return "", fmt.Errorf("проверить ключ подписи не получилось: %w", err)
 	}
 	if strings.TrimSpace(raw) == "" {
-		return "", fmt.Errorf("в теге нет эталонного сертификата %s", androidCertPath)
+		return "", fmt.Errorf("в теге нет эталонного сертификата %s", prod.CertPath)
 	}
 	block, _ := pem.Decode([]byte(raw))
 	if block == nil {
-		return "", fmt.Errorf("эталонный сертификат %s не читается", androidCertPath)
+		return "", fmt.Errorf("эталонный сертификат %s не читается", prod.CertPath)
 	}
 	sum := sha256.Sum256(block.Bytes)
 	return hex.EncodeToString(sum[:]), nil
@@ -298,7 +303,7 @@ func (g GitHub) androidCheck(ctx context.Context, c *Check, prod *product, p *pr
 		c.Problem = "Проверить пакет и версию не получилось: " + err.Error()
 		return
 	}
-	if b.Name != androidAPKPackage || b.VersionName != version || b.VersionCode != strconv.FormatInt(code, 10) || b.Debuggable {
+	if b.Name != prod.Package || b.VersionName != version || b.VersionCode != strconv.FormatInt(code, 10) || b.Debuggable {
 		c.Problem = "Пакет или версия не совпадают с выпуском " + c.Tag
 		return
 	}
@@ -322,7 +327,7 @@ func (g GitHub) androidCheck(ctx context.Context, c *Check, prod *product, p *pr
 	}
 	p.done("notes", "")
 	p.start("readiness")
-	raw, err = g.fileE(ctx, androidVersionProps, c.Tag)
+	raw, err = g.fileE(ctx, prod.VersionProps, c.Tag)
 	if err != nil {
 		c.Problem = "Проверить готовность к публикации не получилось: " + err.Error()
 		return
@@ -346,6 +351,7 @@ func (g GitHub) androidCheck(ctx context.Context, c *Check, prod *product, p *pr
 // пакет, затем публикуем — этапы окна показывают именно это.
 func (g GitHub) signAndPublishAndroid(ctx context.Context, c *Check, keyPath, pass string, report func(Progress)) (published bool, detail string, err error) {
 	prod := productOf(c.Tag)
+	g = g.repoFor(prod)
 	// Состояние выпуска читаем до первого кадра этапов: при уже подписанном
 	// APK этапы другие, и набор не должен меняться по ходу прогона.
 	var draft, alreadySigned bool
@@ -409,7 +415,7 @@ func (g GitHub) signAndPublishAndroid(ctx context.Context, c *Check, keyPath, pa
 	if err != nil {
 		return false, "", fmt.Errorf("в выводе apksigner нет отпечатка сертификата: %w", err)
 	}
-	want, err := g.androidCertDigest(ctx, c.Tag)
+	want, err := g.androidCertDigest(ctx, c.Tag, prod)
 	if err != nil {
 		return false, "", err
 	}
@@ -434,22 +440,22 @@ func (g GitHub) signAndPublishAndroid(ctx context.Context, c *Check, keyPath, pa
 	p.done("upload", "")
 
 	if !draft {
-		return true, androidDetailPublished, nil
+		return true, androidDetailPublished(prod), nil
 	}
 	if !c.Publishes {
-		return false, androidDetailBlocked, nil
+		return false, androidDetailBlocked(prod), nil
 	}
 	p.start("publish")
 	notes := filepath.Join(c.dir, "notes.md")
-	if err := os.WriteFile(notes, []byte(androidReleaseBody(c.Notes)), 0o644); err != nil {
+	if err := os.WriteFile(notes, []byte(androidReleaseBody(prod, c.Notes)), 0o644); err != nil {
 		return false, "", err
 	}
 	if _, err := g.gh(ctx, "release", "edit", c.Tag, "-R", g.Repo, "--draft=false",
-		"--title", "Wynd Android "+strings.TrimPrefix(c.Tag, prod.Prefix), "--notes-file", notes); err != nil {
+		"--title", prod.Title+strings.TrimPrefix(c.Tag, prod.Prefix), "--notes-file", notes); err != nil {
 		return false, "", fmt.Errorf("подпись выложена, а опубликовать не получилось: %w", err)
 	}
 	p.done("publish", "")
-	return true, androidDetailPublished, nil
+	return true, androidDetailPublished(prod), nil
 }
 
 // publishSignedAndroid — в выпуске уже есть подписанный APK: заново его не
@@ -457,6 +463,7 @@ func (g GitHub) signAndPublishAndroid(ctx context.Context, c *Check, keyPath, pa
 // эталонным сертификатом тега, пакет, версию и выравнивание; готовый черновик
 // публикуем теми же текстами, что и после обычной подписи.
 func (g GitHub) publishSignedAndroid(ctx context.Context, c *Check, prod *product, draft bool, p *progress) (published bool, detail string, err error) {
+	g = g.repoFor(prod)
 	p.start("signature")
 	tools, err := findAndroidTools(g.AndroidEnv)
 	if err != nil {
@@ -492,7 +499,7 @@ func (g GitHub) publishSignedAndroid(ctx context.Context, c *Check, prod *produc
 	if err != nil {
 		return false, "", fmt.Errorf("в выводе apksigner нет отпечатка сертификата: %w", err)
 	}
-	want, err := g.androidCertDigest(ctx, c.Tag)
+	want, err := g.androidCertDigest(ctx, c.Tag, prod)
 	if err != nil {
 		return false, "", err
 	}
@@ -512,7 +519,7 @@ func (g GitHub) publishSignedAndroid(ctx context.Context, c *Check, prod *produc
 	if err != nil {
 		return false, "", fmt.Errorf("проверить пакет и версию в выпуске не получилось: %w", err)
 	}
-	if b.Name != androidAPKPackage || b.VersionName != version || b.VersionCode != strconv.FormatInt(code, 10) || b.Debuggable {
+	if b.Name != prod.Package || b.VersionName != version || b.VersionCode != strconv.FormatInt(code, 10) || b.Debuggable {
 		return false, "", errors.New("пакет или версия подписанного APK в выпуске не совпадают с " + c.Tag)
 	}
 	if _, err := runTool(ctx, tools.Zipalign, tools.toolEnv(), "-c", "4", apk); err != nil {
@@ -521,22 +528,22 @@ func (g GitHub) publishSignedAndroid(ctx context.Context, c *Check, prod *produc
 	p.done("signature", "")
 
 	if !draft {
-		return true, androidDetailPublished, nil
+		return true, androidDetailPublished(prod), nil
 	}
 	if !c.Publishes {
-		return false, androidDetailBlocked, nil
+		return false, androidDetailBlocked(prod), nil
 	}
 	p.start("publish")
 	notes := filepath.Join(c.dir, "notes.md")
-	if err := os.WriteFile(notes, []byte(androidReleaseBody(c.Notes)), 0o644); err != nil {
+	if err := os.WriteFile(notes, []byte(androidReleaseBody(prod, c.Notes)), 0o644); err != nil {
 		return false, "", err
 	}
 	if _, err := g.gh(ctx, "release", "edit", c.Tag, "-R", g.Repo, "--draft=false",
-		"--title", "Wynd Android "+version, "--notes-file", notes); err != nil {
+		"--title", prod.Title+version, "--notes-file", notes); err != nil {
 		return false, "", fmt.Errorf("подпись сверена, а опубликовать не получилось: %w", err)
 	}
 	p.done("publish", "")
-	return true, androidDetailPublished, nil
+	return true, androidDetailPublished(prod), nil
 }
 
 // androidReleaseState — состояние выпуска одним запросом: черновик ли и есть
@@ -575,6 +582,12 @@ func CreateAndroidKey(envRoot, keyPath, pass string) error {
 	if _, err := os.Stat(keyPath); err == nil {
 		return ErrKeyExists
 	}
+	return CreateAndroidKeyAlias(envRoot, keyPath, pass, androidKeyAlias, "CN=Wynd Android")
+}
+
+// CreateAndroidKeyAlias добавляет ключ с указанным alias в keystore; файл
+// может уже существовать (у Wynd Push свой alias в том же .p12).
+func CreateAndroidKeyAlias(envRoot, keyPath, pass, alias, dname string) error {
 	if len([]rune(pass)) < MinPassword {
 		return ErrShortPassword
 	}
@@ -585,9 +598,9 @@ func CreateAndroidKey(envRoot, keyPath, pass string) error {
 	keytool := filepath.Join(tools.JavaBin, "keytool"+toolSuffix())
 	cmd := exec.Command(keytool,
 		"-genkeypair", "-storetype", "PKCS12", "-keystore", keyPath,
-		"-alias", androidKeyAlias,
+		"-alias", alias,
 		"-keyalg", "RSA", "-keysize", "3072", "-sigalg", "SHA256withRSA",
-		"-validity", "10000", "-dname", "CN=Wynd Android")
+		"-validity", "10000", "-dname", dname)
 	hideWindow(cmd)
 	cmd.Env = tools.toolEnv()
 	// PKCS12 хранит ключ под паролем хранилища: keytool спрашивает его дважды.

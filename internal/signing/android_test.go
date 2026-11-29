@@ -349,7 +349,7 @@ func TestAndroidSignAndPublish(t *testing.T) {
 	if err != nil || !published {
 		t.Fatalf("published=%v err=%v", published, err)
 	}
-	if detail != androidDetailPublished {
+	if detail != androidDetailPublished(productOf(c.Tag)) {
 		t.Fatalf("detail: %q", detail)
 	}
 	if got := strings.Join(checkIDs(signs[len(signs)-1].Steps), ","); got != "release,signature,upload,publish" {
@@ -366,11 +366,43 @@ func TestAndroidSignAndPublish(t *testing.T) {
 	}
 }
 
+// Wynd Push подписывается своим APK, пакетом и репозиторием, но тем же
+// keystore (alias wynd-push) и по тем же проверкам.
+func TestAndroidPushSignAndPublish(t *testing.T) {
+	f, _, _ := androidFixture()
+	f.Tag = "push-v0.1.0"
+	f.Badging = androidBadging("mixeme.wynd.push", "1000", "0.1.0", false)
+	g, dir := androidTestGitHub(t, f)
+	c, err := g.FetchWithProgress(context.Background(), f.Tag, func(Progress) {})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	published, detail, err := g.SignAndPublishWithProgress(context.Background(), c, "keystore.p12", f.KSPass, func(Progress) {})
+	if err != nil || !published {
+		t.Fatalf("published=%v err=%v", published, err)
+	}
+	if detail != androidDetailPublished(productOf(f.Tag)) {
+		t.Fatalf("detail: %q", detail)
+	}
+	calls, _ := os.ReadFile(filepath.Join(dir, "calls"))
+	if !strings.Contains(string(calls), "mixeme/wynd-push") {
+		t.Fatalf("push release did not use its repository: %s", calls)
+	}
+	if !strings.Contains(string(calls), "release upload") || !strings.Contains(string(calls), "release edit") {
+		t.Fatalf("upload/publish calls missing: %s", calls)
+	}
+	toolCalls, _ := os.ReadFile(filepath.Join(dir, "tool-calls"))
+	if !strings.Contains(string(toolCalls), "--ks-key-alias wynd-push") {
+		t.Fatalf("push APK was not signed with its alias: %s", toolCalls)
+	}
+}
+
 // Тело Android-выпуска объясняет, какой файл ставить: рядом с подписанным APK
 // в выпуске лежит исходный unsigned, и без строки они выглядят как выбор.
 func TestAndroidReleaseBodyExplainsAssets(t *testing.T) {
 	const notes = "- Уведомления\n- «Назад» к вводу адреса"
-	body := androidReleaseBody(notes)
+	body := androidReleaseBody(productOf(androidTestTag), notes)
 	if !strings.HasPrefix(body, notes+"\n\n") {
 		t.Fatalf("«Что нового» не в начале тела: %q", body)
 	}
@@ -405,7 +437,7 @@ func TestAndroidSignBlocked(t *testing.T) {
 	if err != nil || published {
 		t.Fatalf("published=%v err=%v", published, err)
 	}
-	if detail != androidDetailBlocked {
+	if detail != androidDetailBlocked(productOf(c.Tag)) {
 		t.Fatalf("detail: %q", detail)
 	}
 	calls, _ := os.ReadFile(filepath.Join(dir, "calls"))
@@ -480,7 +512,7 @@ func TestAndroidPublishesSignedDraft(t *testing.T) {
 	if err != nil || !published {
 		t.Fatalf("published=%v err=%v", published, err)
 	}
-	if detail != androidDetailPublished {
+	if detail != androidDetailPublished(productOf(c.Tag)) {
 		t.Fatalf("detail: %q", detail)
 	}
 	if got := strings.Join(checkIDs(signs[len(signs)-1].Steps), ","); got != "release,signature,publish" {
@@ -519,7 +551,7 @@ func TestAndroidSignedDraftBlocked(t *testing.T) {
 	if err != nil || published {
 		t.Fatalf("published=%v err=%v", published, err)
 	}
-	if detail != androidDetailBlocked {
+	if detail != androidDetailBlocked(productOf(c.Tag)) {
 		t.Fatalf("detail: %q", detail)
 	}
 	if got := strings.Join(checkIDs(signs[len(signs)-1].Steps), ","); got != "release,signature" {
@@ -615,7 +647,7 @@ func TestAndroidSignedPublished(t *testing.T) {
 	}
 	defer c.Close()
 	published, detail, err := g.SignAndPublishWithProgress(context.Background(), c, "keystore.p12", "", func(Progress) {})
-	if err != nil || !published || detail != androidDetailPublished {
+	if err != nil || !published || detail != androidDetailPublished(productOf(c.Tag)) {
 		t.Fatalf("published=%v detail=%q err=%v", published, detail, err)
 	}
 	calls, _ := os.ReadFile(filepath.Join(dir, "calls"))

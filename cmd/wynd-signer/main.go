@@ -360,7 +360,7 @@ func (a *App) SignRelease(checkID, tag, requestID, pass string) Result {
 	// Файл ключа свой у каждой программы: у Android это keystore (.p12),
 	// у остальных — общий ключ экосистемы. Выбирает окно по продукту из Go.
 	keyPath := loadSettings().KeyPath
-	if c.Product == signing.ProductAndroid {
+	if c.Product == signing.ProductAndroid || c.Product == signing.ProductPush {
 		keyPath = loadSettings().KeyStorePath
 	}
 	published, detail, err := a.gh.SignAndPublishWithProgress(a.ctx, c, keyPath, pass, func(p signing.Progress) {
@@ -424,6 +424,21 @@ func (a *App) CreateKeystore(keyPath, pass string) Result {
 		return Result{Message: "Файл ключа уже есть — не перезаписываю: прежний ключ пропал бы, а с ним обновления уже установленных приложений"}
 	}
 	if err := signing.CreateAndroidKey(loadSettings().AndroidEnv, keyPath, pass); err != nil {
+		return fail(err)
+	}
+	s := loadSettings()
+	s.KeyStorePath = keyPath
+	saveSettings(s)
+	return Result{OK: true, Path: keyPath}
+}
+
+// CreatePushKeystore — добавить ключ Wynd Push (alias wynd-push) в выбранный
+// keystore. Файл может уже существовать: у основного Android свой alias.
+func (a *App) CreatePushKeystore(keyPath, pass string) Result {
+	if keyPath == "" {
+		return Result{Message: "Укажите, где хранить ключ"}
+	}
+	if err := signing.CreateAndroidKeyAlias(loadSettings().AndroidEnv, keyPath, pass, "wynd-push", "CN=Wynd Push"); err != nil {
 		return fail(err)
 	}
 	s := loadSettings()

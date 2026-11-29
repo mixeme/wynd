@@ -33,13 +33,18 @@ const (
 	// ProductAndroid — Wynd Android: выпуск android-vX.Y.Z, wynd-android.apk
 	// (план 65; подпись apksigner, шаги — в android.go).
 	ProductAndroid = "android"
+	// ProductPush — Wynd Push: выпуск push-vX.Y.Z в mixeme/wynd-push,
+	// wynd-push.apk; отдельный alias ключа и свой сертификат (план 76).
+	ProductPush = "push"
 )
 
 type product struct {
-	ID     string // ProductWorkshop / ProductDesktop / ProductAndroid — уходит в окно как product.
+	ID     string // ProductWorkshop / ProductDesktop / ProductAndroid / ProductPush — уходит в окно как product.
 	Name   string // как программа называется в окне.
 	Exe    string // имя файла выпуска.
 	Prefix string // префикс тега выпуска.
+	// Repo — репозиторий выпусков на GitHub; пусто — основной mixeme/wynd.
+	Repo string
 	// Key — открытый ключ, вшитый в сборку программы (общий ключ экосистемы):
 	// по нему программа проверяет самообновление. Пусто — самообновления нет.
 	Key string
@@ -54,6 +59,16 @@ type product struct {
 	KeyAlias string
 	// APK — Android-выпуск: свои шаги проверки и подпись apksigner.
 	APK bool
+	// Package — applicationId внутри APK (только Android-выпуски).
+	Package string
+	// VersionProps — файл готовности к публикации в репозитории выпуска.
+	VersionProps string
+	// CertPath — открытый сертификат подписи в репозитории выпуска (PEM).
+	CertPath string
+	// Workflow — workflow сборки для проверки удостоверения.
+	Workflow string
+	// Title — начало заголовка публикуемого выпуска.
+	Title string
 	// Extras — дополнительные файлы выпуска, подписываемые тем же ключом
 	// (Linux .deb и AppImage): шаблоны имён в выпуске.
 	Extras []string
@@ -62,7 +77,32 @@ type product struct {
 var products = []product{
 	{ID: ProductWorkshop, Name: "Wynd Мастерская", Exe: "wynd-workshop.exe", Prefix: "workshop-v", Key: "signing-key.pub", Notes: "cmd/wynd-workshop/whatsnew.md", Extras: []string{"wynd-workshop_*_amd64.deb", "Wynd-Workshop-*-x86_64.AppImage"}},
 	{ID: ProductDesktop, Name: "Wynd Настольный", Exe: "wynd-desktop.exe", Prefix: "desktop-v", Key: "signing-key.pub", Notes: "cmd/wynd-desktop/whatsnew.md", Extras: []string{"wynd-desktop_*_amd64.deb", "Wynd-*-x86_64.AppImage"}},
-	{ID: ProductAndroid, Name: "Wynd Android", Exe: "wynd-android.apk", Unsigned: "wynd-android-unsigned.apk", SignedAsset: "wynd-android.apk", Prefix: "android-v", Notes: "android/whatsnew.md", KeyAlias: androidKeyAlias, APK: true},
+	{ID: ProductAndroid, Name: "Wynd Android", Exe: "wynd-android.apk", Unsigned: "wynd-android-unsigned.apk", SignedAsset: "wynd-android.apk", Prefix: "android-v", Notes: "android/whatsnew.md", KeyAlias: androidKeyAlias, APK: true, Package: androidAPKPackage, VersionProps: androidVersionProps, CertPath: androidCertPath, Workflow: ".github/workflows/android.yaml", Title: "Wynd Android "},
+	{ID: ProductPush, Name: "Wynd Push", Exe: "wynd-push.apk", Unsigned: "wynd-push-unsigned.apk", SignedAsset: "wynd-push.apk", Prefix: "push-v", Repo: "mixeme/wynd-push", Notes: "whatsnew.md", KeyAlias: "wynd-push", APK: true, Package: "mixeme.wynd.push", VersionProps: "version.properties", CertPath: "android/wynd-push.cert.pem", Workflow: ".github/workflows/android.yml", Title: "Wynd Push "},
+}
+
+// repo — репозиторий выпусков программы; пусто — основной репозиторий.
+func (p product) repo(fallback string) string {
+	if p.Repo != "" {
+		return p.Repo
+	}
+	return fallback
+}
+
+// workflow — workflow сборки Android-выпуска для проверки удостоверения.
+func (p product) workflow() string {
+	if p.Workflow != "" {
+		return p.Workflow
+	}
+	return ".github/workflows/android.yaml"
+}
+
+// repoFor — копия GitHub с репозиторием выпуска этой программы.
+func (g GitHub) repoFor(p *product) GitHub {
+	if p != nil {
+		g.Repo = p.repo(g.Repo)
+	}
+	return g
 }
 
 // downloadName — имя файла, который скачивают из выпуска: у Android это
@@ -123,6 +163,7 @@ type GitHub struct {
 }
 
 func (g GitHub) ReleaseURL(tag string) string {
+	g = g.repoFor(productOf(tag))
 	return "https://github.com/" + g.Repo + "/releases/tag/" + tag
 }
 
@@ -173,8 +214,27 @@ type Release struct {
 	URL         string `json:"url,omitempty"`
 }
 
-// Releases — выпуски программ Wynd, новые сверху.
+// Releases — выпуски программ Wynd, новые сверху. Основной репозиторий
+// читается один раз; Wynd Push живёт в своём репозитории.
 func (g GitHub) Releases(ctx context.Context) ([]Release, error) {
+	var res []Release
+	seen := map[string]bool{}
+	for i := range products {
+		repo := products[i].repo(g.Repo)
+		if seen[repo] {
+			continue
+		}
+		seen[repo] = true
+		releases, err := g.releasesFromRepo(ctx, repo)
+		if err != nil {
+			return nil, err
+		}
+		res = append(res, releases...)
+	}
+	return res, nil
+}
+
+func (g GitHub) releasesFromRepo(ctx context.Context, repo string) ([]Release, error) {
 	// Каждая страница содержит и статус публикации, и файлы: медленный или
 	// неудачный запрос отдельного выпуска не превращает его в «без подписи».
 	type releaseRow struct {
@@ -187,7 +247,7 @@ func (g GitHub) Releases(ctx context.Context) ([]Release, error) {
 		} `json:"assets"`
 	}
 	rows, err := releasepages.Collect(ctx, func(page int) ([]releaseRow, bool, error) {
-		out, err := g.gh(ctx, "api", fmt.Sprintf("repos/%s/releases?per_page=%d&page=%d", g.Repo, releasepages.Size, page))
+		out, err := g.gh(ctx, "api", fmt.Sprintf("repos/%s/releases?per_page=%d&page=%d", repo, releasepages.Size, page))
 		if err != nil {
 			return nil, false, err
 		}
@@ -204,6 +264,9 @@ func (g GitHub) Releases(ctx context.Context) ([]Release, error) {
 	for _, r := range rows {
 		prod := productOf(r.TagName)
 		if prod == nil {
+			continue
+		}
+		if prod.repo(g.Repo) != repo {
 			continue
 		}
 		rel := Release{Product: prod.ID, Name: prod.Name, Exe: prod.Exe, Tag: r.TagName, Version: strings.TrimPrefix(r.TagName, prod.Prefix), Draft: r.IsDraft, URL: r.URL}
@@ -300,8 +363,9 @@ func (g GitHub) Fetch(ctx context.Context, tag string) (*Check, error) {
 func (g GitHub) FetchWithProgress(ctx context.Context, tag string, report func(Progress)) (c *Check, err error) {
 	prod := productOf(tag)
 	if prod == nil {
-		return nil, fmt.Errorf("%s — не выпуски Wynd: подписываемый файл должен быть из тега workshop-v…, desktop-v… или android-v…", tag)
+		return nil, fmt.Errorf("%s — не выпуски Wynd: подписываемый файл должен быть из тега workshop-v…, desktop-v…, android-v… или push-v…", tag)
 	}
+	g = g.repoFor(prod)
 	downloadTitle := "Скачиваем программу и контрольную сумму"
 	if prod.APK {
 		downloadTitle = "Скачиваем APK и контрольную сумму"
@@ -375,7 +439,7 @@ func (g GitHub) FetchWithProgress(ctx context.Context, tag string, report func(P
 	if prod.APK {
 		// Как в скрипте подписи: удостоверение именно этого workflow и тега.
 		verifyArgs = append(verifyArgs, "--source-ref", "refs/tags/"+tag,
-			"--signer-workflow", g.Repo+"/.github/workflows/android.yaml")
+			"--signer-workflow", g.Repo+"/"+prod.workflow())
 	}
 	out, attestErr := g.gh(ctx, verifyArgs...)
 	if attestErr == nil {

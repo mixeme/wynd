@@ -33,6 +33,8 @@ type releaseFixture struct {
 	BadAttest       bool
 	Tag             string
 	Releases        string
+	// PushReleases — ответ для mixeme/wynd-push; пусто — пустой список.
+	PushReleases string
 	ReleasePages    []string
 	DownloadFailure bool
 	AttestFailure   bool
@@ -176,7 +178,13 @@ func releaseTestGH(dir string, args []string) error {
 	switch {
 	case args[0] == "api" && strings.Contains(args[1], "/releases?"):
 		response := f.Releases
-		if len(f.ReleasePages) > 0 {
+		if strings.Contains(args[1], "mixeme/wynd-push") {
+			response = f.PushReleases
+			if response == "" {
+				response = "[]"
+			}
+		}
+		if len(f.ReleasePages) > 0 && !strings.Contains(args[1], "mixeme/wynd-push") {
 			u, err := url.Parse(args[1])
 			if err != nil {
 				return err
@@ -295,12 +303,12 @@ func releaseTestGH(dir string, args []string) error {
 			ref = "refs/tags/workshop-v0.2.0"
 		}
 		fmt.Printf(`[{"verificationResult":{"signature":{"certificate":{"sourceRepositoryRef":%q,"sourceRepositoryDigest":"test-commit"}}}}]`, ref)
-	case args[0] == "api" && strings.Contains(args[1], "/"+androidVersionProps+"?"):
+	case args[0] == "api" && strings.Contains(args[1], "/version.properties?"):
 		if f.VersionProps == "" {
 			return fmt.Errorf("version.properties request failed")
 		}
 		fmt.Print(base64.StdEncoding.EncodeToString([]byte(f.VersionProps)))
-	case args[0] == "api" && strings.Contains(args[1], "/"+strings.TrimPrefix(androidCertPath, "android/")+"?"):
+	case args[0] == "api" && strings.Contains(args[1], ".cert.pem?"):
 		if f.CertPEM == "" {
 			return fmt.Errorf("reference certificate request failed")
 		}
@@ -380,8 +388,45 @@ func TestReleasesSnapshot(t *testing.T) {
 		t.Fatalf("desktop release with a workshop signature: %+v", releases[4])
 	}
 	calls, err := os.ReadFile(filepath.Join(dir, "calls"))
-	if err != nil || strings.Count(string(calls), "\n") != 1 {
-		t.Fatalf("expected one GitHub request, got %q: %v", calls, err)
+	if err != nil || strings.Count(string(calls), "\n") != 2 {
+		t.Fatalf("expected two GitHub requests (main and push), got %q: %v", calls, err)
+	}
+}
+
+// Продукт Wynd Push: свой репозиторий, пакет, сертификат и workflow.
+func TestProductPush(t *testing.T) {
+	p := productOf("push-v0.1.0")
+	if p == nil || p.ID != ProductPush || p.Prefix != "push-v" {
+		t.Fatalf("push product: %+v", p)
+	}
+	if p.repo("mixeme/wynd") != "mixeme/wynd-push" || p.Package != "mixeme.wynd.push" ||
+		p.Exe != "wynd-push.apk" || p.Unsigned != "wynd-push-unsigned.apk" ||
+		p.KeyAlias != "wynd-push" || p.CertPath != "android/wynd-push.cert.pem" ||
+		p.Workflow != ".github/workflows/android.yml" {
+		t.Fatalf("push product fields: %+v", p)
+	}
+	g := GitHub{Repo: "mixeme/wynd"}
+	if got := g.ReleaseURL("push-v0.1.0"); got != "https://github.com/mixeme/wynd-push/releases/tag/push-v0.1.0" {
+		t.Fatalf("push release URL: %q", got)
+	}
+}
+
+// Выпуски Wynd Push живут в своём репозитории и подписываются своим APK.
+func TestReleasesIncludePush(t *testing.T) {
+	g, _ := fixtureGitHub(t, releaseFixture{
+		Releases: "[]",
+		PushReleases: `[{"tag_name":"push-v0.1.0","draft":true,"assets":[{"name":"wynd-push-unsigned.apk"}]}]`,
+	})
+	releases, err := g.Releases(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(releases) != 1 {
+		t.Fatalf("releases: %+v", releases)
+	}
+	rel := releases[0]
+	if rel.Product != ProductPush || rel.Name != "Wynd Push" || rel.Signed || !rel.Draft || rel.Version != "0.1.0" {
+		t.Fatalf("push release: %+v", rel)
 	}
 }
 
@@ -425,9 +470,12 @@ func TestReleasesFollowBoundedPages(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			want := 2
+			want := 2 // main repo page 1 and page 2 failed; push repo not reached
+			if mode == "second page" {
+				want = 3 // main pages plus one push request
+			}
 			if mode == "limit" {
-				want = releasepages.Max
+				want = releasepages.Max // push repo not reached: main limit stops the pass
 			}
 			if strings.Count(string(calls), "\n") != want {
 				t.Fatalf("calls=%q", calls)

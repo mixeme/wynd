@@ -119,6 +119,7 @@ interface Backend {
 	ChooseKeystore(): Promise<State>;
 	ChooseKeystorePlace(current: string): Promise<string>;
 	CreateKeystore(path: string, pass: string): Promise<Result>;
+	CreatePushKeystore(path: string, pass: string): Promise<Result>;
 	CreateKey(path: string, pass: string): Promise<Result>;
 	Releases(): Promise<Releases>;
 	CheckRelease(tag: string, requestId: string): Promise<Check>;
@@ -137,6 +138,7 @@ const native: Backend = {
 	ChooseKeystore: () => Call.ByName('main.App.ChooseKeystore'),
 	ChooseKeystorePlace: (current) => Call.ByName('main.App.ChooseKeystorePlace', current),
 	CreateKeystore: (path, pass) => Call.ByName('main.App.CreateKeystore', path, pass),
+	CreatePushKeystore: (path, pass) => Call.ByName('main.App.CreatePushKeystore', path, pass),
 	CreateKey: (path, pass) => Call.ByName('main.App.CreateKey', path, pass),
 	Releases: () => Call.ByName('main.App.Releases'),
 	CheckRelease: (tag, requestId) => Call.ByName('main.App.CheckRelease', tag, requestId),

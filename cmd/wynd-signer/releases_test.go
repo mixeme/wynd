@@ -70,6 +70,25 @@ func TestSignReleasePicksAndroidKeyStore(t *testing.T) {
 		t.Fatalf("android sign must use the keystore, got %q", seen)
 	}
 
+	// Wynd Push подписывается тем же keystore, но своим alias (в signing).
+	a.gh = &controlledReleases{
+		fetch: func(tag string) (*signing.Check, error) {
+			return &signing.Check{Tag: tag, Product: signing.ProductPush}, nil
+		},
+		signKeyPath: &seen,
+		sign:        func(*signing.Check) (bool, error) { return true, nil },
+	}
+	c, err = a.CheckRelease("push-v0.1.0", "req-push")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res := (a.SignRelease(c.CheckID, "push-v0.1.0", "req-push", "pass")); !res.OK {
+		t.Fatalf("sign result: %+v", res)
+	}
+	if seen != store {
+		t.Fatalf("push sign must use the keystore, got %q", seen)
+	}
+
 	// Общий ключ остаётся у exe-программ.
 	a.gh = &controlledReleases{
 		fetch: func(tag string) (*signing.Check, error) {
