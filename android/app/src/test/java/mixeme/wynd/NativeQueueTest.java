@@ -242,6 +242,92 @@ public class NativeQueueTest {
         assertEquals(0, stored.aux.get(0).mediaIndex);
     }
 
+    static final class FailingStorage implements NativeQueue.Storage {
+        String value;
+        boolean failWrites;
+
+        @Override
+        public String read() {
+            return value;
+        }
+
+        @Override
+        public void write(String next) throws java.io.IOException {
+            if (failWrites) throw new java.io.IOException("disk");
+            value = next;
+        }
+    }
+
+    // Инвариант (аудит 2026-11-29, № 3): идентификатор записи возвращается
+    // странице только после успешной записи индекса. При отказе хранилища
+    // память откатывается, а запись остаётся в очереди страницы (IndexedDB),
+    // откуда её можно передать снова.
+    @Test
+    public void failedSaveDoesNotConfirmTheRecord() throws Exception {
+        java.io.File base = Files.createTempDirectory("wynd-queue").toFile();
+        FailingStorage storage = new FailingStorage();
+        storage.failWrites = true;
+        NativeQueue queue = new NativeQueue(storage, base, true);
+        try {
+            queue.add(post(client()));
+            fail("без записи на диск подтверждения быть не должно");
+        } catch (java.io.IOException expected) {
+            // Ожидаемо.
+        }
+        assertFalse(queue.hasRecords());
+
+        NativeQueue restored = new NativeQueue(storage, base, true);
+        assertFalse(restored.hasRecords());
+
+        storage.failWrites = false;
+        queue.add(post(client()));
+        assertEquals(1, queue.records().size());
+    }
+
+    // Инвариант (аудит 2026-11-29, № 3): нечитаемый или слишком большой
+    // индекс не даёт считать каталоги записей осиротевшими — иначе файлы
+    // удаляются до восстановления.
+    @Test
+    public void unknownIndexKeepsRecordFiles() throws Exception {
+        for (String broken : new String[]{"{", "{\"records\":[{\"bad\":true}],\"statuses\":[]}"}) {
+            java.io.File base = Files.createTempDirectory("wynd-queue").toFile();
+            java.io.File dir = new java.io.File(base, "keepme");
+            assertTrue(dir.mkdirs());
+            java.io.File payload = new java.io.File(dir, "c0.jpg");
+            Files.write(payload.toPath(), new byte[]{1, 2, 3});
+
+            Memory storage = new Memory();
+            storage.value = broken;
+            new NativeQueue(storage, base, true);
+
+            assertTrue("файл удалён при индексе " + broken, payload.exists());
+        }
+
+        java.io.File base = Files.createTempDirectory("wynd-queue").toFile();
+        java.io.File dir = new java.io.File(base, "keepme");
+        assertTrue(dir.mkdirs());
+        java.io.File payload = new java.io.File(dir, "c0.jpg");
+        Files.write(payload.toPath(), new byte[]{1, 2, 3});
+        char[] fill = new char[(8 << 20) + 1];
+        java.util.Arrays.fill(fill, ' ');
+        Memory storage = new Memory();
+        storage.value = new String(fill);
+        new NativeQueue(storage, base, true);
+        assertTrue("файл удалён при превышении предела", payload.exists());
+    }
+
+    // Обратная сторона: целый индекс по-прежнему убирает каталоги, которых в
+    // нём нет, — иначе осиротевшие файлы копились бы вечно.
+    @Test
+    public void knownEmptyIndexCleansOrphanDirectories() throws Exception {
+        java.io.File base = Files.createTempDirectory("wynd-queue").toFile();
+        java.io.File orphan = new java.io.File(base, "orphan");
+        assertTrue(orphan.mkdirs());
+        Files.write(new java.io.File(orphan, "old.jpg").toPath(), new byte[]{1});
+        new NativeQueue(new Memory(), base, true);
+        assertFalse(orphan.exists());
+    }
+
     private static void reject(NativeQueue queue, JSONObject request) throws Exception {
         try {
             queue.add(request);

@@ -68,6 +68,13 @@ final class NativeQueue {
     private final boolean debug;
     private final List<Record> records = new ArrayList<>();
     private final List<Status> statuses = new ArrayList<>();
+    /**
+     * Ложь — индекс не прочитан полностью (ошибка чтения, разбора или
+     * превышение предела). Каталоги записей тогда не считаются осиротевшими:
+     * удалять их по неполному индексу значит потерять файлы, которые ещё можно
+     * вернуть (аудит 2026-11-29, № 3).
+     */
+    private boolean indexKnown = true;
     private Listener listener;
 
     NativeQueue(Storage storage, boolean debug) {
@@ -80,7 +87,7 @@ final class NativeQueue {
         this.debug = debug;
         if (baseDir != null && !baseDir.exists()) baseDir.mkdirs();
         load();
-        cleanupDirs();
+        if (indexKnown) cleanupDirs();
     }
 
     synchronized void setListener(Listener value) {
@@ -141,7 +148,14 @@ final class NativeQueue {
             throw new IllegalArgumentException("queue_full");
         }
         records.add(record);
-        save();
+        if (!save()) {
+            // Подтверждение мосту — только после записи на диск. Иначе
+            // страница считает запись переданной native, а после перезапуска
+            // её там нет: пост молча теряется (аудит 2026-11-29, № 3).
+            records.remove(record);
+            deleteDir(record.id);
+            throw new IOException("cannot save queue");
+        }
         notifyChanged();
         return record.id;
     }
@@ -403,6 +417,11 @@ final class NativeQueue {
         try {
             String text = storage.read();
             if (text == null || text.isEmpty()) return;
+            // Тот же предел в байтах, что и у записи: длина строки в UTF-16
+            // не отражает объём на диске для кириллицы и эмодзи.
+            if (text.getBytes(StandardCharsets.UTF_8).length > MAX_JSON) {
+                throw new IOException("queue too large");
+            }
             JSONObject root = new JSONObject(text);
             JSONArray storedRecords = root.optJSONArray("records");
             if (storedRecords != null) {
@@ -410,7 +429,9 @@ final class NativeQueue {
                     try {
                         records.add(Record.fromStored(storedRecords.getJSONObject(i), debug));
                     } catch (Exception ignored) {
-                        // Одна испорченная запись не уносит остальные.
+                        // Одна испорченная запись не уносит остальные, но её
+                        // каталог нельзя принять за осиротевший.
+                        indexKnown = false;
                     }
                 }
             }
@@ -420,17 +441,19 @@ final class NativeQueue {
                     try {
                         statuses.add(Status.from(storedStatuses.getJSONObject(i)));
                     } catch (Exception ignored) {
-                        // То же для статусов.
+                        // Статусы файлов не адресуют — уборке они не мешают.
                     }
                 }
             }
             prune();
         } catch (Exception error) {
-            Log.w(TAG, "native queue: cannot read", error);
+            indexKnown = false;
+            warn("native queue: cannot read", error);
         }
     }
 
-    private void save() {
+    /** Пишет индекс. Ложь — запись не удалась, вызывающий обязан откатить память. */
+    private boolean save() {
         JSONObject root = new JSONObject();
         try {
             JSONArray storedRecords = new JSONArray();
@@ -439,13 +462,30 @@ final class NativeQueue {
             for (Status status : statuses) storedStatuses.put(status.toJson());
             root.put("records", storedRecords).put("statuses", storedStatuses);
             String text = root.toString();
-            if (text.length() > MAX_JSON) {
-                Log.w(TAG, "native queue: file too large");
-                return;
+            // Предел — в байтах UTF-8: им ограничено чтение, и кириллица с
+            // эмодзи занимают на диске больше, чем символов в строке.
+            if (text.getBytes(StandardCharsets.UTF_8).length > MAX_JSON) {
+                warn("native queue: file too large", null);
+                return false;
             }
             storage.write(text);
+            return true;
         } catch (Exception error) {
-            Log.w(TAG, "native queue: cannot write", error);
+            warn("native queue: cannot write", error);
+            return false;
+        }
+    }
+
+    /**
+     * Журнал Android в JVM-тестах не замокан и бросает RuntimeException.
+     * Запись в журнал не должна менять поведение очереди: в приложении она
+     * пишется, в тестах молча пропускается (аудит 2026-11-29, № 3).
+     */
+    private static void warn(String message, Throwable error) {
+        try {
+            Log.w(TAG, message, error);
+        } catch (RuntimeException ignored) {
+            // JVM-тесты без Robolectric.
         }
     }
 
@@ -455,7 +495,7 @@ final class NativeQueue {
         try {
             current.onQueueChanged();
         } catch (RuntimeException error) {
-            Log.w(TAG, "native queue: listener failed", error);
+            warn("native queue: listener failed", error);
         }
     }
 
@@ -645,6 +685,14 @@ final class NativeQueue {
             // 5.3: офлайн-видео приходит оригиналом; native сжимает его после
             // закрытия окна. Настройки лежат в media_meta.native_compress и в
             // тело записи не попадают.
+            //
+            // Битрейт читается и сохраняется для совместимости контракта, но
+            // нативный кодировщик его пока не применяет: план 50, этап 5.3
+            // ограничивает native-сжатие высотой кадра (VideoCompressor
+            // выбирает только кодек и высоту). Веб-кодировщик битрейт
+            // учитывает. При следующем изменении контракта — либо применить
+            // настройку с замером выходного файла, либо убрать передачу,
+            // сохранив чтение старых записей (аудит 2026-11-29).
             boolean compress = false;
             int maxHeight = 0;
             int bitrateKbps = 0;
