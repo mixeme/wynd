@@ -5,8 +5,8 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"errors"
-	"net"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -42,16 +42,22 @@ func newPushService(t *testing.T) *push.Service {
 func TestSubscribeRejectsNonPublicEndpoints(t *testing.T) {
 	svc := newPushService(t)
 	bad := []string{
-		"http://127.0.0.1/ep",          // не https
-		"https://127.0.0.1/ep",         // loopback
-		"https://10.0.0.1/ep",          // частная сеть
-		"https://192.168.1.10/ep",      // частная сеть
-		"https://169.254.169.254/meta", // link-local
-		"https://[::1]/ep",             // loopback v6
-		"https://0.0.0.0/ep",           // unspecified
-		"https://100.64.0.1/ep",        // CGNAT
-		"ftp://push.example/ep",        // не https
-		"https:///ep",                  // без хоста
+		"http://127.0.0.1/ep",             // не https
+		"https://127.0.0.1/ep",            // loopback
+		"https://10.0.0.1/ep",             // частная сеть
+		"https://192.168.1.10/ep",         // частная сеть
+		"https://169.254.169.254/meta",    // link-local
+		"https://[::1]/ep",                // loopback v6
+		"https://0.0.0.0/ep",              // unspecified
+		"https://100.64.0.1/ep",           // CGNAT
+		"https://192.0.2.1/ep",            // документационный IPv4
+		"https://203.0.113.1/ep",          // документационный IPv4
+		"https://[64:ff9b::1.2.3.4]/ep",   // NAT64
+		"https://[2002:7f00:1::1]/ep",     // 6to4
+		"https://[2001:0:53aa:64c::1]/ep", // Teredo
+		"https://[2001:db8::1]/ep",        // документационный IPv6
+		"ftp://push.example/ep",           // не https
+		"https:///ep",                     // без хоста
 	}
 	for _, endpoint := range bad {
 		err := svc.Subscribe(t.Context(), push.SubscribeInput{
