@@ -73,7 +73,12 @@ final class SecretsBridge {
         switch (operation) {
             case "list" -> result.put("sessions", store.list());
             case "put" -> store.put(request.getJSONObject("session"));
-            case "delete" -> store.remove(request.getString("origin"));
+            case "delete" -> {
+                store.remove(request.getString("origin"));
+                // Учётная запись уходит: постоянные доступы к сохранённым
+                // файлам больше не нужны (C187).
+                SavedFiles.forget(activity);
+            }
             default -> throw new JSONException("Unknown secrets operation");
         }
         return result;

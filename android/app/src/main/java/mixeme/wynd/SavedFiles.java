@@ -65,4 +65,22 @@ final class SavedFiles {
             preferences.edit().putString("uris", next.toString()).apply();
         } catch (Exception ignored) { /* Повреждённая история не мешает сохранить файл. */ }
     }
+
+    /** Выход из учётной записи: постоянные доступы к сохранённым файлам не нужны (C187). */
+    static void forget(Activity activity) {
+        SharedPreferences preferences = activity.getSharedPreferences("saved-files", Context.MODE_PRIVATE);
+        NotificationManager manager = (NotificationManager) activity.getSystemService(Context.NOTIFICATION_SERVICE);
+        try {
+            JSONArray uris = new JSONArray(preferences.getString("uris", "[]"));
+            for (int i = 0; i < uris.length(); i++) {
+                String raw = uris.getString(i);
+                if (manager != null) manager.cancel(raw.hashCode());
+                try {
+                    activity.getContentResolver().releasePersistableUriPermission(
+                            Uri.parse(raw), Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                } catch (SecurityException ignored) { /* Права уже нет. */ }
+            }
+        } catch (Exception ignored) { /* Повреждённая история не мешает выходу. */ }
+        preferences.edit().remove("uris").apply();
+    }
 }

@@ -56,7 +56,17 @@ final class ArchiveStore {
             }
             if (!openable(context, uri)) continue;
             long size = size(context, uri);
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            android.content.SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            // Новый выбор заменяет прежний: старое постоянное право снимаем,
+            // иначе оно висит до перезапуска (C187).
+            String previous = prefs.getString(KEY_URI, "");
+            if (!previous.isEmpty() && !previous.equals(uri.toString())) {
+                try {
+                    resolver.releasePersistableUriPermission(
+                            Uri.parse(previous), Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                } catch (SecurityException ignored) { /* Права уже нет. */ }
+            }
+            prefs.edit()
                     .putString(KEY_ORIGIN, origin.url())
                     .putString(KEY_URI, uri.toString())
                     .putString(KEY_NAME, name)

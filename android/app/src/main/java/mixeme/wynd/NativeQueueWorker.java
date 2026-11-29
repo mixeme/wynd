@@ -131,7 +131,7 @@ public final class NativeQueueWorker extends Worker {
             File output = new File(queue.recordDir(record.id), "p" + i + ".jpg");
             File jpeg = PosterExtractor.extract(video, output);
             if (jpeg == null) {
-                Log.w(TAG, "poster: no frame for " + record.files.get(i).name);
+                Log.w(TAG, "poster: no frame for slot " + i);
                 continue;
             }
             try {
