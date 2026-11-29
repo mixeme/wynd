@@ -51,7 +51,7 @@ func TestSelfUpdateReleasePages(t *testing.T) {
 				}
 				return &http.Response{StatusCode: status, Header: h, Body: io.NopCloser(strings.NewReader(body))}, nil
 			})}
-			update := CheckSelfUpdate(t.Context(), client, "0.3.0", now)
+			update := checkSelfUpdate(t.Context(), client, "0.3.0", now, updateExe, "")
 			if mode == "next page" {
 				if !update.Available || update.Version != "0.3.1" || calls != 2 {
 					t.Fatalf("update=%+v calls=%d", update, calls)

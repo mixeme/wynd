@@ -94,6 +94,12 @@ func CheckSelfUpdate(ctx context.Context, client *http.Client, current string, n
 	if kind == updateNone {
 		return SelfUpdate{}
 	}
+	return checkSelfUpdate(ctx, client, current, now, kind, target)
+}
+
+// checkSelfUpdate — общая часть без определения способа обновления: тесты
+// страниц выпусков проверяют её на любом хосте, а не только на Windows.
+func checkSelfUpdate(ctx context.Context, client *http.Client, current string, now time.Time, kind updateKind, target string) SelfUpdate {
 	rels, err := selfUpdateReleases(ctx, client)
 	if err != nil {
 		return SelfUpdate{}
