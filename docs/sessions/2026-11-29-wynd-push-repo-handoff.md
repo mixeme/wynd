@@ -17,9 +17,11 @@
     светлая и тёмная темы, знак Wynd, красный значок непрочитанного;
   - `33a88ea9` — настоящие кадры темы.
 - **Сборка:** `standardDebug` собран (`app-standard-debug.apk`, 14 МБ),
-  установлен на OPPO CPH1931 (Android 10, 720 × 1600, ru-RU). Внутренний
-  namespace оставлен `io.heckel.ntfy`, чтобы не ломать слияния с upstream;
-  activity запускается как
+  установлен на OPPO CPH1931 (Android 10, 720 × 1600, ru-RU); unsigned
+  `standardRelease` 0.1.0 собран (9,3 МБ), CI (`f90e15ba`) прогоняет тесты,
+  lint, debug и unsigned release. Подпись, самообновление и Play — впереди.
+  Внутренний namespace оставлен `io.heckel.ntfy`, чтобы не ломать слияния
+  с upstream; activity запускается как
   `mixeme.wynd.push.debug/io.heckel.ntfy.ui.MainActivity`.
 - **Кадры:** 7 настоящих снимков экрана — главный экран без подписок и со
   списком, подписка на тему, настройки; светлая и тёмная темы. Лежат в
@@ -123,7 +125,7 @@
 - Основной репозиторий: HEAD `23faba89` (параллельные сессии ушли вперёд);
   изменён только `docs/plans/76-wynd-push.plan.md` и эта передача,
   untracked `.zcode/`.
-- `wynd-push`: чисто, HEAD `cf119a22`, `main` отправлен в Gitea; тег `v1.25.2`
+- `wynd-push`: чисто, HEAD `f90e15ba`, `main` отправлен в Gitea; тег `v1.25.2`
   отправлен.
 - OPPO `aa8d50d0`: установлен `mixeme.wynd.push.debug` 0.1.0-debug, тёмная
   тема, тестовая подписка `push.wynd2.mixfed.ru/upframetest8291`; на стенде
