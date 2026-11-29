@@ -11,6 +11,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# C174: токену хватает чтения репозитория — секретов и записи здесь нет.
+permissions:
+  contents: read
+
 concurrency:
   group: server-gates-${{ github.ref }}
   cancel-in-progress: true
