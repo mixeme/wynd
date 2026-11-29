@@ -148,6 +148,10 @@ func TestMoveStagePullCmdStagesIntoPrivateDir(t *testing.T) {
 	if strings.Contains(cmd, "tar -C /opt") {
 		t.Fatalf("архив пишется мимо промежуточного каталога: %s", cmd)
 	}
+	v6 := moveStage{root: "/opt/wynd", oldIP: "2001:db8::1"}.pullCmd("2001:db8::1 ssh-ed25519 AAAA")
+	if !strings.Contains(v6, "root@[2001:db8::1] | tar") {
+		t.Fatalf("IPv6 без скобок: %s", v6)
+	}
 	plain := moveStage{root: "/opt/wynd"}
 	if got := plain.want(); got != "wynd" {
 		t.Fatalf("имя папки: %q", got)

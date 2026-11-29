@@ -24,11 +24,24 @@ func TestTransferKeyPreservesCommand(t *testing.T) {
 	command := ForeignWynd{DataDir: `/srv/data "one"\two`}.sendTar()
 	line := transferKeyLine(command, strings.TrimSpace(string(ssh.MarshalAuthorizedKey(pub))))
 	_, _, options, _, err := ssh.ParseAuthorizedKey([]byte(line))
-	if err != nil || len(options) != 2 || options[0] != "restrict" {
+	if err != nil || len(options) != 3 || options[0] != "restrict" {
 		t.Fatalf("restricted key: %v, %v", options, err)
 	}
+	var forced, expiry string
+	for _, option := range options {
+		if rest, ok := strings.CutPrefix(option, "expiry-time="); ok {
+			expiry = rest
+		}
+		if rest, ok := strings.CutPrefix(option, "command="); ok {
+			forced = rest
+		}
+	}
+	// Срок у ключа есть: закрытое окно не оставит его на старом навсегда (C185).
+	if len(expiry) < 12 {
+		t.Fatalf("у ключа переноса нет срока: %q", line)
+	}
 	// OpenSSH opt_dequote снимает только \"; Go strconv.Unquote здесь неверен.
-	raw := strings.TrimPrefix(options[1], "command=")
+	raw := strings.TrimPrefix(forced, "command=")
 	got := strings.ReplaceAll(strings.TrimSuffix(strings.TrimPrefix(raw, `"`), `"`), `\"`, `"`)
 	if got != command {
 		t.Fatalf("forced command changed: %q; want %q", got, command)
@@ -80,7 +93,7 @@ func TestMoveStepOrder(t *testing.T) {
 	for _, s := range MoveTitles(MoveSpec{Version: "0.43.2", Image: RegistryImage{Repo: DefaultRegistry}}) {
 		ids = append(ids, s.ID)
 	}
-	if got := strings.Join(ids, ","); got != "install,stop,transfer,dns,start,old" {
+	if got := strings.Join(ids, ","); got != "place,install,stop,transfer,dns,start,old" {
 		t.Fatalf("шаги: %s", got)
 	}
 }
@@ -151,11 +164,11 @@ func TestMoveResumeSkipsTransfer(t *testing.T) {
 	spec := MoveSpec{Version: "0.43.2", Image: RegistryImage{Repo: DefaultRegistry}, NewIP: "203.0.113.7", RemoveOld: true,
 		Resume: &MoveMark{To: "203.0.113.7", Started: "2026-10-26T12:28:00Z", Transferred: true}}
 	steps := moveSteps(nil, spec)
-	if steps[2].id != "transfer" {
-		t.Fatalf("третий шаг: %s", steps[2].id)
+	if steps[3].id != "transfer" {
+		t.Fatalf("четвёртый шаг: %s", steps[3].id)
 	}
 	r := &Run{steps: []StepState{{ID: "transfer"}}, report: func() {}}
-	if err := steps[2].do(context.Background(), r); err != nil {
+	if err := steps[3].do(context.Background(), r); err != nil {
 		t.Fatal(err)
 	}
 	if r.steps[0].Note != "перенесено раньше" || len(r.log) != 0 {

@@ -105,6 +105,7 @@ func (w *Wizard) moveDialLocked(ctx context.Context) ConnectResult {
 		return connectFailure(w.tAccess, err)
 	}
 	w.target = sess
+	w.gen++
 	if w.Vault != nil && w.tInput.Remember && !w.tInput.UseKeys {
 		_ = w.Vault.Set(w.tAccess.Host, w.tAccess.User, w.tAccess.Password)
 	}
@@ -123,6 +124,7 @@ func (w *Wizard) moveDialLocked(ctx context.Context) ConnectResult {
 func (w *Wizard) MovePlan(ctx context.Context) MovePlan {
 	w.mu.Lock()
 	old, target, page, oldRep := w.session, w.target, w.state, w.report
+	gen := w.gen
 	w.mu.Unlock()
 	if old == nil || target == nil || page == nil {
 		return MovePlan{Message: "Сначала подключитесь к обоим серверам"}
@@ -154,7 +156,7 @@ func (w *Wizard) MovePlan(ctx context.Context) MovePlan {
 		plan.Advice = "Подключитесь к нему, чтобы продолжить или отменить переезд."
 		return plan
 	}
-	rep, err := InspectAt(ctx, target, w.layout())
+	rep, err := InspectAt(ctx, target, w.targetLayout())
 	if err != nil {
 		plan.Message = "Связь с новым сервером оборвалась"
 		return plan
@@ -207,8 +209,14 @@ func (w *Wizard) MovePlan(ctx context.Context) MovePlan {
 	}
 	plan.OK = true
 	w.mu.Lock()
+	defer w.mu.Unlock()
+	// Пока ходили на оба сервера, соединение могло смениться: план по чужому
+	// осмотру не отдаём и не запоминаем (C191).
+	if w.gen != gen || w.session != old || w.target != target || w.state != page {
+		return MovePlan{Message: "Состояние серверов изменилось. Составьте план снова."}
+	}
 	w.movePlan = &plan
-	w.mu.Unlock()
+	w.moveGen = gen
 	return plan
 }
 
@@ -232,6 +240,9 @@ func (w *Wizard) StartMove(ctx context.Context, removeOld bool) Progress {
 	}
 	if w.movePlan == nil || !w.movePlan.OK {
 		return Progress{Failure: &Failure{Message: "Сначала составьте план переезда"}}
+	}
+	if w.moveGen != w.gen {
+		return Progress{Failure: &Failure{Message: "Состояние серверов изменилось. Составьте план переезда снова."}}
 	}
 	if w.progress.Running {
 		return w.progress
@@ -361,6 +372,7 @@ func (w *Wizard) MoveAdopt(ctx context.Context) ServerPage {
 		if rep, err := InspectAt(ctx, sess, w.layout()); err == nil {
 			w.mu.Lock()
 			w.report = &rep
+			w.reportGen = w.gen
 			w.mu.Unlock()
 		}
 	}
@@ -394,7 +406,7 @@ func (w *Wizard) CancelMove(ctx context.Context) ServiceResult {
 			return res
 		}
 	}
-	log, err := CancelMoveAt(ctx, old, target, w.layout(), foreign)
+	log, err := CancelMoveAt(ctx, old, target, w.layout(), w.targetLayout(), foreign)
 	res := ServiceResult{OK: err == nil, Log: log}
 	if err != nil {
 		res.Message = "Отменить не получилось"

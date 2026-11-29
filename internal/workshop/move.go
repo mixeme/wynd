@@ -108,9 +108,12 @@ func markCmd(l Layout, m MoveMark) string { return markCmdAt(l.MoveMark(), m) }
 
 // transferKeyLine экранирует кавычки для authorized_keys. OpenSSH снимает
 // только \"; прочие обратные косые черты сохраняются (misc.c, opt_dequote).
+// Срок ключа — сутки: если окно закрыли посреди переезда, запись на старом
+// сервере перестанет действовать сама (C185).
 func transferKeyLine(command, pub string) string {
 	command = strings.ReplaceAll(command, `"`, `\"`)
-	return `restrict,command="` + command + `" ` + pub
+	expiry := time.Now().UTC().Add(24 * time.Hour).Format("20060102150405")
+	return `restrict,expiry-time="` + expiry + `",command="` + command + `" ` + pub
 }
 
 // movePublicKey — ключ для переноса, как его назвал новый сервер: одна
@@ -170,8 +173,14 @@ func moveSteps(old *Session, spec MoveSpec) []step {
 		resumed.RemoveOld = spec.RemoveOld
 		mark = &resumed
 	}
-	oldLayout, _ := layoutOf(Spec{Root: spec.Root})
-	layout, _ := layoutOf(Spec{Root: spec.newRoot()})
+	oldLayout, err := layoutOf(Spec{Root: spec.Root})
+	if err != nil {
+		return []step{rootStep(err)}
+	}
+	layout, err := layoutOf(Spec{Root: spec.newRoot()})
+	if err != nil {
+		return []step{rootStep(err)}
+	}
 	if !spec.DataOnly && path.Base(oldLayout.Root()) != path.Base(layout.Root()) {
 		return []step{rootStep(errors.New("Папка переезжает со своим именем: каталог на новом сервере должен называться так же — " + path.Base(oldLayout.Root()) + ". Для другого имени переносите одни данные."))}
 	}
@@ -185,8 +194,11 @@ func moveSteps(old *Session, spec MoveSpec) []step {
 		sendTar = spec.Foreign.sendTar()
 	}
 	stopOld, _, markAt := oldControl(spec.Foreign, oldLayout)
-	files := filesStep(Spec{Domain: spec.Domain, Version: spec.Version, Image: spec.Image, Root: spec.Root})
+	files := filesStep(Spec{Domain: spec.Domain, Version: spec.Version, Image: spec.Image, Root: spec.newRoot()})
 	return []step{
+		// Чужую непустую папку на новом не заливаем архивом: проверка та же,
+		// что у установки (C185).
+		placeStep(Spec{}),
 		{
 			id: "install", title: install,
 			do: func(ctx context.Context, r *Run) error {
@@ -383,14 +395,15 @@ func MoveTitles(spec MoveSpec) []StepState { return titles(moveSteps(nil, spec))
 // CancelMove — «Отменить переезд» (9в): адрес ещё не менялся — сайт снова
 // запускается на старом, с нового Wynd убирается.
 func CancelMove(ctx context.Context, old, sess *Session, foreign *ForeignWynd) ([]LogEntry, error) {
-	return CancelMoveAt(ctx, old, sess, DefaultLayout(), foreign)
+	return CancelMoveAt(ctx, old, sess, DefaultLayout(), DefaultLayout(), foreign)
 }
 
-// CancelMoveAt — то же для известного размещения установки.
-func CancelMoveAt(ctx context.Context, old, sess *Session, l Layout, foreign *ForeignWynd) ([]LogEntry, error) {
-	r := &Run{sess: sess, layout: l, steps: []StepState{{ID: "cancel"}}, report: func() {}}
-	_, startOld, markAt := oldControl(foreign, l)
-	cmd := startOld + " && rm -f " + shQuote(markAt) + " " + l.StoppedMark()
+// CancelMoveAt — то же для известных размещений: oldLayout — где стоит
+// старый, newLayout — куда переезжали (C185).
+func CancelMoveAt(ctx context.Context, old, sess *Session, oldLayout, newLayout Layout, foreign *ForeignWynd) ([]LogEntry, error) {
+	r := &Run{sess: sess, layout: newLayout, steps: []StepState{{ID: "cancel"}}, report: func() {}}
+	_, startOld, markAt := oldControl(foreign, oldLayout)
+	cmd := startOld + " && rm -f " + shQuote(markAt) + " " + oldLayout.StoppedMark()
 	if foreign != nil {
 		cmd = startOld + " && rm -f " + shQuote(markAt)
 	}
@@ -400,7 +413,7 @@ func CancelMoveAt(ctx context.Context, old, sess *Session, l Layout, foreign *Fo
 	_, _ = onOld(ctx, r, old, "sed -i '/ "+moveKeyLabel+"$/d' /root/.ssh/authorized_keys", shortTimeout)
 	if sess != nil {
 		// Промежуточный каталог приёма уходит вместе с папкой (moveStage).
-		_, _ = r.sh(ctx, "cd "+l.ShellRoot()+" 2>/dev/null && docker compose down 2>&1; rm -rf "+ShellPath(l.Root())+" "+ShellPath((moveStage{root: l.Root()}).stageDir())+" "+moveKey+" "+moveKey+".pub "+moveKnown, packageTimeout)
+		_, _ = r.sh(ctx, "cd "+newLayout.ShellRoot()+" 2>/dev/null && docker compose down 2>&1; rm -rf "+ShellPath(newLayout.Root())+" "+ShellPath((moveStage{root: newLayout.Root()}).stageDir())+" "+moveKey+" "+moveKey+".pub "+moveKnown, packageTimeout)
 	}
 	return r.log, nil
 }

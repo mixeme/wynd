@@ -126,7 +126,7 @@ func (w *Wizard) ServerPage(ctx context.Context) ServerPage {
 			return ServerPage{Message: "Связь с сервером оборвалась", Advice: "Подключитесь ещё раз."}
 		}
 	}
-	sess, rep := w.session, w.report
+	sess, rep, gen := w.session, w.report, w.gen
 	w.mu.Unlock()
 	st, err := ReadServerStateAt(ctx, sess, w.layout())
 	if err != nil {
@@ -151,6 +151,7 @@ func (w *Wizard) ServerPage(ctx context.Context) ServerPage {
 			page.CanBuild, page.LiveCopy = false, false
 			w.mu.Lock()
 			w.state = &page
+			w.stateGen = gen
 			w.mu.Unlock()
 			return page
 		}
@@ -169,6 +170,7 @@ func (w *Wizard) ServerPage(ctx context.Context) ServerPage {
 	}
 	w.mu.Lock()
 	w.state = &page
+	w.stateGen = gen
 	w.mu.Unlock()
 	return page
 }
@@ -263,6 +265,11 @@ func (w *Wizard) StartUpdate(ctx context.Context, opt UpdateOptions) Progress {
 	}
 	if w.state == nil || !w.state.OK || w.state.Latest == "" && w.state.State.Update == nil {
 		return Progress{Failure: &Failure{Message: "Обновлять нечего: стоит самая свежая версия"}}
+	}
+	// Пульт мог быть прочитан до переподключения: решение по чужому состоянию
+	// не принимаем (C191).
+	if w.stateGen != w.gen {
+		return Progress{Failure: &Failure{Message: "Состояние сервера изменилось. Откройте пульт снова."}}
 	}
 	if w.progress.Running {
 		return w.progress

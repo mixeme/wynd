@@ -125,3 +125,31 @@ func TestWizardExplainsFailures(t *testing.T) {
 		}
 	}
 }
+
+// Close забывает и пароль цели переезда, а новое поколение подключений
+// отменяет планы, составленные по старому (C191).
+func TestWizardCloseForgetsMoveTargetPassword(t *testing.T) {
+	w := &Wizard{gen: 7}
+	w.mu.Lock()
+	w.tInput = ConnectInput{Host: "target.example.org", Password: "secret"}
+	w.tAccess = Access{Host: "target.example.org", Password: "secret"}
+	w.mu.Unlock()
+	w.Close()
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.tInput.Password != "" || w.tAccess.Password != "" {
+		t.Fatal("пароль цели переезда остался в памяти")
+	}
+	if w.gen <= 7 {
+		t.Fatalf("поколение подключений не сменилось: %d", w.gen)
+	}
+}
+
+// Пульт, прочитанный до переподключения, не запускает обновление (C191).
+func TestWizardStartUpdateRefusesStaleState(t *testing.T) {
+	w := &Wizard{gen: 2, stateGen: 1, state: &ServerPage{OK: true, Latest: "0.59.4"}}
+	res := w.StartUpdate(context.Background(), UpdateOptions{})
+	if res.Failure == nil || !strings.Contains(res.Failure.Message, "изменилось") {
+		t.Fatalf("устаревший пульт принят: %+v", res)
+	}
+}

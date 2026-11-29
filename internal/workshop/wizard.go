@@ -105,6 +105,12 @@ type Wizard struct {
 	// wynd — версия Wynd этого плана: свежая из хранилища или Version.
 	wynd     string
 	progress Progress
+	// gen — поколение подключений: ответ, начатый до переподключения, не
+	// должен прикрепиться к новой сессии (C191).
+	gen       uint64
+	reportGen uint64
+	stateGen  uint64
+	moveGen   uint64
 	// state — страница сервера, где Wynd уже стоит (пульт).
 	state *ServerPage
 	// external — режим C70 «веб-сервер на другой машине»: адреса кадра C70.2
@@ -144,6 +150,18 @@ func (w *Wizard) layout() Layout {
 	l, err := NewLayout(w.Root)
 	if w.Root == "" || err != nil {
 		return DefaultLayout()
+	}
+	return l
+}
+
+// targetLayout — каталог на новом сервере при переезде: пусто — как на старом.
+func (w *Wizard) targetLayout() Layout {
+	if w.NewRoot == "" {
+		return w.layout()
+	}
+	l, err := layoutOf(Spec{Root: w.NewRoot})
+	if err != nil {
+		return w.layout()
 	}
 	return l
 }
@@ -218,6 +236,7 @@ func (w *Wizard) dialLocked(ctx context.Context) ConnectResult {
 		return connectFailure(w.access, err)
 	}
 	w.session = sess
+	w.gen++
 	if w.Vault != nil && !w.input.UseKeys {
 		// Связка недоступна — не повод отказывать во входе: пароль просто
 		// спросят в следующий раз.
@@ -270,7 +289,7 @@ func connectFailure(a Access, err error) ConnectResult {
 // Inspect осматривает подключённый сервер. Ничего на нём не меняет.
 func (w *Wizard) Inspect(ctx context.Context) InspectResult {
 	w.mu.Lock()
-	sess := w.session
+	sess, gen := w.session, w.gen
 	w.mu.Unlock()
 	if sess == nil {
 		return InspectResult{Message: "Сначала подключитесь к серверу"}
@@ -283,8 +302,14 @@ func (w *Wizard) Inspect(ctx context.Context) InspectResult {
 		}
 	}
 	w.mu.Lock()
+	defer w.mu.Unlock()
+	// Пока шёл осмотр, окно могло переподключиться: отчёт старой сессии не
+	// должен стать отчётом новой (C191).
+	if w.session != sess || w.gen != gen {
+		return InspectResult{Message: "Подключение сменилось. Осмотрите сервер снова."}
+	}
 	w.report = &rep
-	w.mu.Unlock()
+	w.reportGen = gen
 	return InspectResult{OK: true, Report: rep}
 }
 
@@ -316,6 +341,7 @@ func (w *Wizard) Close() {
 }
 
 func (w *Wizard) closeLocked() {
+	w.gen++
 	if w.session != nil {
 		_ = w.session.Close()
 	}
@@ -326,6 +352,7 @@ func (w *Wizard) closeLocked() {
 	}
 	w.target, w.tPending, w.movePlan = nil, nil, nil
 	w.tChanged = nil
+	w.tInput, w.tAccess = ConnectInput{}, Access{}
 	if w.cancel != nil {
 		w.cancel()
 		w.cancel = nil
@@ -343,10 +370,10 @@ func (w *Wizard) MakePlan(ctx context.Context, domain string) Plan {
 // MakePlanWithPush adds the optional notification service to the installation
 // plan after checking its DNS against the same server as Wynd.
 func (w *Wizard) MakePlanWithPush(ctx context.Context, domain, pushDomain string) Plan {
-	check := w.CheckDomain(ctx, domain)
 	w.mu.Lock()
-	sess, rep := w.session, w.report
+	sess, rep, gen := w.session, w.report, w.gen
 	w.mu.Unlock()
+	check := w.CheckDomain(ctx, domain)
 	var pushFailure *DomainCheck
 	if check.Level == LevelOK && pushDomain != "" && sess != nil && rep != nil {
 		push, err := (Spec{Domain: check.Domain, PushDomain: pushDomain, Proxy: rep.Proxy}).pushSettings()
@@ -375,7 +402,9 @@ func (w *Wizard) MakePlanWithPush(ctx context.Context, domain, pushDomain string
 	if w.session == nil || w.report == nil {
 		return Plan{Message: "Сначала подключитесь к серверу и дождитесь осмотра"}
 	}
-	if pushDomain != "" && (w.session != sess || w.report != rep) {
+	// Пока проверяли адрес и образ, окно могло переподключиться: план по
+	// чужому осмотру не строим (C191).
+	if w.session != sess || w.report != rep || w.gen != gen || w.reportGen != gen {
 		return Plan{Message: "Состояние сервера изменилось. Составьте план снова."}
 	}
 	w.unpublished = unpublished
@@ -606,6 +635,7 @@ func (w *Wizard) Rollback(ctx context.Context, keepData bool) RollbackResult {
 	// остаётся прежний: установка по нему всё равно доделает недостающее.
 	if rep, err := InspectAt(ctx, w.session, w.layout()); err == nil {
 		w.report = &rep
+		w.reportGen = w.gen
 		res.Report = &rep
 		if old != nil {
 			if plan := w.planLocked(rep, spec.Domain, spec.PushDomain); plan.OK {

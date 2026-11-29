@@ -35,6 +35,15 @@ func (s moveStage) want() string {
 // mv папки — одно переименование, а не копирование.
 func (s moveStage) stageDir() string { return s.root + ".incoming" }
 
+// sshHost — адрес в виде для ssh: IPv6 в скобках, иначе двоеточия примут за
+// разделитель порта и переезд не начнётся (C185).
+func sshHost(ip string) string {
+	if strings.Contains(ip, ":") {
+		return "[" + ip + "]"
+	}
+	return ip
+}
+
 // pullCmd принимает архив старого сервера в пустой промежуточный каталог.
 // Владельцы — числами: у uid 100 и 101 Wynd в контейнере на разных системах
 // разные имена, по именам tar раздал бы файлы чужим.
@@ -43,7 +52,7 @@ func (s moveStage) pullCmd(known string) string {
 	return "set -e; printf '%s\\n' " + shQuote(known) + " > " + moveKnown +
 		"; mkdir -p " + ShellPath(path.Dir(s.root)) + " && rm -rf " + st + " && mkdir -m 700 " + st +
 		" && ssh -i " + moveKey + " -o UserKnownHostsFile=" + moveKnown +
-		" -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 root@" + s.oldIP +
+		" -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 root@" + sshHost(s.oldIP) +
 		" | tar -C " + st + " --numeric-owner -xpf -"
 }
 
