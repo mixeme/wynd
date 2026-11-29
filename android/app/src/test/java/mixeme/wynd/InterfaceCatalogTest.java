@@ -109,10 +109,13 @@ public final class InterfaceCatalogTest {
         Memory disk = new Memory();
         disk.value = HOME_SERVER_FILE;
         InterfaceCatalog restored = new InterfaceCatalog(disk, false, "other.example.org");
-        // Решение владельца 28.11: прежние файлы читаются как вшитый интерфейс;
-        // файл при чтении не переписывается.
+        // Решение владельца 28.11: прежние файлы читаются как вшитый интерфейс.
+        // План 71 (А-3): файл без номера — первая версия формата, при чтении
+        // он получает version и явный source; данные сервера сохраняются.
         assertEquals("embedded", restored.source());
-        assertFalse(disk.value.contains("source"));
+        assertTrue(disk.value.contains("\"version\":1"));
+        assertTrue(disk.value.contains("\"source\":\"embedded\""));
+        assertEquals("https://home.example.org", restored.selected());
     }
 
     @Test public void freshCatalogStoresEmbeddedSource() throws Exception {
