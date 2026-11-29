@@ -36,6 +36,27 @@ func TestParseServerStateRejectsServerText(t *testing.T) {
 	if st.Move == nil || st.Move.To != "192.0.2.10" {
 		t.Fatalf("обычная пометка переезда: %+v", st.Move)
 	}
+	// Адрес сайта назвал сервер: в Caddyfile, compose и пробу уходит только
+	// нормализованное имя, иначе — пусто (C182).
+	for _, bad := range []string{"https://127.0.0.1", "https://[::1]", "https://bad_host.example"} {
+		st = parseServerState("@image wynd:0.59.0\n@url " + bad + "\n")
+		if st.Domain != "" {
+			t.Fatalf("адрес %q принят как домен: %q", bad, st.Domain)
+		}
+	}
+	st = parseServerState("@image wynd:0.59.0\n@url https://Family.Example.RU./\n")
+	if st.Domain != "family.example.ru" {
+		t.Fatalf("обычный адрес не нормализован: %q", st.Domain)
+	}
+}
+
+func TestMovePlanDomainRefusesUnreadableAddress(t *testing.T) {
+	if domain, message, _ := movePlanDomain(ServerState{Domain: "https://127.0.0.1"}); domain != "" || message == "" {
+		t.Fatalf("неразборчивый адрес в плане переезда: %q, %q", domain, message)
+	}
+	if domain, message, _ := movePlanDomain(ServerState{Domain: "https://a.example"}); domain != "a.example" || message != "" {
+		t.Fatalf("обычный адрес в плане переезда: %q, %q", domain, message)
+	}
 }
 
 // Тег образа собирается из версии: строка, не являющаяся версией, никогда не

@@ -104,7 +104,9 @@ func parseServerState(out string) ServerState {
 			}
 		case "@url":
 			st.Installed = true
-			st.Domain = strings.TrimSuffix(strings.TrimPrefix(strings.TrimPrefix(val, "https://"), "http://"), "/")
+			// Адрес назвал сервер, а уходит он в Caddyfile, compose и пробу с
+			// этого компьютера: принимаем только нормализованное имя (C182).
+			st.Domain = NormalizeDomain(strings.TrimSuffix(val, "/"))
 		case "@running":
 			st.Running = val != ""
 		case "@container":

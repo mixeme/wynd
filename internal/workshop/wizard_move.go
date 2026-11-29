@@ -36,6 +36,18 @@ type MovePlan struct {
 	resume *MoveMark
 }
 
+// movePlanDomain — адрес сайта со старого сервера для плана переезда. Адрес
+// назвал сервер, а уходит он в Caddyfile, compose и локальную пробу: пустое
+// или неразборчивое имя — отказ, а не команда с ним (C182).
+func movePlanDomain(state ServerState) (domain, message, advice string) {
+	domain = NormalizeDomain(state.Domain)
+	if domain == "" {
+		return "", "Адрес сайта на старом сервере не распознан",
+			"Проверьте адрес сайта в настройках Wynd на старом сервере и подключитесь снова."
+	}
+	return domain, "", ""
+}
+
 // MoveConnect подключается к новому серверу (9а); незнакомый — отпечаток.
 func (w *Wizard) MoveConnect(ctx context.Context, in ConnectInput) ConnectResult {
 	w.mu.Lock()
@@ -119,7 +131,12 @@ func (w *Wizard) MovePlan(ctx context.Context) MovePlan {
 		return MovePlan{Message: "Переезд пока умеет только вход root", Advice: "Подключитесь к обоим серверам пользователем root."}
 	}
 	st := page.State
-	plan := MovePlan{Domain: st.Domain, Version: st.Version, OldIP: old.RemoteIP(), NewIP: target.RemoteIP()}
+	domain, badDomain, advice := movePlanDomain(st)
+	plan := MovePlan{Domain: domain, Version: st.Version, OldIP: old.RemoteIP(), NewIP: target.RemoteIP()}
+	if badDomain != "" {
+		plan.Message, plan.Advice = badDomain, advice
+		return plan
+	}
 	if old.client.RemoteAddr().String() == target.client.RemoteAddr().String() {
 		plan.Message = "Для переезда нужен другой сервер"
 		return plan
