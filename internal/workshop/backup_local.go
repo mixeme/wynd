@@ -226,7 +226,7 @@ func PlanLocalBackup(ctx context.Context, sess *Session, folder string) LocalBac
 
 // PlanLocalBackupAt — то же для известного размещения установки.
 func PlanLocalBackupAt(ctx context.Context, sess *Session, l Layout, folder string) LocalBackupPlan {
-	res, err := sess.Exec(ctx, l.BackupListScript()+"; du -sk "+l.Data()+"/wynd.db* 2>/dev/null | awk '{s+=$1} END {print \"DB\t\" s*1024}'", nil, shortTimeout)
+	res, err := sess.Exec(ctx, l.BackupListScript()+"; du -sk "+ShellPath(l.Data())+"/wynd.db* 2>/dev/null | awk '{s+=$1} END {print \"DB\t\" s*1024}'", nil, shortTimeout)
 	if err != nil {
 		return LocalBackupPlan{Message: "Связь с сервером оборвалась"}
 	}
@@ -299,7 +299,7 @@ func LocalBackup(ctx context.Context, sess *Session, spec LocalBackupSpec, repor
 				if stop {
 					cmd := l.ComposeCommand() + "stop wynd 2>&1"
 					if spec.Site == SiteStopLeave {
-						cmd += " && date -u +%Y-%m-%dT%H:%M:%SZ > " + l.StoppedMark()
+						cmd += " && date -u +%Y-%m-%dT%H:%M:%SZ > " + ShellPath(l.StoppedMark())
 					}
 					if _, err := r.must(ctx, cmd, shortTimeout); err != nil {
 						return err
@@ -313,9 +313,9 @@ func LocalBackup(ctx context.Context, sess *Session, spec LocalBackupSpec, repor
 							Advice:  "Выберите «Остановить на время бэкапа и запустить снова» — или обновите Wynd.",
 						}
 					}
-					snap = "rm -rf " + snapshotDir + " && " + l.ComposeCommand() + "exec -T wynd wynd backup -no-blobs /data/.workshop-backup </dev/null"
+					snap = "rm -rf " + ShellPath(snapshotDir) + " && " + l.ComposeCommand() + "exec -T wynd wynd backup -no-blobs /data/.workshop-backup </dev/null"
 				} else {
-					snap = "rm -rf " + snapshotDir + " && mkdir -p " + snapshotDir + " && cp -a " + l.Data() + "/wynd.db " + snapshotDir + "/ && for f in wynd.db-wal wynd.db-shm; do if [ -e " + l.Data() + "/$f ]; then cp -a " + l.Data() + "/$f " + snapshotDir + "/; fi; done"
+					snap = "rm -rf " + ShellPath(snapshotDir) + " && mkdir -p " + ShellPath(snapshotDir) + " && cp -a " + ShellPath(l.Data()) + "/wynd.db " + ShellPath(snapshotDir) + "/ && for f in wynd.db-wal wynd.db-shm; do if [ -e " + ShellPath(l.Data()) + "/$f ]; then cp -a " + ShellPath(l.Data()) + "/$f " + ShellPath(snapshotDir) + "/; fi; done"
 				}
 				_, err := r.must(ctx, "set -e; "+snap, imageTimeout)
 				return err
@@ -393,7 +393,7 @@ func LocalBackup(ctx context.Context, sess *Session, spec LocalBackupSpec, repor
 					}
 				}
 				// Снимок базы на сервере больше не нужен; сайт — как выбрали.
-				cleanup := "rm -rf " + r.layout.SnapshotDir()
+				cleanup := "rm -rf " + ShellPath(r.layout.SnapshotDir())
 				if spec.Running && spec.Site == SitePauseResume {
 					cleanup += " && " + r.layout.ComposeCommand() + "start wynd 2>&1"
 				}

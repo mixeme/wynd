@@ -355,8 +355,8 @@ func copyStep(spec UpdateSpec, mark []byte, stopped, writeMark bool) step {
 			}
 			script := `set -e
 cd ` + l.ShellRoot() + `
-d=` + dir + `
-mkdir -p ` + l.Backups() + `
+d=` + shQuote(dir) + `
+mkdir -p ` + ShellPath(l.Backups()) + `
 rm -rf "$d.new"
 ` + db + `
 cp -al data/blobs "$d.new/blobs"
@@ -369,7 +369,7 @@ mv "$d.new" "$d"`
 					return err
 				}
 			}
-			need, err := r.must(ctx, "du -sk "+l.Data()+"/wynd.db* | awk '{s+=$1} END {print s}'; df -Pk "+l.ShellRoot()+" | tail -n 1", shortTimeout)
+			need, err := r.must(ctx, "du -sk "+ShellPath(l.Data())+"/wynd.db* | awk '{s+=$1} END {print s}'; df -Pk "+l.ShellRoot()+" | tail -n 1", shortTimeout)
 			if err != nil {
 				return err
 			}
@@ -554,7 +554,7 @@ func CopySize(ctx context.Context, sess *Session) (uint64, error) {
 
 // CopySizeAt — то же для известного размещения установки.
 func CopySizeAt(ctx context.Context, sess *Session, l Layout) (uint64, error) {
-	res, err := sess.Exec(ctx, "du -sk "+l.Data()+"/wynd.db* 2>/dev/null | awk '{s+=$1} END {print s+0}'", nil, shortTimeout)
+	res, err := sess.Exec(ctx, "du -sk "+ShellPath(l.Data())+"/wynd.db* 2>/dev/null | awk '{s+=$1} END {print s+0}'", nil, shortTimeout)
 	if err != nil {
 		return 0, err
 	}

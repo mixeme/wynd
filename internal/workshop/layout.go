@@ -166,9 +166,9 @@ echo "@image $(sed -n 's/^[[:space:]]*image:[[:space:]]*\([^[:space:]]*wynd:[^[:
 echo "@url $(sed -n 's/^[[:space:]]*WYND_PUBLIC_URL:[[:space:]]*//p' compose.yaml | head -n 1)"
 echo "@running $(` + l.RunningFilter() + ` | head -n 1)"
 echo "@container $(` + l.ContainerFilter() + ` | head -n 1)"
-echo "@stopped $(cat ` + l.StoppedMark() + ` 2>/dev/null)"
-echo "@update $(cat ` + l.UpdateMark() + ` 2>/dev/null)"
-echo "@move $(cat ` + l.MoveMark() + ` 2>/dev/null)"
+echo "@stopped $(cat ` + ShellPath(l.StoppedMark()) + ` 2>/dev/null)"
+echo "@update $(cat ` + ShellPath(l.UpdateMark()) + ` 2>/dev/null)"
+echo "@move $(cat ` + ShellPath(l.MoveMark()) + ` 2>/dev/null)"
 if [ -e push.json ] || [ -L push.json ]; then echo '@push'; fi
 echo "@free $(df -Pk ` + l.shellRoot() + ` | tail -n 1)"`
 }
@@ -182,5 +182,5 @@ func (l Layout) SnapshotDir() string { return path.Join(l.Data(), ".workshop-bac
 // живой базы; база приходит из снимка.
 func (l Layout) BackupListScript() string {
 	return `cd ` + l.shellRoot() + ` && find . \( -path ./backups -o -path ./data/backups -o -path ./data/.workshop-copy -o -path ./data/.workshop-backup -o -path ./src \) -prune -o -type f ! -path './data/wynd.db*' -printf '%s\t%P\n'
-cd ` + l.SnapshotDir() + ` && find . -type f -printf '%s\tdata/%P\n'`
+cd ` + ShellPath(l.SnapshotDir()) + ` && find . -type f -printf '%s\tdata/%P\n'`
 }

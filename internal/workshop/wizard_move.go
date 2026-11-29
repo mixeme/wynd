@@ -171,15 +171,15 @@ func (w *Wizard) MovePlan(ctx context.Context) MovePlan {
 	if oldRep != nil {
 		plan.OldProxy = oldRep.Proxy
 	}
-	own, err := old.Exec(ctx, "test -f "+w.layout().Caddyfile()+" && echo own", nil, shortTimeout)
+	own, err := old.Exec(ctx, "test -f "+ShellPath(w.layout().Caddyfile())+" && echo own", nil, shortTimeout)
 	if err != nil {
 		plan.Message = "Связь со старым сервером оборвалась"
 		return plan
 	}
 	plan.DataOnly = plan.OldProxy != "" || strings.TrimSpace(own.Output) != "own" || page.Foreign != nil
-	what := w.layout().Root()
+	what := ShellPath(w.layout().Root())
 	if plan.DataOnly {
-		what = w.layout().Data()
+		what = ShellPath(w.layout().Data())
 	}
 	if page.Foreign != nil {
 		// Кадр 7з: везём одни данные; убрать старый Мастерская не берётся.

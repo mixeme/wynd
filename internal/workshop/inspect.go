@@ -124,7 +124,7 @@ echo '## compose'; docker compose version 2>/dev/null
 echo '## ports'; ss -H -ltnp 2>/dev/null
 echo '## addr'; ip -4 -o addr show scope global 2>/dev/null
 echo '## git'; git --version 2>/dev/null
-echo '## wynd'; ls -d ` + l.Compose() + ` /etc/wynd 2>/dev/null
+echo '## wynd'; ls -d ` + ShellPath(l.Compose()) + ` /etc/wynd 2>/dev/null
 echo '## certbot'; command -v certbot 2>/dev/null
 echo '## certrenew'; for f in /etc/letsencrypt/renewal/*.conf; do
   [ -e "$f" ] || continue
@@ -149,8 +149,8 @@ echo '## caddy'; if command -v caddy >/dev/null 2>&1; then grep -Es '^import[[:s
 echo '## wyndup'; ` + l.RunningFilter() + `
 echo '## wyndelse'; { pgrep -x wynd; docker ps -a --format '{{.Image}}' | grep wynd; grep -lsE '^ExecStart=.*wynd' /etc/systemd/system/*.service; } 2>/dev/null
 echo '## foreignsite'; for f in $(grep -RlsE '(127\.0\.0\.1|localhost):7676' /etc/apache2/sites-enabled /etc/nginx/sites-enabled /etc/nginx/conf.d ` + path.Dir(caddyConfig) + ` 2>/dev/null); do grep -qsF ` + shQuote(siteMark) + ` "$f" || echo "$f"; done
-echo '## ownproxy'; docker ps --filter label=com.docker.compose.project.working_dir=` + l.Root() + ` --filter publish=443 --format '{{.Names}} {{.Image}}' 2>/dev/null
-echo '## own7676'; docker ps --filter label=com.docker.compose.project.working_dir=` + l.Root() + ` --filter publish=7676 --format '{{.Names}} {{.Image}}' 2>/dev/null
+echo '## ownproxy'; docker ps --filter ` + shQuote("label=com.docker.compose.project.working_dir="+l.Root()) + ` --filter publish=443 --format '{{.Names}} {{.Image}}' 2>/dev/null
+echo '## own7676'; docker ps --filter ` + shQuote("label=com.docker.compose.project.working_dir="+l.Root()) + ` --filter publish=7676 --format '{{.Names}} {{.Image}}' 2>/dev/null
 `
 }
 
