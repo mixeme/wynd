@@ -2,7 +2,7 @@
 	import { navigateBack } from '$lib/navigation/up';
 	import DateRange from '$ui/forms/DateRange.svelte';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { getContext, onMount } from 'svelte';
 	import Chip from '$ui/forms/Chip.svelte';
 	import ChipGroup from '$ui/forms/ChipGroup.svelte';
@@ -35,8 +35,8 @@
 
 	const circle = getContext<CircleContext>(CIRCLE_CTX);
 
-	const searchPath = $derived($page.url.pathname);
-	const initialChips = searchChipsFromParams($page.url.searchParams);
+	const searchPath = $derived(page.url.pathname);
+	const initialChips = searchChipsFromParams(page.url.searchParams);
 	let query = $state(initialChips.q);
 	let debounced = $state(initialChips.q);
 	let authorFilter = $state(initialChips.author);

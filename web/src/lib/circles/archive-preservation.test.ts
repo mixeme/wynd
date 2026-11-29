@@ -12,10 +12,9 @@ vi.mock('$app/navigation', () => ({
 	beforeNavigate: vi.fn(),
 	afterNavigate: vi.fn()
 }));
-vi.mock('$app/stores', async () => {
-	const { readable } = await import('svelte/store');
+vi.mock('$app/state', async () => {
 	return {
-		page: readable({ url: new URL('http://localhost/circles/c1/settings/members?transfer=1') })
+		page: { url: new URL('http://localhost/circles/c1/settings/members?transfer=1') }
 	};
 });
 vi.mock('$lib/navigation/up', () => ({

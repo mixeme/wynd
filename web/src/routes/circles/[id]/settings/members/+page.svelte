@@ -3,7 +3,7 @@
 	import ConfirmDialog from '$ui/overlays/ConfirmDialog.svelte';
 	import Switch from '$ui/forms/Switch.svelte';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { getContext, onMount } from 'svelte';
 	import Button from '$ui/forms/Button.svelte';
 	import Hint from '$ui/forms/Hint.svelte';
@@ -42,7 +42,7 @@
 	let excludeTarget = $state<MemberInfo | null>(null);
 	let excludeLoading = $state(false);
 
-	const transferMode = $derived($page.url.searchParams.get('transfer') === '1');
+	const transferMode = $derived(page.url.searchParams.get('transfer') === '1');
 	// С итога оживления или переноса «Назад» ведёт обратно на него, а не в
 	// настройки круга (?back от приёмки); из передачи владения на выходе
 	// (?back от «Уйти из круга» и «Уйти с сервера») — на экран выхода.

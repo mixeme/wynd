@@ -5,7 +5,7 @@
 	import { PullRefresh } from '$lib/gestures/pullRefresh.svelte';
 	import MentionText from '$ui/data/MentionText.svelte';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { getContext, onDestroy, onMount } from 'svelte';
 	import DayHeader from '$ui/data/DayHeader.svelte';
 	import Button from '$ui/forms/Button.svelte';
@@ -46,7 +46,7 @@
 	import { registerRefetch } from '$lib/sync/sync';
 
 	const circle = getContext<CircleContext>(CIRCLE_CTX);
-	const entryDate = $derived($page.params.date ?? '');
+	const entryDate = $derived(page.params.date ?? '');
 
 	let posts = $state<FeedPost[]>([]);
 	let dayTitle = $state('');
@@ -232,7 +232,7 @@
 	}
 
 	function openDayAlbum() {
-		goto(`/circles/${circle.circleId}/days/${entryDate}/album${$page.url.search}`);
+		goto(`/circles/${circle.circleId}/days/${entryDate}/album${page.url.search}`);
 	}
 
 	function startEditTitle() {

@@ -5,7 +5,7 @@
 	import { onMount, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { goToLogin } from '$lib/navigation/afterLogin';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import Chip from '$ui/forms/Chip.svelte';
 	import ChipGroup from '$ui/forms/ChipGroup.svelte';
 	import Hint from '$ui/forms/Hint.svelte';
@@ -46,10 +46,10 @@
 	// Источник задаёт первый кадр и больше не подменяет состояние: пока
 	// колонка открыта, запрос и фильтры живут своей жизнью.
 	const initialChips = untrack(() => {
-		const initialUrl = sourceUrl ? new URL(sourceUrl, 'https://wynd.local') : $page.url;
+		const initialUrl = sourceUrl ? new URL(sourceUrl, 'https://wynd.local') : page.url;
 		return searchChipsFromParams(initialUrl.searchParams);
 	});
-	const inPane = $derived($page.url.pathname !== SEARCH_PATH);
+	const inPane = $derived(page.url.pathname !== SEARCH_PATH);
 
 	type Hit = {
 		postId: string;

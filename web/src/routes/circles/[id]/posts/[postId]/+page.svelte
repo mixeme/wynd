@@ -8,7 +8,7 @@
 	import AttachmentList from '$ui/data/AttachmentList.svelte';
 	import MentionText from '$ui/data/MentionText.svelte';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { getContext, onDestroy, onMount, tick } from 'svelte';
 	import Thread from '$ui/data/Thread.svelte';
 	import CommentMedia from '$ui/data/CommentMedia.svelte';
@@ -105,7 +105,7 @@
 	// Места нет (C42): ни ответить, ни поправить, ни реакции (3.10).
 	const canSay = $derived(circle.canWrite && !circle.spaceFull);
 	const notice = $derived(spaceNotice(circle));
-	const postId = $derived($page.params.postId ?? '');
+	const postId = $derived(page.params.postId ?? '');
 
 	let post = $state<FeedPost | undefined>();
 	let coverUrl = $state('');
@@ -145,7 +145,7 @@
 		identityId: circle.identityId,
 		identityName: circle.identityName
 	});
-	const reactionsOpen = $derived($page.url.searchParams.has('reactions'));
+	const reactionsOpen = $derived(page.url.searchParams.has('reactions'));
 
 	const postLocked = $derived(
 		post
@@ -343,22 +343,22 @@
 	// Снимок комментария во весь экран (4.21): листаем в пределах реплики.
 	// Состояние — в адресе: «Назад» закрывает, а превью в ленте (4.22)
 	// открывает сразу нужный снимок.
-	const lbComment = $derived($page.url.searchParams.get('cphoto') ?? '');
+	const lbComment = $derived(page.url.searchParams.get('cphoto') ?? '');
 	const lbPhotos = $derived(
 		lbComment ? commentPhotoIds(post?.comments?.find((c) => c.id === lbComment)?.media) : []
 	);
 	const lbIndex = $derived(
-		Math.min(Math.max(numberParam($page.url, 'lb', 0), 0), Math.max(lbPhotos.length - 1, 0))
+		Math.min(Math.max(numberParam(page.url, 'lb', 0), 0), Math.max(lbPhotos.length - 1, 0))
 	);
 	// Экран пересоздаётся при смене адреса, поэтому «открыли отсюда» — тоже
 	// в адресе: закрытие тогда оставляет в обсуждении, а не уводит туда,
 	// откуда пришли.
-	const lbOpenedHere = $derived($page.url.searchParams.has('here'));
+	const lbOpenedHere = $derived(page.url.searchParams.has('here'));
 
 	function commentPhotoUrl(commentId: string, index: number, here: boolean): string {
 		const params = new URLSearchParams({ cphoto: commentId, lb: String(index) });
 		if (here) params.set('here', '1');
-		return `${$page.url.pathname}?${params}`;
+		return `${page.url.pathname}?${params}`;
 	}
 
 	function openCommentPhoto(commentId: string, index: number) {
@@ -372,7 +372,7 @@
 	function closeCommentPhoto() {
 		if (lbOpenedHere) {
 			// Не шаг истории: системную «Назад» экран забирает себе (C13).
-			goto($page.url.pathname, { replaceState: true });
+			goto(page.url.pathname, { replaceState: true });
 			return;
 		}
 		// Открыли из ленты или по ссылке — возвращаемся туда, откуда пришли.
@@ -525,7 +525,7 @@
 	// Экран встаёт на него и на миг подсвечивает. Один раз за вход.
 	let linkedShown = false;
 	async function showLinkedComment() {
-		const params = $page.url.searchParams;
+		const params = page.url.searchParams;
 		const comment = params.get('comment');
 		const media = params.get('media');
 		const found = params.has('found');
@@ -819,11 +819,11 @@
 		// Замена записи, а не шаг: лист — состояние экрана. Со своей записью
 		// системная «Назад» после закрытия возвращалась на `?reactions` и
 		// открывала лист снова (C112).
-		goto(`${$page.url.pathname}?reactions=1`, { replaceState: true });
+		goto(`${page.url.pathname}?reactions=1`, { replaceState: true });
 	}
 
 	function closeReactions() {
-		goto($page.url.pathname, { replaceState: true });
+		goto(page.url.pathname, { replaceState: true });
 	}
 
 	function showReactionPlus(currentPost: FeedPost): boolean {

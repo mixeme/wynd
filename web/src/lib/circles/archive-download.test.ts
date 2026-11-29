@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
-import type { Writable } from 'svelte/store';
 import { goto } from '$app/navigation';
 import { ApiError, apiJson } from '$lib/api/client';
 import { openDownload, openDownloadAfter } from '$lib/navigation/openDownload';
@@ -9,11 +8,13 @@ import ArchivePage from '../../routes/circles/[id]/archive/+page.svelte';
 import BusyPage from '../../routes/archive/busy/+page.svelte';
 import { archiveDownloadState, startArchiveDownload } from './archive-download.svelte';
 
-const testPage = vi.hoisted(() => ({ store: undefined as unknown }));
-vi.mock('$app/stores', async () => {
-	const { writable } = await import('svelte/store');
-	const page = writable({ url: new URL('http://localhost/archive/busy?retry_after=30') });
-	testPage.store = page;
+const testPage = vi.hoisted(() => ({
+	setUrl: undefined as unknown as (url: URL) => void
+}));
+vi.mock('$app/state', async () => {
+	const { page, setPageUrl } = await import('../../test/page-state.svelte');
+	testPage.setUrl = setPageUrl;
+	page.url = new URL('http://localhost/archive/busy?retry_after=30');
 	return { page };
 });
 vi.mock('$app/navigation', () => ({
@@ -44,7 +45,6 @@ vi.mock('$lib/auth/auth', () => ({
 	authErrorHint: () => 'Не получилось скачать архив. Попробуйте ещё раз.'
 }));
 
-const pageStore = testPage.store as Writable<{ url: URL }>;
 let nextId = 0;
 let dispose: (() => Promise<void>) | undefined;
 beforeEach(() => {
@@ -225,7 +225,7 @@ it('shows an error and issues no token when the iPhone download window is blocke
 // login gate, back action or fresh download that could disturb the first one.
 it('renders 6.23b without a session and does not restart its countdown every tick', async () => {
 	vi.useFakeTimers();
-	pageStore.set({ url: new URL('http://localhost/archive/busy?retry_after=3') });
+	testPage.setUrl(new URL('http://localhost/archive/busy?retry_after=3'));
 	const target = document.createElement('div');
 	document.body.append(target);
 	const component = mount(BusyPage, { target });

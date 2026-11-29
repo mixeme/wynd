@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import FormLayout from '$lib/layouts/FormLayout.svelte';
 	import Label from '$ui/forms/Label.svelte';
 	import Hint from '$ui/forms/Hint.svelte';
@@ -10,7 +10,7 @@
 	// only explains a busy response; it has no account data or session gate.
 	let remaining = $state(30);
 	$effect(() => {
-		const seconds = archiveRetrySeconds($page.url.searchParams.get('retry_after'));
+		const seconds = archiveRetrySeconds(page.url.searchParams.get('retry_after'));
 		remaining = seconds;
 		const end = Date.now() + seconds * 1000;
 		const timer = setInterval(() => {

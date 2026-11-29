@@ -3,7 +3,7 @@
 	import EditWindowPicker from '$ui/forms/EditWindowPicker.svelte';
 	import ConfirmDialog from '$ui/overlays/ConfirmDialog.svelte';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { getContext, onMount } from 'svelte';
 	import Chip from '$ui/forms/Chip.svelte';
 	import ChipGroup from '$ui/forms/ChipGroup.svelte';
@@ -338,7 +338,7 @@
 	});
 
 	function clearDeleteUrlParam() {
-		const url = new URL($page.url);
+		const url = new URL(page.url.href);
 		if (!url.searchParams.has('delete')) return;
 		url.searchParams.delete('delete');
 		const next = url.search ? `${url.pathname}${url.search}` : url.pathname;
@@ -409,7 +409,7 @@
 
 	$effect(() => {
 		if (loading || !isOwner || deleteOpen) return;
-		if ($page.url.searchParams.get('delete') !== '1') return;
+		if (page.url.searchParams.get('delete') !== '1') return;
 		void openDeleteDialog();
 	});
 

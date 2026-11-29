@@ -1,10 +1,11 @@
+import type { ReadonlyURL } from '$app/state';
 import type { CircleSeed } from '$lib/circles/seed';
 
 type SearchCircle = Omit<CircleSeed, 'at'>;
 let circle: SearchCircle | undefined;
 let destination: string | undefined;
 
-function isCircleSearch(url: URL, id: string | null): boolean {
+function isCircleSearch(url: ReadonlyURL, id: string | null): boolean {
 	return Boolean(id && url.pathname === '/circles/' + encodeURIComponent(id) + '/search');
 }
 

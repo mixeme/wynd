@@ -4,7 +4,7 @@
 	import { copyText } from '$lib/clipboard';
 	import { androidShare, androidShareAvailable } from '$lib/android/share';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { getContext, onMount } from 'svelte';
 	import QrCode from '$ui/data/QrCode.svelte';
 	import InviteLinkCard from '$ui/data/InviteLinkCard.svelte';
@@ -35,7 +35,7 @@
 	} from '$lib/circles/invite-options';
 
 	const circle = getContext<CircleContext>(CIRCLE_CTX);
-	const fromCreate = $derived($page.url.searchParams.get('from') === 'create');
+	const fromCreate = $derived(page.url.searchParams.get('from') === 'create');
 
 	function goCircle() {
 		goto(`/circles/${circle.circleId}`);

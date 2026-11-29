@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { navigateBack } from '$lib/navigation/up';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { getContext, onMount } from 'svelte';
 	import MediaTile from '$ui/data/MediaTile.svelte';
 	import PhotoGrid from '$ui/data/PhotoGrid.svelte';
@@ -26,7 +26,7 @@
 	import { getMediaUrl } from '$lib/media/objectUrl';
 
 	const circle = getContext<CircleContext>(CIRCLE_CTX);
-	const entryDate = $derived($page.params.date ?? '');
+	const entryDate = $derived(page.params.date ?? '');
 
 	interface AlbumItem {
 		postId: string;
@@ -57,7 +57,7 @@
 	onMount(() => {
 		// Альбом дня — выбор обложки; читателю он не нужен (SCR-2).
 		if (!circle.canWrite || circle.spaceFull) {
-			goto(`/circles/${circle.circleId}/days/${entryDate}${$page.url.search}`, {
+			goto(`/circles/${circle.circleId}/days/${entryDate}${page.url.search}`, {
 				replaceState: true
 			});
 			return;

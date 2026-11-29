@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { navigateBack } from '$lib/navigation/up';
 	import DangerZone from '$ui/forms/DangerZone.svelte';
 	import Hint from '$ui/forms/Hint.svelte';
@@ -139,9 +139,9 @@
 						goto(
 							c.members > 1
 								? `/circles/${c.id}/settings/members?transfer=1` +
-										`&back=${encodeURIComponent($page.url.pathname + $page.url.search)}`
+										`&back=${encodeURIComponent(page.url.pathname + page.url.search)}`
 								: `/circles/${c.id}/settings` +
-										`?back=${encodeURIComponent($page.url.pathname + $page.url.search)}`
+										`?back=${encodeURIComponent(page.url.pathname + page.url.search)}`
 						)}
 				/>
 			{/each}

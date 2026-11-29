@@ -1,3 +1,4 @@
+import type { ReadonlyURL } from '$app/state';
 /**
  * Прокрутка экрана с формой при шаге «Назад» (владелец, 2026-10-22: «возврат
  * идёт в начало экрана настроек, а не откуда ушёл»). Экраны прокручивают свою
@@ -21,7 +22,7 @@ function save() {
 	}
 }
 
-export function scrollKey(url: URL): string {
+export function scrollKey(url: ReadonlyURL): string {
 	return url.pathname + url.search;
 }
 

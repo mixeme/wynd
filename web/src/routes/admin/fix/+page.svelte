@@ -2,7 +2,7 @@
 	import { copyText } from '$lib/clipboard';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import AdminSection from '$ui/admin/AdminSection.svelte';
 	import Chip from '$ui/forms/Chip.svelte';
 	import ChipGroup from '$ui/forms/ChipGroup.svelte';
@@ -27,7 +27,7 @@
 	let xri = $state('—');
 	let clientIp = $state('—');
 
-	const fail = $derived($page.url.searchParams.get('fail') ?? '');
+	const fail = $derived(page.url.searchParams.get('fail') ?? '');
 	const fixText = $derived(fixCopy(fail));
 	const lines = $derived(annotateProxySnippet(snippet, fail));
 

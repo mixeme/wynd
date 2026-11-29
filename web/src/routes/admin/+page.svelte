@@ -4,7 +4,7 @@
 	import Panel from '$ui/admin/Panel.svelte';
 	import { onMount, tick } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import AdminSection from '$ui/admin/AdminSection.svelte';
 	import Chip from '$ui/forms/Chip.svelte';
 	import ChipGroup from '$ui/forms/ChipGroup.svelte';
@@ -73,7 +73,7 @@
 	const instanceQuotaExplainHint =
 		'Действует одно из двух. Упрётся — писать нельзя ни в один круг.';
 
-	const selectedCircleId = $derived($page.url.searchParams.get('circle') ?? '');
+	const selectedCircleId = $derived(page.url.searchParams.get('circle') ?? '');
 	const selectedCircle = $derived(circles.find((c) => c.id === selectedCircleId));
 	const pendingForCircle = $derived(
 		selectedCircleId ? requests.find((r) => r.circle_id === selectedCircleId) : undefined
@@ -315,14 +315,14 @@
 	}
 
 	function toggleCircle(id: string) {
-		const params = new URLSearchParams($page.url.searchParams);
+		const params = new URLSearchParams(page.url.searchParams.toString());
 		if (params.get('circle') === id) {
 			params.delete('circle');
 		} else {
 			params.set('circle', id);
 		}
 		const q = params.toString();
-		void goto(q ? `/admin?${q}` : '/admin', { replaceState: true, keepFocus: true });
+		void goto(q ? `/admin?${q}` : '/admin', { replaceState: true, reset: false });
 	}
 
 	async function saveCircleQuota(mode: 'default' | 'none' | 'gb') {
@@ -369,9 +369,9 @@
 			})();
 			return;
 		}
-		const params = new URLSearchParams($page.url.searchParams);
+		const params = new URLSearchParams(page.url.searchParams.toString());
 		params.set('circle', req.circle_id);
-		void goto(`/admin?${params.toString()}`, { keepFocus: true });
+		void goto(`/admin?${params.toString()}`, { reset: false });
 	}
 
 	$effect(() => {

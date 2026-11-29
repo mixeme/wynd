@@ -1,3 +1,4 @@
+import type { ReadonlyURL } from '$app/state';
 import { goto, pushState } from '$app/navigation';
 
 /**
@@ -38,7 +39,7 @@ function historyIndex(): number | undefined {
 	return typeof v === 'number' ? v : undefined;
 }
 
-function key(url: URL): string {
+function key(url: ReadonlyURL): string {
 	return url.pathname + url.search;
 }
 
@@ -48,7 +49,7 @@ function hasPreviousDocument(index: number): boolean {
 }
 
 /** Корневой макет зовёт после каждого перехода, включая вход по ссылке. */
-export function recordEntry(url: URL, openingInvite = false): void {
+export function recordEntry(url: ReadonlyURL, openingInvite = false): void {
 	const i = historyIndex();
 	if (i === undefined) return;
 	// Новая загрузка дописывается в конец истории. При перезагрузке или
@@ -131,7 +132,7 @@ const UP_RULES: Array<[RegExp, string]> = [
 ];
 
 /** Родитель экрана по его адресу: `/circles/x/days/y` → `/circles/x/days`. */
-export function upTarget(url: URL): string {
+export function upTarget(url: ReadonlyURL): string {
 	const path = url.pathname.replace(/\/+$/, '') || '/';
 	for (const [re, parent] of UP_RULES) {
 		const m = path.match(re);
@@ -143,7 +144,7 @@ export function upTarget(url: URL): string {
 /** Улочка — дом вошедшего приложения: выше неё только экран входа. */
 const HOME = '/circles';
 
-function barePath(target: URL | string): string {
+function barePath(target: ReadonlyURL | string): string {
 	const path = typeof target === 'string' ? target.split(/[?#]/)[0] : target.pathname;
 	return path.replace(/\/+$/, '') || '/';
 }
@@ -267,7 +268,7 @@ export function interceptHistoryBack(delta: number | undefined, from?: URL, to?:
 // поэтому запись ставится при первой регистрации на той же записи истории.
 let guardIndex: number | undefined;
 
-export function armEntryGuard(url: URL): void {
+export function armEntryGuard(url: ReadonlyURL): void {
 	const i = historyIndex();
 	if (i === undefined || entries.has(i - 1) || hasPreviousDocument(i)) return;
 	// У экрана входа копия мешала бы: вошедшего он сразу уводит на улицу с
@@ -284,7 +285,7 @@ export function armEntryGuard(url: URL): void {
  * Тот же разбор, что в navigateBack: позади только вход (`/`), запись-копия
  * улицы с тем же адресом или ничего; внешний документ — настоящий шаг.
  */
-function streetStays(url: URL): boolean {
+function streetStays(url: ReadonlyURL): boolean {
 	const i = historyIndex();
 	if (i === undefined || hasPreviousDocument(i)) return false;
 	const here = key(url);
@@ -301,7 +302,7 @@ function streetStays(url: URL): boolean {
  * Браузера это не касается: страница не может закрыть саму себя, там остаётся
  * запись-копия улицы (C157).
  */
-export function androidBackClosesApp(url: URL = new URL(location.href)): boolean {
+export function androidBackClosesApp(url: ReadonlyURL = new URL(location.href)): boolean {
 	if (barePath(url) !== HOME || url.search) return false;
 	return streetStays(url);
 }
@@ -316,7 +317,7 @@ export function androidBackClosesApp(url: URL = new URL(location.href)): boolean
  * экрана: назад в настройки, поиск, шлюз «Доступ закрыт» или круг идёт как
  * раньше.
  */
-export function armStreetGuard(url: URL): boolean {
+export function armStreetGuard(url: ReadonlyURL): boolean {
 	if (barePath(url) !== HOME || url.search) return false;
 	if (!streetStays(url)) return false;
 	const i = historyIndex();
@@ -328,7 +329,7 @@ export function armStreetGuard(url: URL): boolean {
 }
 
 /** Копия записи, чтобы системная «Назад» не увела с текущего экрана. */
-export function armBackGuard(url: URL): void {
+export function armBackGuard(url: ReadonlyURL): void {
 	if (!armStreetGuard(url)) armEntryGuard(url);
 }
 

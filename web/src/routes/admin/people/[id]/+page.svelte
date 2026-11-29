@@ -5,7 +5,7 @@
 	import SwitchRow from '$ui/admin/SwitchRow.svelte';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { formatAdminDay, formatAdminDayYear } from '$lib/format/time';
 	import AdminSection from '$ui/admin/AdminSection.svelte';
 	import Hint from '$ui/forms/Hint.svelte';
@@ -29,7 +29,7 @@
 	} from '$lib/admin/admin';
 	import { subscriptionPeopleLine } from '$lib/admin/pay-subscription';
 
-	const accountId = $derived($page.params.id ?? '');
+	const accountId = $derived(page.params.id ?? '');
 
 	let acc = $state<AdminAccountDetail | undefined>();
 	let loginOpen = $state(true);

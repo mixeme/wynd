@@ -1,6 +1,6 @@
 ﻿<script lang="ts">
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import AdminSection from '$ui/admin/AdminSection.svelte';
 	import Button from '$ui/forms/Button.svelte';
@@ -35,7 +35,7 @@
 	let loading = $state(true);
 	let acting = $state(false);
 
-	const id = $derived($page.params.id);
+	const id = $derived(page.params.id);
 
 	const selectedDays = $derived.by(() => {
 		if (unlimited) return null;

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import { navigateBack } from '$lib/navigation/up';
 	import { displayHost } from '$lib/auth/origin';
@@ -13,7 +13,7 @@
 	import Button from '$ui/forms/Button.svelte';
 
 	// У сервера на своём адресе origin — пустая строка: не проверять как истину.
-	let origin = $state($page.url.searchParams.get('origin') ?? '');
+	let origin = $state(page.url.searchParams.get('origin') ?? '');
 
 	let sessions = $state<SessionItem[]>([]);
 	let loading = $state(true);

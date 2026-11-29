@@ -6,7 +6,7 @@
 	import DateRow from '$ui/forms/DateRow.svelte';
 	import ComposeToolbar from '$ui/chrome/ComposeToolbar.svelte';
 	import { goto, replaceState } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { getContext, onMount, tick } from 'svelte';
 	import ThumbStrip from '$ui/data/ThumbStrip.svelte';
 	import AddPhotoButton from '$ui/forms/AddPhotoButton.svelte';
@@ -79,8 +79,8 @@
 
 	const circle = getContext<CircleContext>(CIRCLE_CTX);
 
-	const editPostId = $derived($page.url.searchParams.get('post'));
-	const editQueueId = $derived(Number($page.url.searchParams.get('queue') || 0) || 0);
+	const editPostId = $derived(page.url.searchParams.get('post'));
+	const editQueueId = $derived(Number(page.url.searchParams.get('queue') || 0) || 0);
 	const isEdit = $derived(Boolean(editPostId));
 	const isQueue = $derived(Boolean(editQueueId));
 
@@ -350,16 +350,16 @@
 			// Фото, выбранные кнопкой в строке ввода на 3.1: пикер открылся там,
 			// по нажатию, — здесь они только прикрепляются.
 			const handed = takeComposePhotos(circle.circleId);
-			const incoming = $page.url.searchParams.get('incomingShare');
+			const incoming = page.url.searchParams.get('incomingShare');
 			if (shareToken(incoming)) {
 				try {
 					const shared = await loadIncomingShare(incoming);
 					body = appendSharedText(body, shared.text);
 					// Сначала материал стал File редактора; только затем убрать native-копии.
 					await finishIncomingShare(incoming);
-					const clean = new URL($page.url);
+					const clean = new URL(page.url.href);
 					clean.searchParams.delete('incomingShare');
-					replaceState(clean, $page.state);
+					replaceState(clean, page.state);
 					if (shared.files.length) await addFiles(shared.files);
 				} catch {
 					error = 'Не удалось добавить полученное. Материал можно снова открыть через выбор круга';

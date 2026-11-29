@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import Button from '$ui/forms/Button.svelte';
 	import FieldDisplay from '$ui/forms/FieldDisplay.svelte';
 	import Hint from '$ui/forms/Hint.svelte';
@@ -8,7 +8,7 @@
 
 	// Ссылку переноса (план 53, 6.25) открыли в браузере. Её дело — новый
 	// сервер, а не страница: говорим, куда её вставить (7.20в).
-	const link = $derived($page.url.href);
+	const link = $derived(page.url.href);
 	let copied = $state(false);
 
 	async function copy() {

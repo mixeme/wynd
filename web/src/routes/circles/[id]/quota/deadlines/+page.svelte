@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { navigateBack } from '$lib/navigation/up';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { getContext } from 'svelte';
 	import Button from '$ui/forms/Button.svelte';
 	import Chip from '$ui/forms/Chip.svelte';
@@ -26,14 +26,14 @@
 
 	const circle = getContext<CircleContext>(CIRCLE_CTX);
 
-	const cutoffParam = $derived($page.url.searchParams.get('cutoff') ?? '');
+	const cutoffParam = $derived(page.url.searchParams.get('cutoff') ?? '');
 	const cycle = $derived(circle.archiveCycle);
 	const activeCycle = $derived(Boolean(cycle?.active));
 
 	let cutoffDate = $state(
 		circle.archiveCycle?.active && circle.archiveCycle.cutoff_date
 			? circle.archiveCycle.cutoff_date
-			: ($page.url.searchParams.get('cutoff') ?? '')
+			: (page.url.searchParams.get('cutoff') ?? '')
 	);
 	let deadline = $state(
 		circle.archiveCycle?.active && circle.archiveCycle.deadline

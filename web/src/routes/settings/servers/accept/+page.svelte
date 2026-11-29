@@ -3,7 +3,7 @@
 	let serverCard = $state<ServerCardState>({ connection: 'checking' });
 	import { navigateBack } from '$lib/navigation/up';
 	import { goto, replaceState } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import Button from '$ui/forms/Button.svelte';
 	import Hint from '$ui/forms/Hint.svelte';
@@ -72,7 +72,7 @@
 	// округлении до гигабайта «попросить меньше» после отказа было нельзя.
 	const MB = 1024 * 1024;
 	// У сервера на своём адресе origin — пустая строка: не проверять как истину.
-	let origin = $state($page.url.searchParams.get('origin') ?? '');
+	let origin = $state(page.url.searchParams.get('origin') ?? '');
 	let choosingServer = $state(false);
 	let preparing = $state(true);
 	let placeRequestId = $state<string | undefined>();
@@ -286,7 +286,7 @@
 		if (!invitable) sendInvites = false;
 		placeBytes = Math.ceil(need / MB) * MB;
 		error = '';
-		const url = new URL($page.url);
+		const url = new URL(page.url.href);
 		url.searchParams.set('origin', origin);
 		replaceState(url, {});
 		choosingServer = false;
@@ -358,18 +358,18 @@
 		} catch {
 			/* без хранилища итог живёт, пока открыт экран */
 		}
-		void goto(doneUrl(result.circle_id), { replaceState: true, noScroll: true, keepFocus: true });
+		void goto(doneUrl(result.circle_id), { replaceState: true, reset: false });
 	}
 
 	// Адрес итога: тот же экран с ?done=, сервер (?origin=) не теряется.
 	function doneUrl(circleId: string): string {
-		const here = new URL($page.url);
+		const here = new URL(page.url.href);
 		here.searchParams.set('done', circleId);
 		return here.pathname + here.search;
 	}
 
 	function restoreDone() {
-		const id = $page.url.searchParams.get('done');
+		const id = page.url.searchParams.get('done');
 		if (!id) return;
 		try {
 			const saved = JSON.parse(sessionStorage.getItem(DONE_KEY) ?? 'null');

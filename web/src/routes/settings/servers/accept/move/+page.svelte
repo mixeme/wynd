@@ -3,7 +3,7 @@
 	let serverCard = $state<ServerCardState>({ connection: 'checking' });
 	import { navigateBack } from '$lib/navigation/up';
 	import { goto, replaceState } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { onDestroy, onMount } from 'svelte';
 	import Button from '$ui/forms/Button.svelte';
 	import Hint from '$ui/forms/Hint.svelte';
@@ -62,7 +62,7 @@
 	// округлении до гигабайта «попросить меньше» после отказа было нельзя.
 	const MB = 1024 * 1024;
 	// У сервера на своём адресе origin — пустая строка: не проверять как истину.
-	let origin = $state($page.url.searchParams.get('origin') ?? '');
+	let origin = $state(page.url.searchParams.get('origin') ?? '');
 	let choosingServer = $state(false);
 	let preparing = $state(true);
 	let placeRequestId = $state<string | undefined>();
@@ -159,7 +159,7 @@
 		const sessions = await loadSessions();
 		serverName = sessions.find((x) => x.origin === origin)?.name ?? '';
 		// ?done — вернулись из участников на итог переноса: показать его снова.
-		if ($page.url.searchParams.has('done')) watching = true;
+		if (page.url.searchParams.has('done')) watching = true;
 		await refresh();
 		if (active) watching = true;
 		if (freeRoom === undefined) {
@@ -258,7 +258,7 @@
 		placeBytes = nextMove ? Math.ceil(nextMove.circle.bytes / MB) * MB : 0;
 		if (!nextMove?.fits) sendInvites = false;
 		error = nextError;
-		const url = new URL($page.url);
+		const url = new URL(page.url.href);
 		url.searchParams.set('origin', origin);
 		replaceState(url, {});
 		choosingServer = false;
@@ -365,10 +365,10 @@
 					subtitle="позвать можно сейчас или позже — в участниках круга"
 					divided="both"
 					onclick={() => {
-						const here = new URL($page.url);
+						const here = new URL(page.url.href);
 						here.searchParams.set('done', '1');
 						const back = here.pathname + here.search;
-						void goto(back, { replaceState: true, noScroll: true, keepFocus: true }).then(() =>
+						void goto(back, { replaceState: true, reset: false }).then(() =>
 							goto(`/circles/${r.circle_id}/settings/members?back=${encodeURIComponent(back)}`)
 						);
 					}}

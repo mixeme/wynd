@@ -1,3 +1,4 @@
+import type { ReadonlyURL } from '$app/state';
 /**
  * Разовые параметры адреса: `?lb=2`, `?reactions=<id>`, `?delete=1`,
  * `?dayPrompt=…`. Экраны собирали их руками — где `new URL(...)` и
@@ -5,7 +6,7 @@
  */
 
 /** Число из параметра; нет или не число — fallback. */
-export function numberParam(url: URL, name: string, fallback = -1): number {
+export function numberParam(url: ReadonlyURL, name: string, fallback = -1): number {
 	const raw = url.searchParams.get(name);
 	if (raw === null || raw.trim() === '') return fallback;
 	const n = Number(raw);
@@ -23,7 +24,7 @@ export function withParam(pathname: string, name: string, value: string | number
  * Адрес без указанного параметра; null — параметра и не было, значит
  * переходить некуда.
  */
-export function withoutParam(url: URL, name: string): string | null {
+export function withoutParam(url: ReadonlyURL, name: string): string | null {
 	if (!url.searchParams.has(name)) return null;
 	const next = new URL(url.href);
 	next.searchParams.delete(name);

@@ -3,7 +3,7 @@
 	import { beforeNavigate, goto } from '$app/navigation';
 	import { rememberWantedPath } from '$lib/navigation/afterLogin';
 	import type { CircleDetail } from '$lib/journal/types';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { page as pageState } from '$app/state';
 	import { onDestroy, setContext, untrack } from 'svelte';
 	import {
@@ -50,10 +50,10 @@
 
 	let { children }: { children: Snippet } = $props();
 
-	const circleId = $derived($page.params.id ?? '');
+	const circleId = $derived(page.params.id ?? '');
 	const onJoinPage = $derived(
-		$page.url.pathname === `/circles/${circleId}/join` ||
-			$page.url.pathname.endsWith(`/${circleId}/join`)
+		page.url.pathname === `/circles/${circleId}/join` ||
+			page.url.pathname.endsWith(`/${circleId}/join`)
 	);
 
 	// Строка улочки, с которой открыли круг (C97): шапка и лента — в первом
@@ -410,7 +410,7 @@
 
 		await applyListMeta(resolved, listItem, detail, seq);
 		// Приехал с кругом (1.10): в ленту — через встречу.
-		if (detail?.arrival && seq === loadSeq && $page.url.pathname === `/circles/${circleId}`) {
+		if (detail?.arrival && seq === loadSeq && page.url.pathname === `/circles/${circleId}`) {
 			goto(`/circles/${circleId}/arrived`, { replaceState: true });
 		}
 	}

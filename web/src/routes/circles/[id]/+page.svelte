@@ -12,7 +12,7 @@
 	import ConfirmDialog from '$ui/overlays/ConfirmDialog.svelte';
 	import MentionText from '$ui/data/MentionText.svelte';
 	import { afterNavigate, goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { getContext, onDestroy, onMount, tick } from 'svelte';
 	import ArchiveBanner from '$ui/data/ArchiveBanner.svelte';
 	import EntryDateMark from '$ui/data/EntryDateMark.svelte';
@@ -150,7 +150,7 @@
 	let dayPromptDate = $state('');
 	let pickerPostId = $state('');
 
-	const reactionsPostId = $derived($page.url.searchParams.get('reactions'));
+	const reactionsPostId = $derived(page.url.searchParams.get('reactions'));
 	const reactionsPost = $derived(
 		reactionsPostId ? posts.find((p) => p.id === reactionsPostId) : undefined
 	);
@@ -258,7 +258,7 @@
 	}
 
 	onMount(() => {
-		if ($page.url.searchParams.get('joinAvatar') === 'fail') {
+		if (page.url.searchParams.get('joinAvatar') === 'fail') {
 			joinAvatarHint = 'Фото не загрузилось — поставьте в профиле';
 			void dropSearchParam('joinAvatar');
 		}
@@ -266,7 +266,7 @@
 		// Лента могла загрузиться параллельно с проверкой доступа (C95-2) —
 		// граница непрочитанного теперь считается по известному курсору.
 		reading.redrawDivider();
-		const dayPromptParam = $page.url.searchParams.get('dayPrompt');
+		const dayPromptParam = page.url.searchParams.get('dayPrompt');
 		void (async () => {
 			// Снимок ленты на устройстве — первый кадр (C97): экран не ждёт
 			// сети, свежесть приходит следом.
@@ -562,13 +562,12 @@
 	// history.replaceState проходил мимо роутера, и его состояние расходилось
 	// с адресом (GUI-7).
 	function dropSearchParam(name: string) {
-		const url = new URL($page.url);
+		const url = new URL(page.url.href);
 		if (!url.searchParams.has(name)) return Promise.resolve();
 		url.searchParams.delete(name);
 		return goto(`${url.pathname}${url.search}${url.hash}`, {
 			replaceState: true,
-			noScroll: true,
-			keepFocus: true
+			reset: false
 		});
 	}
 
@@ -583,16 +582,14 @@
 	function openReactions(postId: string) {
 		goto(`/circles/${circle.circleId}?reactions=${postId}`, {
 			replaceState: true,
-			noScroll: true,
-			keepFocus: true
+			reset: false
 		});
 	}
 
 	function closeReactions() {
 		goto(`/circles/${circle.circleId}`, {
 			replaceState: true,
-			noScroll: true,
-			keepFocus: true
+			reset: false
 		});
 	}
 
@@ -819,7 +816,7 @@
 			<Hint class="gutter">{joinAvatarHint}</Hint>
 		{/if}
 		<!-- «?loading» — посмотреть экран загрузки в круге, как «/?loading». -->
-		{#if loading || $page.url.searchParams.has('loading')}
+		{#if loading || page.url.searchParams.has('loading')}
 			<Loading />
 		{:else if error && !posts.length}
 			<Hint class="gutter">{error}</Hint>

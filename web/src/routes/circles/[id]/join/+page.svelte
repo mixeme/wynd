@@ -3,7 +3,7 @@
 	import ScreenTitle from '$ui/forms/ScreenTitle.svelte';
 	import { getContext, onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { navigateBack, goUp } from '$lib/navigation/up';
 	import Button from '$ui/forms/Button.svelte';
 	import Hint from '$ui/forms/Hint.svelte';
@@ -41,7 +41,7 @@
 
 	const circle = getContext<CircleContext>(CIRCLE_CTX);
 
-	const showMembers = $derived($page.url.searchParams.get('members') === '1');
+	const showMembers = $derived(page.url.searchParams.get('members') === '1');
 
 	let peek = $state<InvitePeek | undefined>();
 	let members = $state<MemberInfo[]>([]);

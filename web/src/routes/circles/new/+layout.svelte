@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goToLogin } from '$lib/navigation/afterLogin';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { onMount, setContext } from 'svelte';
 	import { fetchCircles } from '$lib/circles/circles';
 	import { displayHost } from '$lib/auth/origin';
@@ -52,7 +52,7 @@
 	// в списке, а не на истинность: ?origin= — это выбор своего сервера.
 	function applyOriginFromUrl(sessions: SessionRecord[]) {
 		const known = (origin: string | null) => sessions.some((s) => s.origin === origin);
-		const fromUrl = $page.url.searchParams.get('origin');
+		const fromUrl = page.url.searchParams.get('origin');
 		if (known(fromUrl)) {
 			form.selectedOrigin = fromUrl ?? '';
 		} else if (!known(form.selectedOrigin) && sessions.length) {

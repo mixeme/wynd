@@ -2,7 +2,7 @@
 	import { navigateBack } from '$lib/navigation/up';
 	import ConfirmDialog from '$ui/overlays/ConfirmDialog.svelte';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { getContext, onMount } from 'svelte';
 	import Button from '$ui/forms/Button.svelte';
 	import Chip from '$ui/forms/Chip.svelte';
@@ -87,7 +87,7 @@
 		onconfirm={() =>
 			goto(
 				`/circles/${circle.circleId}/settings/members?transfer=1` +
-					`&back=${encodeURIComponent($page.url.pathname + $page.url.search)}`
+					`&back=${encodeURIComponent(page.url.pathname + page.url.search)}`
 			)}
 		oncancel={() => goto(`/circles/${circle.circleId}/settings`)}
 	>

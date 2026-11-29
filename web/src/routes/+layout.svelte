@@ -10,7 +10,7 @@
 	import { initViewportHeight } from '$lib/session/viewport';
 	import { initLayoutMode } from '$lib/session/layout.svelte';
 	import { clearWideSource } from '$lib/navigation/wideSource.svelte';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { onMount, tick } from 'svelte';
 	import { initAppUpdate } from '$lib/session/appUpdate.svelte';
 	import { statusColorOverride } from '$lib/session/statusColor.svelte';
@@ -115,7 +115,7 @@
 	// Ушли на улицу, в настройки или другой раздел — источник поиска больше
 	// не нужен. На /search его забирает сама левая колонка.
 	$effect(() => {
-		const pathname = $page.url.pathname.replace(/\/+$/, '') || '/';
+		const pathname = page.url.pathname.replace(/\/+$/, '') || '/';
 		const circleDetail =
 			pathname.startsWith('/circles/') &&
 			!pathname.startsWith('/circles/new') &&
@@ -312,7 +312,7 @@
 	</style>
 </svelte:head>
 
-<div class="app" class:dev={$page.url.pathname.startsWith('/dev')}>
+<div class="app" class:dev={page.url.pathname.startsWith('/dev')}>
 	{@render children()}
 	{#if audioBar.view}
 		<AudioBar

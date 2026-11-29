@@ -3,7 +3,7 @@
 	import EmptyState from '$ui/data/EmptyState.svelte';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import Button from '$ui/forms/Button.svelte';
 	import ServerRow from '$ui/data/ServerRow.svelte';
 	import Hint from '$ui/forms/Hint.svelte';
@@ -38,7 +38,7 @@
 	let { data } = $props();
 	const token = $derived(data.token);
 
-	const showMembers = $derived($page.url.searchParams.get('members') === '1');
+	const showMembers = $derived(page.url.searchParams.get('members') === '1');
 
 	let email = $state('');
 	let peek = $state<InvitePeek | undefined>();
@@ -134,7 +134,7 @@
 	);
 
 	function openInApp() {
-		const url = $page.url.origin + $page.url.pathname + $page.url.search;
+		const url = page.url.origin + page.url.pathname + page.url.search;
 		location.href = `wynd:open?url=${encodeURIComponent(url)}`;
 	}
 </script>

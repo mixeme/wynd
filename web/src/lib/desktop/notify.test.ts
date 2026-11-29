@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { notifyFromSignal, notifySignalText, resetNotifyThrottle } from './notify';
 import { handleSyncFrame } from '../sync/sync';
-import pushSw from '../../../static/push-sw.js?raw';
+import pushSw from '../../lib/pwa/push.ts?raw';
 
 const withBridge = (present: boolean) => {
 	const bag = window as unknown as { __wyndDesktop?: unknown };
@@ -75,7 +75,7 @@ describe('notifyFromSignal', () => {
 // совпадают, расхождение ловит тест, а не владелец (прецедент C88).
 describe('паритет с push-sw.js', () => {
 	it('тексты типов совпадают со службой push', () => {
-		const block = pushSw.match(/const WYND_SIGNAL_TEXT = \{[\s\S]*?\};/);
+		const block = pushSw.match(/const WYND_SIGNAL_TEXT[^=]*= \{[\s\S]*?\};/);
 		expect(block).toBeTruthy();
 		const entries = [...block![0].matchAll(/(\w+):\s*'([^']+)'/g)].map(([, k, v]) => [k, v]);
 		expect(entries.length).toBeGreaterThan(0);

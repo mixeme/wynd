@@ -31,12 +31,11 @@ installMatchMedia();
 beforeEach(() => {
 	vi.stubGlobal('navigator', { ...navigator, onLine: false });
 	installMatchMedia();
-	if (!URL.createObjectURL) {
-		URL.createObjectURL = vi.fn(() => 'blob:mock');
-	}
-	if (!URL.revokeObjectURL) {
-		URL.revokeObjectURL = vi.fn();
-	}
+	// jsdom 30.1 сам объявляет createObjectURL, но его реализация не принимает
+	// Blob из Node («Cannot read properties of undefined (_buffer)»): в тестах
+	// адреса всегда подставные.
+	URL.createObjectURL = vi.fn(() => 'blob:mock');
+	URL.revokeObjectURL = vi.fn();
 });
 
 afterEach(async () => {

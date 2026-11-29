@@ -1,10 +1,9 @@
 import { flushSync, mount, unmount } from 'svelte';
-import { readable } from 'svelte/store';
 import { describe, expect, it, vi } from 'vitest';
 import { putAdminSession } from '$lib/idb/db';
 
-vi.mock('$app/stores', () => ({
-	page: readable({ url: new URL('http://localhost/admin/fix') })
+vi.mock('$app/state', () => ({
+	page: { url: new URL('http://localhost/admin/fix') }
 }));
 vi.mock('$app/navigation', () => ({ goto: vi.fn() }));
 vi.mock('$lib/admin/admin', () => ({

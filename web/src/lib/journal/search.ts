@@ -1,3 +1,4 @@
+import type { ReadonlyURLSearchParams } from '$app/state';
 import { apiJson } from '$lib/api/client';
 import { recordEntry } from '$lib/navigation/up';
 import type { CircleSearchHit, CircleSearchResponse } from './types';
@@ -223,7 +224,7 @@ export function searchChipsFromWindow(): ReturnType<typeof searchChipsFromParams
 	return searchChipsFromParams(new URL(window.location.href).searchParams);
 }
 
-export function searchChipsFromParams(params: URLSearchParams): {
+export function searchChipsFromParams(params: ReadonlyURLSearchParams): {
 	q: string;
 	from: string;
 	to: string;

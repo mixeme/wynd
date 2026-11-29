@@ -12,9 +12,8 @@ vi.mock('$app/navigation', () => ({
 	afterNavigate: vi.fn(),
 	beforeNavigate: vi.fn()
 }));
-vi.mock('$app/stores', async () => {
-	const { readable } = await import('svelte/store');
-	return { page: readable({ url: new URL('http://localhost/settings/servers/accept') }) };
+vi.mock('$app/state', async () => {
+	return { page: { url: new URL('http://localhost/settings/servers/accept') } };
 });
 vi.mock('$lib/api/client', async (original) => ({
 	...(await original<typeof import('$lib/api/client')>()),

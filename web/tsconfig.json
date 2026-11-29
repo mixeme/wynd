@@ -1,5 +1,5 @@
 {
-	"extends": "./.svelte-kit/tsconfig.json",
+	"extends": "$app/tsconfig",
 	"compilerOptions": {
 		"allowJs": true,
 		"checkJs": true,
@@ -9,6 +9,14 @@
 		"skipLibCheck": true,
 		"sourceMap": true,
 		"strict": true,
-		"moduleResolution": "bundler"
-	}
+		"moduleResolution": "bundler",
+		"types": ["$app/types", "@unplugin-pwa/core/vanillajs", "@unplugin-pwa/core/info"],
+		"paths": {
+			"$lib": ["./src/lib"],
+			"$lib/*": ["./src/lib/*"],
+			"$ui": ["./src/lib/components"],
+			"$ui/*": ["./src/lib/components/*"]
+		}
+	},
+	"exclude": ["dist", "build", "node_modules", "scripts", "static", "src/service-worker.ts"]
 }

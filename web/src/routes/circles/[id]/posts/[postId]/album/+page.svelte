@@ -3,7 +3,7 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import { resolveMediaUrls } from '$lib/media/batch';
 	import { numberParam, withParam, withoutParam } from '$lib/nav/url';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { getContext, onMount, untrack } from 'svelte';
 	import BylineParts from '$ui/data/BylineParts.svelte';
 	import MediaTile from '$ui/data/MediaTile.svelte';
@@ -34,8 +34,8 @@
 	import { registerRefetch } from '$lib/sync/sync';
 
 	const circle = getContext<CircleContext>(CIRCLE_CTX);
-	const postId = $derived($page.params.postId ?? '');
-	const lightboxIndex = $derived(numberParam($page.url, 'lb'));
+	const postId = $derived(page.params.postId ?? '');
+	const lightboxIndex = $derived(numberParam(page.url, 'lb'));
 
 	let post = $state<FeedPost | undefined>();
 	let photos = $state<MediaSummary[]>([]);
@@ -158,12 +158,12 @@
 	// Просмотр фото — состояние экрана, а не шаг: открытие и закрытие заменяют
 	// запись истории. Иначе «Назад» после закрытия открывал фото снова (C89).
 	function openLightbox(index: number) {
-		goto(withParam($page.url.pathname, 'lb', index), { replaceState: true, noScroll: true });
+		goto(withParam(page.url.pathname, 'lb', index), { replaceState: true, reset: false });
 	}
 
 	// Один снимок открывают сразу во весь экран (albumHref, ?single): альбом
 	// под ним не нужен — закрытие возвращает туда, откуда открыли.
-	const single = $derived($page.url.searchParams.has('single'));
+	const single = $derived(page.url.searchParams.has('single'));
 	let openedFrom = '';
 	afterNavigate(({ from }) => {
 		if (!openedFrom && from) openedFrom = from.url.pathname + from.url.search;
@@ -174,8 +174,8 @@
 			void navigateBack();
 			return;
 		}
-		const back = withoutParam($page.url, 'lb');
-		if (back) goto(back, { replaceState: true, noScroll: true });
+		const back = withoutParam(page.url, 'lb');
+		if (back) goto(back, { replaceState: true, reset: false });
 	}
 
 	function downloadCurrent() {

@@ -16,7 +16,7 @@ on:
       - 'web/package*.json'
       - 'web/vite.android-startup.config.ts'
       - 'web/vite.config.ts'
-      - 'web/svelte.config.js'
+      - 'web/tsconfig.json'
       - 'scripts/build-android.ps1'
       - '.github/workflows/android.yaml'
   pull_request:
@@ -30,7 +30,7 @@ on:
       - 'web/package*.json'
       - 'web/vite.android-startup.config.ts'
       - 'web/vite.config.ts'
-      - 'web/svelte.config.js'
+      - 'web/tsconfig.json'
       - 'scripts/build-android.ps1'
       - '.github/workflows/android.yaml'
   workflow_dispatch:
