@@ -214,7 +214,9 @@ func (v *blockedDeleteVault) Delete(host, user string) error {
 	return v.memVault.Delete(host, user)
 }
 
-func TestWorkshopVaultFailureKeepsProfile(t *testing.T) {
+func TestWorkshopVaultFailureStillRemovesProfile(t *testing.T) {
+	// C167: недоступная связка ключей — не ошибка программы. Убрать сервер из
+	// списка можно и без неё; секрет остаётся в системе, профиль уходит.
 	vault := &blockedDeleteVault{memVault: memVault{}, err: errors.New("vault unavailable")}
 	w, err := OpenWorkshop(filepath.Join(t.TempDir(), "servers.json"), func() *Wizard { return &Wizard{Vault: vault} })
 	if err != nil {
@@ -222,11 +224,15 @@ func TestWorkshopVaultFailureKeepsProfile(t *testing.T) {
 	}
 	defer w.Close()
 	p := addProfile(t, w, "one.example.org")
-	if err := w.RemoveProfile(p.ID); err == nil {
-		t.Fatal("vault error lost")
+	_ = vault.memVault.Set(p.Host, p.User, "pw")
+	if err := w.RemoveProfile(p.ID); err != nil {
+		t.Fatalf("remove with unavailable vault: %v", err)
 	}
-	if len(w.Profiles()) != 1 {
-		t.Fatal("profile removed despite failed credential cleanup")
+	if len(w.Profiles()) != 0 {
+		t.Fatal("profile kept despite unavailable vault")
+	}
+	if _, ok := vault.memVault[p.User+"@"+p.Host]; !ok {
+		t.Fatal("failed vault delete removed the secret")
 	}
 }
 

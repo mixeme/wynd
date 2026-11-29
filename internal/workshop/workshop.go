@@ -626,9 +626,10 @@ func (w *Workshop) RemoveProfile(id string) error {
 	var saved bool
 	if !shared && vault != nil {
 		password, saved = vault.Get(p.Host, p.User)
-		if err := vault.Delete(p.Host, p.User); err != nil {
-			return err
-		}
+		// C167: недоступная связка ключей — не повод оставлять профиль. Человек
+		// просил убрать сервер из списка; если система не даёт удалить секрет,
+		// он остаётся в связке, а профиль всё равно уходит.
+		_ = vault.Delete(p.Host, p.User)
 	}
 	w.mu.Lock()
 	idx := 0
@@ -641,7 +642,8 @@ func (w *Workshop) RemoveProfile(id string) error {
 		w.sessions = old
 		w.mu.Unlock()
 		if !shared && saved {
-			err = errors.Join(err, vault.Set(p.Host, p.User, password))
+			// Вернуть секрет — по возможности; связка могла быть недоступна.
+			_ = vault.Set(p.Host, p.User, password)
 		}
 		return err
 	}
