@@ -603,3 +603,19 @@ func TestOldProfileWithoutModeStaysLegacy(t *testing.T) {
 		t.Fatalf("legacy profile gained a mode: %+v", got)
 	}
 }
+
+// Строки осмотра называет сервер, а уходят они в servers.json и путь бэкапа:
+// домен — только нормализованный, версия — только X.Y.Z (C184).
+func TestWorkshopRememberCheckSanitizesServerText(t *testing.T) {
+	w, _ := testWorkshop(t)
+	p := addProfile(t, w, "one.example.org")
+	if err := w.RememberCheck(p.ID, ServerCheck{
+		At: time.Now().UTC(), Domain: "https://Family.Example.RU./", Version: "0.59.3;id",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	got := w.Profiles()[0].LastCheck
+	if got == nil || got.Domain != "family.example.ru" || got.Version != "" {
+		t.Fatalf("строки осмотра сохранены как есть: %+v", got)
+	}
+}

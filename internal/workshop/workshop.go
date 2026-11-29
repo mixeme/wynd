@@ -595,6 +595,10 @@ func (w *Workshop) RememberCheck(id string, check ServerCheck) error {
 	if s == nil {
 		return ErrProfileMissing
 	}
+	// Строки осмотра называет сервер, а хранятся они в servers.json и идут в
+	// путь бэкапа: домен — только нормализованный, версия — только X.Y.Z (C184).
+	check.Domain = NormalizeDomain(check.Domain)
+	check.Version = serverVersion(check.Version)
 	old := s.profile.LastCheck
 	oldRoot := s.profile.Root
 	s.profile.LastCheck = &check

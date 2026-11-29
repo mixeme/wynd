@@ -275,15 +275,6 @@ func (a *App) StartBackup(id string, opt workshop.BackupOptions) (workshop.Progr
 	return profileCall(a, id, false, func(w *workshop.Wizard) workshop.Progress { return w.StartBackup(a.ctx, opt) })
 }
 
-// DefaultBackupFolder — папка бэкапа по умолчанию: «Документы\Бэкапы Wynd\<адрес>».
-func (a *App) DefaultBackupFolder(domain string) string {
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return ""
-	}
-	return filepath.Join(home, "Documents", "Бэкапы Wynd", domain)
-}
-
 // ReturnPrevious возвращает прежнюю версию с данными из копии.
 func (a *App) ReturnPrevious(id string) (workshop.ServiceResult, error) {
 	return profileCall(a, id, false, func(w *workshop.Wizard) workshop.ServiceResult { return w.ReturnPrevious(a.ctx) })
@@ -418,11 +409,6 @@ func (a *App) ApplySelfUpdate() string {
 
 // ReleasesPage — страница выпусков Мастерской.
 func (a *App) ReleasesPage() { _ = application.Get().Browser.OpenURL(workshop.ReleasesPage) }
-
-// OpenLink открывает ссылку первого запуска в браузере человека.
-func (a *App) OpenLink(url string) {
-	_ = application.Get().Browser.OpenURL(url)
-}
 
 // CopyText кладёт текст в буфер обмена.
 func (a *App) CopyText(text string) bool {
