@@ -233,6 +233,12 @@ func TestParseForeign(t *testing.T) {
 	if _, ok := parseForeign("@ctr|x|running|/opt/wynd\n"); ok {
 		t.Fatal("неполная строка — не находка")
 	}
+	// Строка образа — ответ чужого сервера: в команды на новом она уходит
+	// только версией X.Y.Z (аудит 2026-11-29).
+	w, _ = parseForeign("@ctr|abc|running|/srv/w|wynd|w-wynd-1|/srv/w/data|https://family.example.ru|wynd:0.43.2;id\n")
+	if w.Version != "" {
+		t.Fatalf("строка образа ушла в версию: %q", w.Version)
+	}
 	tar := ForeignWynd{DataDir: "/var/lib/wynd"}.sendTar()
 	for _, want := range []string{"tar -C '/var/lib/wynd'", "--exclude='./backups'", "--transform 's,^\\.,data,'", "-cf - ."} {
 		if !strings.Contains(tar, want) {

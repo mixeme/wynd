@@ -88,7 +88,7 @@ func parseForeign(out string) (ForeignWynd, bool) {
 		c := ctrs[0]
 		w := ForeignWynd{Kind: "container", Running: c[2] == "running", DataDir: c[6], URL: c[7]}
 		if i := strings.LastIndex(c[8], ":"); i >= 0 {
-			w.Version = c[8][i+1:]
+			w.Version = serverVersion(c[8][i+1:])
 		}
 		if c[3] != "" && c[4] != "" {
 			w.Name = c[3]
@@ -173,7 +173,7 @@ echo "@move $(cat ` + d + `/.workshop-move 2>/dev/null)"`
 			listen = "127.0.0.1" + listen
 		}
 		if r, err := sess.Exec(ctx, "curl -s --max-time 5 "+shQuote("http://"+listen+"/api/v1/instance")+" | sed -n 's/.*\"version\":\"\\([^\"]*\\)\".*/\\1/p'", nil, shortTimeout); err == nil {
-			w.Version = strings.TrimSpace(r.Output)
+			w.Version = serverVersion(r.Output)
 		}
 	}
 	return w, true

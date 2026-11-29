@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net"
 	"regexp"
 	"strconv"
 	"strings"
@@ -99,7 +100,7 @@ func parseServerState(out string) ServerState {
 			st.Installed = true
 			st.Image = val
 			if i := strings.LastIndex(val, ":"); i >= 0 {
-				st.Version = val[i+1:]
+				st.Version = serverVersion(val[i+1:])
 			}
 		case "@url":
 			st.Installed = true
@@ -113,14 +114,15 @@ func parseServerState(out string) ServerState {
 		case "@update":
 			if val != "" {
 				var m UpdateMark
-				if json.Unmarshal([]byte(val), &m) == nil && m.To != "" {
+				if json.Unmarshal([]byte(val), &m) == nil && serverVersion(m.To) != "" {
+					m.From = serverVersion(m.From)
 					st.Update = &m
 				}
 			}
 		case "@move":
 			if val != "" {
 				var m MoveMark
-				if json.Unmarshal([]byte(val), &m) == nil && m.To != "" {
+				if json.Unmarshal([]byte(val), &m) == nil && net.ParseIP(m.To) != nil {
 					st.Move = &m
 				}
 			}
@@ -233,11 +235,29 @@ var imageLineRe = regexp.MustCompile(`(?m)^([ \t]*image:[ \t]*)(\S*wynd:\S*)[ \t
 // SetImage меняет в compose.yaml образ Wynd на ref. ok=false — строки нет
 // или она не одна: файл правили вручную, трогать его нельзя.
 func SetImage(compose, ref string) (string, bool) {
-	if len(imageLineRe.FindAllStringIndex(compose, -1)) != 1 {
+	m := imageLineRe.FindAllStringSubmatchIndex(compose, -1)
+	if len(m) != 1 {
 		return compose, false
 	}
-	return imageLineRe.ReplaceAllString(compose, "${1}"+ref), true
+	// ref собирается вручную, не шаблоном замены: знаки $ в нём — буквы.
+	at := m[0]
+	return compose[:at[2]] + compose[at[2]:at[4]] + ref + compose[at[5]:], true
 }
+
+// serverVersion — версия Wynd, прочитанная на сервере: строка образа,
+// ответ /api/v1/instance, пометка обновления. Сервер — недоверенный источник:
+// при переезде из этой строки собираются команды на другом сервере, поэтому
+// всё, что не является X.Y.Z, — «версия неизвестна» (аудит 2026-11-29).
+func serverVersion(raw string) string {
+	raw = strings.TrimSpace(raw)
+	if _, ok := relver.Number(raw); !ok {
+		return ""
+	}
+	return raw
+}
+
+// unknownVersion — тег образа для версии, которую сервер назвал не X.Y.Z.
+const unknownVersion = "unknown"
 
 // UpdateSpec — обновление Wynd на сервере (кадры 7б, 7б3, 7б4).
 type UpdateSpec struct {

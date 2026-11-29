@@ -115,11 +115,19 @@ type Spec struct {
 // imageTag — имя образа, как оно записано в compose.yaml. Образ из реестра
 // зовётся полным именем: администратор потом обновляет его обычным
 // docker compose pull.
+//
+// Версия обязана быть X.Y.Z: она приходит с сервера (чужая установка, пометка
+// обновления), а тег уходит в команды на другом сервере. Иная строка даёт
+// тег «unknown»: такого образа нет, команда откажет, ничего не исполнив.
 func (s Spec) imageTag() string {
-	if s.Image != nil {
-		return s.Image.Ref(s.Version)
+	v := s.Version
+	if _, ok := relver.Number(v); !ok {
+		v = unknownVersion
 	}
-	return imageName + ":" + s.Version
+	if s.Image != nil {
+		return s.Image.Ref(v)
+	}
+	return imageName + ":" + v
 }
 
 // ImageSource — способ доставить образ Wynd на сервер.
