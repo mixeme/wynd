@@ -33,7 +33,7 @@ var assets embed.FS
 // Version — версия «Подписи»; та же, что в build/windows/info.json и
 // wails.exe.manifest (равенство сверяет TestSignerBuildInfoVersion). Идёт
 // в заголовок окна как «Wynd Подпись [X.Y.Z]», как у остальных окон.
-const Version = "0.4.1"
+const Version = "0.4.2"
 
 // App — то, что окно может попросить (window.go.main.App.*). Пароль ключа
 // дальше signing.Unlock не уходит и нигде не сохраняется.
@@ -133,14 +133,31 @@ func loadSettings() settings {
 	return s
 }
 
-func saveSettings(s settings) {
+// saveSettings пишет настройки через временный файл: оборванная запись не
+// оставляет полупустой signer.json. Ошибку возвращаем вызывающему — раньше
+// недоступный профиль молча оставлял прежний путь, и выбор файла «не
+// срабатывал» без объяснения (аудит 2026-11-29, № 6).
+func saveSettings(s settings) error {
 	p := settingsPath()
 	if p == "" {
-		return
+		return errors.New("не удалось определить каталог настроек")
 	}
-	_ = os.MkdirAll(filepath.Dir(p), 0o700)
-	raw, _ := json.MarshalIndent(s, "", "  ")
-	_ = os.WriteFile(p, raw, 0o600)
+	if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
+		return fmt.Errorf("не удалось создать каталог настроек: %w", err)
+	}
+	raw, err := json.MarshalIndent(s, "", "  ")
+	if err != nil {
+		return fmt.Errorf("не удалось подготовить настройки: %w", err)
+	}
+	tmp := p + ".tmp"
+	if err := os.WriteFile(tmp, raw, 0o600); err != nil {
+		return fmt.Errorf("не удалось записать настройки: %w", err)
+	}
+	if err := os.Rename(tmp, p); err != nil {
+		_ = os.Remove(tmp)
+		return fmt.Errorf("не удалось сохранить настройки: %w", err)
+	}
+	return nil
 }
 
 // repoRoot — папка репозитория Wynd: туда (signing-key.pub, общий ключ
@@ -245,7 +262,9 @@ func (a *App) ChooseKey() (State, error) {
 	}
 	if p != "" {
 		s.KeyPath = p
-		saveSettings(s)
+		if err := saveSettings(s); err != nil {
+			return a.State(), fmt.Errorf("Файл выбран, но запомнить путь не удалось: %w", err)
+		}
 	}
 	return a.State(), nil
 }
@@ -298,7 +317,12 @@ func (a *App) CreateKey(keyPath, pass string) Result {
 	}
 	s := loadSettings()
 	s.KeyPath = keyPath
-	saveSettings(s)
+	if err := saveSettings(s); err != nil {
+		// Ключ уже создан и существует: повтор «Создать» не нужен, второй
+		// ключ не появится (Keygen пишет O_EXCL). Сообщаем обе части итога.
+		return Result{OK: true, Path: keyPath, PubPath: pub,
+			Message: fmt.Sprintf("Ключ создан, но запомнить путь не удалось: %v. Выберите файл ключа вручную.", err)}
+	}
 	return Result{OK: true, Path: keyPath, PubPath: pub}
 }
 
@@ -403,7 +427,9 @@ func (a *App) ChooseKeystore() (State, error) {
 	}
 	if p != "" {
 		s.KeyStorePath = p
-		saveSettings(s)
+		if err := saveSettings(s); err != nil {
+			return a.State(), fmt.Errorf("Файл ключа выбран, но запомнить путь не удалось: %w", err)
+		}
 	}
 	return a.State(), nil
 }
@@ -436,7 +462,10 @@ func (a *App) CreateKeystore(keyPath, pass string) Result {
 	}
 	s := loadSettings()
 	s.KeyStorePath = keyPath
-	saveSettings(s)
+	if err := saveSettings(s); err != nil {
+		return Result{OK: true, Path: keyPath,
+			Message: fmt.Sprintf("Ключ создан, но запомнить путь не удалось: %v. Выберите файл ключа вручную.", err)}
+	}
 	return Result{OK: true, Path: keyPath}
 }
 
@@ -451,7 +480,10 @@ func (a *App) CreatePushKeystore(keyPath, pass string) Result {
 	}
 	s := loadSettings()
 	s.KeyStorePath = keyPath
-	saveSettings(s)
+	if err := saveSettings(s); err != nil {
+		return Result{OK: true, Path: keyPath,
+			Message: fmt.Sprintf("Ключ создан, но запомнить путь не удалось: %v. Выберите файл ключа вручную.", err)}
+	}
 	return Result{OK: true, Path: keyPath}
 }
 

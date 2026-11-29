@@ -152,6 +152,7 @@
 			}
 			pass1 = pass2 = '';
 			keyNote = `Ключ создан: ${res.path}. Открытый ключ записан в ${res.pub_path} — закоммитьте его.`;
+			if (res.message) keyNote += ` ${res.message}`;
 			st = await backend().State();
 			screen = 'list';
 			void list();
@@ -230,6 +231,7 @@
 				return;
 			}
 			pass1 = pass2 = '';
+			if (res.message) keyNote = res.message;
 			st = await backend().State();
 			screen = createReturn;
 		} finally {
@@ -498,6 +500,8 @@
 		{:else if screen === 'keys' && st}
 			<!-- Ключи подписи: оба ключа в одном месте (решение владельца 2026-11-19). -->
 			<h2>Ключи подписи</h2>
+			{#if keyNote}<Notice tone="note">{keyNote}</Notice>{/if}
+			{#if keyError}<Notice tone="bad" alert>{keyError}</Notice>{/if}
 			<MarkRows>
 				<MarkRow mark="·">
 					Ключ программ под Windows
@@ -553,6 +557,8 @@
 		{:else if screen === 'release'}
 			<!-- Проверки, пароль, подпись и итог остаются на одном экране. -->
 			<h2>{productName} {version}</h2>
+			{#if keyNote}<Notice tone="note">{keyNote}</Notice>{/if}
+			{#if keyError}<Notice tone="bad" alert>{keyError}</Notice>{/if}
 			<StepList steps={checkSteps} onlink={(url) => void backend().OpenLink(url)}>
 				{#snippet extra()}
 					{#if check?.extra?.length}

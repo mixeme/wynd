@@ -11,7 +11,7 @@ import (
 
 // У «Подписи» номер живёт в ресурсах exe и в Go-константе Version: она идёт
 // в заголовок окна «Wynd Подпись [X.Y.Z]». Сторож — равенство Version,
-// полей info.json и версии манифеста (0.4.1 → 0.4.1.0), чтобы расхождение
+// полей info.json и версии манифеста (0.4.2 → 0.4.2.0), чтобы расхождение
 // не уехало в выпуск.
 func TestSignerBuildInfoVersion(t *testing.T) {
 	raw, err := os.ReadFile("build/windows/info.json")
