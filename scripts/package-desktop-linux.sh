@@ -29,6 +29,8 @@ install_common() {
 	install -Dm644 "$BUILD/wynd.desktop" "$root/usr/share/applications/wynd.desktop"
 	install -Dm644 "$BUILD/wynd.metainfo.xml" "$root/usr/share/metainfo/wynd.metainfo.xml"
 	install -Dm644 "$BUILD/README-linux.txt" "$root/usr/share/doc/wynd-desktop/README-linux.txt"
+	# Полный текст AGPL — рядом с README, под именем, которое ждёт Debian.
+	install -Dm644 LICENSE "$root/usr/share/doc/wynd-desktop/copyright"
 	for size in 48 64 128 256; do
 		install -Dm644 "$BUILD/icons/hicolor/${size}x${size}/apps/wynd.png" \
 			"$root/usr/share/icons/hicolor/${size}x${size}/apps/wynd.png"

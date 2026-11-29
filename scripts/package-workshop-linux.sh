@@ -29,6 +29,8 @@ install_common() {
 	install -Dm644 "$BUILD/wynd-workshop.desktop" "$root/usr/share/applications/wynd-workshop.desktop"
 	install -Dm644 "$BUILD/wynd-workshop.metainfo.xml" "$root/usr/share/metainfo/wynd-workshop.metainfo.xml"
 	install -Dm644 "$BUILD/README-linux.txt" "$root/usr/share/doc/wynd-workshop/README-linux.txt"
+	# Полный текст AGPL — рядом с README, под именем, которое ждёт Debian.
+	install -Dm644 LICENSE "$root/usr/share/doc/wynd-workshop/copyright"
 	for size in 48 64 128 256; do
 		install -Dm644 "$BUILD/icons/hicolor/${size}x${size}/apps/wynd-workshop.png" \
 			"$root/usr/share/icons/hicolor/${size}x${size}/apps/wynd-workshop.png"

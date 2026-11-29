@@ -160,6 +160,11 @@ tasks.register('prepareEmbeddedWeb', Exec) {
 tasks.register('prepareEmbeddedAssets', Sync) {
     dependsOn('prepareEmbeddedWeb')
     into layout.buildDirectory.dir('generated/embedded-assets/www')
+    // Полный текст AGPL лежит в APK рядом с клиентом: при распространении
+    // бинарника лицензия должна ехать с ним, а не только быть в репозитории.
+    from(rootProject.file('../LICENSE')) {
+        rename { 'LICENSE.txt' }
+    }
     from(rootProject.file('../web/dist')) {
         // aapt выкидывает каталоги, начинающиеся с «_» (шаблон <dir>_*),
         // а клиенту нужен /_app/…: в APK каталог лежит как app/…,

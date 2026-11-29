@@ -91,22 +91,37 @@ function collectGo() {
 	if (createdStub) fs.mkdirSync(dist, { recursive: true });
 	if (createdStub) fs.writeFileSync(distStub, '');
 	// Список пакетов зависит от GOOS (x/sys/windows против x/sys/unix): берём
-	// объединение платформ, на которых собирается бинарь.
+	// объединение платформ, на которых собирается бинарь. Окна входят в
+	// поставку под тегом desktop — их модули (Wails и его окружение) тоже
+	// обязаны попасть в уведомления, иначе проверка молча пропускает целую
+	// платформу (аудит 2026-11-29, № 9).
+	const targets = [
+		{ pkg: './cmd/wynd', tags: [] },
+		{ pkg: './cmd/wynd-desktop', tags: ['-tags', 'desktop'] },
+		{ pkg: './cmd/wynd-workshop', tags: ['-tags', 'desktop'] },
+		{ pkg: './cmd/wynd-signer', tags: ['-tags', 'desktop'] }
+	];
 	try {
 		for (const goos of ['linux', 'windows']) {
-			const raw = execFileSync('go', ['list', '-deps', '-f', format, './cmd/wynd'], {
-				cwd: repoRoot,
-				encoding: 'utf8',
-				maxBuffer: 64 * 1024 * 1024,
-				// Без shell: на Windows оболочка съедает фигурные скобки в -f.
-				env: { ...process.env, GOOS: goos }
-			});
-			for (const line of raw.split(/\r?\n/)) {
-				if (!line.trim()) continue;
-				const [modPath, version, dir] = line.split('|');
-				// Свой модуль — под AGPL, он не «стороннее».
-				if (!version || !dir) continue;
-				if (!found.has(modPath)) found.set(modPath, { version, dir });
+			for (const target of targets) {
+				const raw = execFileSync(
+					'go',
+					['list', '-deps', '-f', format, ...target.tags, target.pkg],
+					{
+						cwd: repoRoot,
+						encoding: 'utf8',
+						maxBuffer: 64 * 1024 * 1024,
+						// Без shell: на Windows оболочка съедает фигурные скобки в -f.
+						env: { ...process.env, GOOS: goos }
+					}
+				);
+				for (const line of raw.split(/\r?\n/)) {
+					if (!line.trim()) continue;
+					const [modPath, version, dir] = line.split('|');
+					// Свой модуль — под AGPL, он не «стороннее».
+					if (!version || !dir) continue;
+					if (!found.has(modPath)) found.set(modPath, { version, dir });
+				}
 			}
 		}
 	} finally {
@@ -129,8 +144,9 @@ function render(groups) {
 		'',
 		'Wynd распространяется под GNU AGPL v3 (файл LICENSE в исходниках).',
 		'Ниже — уведомления компонентов, входящих в поставку: клиентские пакеты',
-		'npm и модули Go, вкомпилированные в сервер. Файл собран автоматически',
-		'(web/scripts/third-party-licenses.mjs), правки вносятся в скрипт.',
+		'npm и модули Go, вкомпилированные в сервер и окна (тег desktop). Файл',
+		'собран автоматически (web/scripts/third-party-licenses.mjs), правки',
+		'вносятся в скрипт.',
 		'',
 		'Исходный код компонентов под MPL-2.0 берётся по адресу проекта,',
 		'указанному рядом с компонентом.',
