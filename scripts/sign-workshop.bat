@@ -112,6 +112,14 @@ rem checked and signed the same way as the exe. Releases before it have no
 rem Linux files; then only the exe is signed, as before.
 call gh release download "%TAG%" -R %REPO% -D "%DIR%" -p "*_amd64.deb" -p "*-x86_64.AppImage" -p SHA256SUMS --clobber 2>nul
 if exist "%DIR%\SHA256SUMS" (
+  dir /b "%DIR%\*.deb" >nul 2>nul || (
+    echo ERROR: SHA256SUMS is in the release, but the .deb is missing.
+    exit /b 1
+  )
+  dir /b "%DIR%\*.AppImage" >nul 2>nul || (
+    echo ERROR: SHA256SUMS is in the release, but the AppImage is missing.
+    exit /b 1
+  )
   for %%F in ("%DIR%\*.deb" "%DIR%\*.AppImage") do (
     call :signExtra "%%~fF"
     if errorlevel 1 exit /b 1
