@@ -3,8 +3,8 @@ import test from 'node:test';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-// esbuild берём из зависимостей web — как display.test.mjs.
-const require = createRequire(new URL('../../../../../web/package.json', import.meta.url));
+// esbuild — своя зависимость Мастерской (раньше приходил из дерева web).
+const require = createRequire(new URL('../../package.json', import.meta.url));
 const { build } = require('esbuild');
 const libDir = fileURLToPath(new URL('./', import.meta.url));
 

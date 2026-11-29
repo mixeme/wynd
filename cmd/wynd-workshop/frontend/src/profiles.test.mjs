@@ -7,7 +7,9 @@ import test from 'node:test';
 
 const require = createRequire(new URL('../../../../web/package.json', import.meta.url));
 const { JSDOM } = require('jsdom');
-const { build, transform } = require('esbuild');
+// esbuild — своя зависимость Мастерской: раньше он приходил из дерева web,
+// пока там был Vite 6; после перехода web на Vite 8 его там нет.
+const { build, transform } = createRequire(new URL('../package.json', import.meta.url))('esbuild');
 const { compile, compileModule } = createRequire(new URL('../package.json', import.meta.url))(
 	'svelte/compiler'
 );

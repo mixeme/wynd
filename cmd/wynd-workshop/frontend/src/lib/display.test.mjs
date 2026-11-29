@@ -3,8 +3,9 @@ import test from 'node:test';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-// esbuild берём из зависимостей web — как profiles.test.mjs берёт jsdom.
-const require = createRequire(new URL('../../../../../web/package.json', import.meta.url));
+// esbuild — своя зависимость Мастерской: раньше он приходил из дерева web,
+// пока там был Vite 6; после перехода web на Vite 8 его там нет.
+const require = createRequire(new URL('../../package.json', import.meta.url));
 const { build } = require('esbuild');
 const libDir = fileURLToPath(new URL('./', import.meta.url));
 
