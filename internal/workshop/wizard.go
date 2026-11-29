@@ -545,6 +545,9 @@ type RollbackResult struct {
 	// Report и Plan — сервер после отката: осмотрен заново, план пересоставлен.
 	Report *Report `json:"report,omitempty"`
 	Plan   *Plan   `json:"plan,omitempty"`
+	// External — снятый режим C70: по этим адресам окно говорит, где остались
+	// настройка сайта и сертификат (кадр C70.8).
+	External *ExternalRemoval `json:"external,omitempty"`
 }
 
 // Rollback убирает поставленное этой установкой. keepData — оставить на
@@ -573,7 +576,7 @@ func (w *Wizard) Rollback(ctx context.Context, keepData bool) RollbackResult {
 		spec = w.specLocked(*w.plan)
 	}
 	old := w.plan
-	log, err := Rollback(ctx, w.session, spec, keepData)
+	log, external, err := Rollback(ctx, w.session, spec, keepData)
 	if err != nil {
 		return RollbackResult{
 			Log:     log,
@@ -582,7 +585,7 @@ func (w *Wizard) Rollback(ctx context.Context, keepData bool) RollbackResult {
 		}
 	}
 	w.progress = Progress{Steps: StepTitles(spec)}
-	res := RollbackResult{OK: true, Log: log}
+	res := RollbackResult{OK: true, Log: log, External: external}
 	for _, e := range log {
 		switch {
 		case strings.Contains(e.Output, markBrokenAfter):

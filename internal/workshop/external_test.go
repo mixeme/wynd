@@ -128,6 +128,113 @@ func TestPortGuardRules(t *testing.T) {
 	}
 }
 
+// Удаление режима C70 снимает службу и правило ограничения — иначе они
+// остались бы на сервере после того, как установки уже нет.
+func TestPortGuardRemoveScript(t *testing.T) {
+	script := portGuardRemoveScript("192.168.1.20", "192.168.1.10")
+	for _, want := range []string{
+		"systemctl disable --now " + portGuardName + ".service",
+		"rm -f /etc/systemd/system/" + portGuardName + ".service",
+		"iptables -D DOCKER-USER",
+		"--ctorigdst 192.168.1.20",
+		"! -s 192.168.1.10",
+		"--ctorigdstport 7676",
+	} {
+		if !strings.Contains(script, want) {
+			t.Fatalf("в снятии ограничения нет %q:\n%s", want, script)
+		}
+	}
+}
+
+// Маркер режима читается только свой и с годными адресами: чужой или битый
+// файл не делает установку внешней.
+func TestExternalMarkParsing(t *testing.T) {
+	spec := Spec{Mode: ModeExternalProxy, Domain: "family.example.ru", Bind: "192.168.1.20", ProxyAddr: "192.168.1.10"}
+	mark, ok := parseExternalMark(externalProxyMark(spec))
+	if !ok || mark.Bind != "192.168.1.20" || mark.ProxyAddr != "192.168.1.10" || mark.SiteURL != "https://family.example.ru" {
+		t.Fatalf("маркер: %+v %v", mark, ok)
+	}
+	for _, bad := range []string{
+		"",
+		"не json",
+		`{"mode":"external-proxy","bind":"0.0.0.0","proxy_addr":"192.168.1.10"}`,
+		`{"mode":"external-proxy","bind":"192.168.1.20","proxy_addr":""}`,
+		`{"mode":"other","bind":"192.168.1.20","proxy_addr":"192.168.1.10"}`,
+	} {
+		if _, ok := parseExternalMark(bad); ok {
+			t.Fatalf("принят чужой маркер: %q", bad)
+		}
+	}
+}
+
+// Обновление меняет только образ: порт на адресе машины и доверенный прокси
+// режима C70 остаются, ограничение источника не переписывается.
+func TestSetImageKeepsExternalProxy(t *testing.T) {
+	spec := Spec{Mode: ModeExternalProxy, Domain: "family.example.ru", Bind: "192.168.1.20", ProxyAddr: "192.168.1.10", Version: "9.9.9"}
+	compose := externalProxyCompose(spec)
+	next, ok := SetImage(compose, "wynd:9.9.10")
+	if !ok || !strings.Contains(next, "image: wynd:9.9.10") {
+		t.Fatalf("образ не заменён: %v\n%s", ok, next)
+	}
+	for _, want := range []string{`"192.168.1.20:7676:7676"`, "WYND_TRUSTED_PROXIES: 172.30.76.1", "WYND_PUBLIC_URL: https://family.example.ru"} {
+		if !strings.Contains(next, want) {
+			t.Fatalf("после обновления пропало %q:\n%s", want, next)
+		}
+	}
+}
+
+// Rollback режима C70 снимает ограничение и не трогает сертификат: он на
+// машине с веб-сервером, не здесь.
+func TestRollbackExternalProxyRemovesGuard(t *testing.T) {
+	fastPolls(t)
+	host := newFakeHost()
+	sess := dialHost(t, host)
+	spec := testSpec(t)
+	spec.Mode = ModeExternalProxy
+	spec.Bind, spec.ProxyAddr = "192.168.1.20", "192.168.1.10"
+	if res := Install(context.Background(), sess, spec, nil); !res.Done {
+		t.Fatalf("установка: %+v", res.Failure)
+	}
+	for _, keep := range []bool{true, false} {
+		log, external, err := Rollback(context.Background(), sess, spec, keep)
+		if err != nil {
+			t.Fatalf("откат keepData=%v: %v", keep, err)
+		}
+		if external == nil || external.Bind != "192.168.1.20" || external.ProxyAddr != "192.168.1.10" {
+			t.Fatalf("откат keepData=%v не назвал режим C70: %+v", keep, external)
+		}
+		cmd := log[0].Command
+		if !strings.Contains(cmd, "systemctl disable --now "+portGuardName+".service") ||
+			!strings.Contains(cmd, "iptables -D DOCKER-USER") {
+			t.Fatalf("откат keepData=%v не снял ограничение:\n%s", keep, cmd)
+		}
+		if strings.Contains(cmd, "certbot revoke") {
+			t.Fatalf("откат keepData=%v трогает чужой сертификат:\n%s", keep, cmd)
+		}
+	}
+}
+
+// После перезапуска Мастерской режим C70 восстанавливается из профиля:
+// ожидающая настройки сайта установка не теряет адреса и вид веб-сервера.
+func TestRestoreExternal(t *testing.T) {
+	w := &Wizard{}
+	w.RestoreExternal("192.168.1.20", "192.168.1.10", "https://family.example.ru", "Apache")
+	st := w.ExternalState()
+	if st.Bind != "192.168.1.20" || st.ProxyAddr != "192.168.1.10" || st.SiteURL != "https://family.example.ru" || st.SiteKind != ProxyApache {
+		t.Fatalf("восстановление: %+v", st)
+	}
+	// Уже выбранный в этом сеансе режим не перетирается.
+	w.RestoreExternal("10.0.0.5", "10.0.0.6", "https://other.example.ru", "nginx")
+	if st = w.ExternalState(); st.Bind != "192.168.1.20" {
+		t.Fatalf("режим перетёрт: %+v", st)
+	}
+	empty := &Wizard{}
+	empty.RestoreExternal("192.168.1.20", "192.168.1.10", "https://family.example.ru", "lighttpd")
+	if got := empty.ExternalState(); got.Bind == "" || got.SiteKind != "" {
+		t.Fatalf("неизвестный вид сервера: %+v", got)
+	}
+}
+
 // C70: план проверяет адреса и порт; установка идёт тем же StartInstall, а
 // проверка сайта сверяет метку экземпляра и отказывает, когда домен указывает
 // на машину с Wynd.

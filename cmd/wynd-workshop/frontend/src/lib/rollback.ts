@@ -49,6 +49,8 @@ export function removalNote(input: {
 	failed: boolean;
 	proxyName: string;
 	foreignSite: string[];
+	/** Режим C70: настройка сайта и сертификат остались на машине с веб-сервером. */
+	external?: boolean;
 	cert: RollbackResult['cert'];
 	stale: RollbackResult['stale'];
 }): string {
@@ -65,6 +67,16 @@ export function removalNote(input: {
 			stays +
 			certNote(input.cert) +
 			staleNote(input.proxyName, input.stale)
+		);
+	}
+	// Режим C70: сертификат нашему серверу не принадлежит, о нём ни слова —
+	// он вместе с настройкой сайта остался на машине с веб-сервером.
+	if (input.external) {
+		return (
+			(input.dropData
+				? 'Wynd и его данные с сервера убраны. '
+				: 'Wynd с сервера убран, его данные оставлены. ') +
+			stays
 		);
 	}
 	// Убрали работавший Wynd (окна 2б, 5а): назад к осмотру, сервер уже без него.

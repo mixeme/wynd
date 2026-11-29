@@ -80,6 +80,27 @@ test('failed install rollback with dropped data and a stale proxy names the reas
 	assert.match(text, /ещё не принял: в его настройке ошибка/);
 });
 
+test('external proxy removal leaves the site settings and certificate on the other machine', () => {
+	for (const dropData of [true, false]) {
+		const text = removalNote({
+			dropData,
+			failed: false,
+			proxyName: '',
+			foreignSite: [],
+			external: true,
+			cert: 'revoked',
+			stale: undefined
+		});
+		assert.doesNotMatch(text, /сертификат/i);
+		assert.match(
+			text,
+			dropData
+				? /^Wynd и его данные с сервера убраны\. Docker остался\.$/
+				: /^Wynd с сервера убран, его данные оставлены\. Docker остался\.$/
+		);
+	}
+});
+
 test('removing a working wynd keeps data and certificate when they are ours', () => {
 	const text = removalNote({
 		dropData: false,

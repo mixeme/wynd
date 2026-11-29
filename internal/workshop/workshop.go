@@ -23,13 +23,13 @@ const ModeExternalProxy = "external-proxy"
 
 // ServerProfile contains local connection preferences, never credentials or SSH output.
 type ServerProfile struct {
-	ID          string       `json:"id"`
-	Name        string       `json:"name"`
-	Host        string       `json:"host"`
-	User        string       `json:"user"`
-	UseKeys     bool         `json:"use_keys"`
-	Remember    bool         `json:"remember"`
-	AutoConnect bool         `json:"auto_connect"`
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Host        string `json:"host"`
+	User        string `json:"user"`
+	UseKeys     bool   `json:"use_keys"`
+	Remember    bool   `json:"remember"`
+	AutoConnect bool   `json:"auto_connect"`
 	// Root — каталог установки на этом сервере (план «другой каталог»).
 	// Пусто — /opt/wynd: профили прежних версий.
 	Root string `json:"root,omitempty"`
@@ -41,6 +41,9 @@ type ServerProfile struct {
 	ProxyAddr string `json:"proxy_addr,omitempty"`
 	// SiteURL — публичный адрес сайта, https://домен (C70).
 	SiteURL string `json:"site_url,omitempty"`
+	// SiteKind — выбранный веб-сервер (C70): nginx, apache или caddy. Нужен
+	// после перезапуска, чтобы снова отдать готовый файл настройки (C70.4).
+	SiteKind string `json:"site_kind,omitempty"`
 	// SiteChecked — сайт проверен после настройки веб-сервера (C70).
 	SiteChecked bool         `json:"site_checked,omitempty"`
 	LastCheck   *ServerCheck `json:"last_check,omitempty"`
@@ -187,6 +190,11 @@ func validateProfile(p ServerProfile) error {
 	}
 	if p.Mode != "" && p.Mode != ModeExternalProxy {
 		return errors.New("Неизвестный режим установки")
+	}
+	if p.SiteKind != "" {
+		if _, ok := normalizeProxyKind(p.SiteKind); !ok {
+			return errors.New("Неизвестный веб-сервер")
+		}
 	}
 	return nil
 }
@@ -337,6 +345,9 @@ func (w *Workshop) SaveProfile(p ServerProfile) (ServerProfile, error) {
 		if p.SiteURL == "" {
 			p.SiteURL = old.SiteURL
 		}
+		if p.SiteKind == "" {
+			p.SiteKind = old.SiteKind
+		}
 	}
 	// Password-based auto-connect is enabled only by SetAutoConnect after
 	// successful authentication and storage. Editing access invalidates it.
@@ -395,7 +406,7 @@ func (w *Workshop) SetInstallRoot(id, root string) error {
 // Домен нормализуется (схема и путь отрезаются молча — кадр «Домен сайта»),
 // адреса принимаются только конкретные IPv4. Смена адресов сбрасывает отметку
 // «сайт проверен»: проверять заново.
-func (w *Workshop) SetExternalProxy(id, bind, proxyAddr, domain string) error {
+func (w *Workshop) SetExternalProxy(id, bind, proxyAddr, siteKind, domain string) error {
 	bindIP, err := lanAddress(bind)
 	if err != nil {
 		return err
@@ -406,6 +417,10 @@ func (w *Workshop) SetExternalProxy(id, bind, proxyAddr, domain string) error {
 	}
 	if bindIP == proxyIP {
 		return errors.New("Адрес машины с веб-сервером должен отличаться от адреса машины с Wynd")
+	}
+	kind, ok := normalizeProxyKind(siteKind)
+	if !ok {
+		return errors.New("Выберите веб-сервер: Apache, nginx или Caddy")
 	}
 	site := NormalizeDomain(domain)
 	if site == "" {
@@ -424,6 +439,28 @@ func (w *Workshop) SetExternalProxy(id, bind, proxyAddr, domain string) error {
 	s.profile.Mode = ModeExternalProxy
 	s.profile.Bind, s.profile.ProxyAddr = bindIP, proxyIP
 	s.profile.SiteURL = "https://" + site
+	s.profile.SiteKind = kind
+	s.profile.SiteChecked = false
+	if err := w.saveLocked(); err != nil {
+		s.profile = old
+		return err
+	}
+	return nil
+}
+
+// ClearExternalMode забывает режим C70 в профиле: установку убрали или человек
+// вернулся к способу «на этой машине». Без этого после отката профиль снова
+// звал бы окно на экран ожидания веб-сервера.
+func (w *Workshop) ClearExternalMode(id string) error {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	s := w.find(id)
+	if s == nil {
+		return ErrProfileMissing
+	}
+	old := s.profile
+	s.profile.Mode, s.profile.Bind, s.profile.ProxyAddr = "", "", ""
+	s.profile.SiteURL, s.profile.SiteKind = "", ""
 	s.profile.SiteChecked = false
 	if err := w.saveLocked(); err != nil {
 		s.profile = old

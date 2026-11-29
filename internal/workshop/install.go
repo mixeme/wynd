@@ -1770,10 +1770,18 @@ const revokeLoop = `
 // Данные удаляют — сертификат сначала отзываем (решение владельца,
 // 2026-10-10): ключ уходит вместе с томом, а отозванный сертификат перестаёт
 // действовать сразу, не дожидаясь срока.
-func Rollback(ctx context.Context, sess *Session, spec Spec, keepData bool) ([]LogEntry, error) {
+func Rollback(ctx context.Context, sess *Session, spec Spec, keepData bool) ([]LogEntry, *ExternalRemoval, error) {
 	layout, err := layoutOf(spec)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
+	}
+	// Режим C70 узнаём по маркеру на сервере, а не по профилю: старая
+	// Мастерская неизвестные поля servers.json теряет, а правило и служба
+	// ограничения остались бы после удаления (обслуживание C70).
+	mark, isExternal := readExternalMark(ctx, sess, layout)
+	var external *ExternalRemoval
+	if isExternal {
+		external = &ExternalRemoval{Bind: mark.Bind, ProxyAddr: mark.ProxyAddr}
 	}
 	// Удаление с данными стирает каталог целиком — перед этим повторяем
 	// проверку каталога: чужую папку и ссылку не трогаем, даже если профиль
@@ -1781,10 +1789,10 @@ func Rollback(ctx context.Context, sess *Session, spec Spec, keepData bool) ([]L
 	if !keepData {
 		res, err := sess.Exec(ctx, placeScript(layout), nil, shortTimeout)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		if refusal := placementRefusal(res.Output, layout.Root()); refusal != nil {
-			return nil, refusal
+			return nil, nil, refusal
 		}
 	}
 	down := "docker compose down --remove-orphans"
@@ -1792,7 +1800,7 @@ func Rollback(ctx context.Context, sess *Session, spec Spec, keepData bool) ([]L
 		down += " --volumes"
 	}
 	revoke := ""
-	if !keepData {
+	if !keepData && !isExternal {
 		revoke = revokeScriptAt(layout)
 		// Тома берём по метке, а не только из нынешнего compose.yaml: Wynd могли
 		// раньше ставить иначе (свой Caddy, потом чужой веб-сервер), и том с
@@ -1815,14 +1823,23 @@ func Rollback(ctx context.Context, sess *Session, spec Spec, keepData bool) ([]L
 	if !keepData {
 		guard = rootIdentityGuard(layout)
 	}
-	script := guard + rollbackProxy(layout, keepData) + `imgs=
+	// Режим C70: служба и правило ограничения принадлежат установке — снимаем
+	// их вместе с Wynd, иначе после удаления они останутся на сервере.
+	guardRemove := ""
+	if isExternal {
+		guardRemove = portGuardRemoveScript(mark.Bind, mark.ProxyAddr)
+	}
+	// В режиме C70 сертификат нашему серверу не принадлежит (он на машине с
+	// веб-сервером), поэтому отзыв не запускаем — даже когда данные удаляют.
+	proxyCleanup := rollbackProxy(layout, keepData || isExternal)
+	script := guard + proxyCleanup + `imgs=
 if [ -f ` + ShellPath(layout.Compose()) + ` ] && command -v docker >/dev/null 2>&1; then
   cd ` + layout.ShellRoot() + `
   imgs=$(docker compose images -q 2>/dev/null || true)
 ` + revoke + `
   ` + down + ` 2>&1
 fi
-cd /
+` + guardRemove + `cd /
 ` + clear + `
 if command -v docker >/dev/null 2>&1; then
   for i in $imgs; do docker image rm "$i" >/dev/null 2>&1 || true; done
@@ -1837,10 +1854,10 @@ fi
 	res, err := sess.Exec(ctx, script, nil, packageTimeout)
 	log := []LogEntry{{Command: script, Output: strings.TrimRight(res.Output, "\n")}}
 	if err != nil {
-		return log, err
+		return log, nil, err
 	}
 	if !keepData && strings.Contains(res.Output, "WYND_ROOT_CHANGED") {
-		return log, &StepError{
+		return log, nil, &StepError{
 			Message: "Каталог установки изменился",
 			Advice:  "Похоже, поверх каталога " + layout.Root() + " смонтировано другое — данные не тронуты. Проверьте, что смонтировано, и повторите.",
 		}
@@ -1848,7 +1865,7 @@ fi
 	// Том этой установки держит чужой контейнер: дальше очистку не идём,
 	// чтобы не удалять каталог при неразобравшемся томе (находка 17.11).
 	if !keepData && strings.Contains(res.Output, "WYND_VOLUME_BUSY") {
-		return log, &StepError{
+		return log, nil, &StepError{
 			Message: "Том занят",
 			Advice:  "Какой-то контейнер держит том этой установки — каталог и тома не тронуты. Посмотрите, кто держит том (docker ps -a), остановите его и повторите удаление.",
 		}
@@ -1857,15 +1874,15 @@ fi
 	// Отказ понятным шагом, а не текстом всего скрипта с «Device or resource
 	// busy» (находка живых проверок 16.11).
 	if !keepData && strings.Contains(res.Output, "WYND_ROOT_BUSY") {
-		return log, &StepError{
+		return log, nil, &StepError{
 			Message: "Каталог установки не удалён",
 			Advice:  "Каталог " + layout.Root() + " остался на месте: похоже, поверх него что-то смонтировано. Уберите точку монтирования и повторите.",
 		}
 	}
 	if res.Code != 0 {
-		return log, &commandError{command: script, output: res.Output, code: res.Code}
+		return log, nil, &commandError{command: script, output: res.Output, code: res.Code}
 	}
-	return log, nil
+	return log, external, nil
 }
 
 // rootIdentityGuard сверяет устройство и inode корня с пометкой установки.

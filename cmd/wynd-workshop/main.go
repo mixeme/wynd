@@ -116,13 +116,35 @@ func (a *App) MakeExternalPlan(id, bind, proxyAddr, siteKind, domain string) (wo
 	})
 }
 
+// restoreExternal — режим C70 из профиля: мастер помнит выбор только в своём
+// сеансе, а профиль хранит адреса и вид веб-сервера. После перезапуска
+// Мастерской и смены профиля ожидающая настройки сайта установка не должна
+// терять ни готовый файл, ни проверку (обслуживание C70).
+func (a *App) restoreExternal(id string, w *workshop.Wizard) {
+	if w.ExternalState().Bind != "" {
+		return
+	}
+	if p := a.profile(id); p.Mode == workshop.ModeExternalProxy {
+		w.RestoreExternal(p.Bind, p.ProxyAddr, p.SiteURL, p.SiteKind)
+	}
+}
+
 // ExternalState — адреса режима C70 и последняя проверка сайта.
 func (a *App) ExternalState(id string) (workshop.ExternalState, error) {
-	return profileCall(a, id, false, func(w *workshop.Wizard) workshop.ExternalState { return w.ExternalState() })
+	return profileCall(a, id, false, func(w *workshop.Wizard) workshop.ExternalState {
+		a.restoreExternal(id, w)
+		return w.ExternalState()
+	})
 }
 
 // ClearExternal — вернуться к выбору «на этой машине».
 func (a *App) ClearExternal(id string) (workshop.ExternalState, error) {
+	if a.profileError != nil {
+		return workshop.ExternalState{}, a.profileError
+	}
+	if err := a.workshop.ClearExternalMode(id); err != nil {
+		return workshop.ExternalState{}, err
+	}
 	return profileCall(a, id, false, func(w *workshop.Wizard) workshop.ExternalState {
 		w.ClearExternal()
 		return w.ExternalState()
@@ -132,6 +154,7 @@ func (a *App) ClearExternal(id string) (workshop.ExternalState, error) {
 // ExternalSiteConfig — готовый файл настройки для выбранного веб-сервера (кадр C70.4).
 func (a *App) ExternalSiteConfig(id, kind string) (workshop.ExternalSiteFileResult, error) {
 	return profileCall(a, id, false, func(w *workshop.Wizard) workshop.ExternalSiteFileResult {
+		a.restoreExternal(id, w)
 		name, content, err := w.ExternalSiteConfig(kind)
 		if err != nil {
 			return workshop.ExternalSiteFileResult{Message: err.Error()}
@@ -143,6 +166,7 @@ func (a *App) ExternalSiteConfig(id, kind string) (workshop.ExternalSiteFileResu
 // CheckExternalSite — проверка сайта C70 (кадры C70.5–C70.7).
 func (a *App) CheckExternalSite(id string) (workshop.ExternalSiteCheck, error) {
 	return profileCall(a, id, false, func(w *workshop.Wizard) workshop.ExternalSiteCheck {
+		a.restoreExternal(id, w)
 		return w.CheckExternalSite(a.ctx)
 	})
 }
@@ -166,8 +190,16 @@ func (a *App) InstallProgress(id string) (workshop.Progress, error) {
 }
 
 // Rollback убирает поставленное; keepData — оставить данные Wynd на сервере.
+// Снятый режим C70 забывается и в профиле: установки больше нет, иначе окно
+// снова звало бы на экран ожидания веб-сервера.
 func (a *App) Rollback(id string, keepData bool) (workshop.RollbackResult, error) {
-	return profileCall(a, id, false, func(w *workshop.Wizard) workshop.RollbackResult { return w.Rollback(a.ctx, keepData) })
+	res, err := profileCall(a, id, false, func(w *workshop.Wizard) workshop.RollbackResult {
+		return w.Rollback(a.ctx, keepData)
+	})
+	if err == nil && res.OK && res.External != nil {
+		_ = a.workshop.ClearExternalMode(id)
+	}
+	return res, err
 }
 
 // ServerPage — страница сервера, где Wynd уже стоит (пульт, кадры 7а–7е).

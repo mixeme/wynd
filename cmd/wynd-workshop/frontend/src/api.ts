@@ -123,6 +123,8 @@ export interface RollbackResult {
 	stale?: 'before' | 'after' | 'reload';
 	report?: Report;
 	plan?: Plan;
+	/** Снятый режим C70: где остались настройка сайта и сертификат. */
+	external?: { bind: string; proxy_addr: string };
 }
 
 export interface UpdateMark {
@@ -322,6 +324,13 @@ export interface ServerProfile {
 	auto_connect: boolean;
 	/** Каталог установки на сервере; пусто — /opt/wynd. */
 	root?: string;
+	/** Режим C70: external-proxy — веб-сервер на другой машине. */
+	mode?: string;
+	bind?: string;
+	proxy_addr?: string;
+	site_url?: string;
+	site_kind?: string;
+	site_checked?: boolean;
 	last_check?: {
 		at: string;
 		domain?: string;
@@ -398,7 +407,13 @@ export interface Backend {
 	ClearExternal(): Promise<ExternalState>;
 	ExternalSiteConfig(kind: string): Promise<ExternalSiteFile>;
 	CheckExternalSite(): Promise<ExternalSiteCheck>;
-	SetExternalProxy(id: string, bind: string, proxyAddr: string, domain: string): Promise<void>;
+	SetExternalProxy(
+		id: string,
+		bind: string,
+		proxyAddr: string,
+		siteKind: string,
+		domain: string
+	): Promise<void>;
 	SetSiteChecked(id: string, ok: boolean): Promise<void>;
 	SaveTextFile(name: string, content: string): Promise<string>;
 	ChooseBuild(on: boolean): Promise<Plan>;

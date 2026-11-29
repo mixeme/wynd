@@ -100,6 +100,70 @@ WantedBy=multi-user.target
 `
 }
 
+// portGuardRemoveScript — снять ограничение, поставленное установкой C70:
+// службу и правило. Служба без правила осталась бы переставлять его после
+// каждой загрузки уже удалённой установки. Повтор ничего не ломает.
+func portGuardRemoveScript(bind, proxy string) string {
+	rule := "iptables -D DOCKER-USER -p tcp -m conntrack --ctorigdst " + bind +
+		" --ctorigdstport 7676 ! -s " + proxy + " -m conntrack --ctstate NEW -j DROP"
+	return `if command -v systemctl >/dev/null 2>&1; then
+  systemctl disable --now ` + portGuardName + `.service >/dev/null 2>&1 || true
+fi
+rm -f /etc/systemd/system/` + portGuardName + `.service
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl daemon-reload >/dev/null 2>&1 || true
+fi
+while ` + rule + ` 2>/dev/null; do :; done
+`
+}
+
+// readExternalMark — режим C70 по серверу: обновление, откат и удаление не
+// должны зависеть от того, что помнит профиль (старая Мастерская неизвестные
+// поля servers.json теряет). Нет маркера или он чужой — прежний режим.
+func readExternalMark(ctx context.Context, sess *Session, l Layout) (*externalMark, bool) {
+	if sess == nil {
+		return nil, false
+	}
+	res, err := sess.Exec(ctx, "cat "+ShellPath(l.Root()+"/"+externalProxyFile), nil, shortTimeout)
+	if err != nil || res.Code != 0 {
+		return nil, false
+	}
+	return parseExternalMark(res.Output)
+}
+
+// parseExternalMark — маркер режима из содержимого файла: чужой или битый
+// файл не делает установку внешней.
+func parseExternalMark(output string) (*externalMark, bool) {
+	var m externalMark
+	if json.Unmarshal([]byte(output), &m) != nil || m.Mode != ModeExternalProxy {
+		return nil, false
+	}
+	if _, err := lanAddress(m.Bind); err != nil {
+		return nil, false
+	}
+	if _, err := lanAddress(m.ProxyAddr); err != nil {
+		return nil, false
+	}
+	return &m, true
+}
+
+// ExternalRemoval — что режим C70 оставил на сервере после отката: по этим
+// адресам окно говорит, где остались настройка сайта и сертификат.
+type ExternalRemoval struct {
+	Bind      string `json:"bind"`
+	ProxyAddr string `json:"proxy_addr"`
+}
+
+// normalizeProxyKind — вид веб-сервера в одном написании: форма C70.2 и
+// профиль хранят его без различий регистра.
+func normalizeProxyKind(kind string) (string, bool) {
+	switch v := strings.ToLower(strings.TrimSpace(kind)); v {
+	case ProxyNginx, ProxyApache, ProxyCaddy:
+		return v, true
+	}
+	return "", false
+}
+
 // externalGuardStep — правило ограничения источника ставится до запуска
 // контейнера: план требует, чтобы порт не открывался без него (C70).
 func externalGuardStep(spec Spec) step {
@@ -119,7 +183,7 @@ func externalGuardStep(spec Spec) step {
 			if res.Code != 0 {
 				return &StepError{
 					Message: "Не удалось ограничить доступ к порту 7676",
-					Advice: "Проверьте, что на сервере есть iptables и DOCKER-USER (Docker ставит его сам), и нажмите «Повторить».",
+					Advice:  "Проверьте, что на сервере есть iptables и DOCKER-USER (Docker ставит его сам), и нажмите «Повторить».",
 				}
 			}
 			r.record("правило доступа к порту 7676", "только "+spec.ProxyAddr)
@@ -348,10 +412,9 @@ func (w *Wizard) ExternalState() ExternalState {
 // MakeExternalPlan — план режима C70 (кадр C70.3): по осмотру проверяет адреса,
 // свободный порт 7676 и домен; строки плана — из принятого кадра.
 func (w *Wizard) MakeExternalPlan(ctx context.Context, bind, proxyAddr, siteKind, domain string) Plan {
-	switch strings.ToLower(strings.TrimSpace(siteKind)) {
-	case ProxyNginx, ProxyApache, ProxyCaddy:
-		siteKind = strings.ToLower(strings.TrimSpace(siteKind))
-	default:
+	if kind, ok := normalizeProxyKind(siteKind); ok {
+		siteKind = kind
+	} else {
 		return Plan{Message: "Выберите веб-сервер: Apache, nginx или Caddy"}
 	}
 	w.mu.Lock()
@@ -384,9 +447,9 @@ func (w *Wizard) MakeExternalPlan(ctx context.Context, bind, proxyAddr, siteKind
 			"К Wynd из локальной сети сможет обращаться только ваш веб-сервер (" + spec.ProxyAddr + ").",
 			"Готовую настройку для вашего веб-сервера дадим после установки — применить её нужно будет самостоятельно.",
 		},
-		Duration:  "около минуты",
-		CanBuild:  w.Source != nil,
-		FixClock:  spec.FixClock,
+		Duration: "около минуты",
+		CanBuild: w.Source != nil,
+		FixClock: spec.FixClock,
 	}
 	w.mu.Lock()
 	defer w.mu.Unlock()
@@ -407,6 +470,27 @@ func (w *Wizard) ClearExternal() {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	w.external = nil
+}
+
+// RestoreExternal восстанавливает режим C70 из профиля: после перезапуска
+// Мастерской или смены профиля ожидающая настройки сайта установка не теряет
+// адреса и готовый файл для веб-сервера (кадр C70.4). Уже выбранный в этом
+// сеансе режим не перетирается.
+func (w *Wizard) RestoreExternal(bind, proxyAddr, siteURL, siteKind string) {
+	if bind == "" || proxyAddr == "" {
+		return
+	}
+	if kind, ok := normalizeProxyKind(siteKind); ok {
+		siteKind = kind
+	} else {
+		siteKind = ""
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.external != nil {
+		return
+	}
+	w.external = &externalState{Bind: bind, ProxyAddr: proxyAddr, SiteKind: siteKind, SiteURL: siteURL}
 }
 
 // ExternalSiteConfig — готовый файл настройки для выбранного веб-сервера

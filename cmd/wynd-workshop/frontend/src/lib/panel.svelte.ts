@@ -135,6 +135,11 @@ export class Panel {
 	);
 	// actualRoot — что называть человеку: известный каталог или прежний /opt/wynd.
 	actualRoot = $derived(this.knownRoot || '/opt/wynd');
+	// Режим C70 в профиле: установка за веб-сервером на другой машине. По нему
+	// окно удаления говорит свои слова (кадр C70.8), а после перезапуска и
+	// смены профиля возвращает экран ожидания сайта (C70.4).
+	externalMode = $derived(this.profile.mode === 'external-proxy');
+	proxyAddr = $derived(this.profile.proxy_addr ?? '');
 
 	// deletingCert — домен, у которого идёт «Убрать сертификат»; certError —
 	// причина отказа, строкой под кнопкой.
@@ -444,6 +449,16 @@ export class Panel {
 					if (p.ok && p.state.installed && p.state.container) {
 						this.page = p;
 						this.screen = 'server';
+						// C70: установка ждёт настройки сайта — после перезапуска
+						// Мастерской и смены профиля возвращаемся на экран ожидания
+						// (C70.4), а не теряем его вместе с готовым файлом.
+						if (this.externalMode) {
+							await this.restoreExternal();
+							if (!this.profile.site_checked) {
+								this.screen = 'xroute';
+								void this.loadExternal();
+							}
+						}
 					}
 				}
 				if (
@@ -652,11 +667,27 @@ export class Panel {
 			this.poll = setInterval(() => void this.api.InstallProgress().then((p) => this.applyUpdate(p)), 500);
 		}
 	}
-	applyUpdate = (next: Progress) => {
+	applyUpdate = async (next: Progress) => {
 		this.progress = next;
 		if (next.running) return;
 		this.stopPoll();
 		if (next.done) {
+			// C70: обновление сохранило режим и ограничения; сайт проверяем
+			// заново — экран ожидания C70.4 и «Проверить сайт».
+			if (this.externalMode) {
+				this.xmode = true;
+				this.xcheck = undefined;
+				await this.restoreExternal();
+				try {
+					await this.api.SetSiteChecked(this.input.profile().id, false);
+				} catch {
+					// Отметка не сохранилась — экран проверки всё равно открыт.
+				}
+				this.screen = 'xroute';
+				void this.loadExternal();
+				void this.refreshPage();
+				return;
+			}
 			this.screen = 'udone';
 			void this.refreshPage();
 		}
@@ -957,6 +988,7 @@ export class Panel {
 				this.input.profile().id,
 				this.xbind.trim(),
 				this.xproxy.trim(),
+				this.xkind,
 				this.domain
 			);
 			this.plan = plan;
@@ -969,6 +1001,22 @@ export class Panel {
 			this.planning = false;
 		}
 	}
+
+	// restoreExternal — адреса режима C70 из профиля: мастер помнит выбор только
+	// в своём сеансе, а профиль хранит его между запусками и профилями.
+	restoreExternal = async () => {
+		try {
+			const st = await this.api.ExternalState();
+			if (!st.bind) return;
+			this.xmode = true;
+			this.xbind = st.bind;
+			this.xproxy = st.proxy_addr ?? this.proxyAddr;
+			if (st.site_kind) this.xkind = st.site_kind;
+			if (st.site_url) this.domain = st.site_url.replace(/^https:\/\//, '');
+		} catch {
+			// Экран ожидания откроется и без адресов — их можно ввести заново.
+		}
+	};
 
 	// Готовый файл настройки для машины с веб-сервером (кадр C70.4).
 	loadExternal = async () => {
@@ -1095,6 +1143,7 @@ export class Panel {
 					failed,
 					proxyName: this.proxyName,
 					foreignSite: this.foreignSite,
+					external: Boolean(res.external),
 					cert: res.cert,
 					stale: res.stale
 				});

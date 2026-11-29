@@ -186,6 +186,12 @@ func (h *fakeHost) handle(command string, stdin []byte) (string, int) {
 		path := strings.TrimSuffix(strings.Fields(command)[2], ".new")
 		h.files[path] = string(stdin)
 		return "", 0
+	case strings.HasPrefix(command, "cat "):
+		path := strings.TrimPrefix(command, "cat ")
+		if body, ok := h.files[path]; ok {
+			return body, 0
+		}
+		return "", 1
 	case strings.Contains(command, "docker compose up -d"):
 		change()
 		h.running = true
@@ -439,7 +445,7 @@ func TestInstallAfterRollbackKeepsFolder(t *testing.T) {
 	if res := Install(context.Background(), sess, spec, nil); !res.Done {
 		t.Fatalf("первая установка: %+v", res.Failure)
 	}
-	if _, err := Rollback(context.Background(), sess, spec, true); err != nil {
+	if _, _, err := Rollback(context.Background(), sess, spec, true); err != nil {
 		t.Fatalf("откат: %v", err)
 	}
 	if host.files[installDir+"/compose.yaml"] != ComposeFile(spec) {
@@ -498,7 +504,7 @@ func TestRollbackKeepsOrDropsData(t *testing.T) {
 	if res := Install(context.Background(), sess, spec, nil); !res.Done {
 		t.Fatalf("установка: %+v", res.Failure)
 	}
-	log, err := Rollback(context.Background(), sess, spec, true)
+	log, _, err := Rollback(context.Background(), sess, spec, true)
 	if len(log) == 0 || !strings.Contains(log[0].Command, "if [ -e "+buildCacheOurs+" ]; then docker builder prune -af") {
 		t.Fatalf("откат не убирает наш сборочный кэш: %+v", log)
 	}
@@ -510,7 +516,7 @@ func TestRollbackKeepsOrDropsData(t *testing.T) {
 		strings.Contains(log[0].Command, "rm -rf "+installDir) {
 		t.Fatalf("данные просили оставить: %s", log[0].Command)
 	}
-	log, _ = Rollback(context.Background(), sess, spec, false)
+	log, _, _ = Rollback(context.Background(), sess, spec, false)
 	if !strings.Contains(log[0].Command, "--volumes") || !strings.Contains(log[0].Command, "rm -rf "+installDir+"\n") ||
 		!strings.Contains(log[0].Command, "vol="+caddyDir+"/data") {
 		t.Fatalf("откат: %s", log[0].Command)

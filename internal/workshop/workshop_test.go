@@ -444,12 +444,12 @@ func TestWorkshopMoveKeepsSourceAndTransfersDestinationSession(t *testing.T) {
 func TestExternalProxyModeProfile(t *testing.T) {
 	w, _ := testWorkshop(t)
 	p := addProfile(t, w, "pi.example.org")
-	if err := w.SetExternalProxy(p.ID, "192.168.1.20", "192.168.1.10", "https://wynd.example.org/path"); err != nil {
+	if err := w.SetExternalProxy(p.ID, "192.168.1.20", "192.168.1.10", "Apache", "https://wynd.example.org/path"); err != nil {
 		t.Fatal(err)
 	}
 	got := w.Profiles()[0]
 	if got.Mode != ModeExternalProxy || got.Bind != "192.168.1.20" || got.ProxyAddr != "192.168.1.10" ||
-		got.SiteURL != "https://wynd.example.org" || got.SiteChecked {
+		got.SiteURL != "https://wynd.example.org" || got.SiteKind != ProxyApache || got.SiteChecked {
 		t.Fatalf("external profile: %+v", got)
 	}
 	if err := w.SetSiteChecked(p.ID, true); err != nil {
@@ -460,14 +460,14 @@ func TestExternalProxyModeProfile(t *testing.T) {
 		t.Fatal(err)
 	}
 	got = w.Profiles()[0]
-	if got.Mode != ModeExternalProxy || got.ProxyAddr != "192.168.1.10" || !got.SiteChecked {
+	if got.Mode != ModeExternalProxy || got.ProxyAddr != "192.168.1.10" || got.SiteKind != ProxyApache || !got.SiteChecked {
 		t.Fatalf("mode lost on profile edit: %+v", got)
 	}
 	// Смена адресов снимает отметку проверки сайта.
-	if err := w.SetExternalProxy(p.ID, "192.168.1.20", "192.168.1.11", "wynd.example.org"); err != nil {
+	if err := w.SetExternalProxy(p.ID, "192.168.1.20", "192.168.1.11", "nginx", "wynd.example.org"); err != nil {
 		t.Fatal(err)
 	}
-	if got = w.Profiles()[0]; got.SiteChecked || got.ProxyAddr != "192.168.1.11" {
+	if got = w.Profiles()[0]; got.SiteChecked || got.ProxyAddr != "192.168.1.11" || got.SiteKind != ProxyNginx {
 		t.Fatalf("site check must reset: %+v", got)
 	}
 	// После перезапуска всё на месте.
@@ -481,19 +481,41 @@ func TestExternalProxyModeProfile(t *testing.T) {
 	}
 }
 
+// Установку C70 убрали или выбран способ «на этой машине» — профиль больше не
+// зовёт окно на экран ожидания веб-сервера.
+func TestClearExternalModeProfile(t *testing.T) {
+	w, _ := testWorkshop(t)
+	p := addProfile(t, w, "pi.example.org")
+	if err := w.SetExternalProxy(p.ID, "192.168.1.20", "192.168.1.10", "caddy", "wynd.example.org"); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.SetSiteChecked(p.ID, true); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.ClearExternalMode(p.ID); err != nil {
+		t.Fatal(err)
+	}
+	got := w.Profiles()[0]
+	if got.Mode != "" || got.Bind != "" || got.ProxyAddr != "" || got.SiteURL != "" || got.SiteKind != "" || got.SiteChecked {
+		t.Fatalf("режим C70 не забыт: %+v", got)
+	}
+}
+
 func TestExternalProxyModeValidation(t *testing.T) {
 	w, _ := testWorkshop(t)
 	p := addProfile(t, w, "pi.example.org")
-	cases := []struct{ bind, proxy, domain string }{
-		{"0.0.0.0", "192.168.1.10", "wynd.example.org"},
-		{"::", "192.168.1.10", "wynd.example.org"},
-		{"255.255.255.255", "192.168.1.10", "wynd.example.org"},
-		{"192.168.1.20", "192.168.1.20", "wynd.example.org"},
-		{"192.168.1.20", "192.168.1.10", "http://"},
-		{"192.168.1.20", "192.168.1.10", "192.168.1.10"},
+	cases := []struct{ bind, proxy, kind, domain string }{
+		{"0.0.0.0", "192.168.1.10", "nginx", "wynd.example.org"},
+		{"::", "192.168.1.10", "nginx", "wynd.example.org"},
+		{"255.255.255.255", "192.168.1.10", "nginx", "wynd.example.org"},
+		{"192.168.1.20", "192.168.1.20", "nginx", "wynd.example.org"},
+		{"192.168.1.20", "192.168.1.10", "nginx", "http://"},
+		{"192.168.1.20", "192.168.1.10", "nginx", "192.168.1.10"},
+		{"192.168.1.20", "192.168.1.10", "", "wynd.example.org"},
+		{"192.168.1.20", "192.168.1.10", "lighttpd", "wynd.example.org"},
 	}
 	for _, c := range cases {
-		if err := w.SetExternalProxy(p.ID, c.bind, c.proxy, c.domain); err == nil {
+		if err := w.SetExternalProxy(p.ID, c.bind, c.proxy, c.kind, c.domain); err == nil {
 			t.Fatalf("accepted %+v", c)
 		}
 	}

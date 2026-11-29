@@ -128,59 +128,106 @@
 	</Button>
 {/snippet}
 {#snippet removeBox(yes: string, site: string)}
-	<Notice tone="bad" title="Убрать Wynd с сервера?">
-		<div class="ins-dim">
-			{#if site}Сайт {site} перестанет открываться.{/if}
-			{#if p.foreignSite.length}
-				Уберём контейнер Wynd. Docker и {p.proxyName} останутся.
-			{:else if p.proxyName}
-				Уберём контейнер Wynd и его сайт из {p.proxyName}. Docker и {p.proxyName} останутся.
-			{:else}
-				Уберём контейнеры Wynd и Caddy. Docker останется.
-			{/if}
-		</div>
-		{#if p.foreignSite.length}
-			<!-- Кадр 5е: файл сайта ставили не мы — не трогаем, называем. -->
+	{#if p.externalMode}
+		<!-- Кадр C70.8: удаление при внешнем прокси. Сертификат и настройка
+		     сайта остаются на машине с веб-сервером — их человек убирает сам. -->
+		<Notice tone="bad" title={`Убрать Wynd с ${profile.name || profile.host}?`}>
 			<div class="ins-dim">
-				Файл сайта в {p.proxyName} ставили не мы, его не тронем. Пока он есть, {p.proxyName}
-				отвечает по адресу
-				{site || 'сайта'} ошибкой. Уберите его сами:
+				{profile.name ? `${profile.name} · ${profile.host}` : profile.host}
 			</div>
-			{#each p.foreignSite as f (f)}
-				<CopyLine text={f} copied={p.copiedLine === f} oncopy={() => void p.copyLine(f)} />
-			{/each}
-		{/if}
-		<Checkbox bind:checked={p.dropData}>
-			Удалить данные Wynd — записи, фотографии, учётные записи{p.foreignSite.length
-				? ''
-				: ' — и сертификат сайта'}
-		</Checkbox>
-		<div class="ins-dim">
-			{removeWarning({
-				root: p.actualRoot,
-				proxyName: p.proxyName,
-				foreignSite: p.foreignSite,
-				site,
-				expiry: p.certExpiryDate(site)
-			})}
-			Поставите Wynd снова — всё будет на месте.
-		</div>
-		{#if p.rollbackError}
-			<div class="ins-dim" role="alert">{p.rollbackError}</div>
-			<TextButton class="link under" onclick={() => (p.showLog = !p.showLog)}>подробности</TextButton>
-		{/if}
-		<FootBar>
-			<Button
-				variant="colored"
-				loading={p.rolling}
-				loadingLabel="Убираем Wynd…"
-				onclick={() => void p.attempt(() => p.rollback())}>{yes}</Button
-			>
-			<Button variant="ghost" disabled={p.rolling} onclick={() => (p.askRollback = false)}
-				>Отмена</Button
-			>
-		</FootBar>
-	</Notice>
+			<div class="ins-dim">
+				Уберём контейнер Wynd и созданные Мастерской правила доступа к порту 7676.
+			</div>
+			<Checkbox bind:checked={p.dropData}>
+				Удалить данные Wynd — записи, фотографии, учётные записи
+			</Checkbox>
+			<div class="ins-dim">
+				Без галочки данные в каталоге {p.actualRoot} останутся. Поставите Wynd снова — всё
+				будет на месте.
+			</div>
+			<div class="ins-dim">
+				Настройки сайта и сертификат останутся на машине с веб-сервером ({p.proxyAddr}).
+				Уберите их самостоятельно.
+			</div>
+			<div class="ins-dim">
+				До изменения настроек веб-сервера сайт может показывать ошибку.
+			</div>
+			{#if p.rollbackError}
+				<div class="ins-dim" role="alert">{p.rollbackError}</div>
+				<TextButton class="link under" onclick={() => (p.showLog = !p.showLog)}
+					>подробности</TextButton
+				>
+			{/if}
+			<FootBar>
+				<Button
+					variant="colored"
+					loading={p.rolling}
+					loadingLabel="Убираем Wynd…"
+					onclick={() => void p.attempt(() => p.rollback())}
+					>Убрать Wynd — только в приложении</Button
+				>
+				<Button variant="ghost" disabled={p.rolling} onclick={() => (p.askRollback = false)}
+					>Отмена</Button
+				>
+			</FootBar>
+		</Notice>
+	{:else}
+		<Notice tone="bad" title="Убрать Wynd с сервера?">
+			<div class="ins-dim">
+				{#if site}Сайт {site} перестанет открываться.{/if}
+				{#if p.foreignSite.length}
+					Уберём контейнер Wynd. Docker и {p.proxyName} останутся.
+				{:else if p.proxyName}
+					Уберём контейнер Wynd и его сайт из {p.proxyName}. Docker и {p.proxyName} останутся.
+				{:else}
+					Уберём контейнеры Wynd и Caddy. Docker останется.
+				{/if}
+			</div>
+			{#if p.foreignSite.length}
+				<!-- Кадр 5е: файл сайта ставили не мы — не трогаем, называем. -->
+				<div class="ins-dim">
+					Файл сайта в {p.proxyName} ставили не мы, его не тронем. Пока он есть, {p.proxyName}
+					отвечает по адресу
+					{site || 'сайта'} ошибкой. Уберите его сами:
+				</div>
+				{#each p.foreignSite as f (f)}
+					<CopyLine text={f} copied={p.copiedLine === f} oncopy={() => void p.copyLine(f)} />
+				{/each}
+			{/if}
+			<Checkbox bind:checked={p.dropData}>
+				Удалить данные Wynd — записи, фотографии, учётные записи{p.foreignSite.length
+					? ''
+					: ' — и сертификат сайта'}
+			</Checkbox>
+			<div class="ins-dim">
+				{removeWarning({
+					root: p.actualRoot,
+					proxyName: p.proxyName,
+					foreignSite: p.foreignSite,
+					site,
+					expiry: p.certExpiryDate(site)
+				})}
+				Поставите Wynd снова — всё будет на месте.
+			</div>
+			{#if p.rollbackError}
+				<div class="ins-dim" role="alert">{p.rollbackError}</div>
+				<TextButton class="link under" onclick={() => (p.showLog = !p.showLog)}
+					>подробности</TextButton
+				>
+			{/if}
+			<FootBar>
+				<Button
+					variant="colored"
+					loading={p.rolling}
+					loadingLabel="Убираем Wynd…"
+					onclick={() => void p.attempt(() => p.rollback())}>{yes}</Button
+				>
+				<Button variant="ghost" disabled={p.rolling} onclick={() => (p.askRollback = false)}
+					>Отмена</Button
+				>
+			</FootBar>
+		</Notice>
+	{/if}
 {/snippet}
 
 <main class="ins-body ins-pane" inert={Boolean(directories.selected)}>

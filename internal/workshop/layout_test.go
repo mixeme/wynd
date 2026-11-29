@@ -174,7 +174,7 @@ func TestStepsRefuseBadRoot(t *testing.T) {
 }
 
 func TestRollbackRefusesBadRoot(t *testing.T) {
-	if _, err := Rollback(t.Context(), nil, Spec{Root: "/"}, true); err == nil {
+	if _, _, err := Rollback(t.Context(), nil, Spec{Root: "/"}, true); err == nil {
 		t.Fatal("откат с корнем / не отклонён")
 	}
 }
