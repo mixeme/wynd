@@ -1,7 +1,7 @@
 import { ApiError, apiFetch, isPaymentRequired, normalizeOrigin } from '$lib/api/client';
 import { dropParticipantSession, isSessionRejected } from '$lib/session/session.svelte';
-import { invalidateSnapshots, type SnapshotKind } from '$lib/api/snapshots';
-import { getCursor, getSession, listSessions, putCursor } from '$lib/idb/db';
+import { type SnapshotKind } from '$lib/api/snapshots';
+import { getCursor, getSession, listSessions, putCursor, resetSyncState } from '$lib/idb/db';
 import { drainQueueFor } from '$lib/queue/queue';
 import { isTransportError } from '$lib/queue/transport';
 import { forgetServer, reportServerSilent, reportServerUp } from '$lib/session/connection.svelte';
@@ -184,13 +184,14 @@ function triggerRefetchAll(origin: string): void {
  * Первый кадр потока — `{"max_seq": N}`. Курсор больше N значит, что сервер
  * восстановлен из бэкапа и наши номера событий из прежней жизни: сервер уже
  * считает всё до N увиденным, а здесь сбрасываются курсор и снимки, чтобы
- * экраны перечитали состояние (план 42, BKP-3).
+ * экраны перечитали состояние (план 42, BKP-3). Курсор и кэш сбрасываются
+ * одной транзакцией: иначе закрытие PWA между двумя записями оставляет новый
+ * курсор при старом кэше (аудит 2026-11-29, № 5).
  */
 async function handleHello(origin: string, maxSeq: number): Promise<void> {
 	const cursor = (await getCursor(origin))?.seq ?? 0;
 	if (cursor <= maxSeq) return;
-	await putCursor(origin, maxSeq);
-	await invalidateSnapshots(origin);
+	await resetSyncState(origin, maxSeq);
 	triggerRefetchAll(origin);
 }
 

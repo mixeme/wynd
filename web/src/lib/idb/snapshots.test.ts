@@ -3,11 +3,14 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
 	clearMediaStore,
 	closeDb,
+	getCursor,
 	getDb,
 	invalidateSnapshots,
 	mediaStoreBytes,
+	putCursor,
 	putMedia,
 	putSnapshot,
+	resetSyncState,
 	snapshotKey
 } from './db';
 
@@ -66,6 +69,22 @@ describe('invalidateSnapshots', () => {
 		expect(await keys()).toEqual([snapshotKey('https://a.example:8443', 'feed', circleId)]);
 	});
 
+	// Полная уборка origin (выход из учётки) тоже не должна задевать соседний
+	// сервер на другом порту: его ключ начинается с того же префикса, но вид
+	// снимка идёт после его собственного origin (аудит 2026-11-29, № 5).
+	it('keeps another port when invalidating the whole origin', async () => {
+		const origin = 'https://a.example';
+		await putSnapshot(snapshotKey(origin, 'feed', 'c1'), { data: {}, fetched_at: 1 });
+		await putSnapshot(snapshotKey('https://a.example:8443', 'feed', 'c1'), {
+			data: {},
+			fetched_at: 1
+		});
+
+		await invalidateSnapshots(origin);
+
+		expect(await keys()).toEqual([snapshotKey('https://a.example:8443', 'feed', 'c1')]);
+	});
+
 	// Ключ с неизвестным видом трогать нельзя: вид в ключе обязателен.
 	it('ignores keys whose segment is not a snapshot kind', async () => {
 		const origin = 'https://a.example';
@@ -76,6 +95,33 @@ describe('invalidateSnapshots', () => {
 		await invalidateSnapshots(origin, { circleId });
 
 		expect(await keys()).toEqual([`${origin}:${circleId}`]);
+	});
+});
+
+describe('resetSyncState', () => {
+	beforeEach(async () => {
+		const db = await getDb();
+		await db.clear('snapshots');
+		await db.clear('cursors');
+	});
+
+	// Инвариант (аудит 2026-11-29, № 5): приветствие после восстановления
+	// сервера меняет курсор и убирает снимки одного origin; кэш и курсор
+	// соседнего сервера на том же хосте остаются нетронутыми.
+	it('resets one origin and keeps another', async () => {
+		const origin = 'https://a.example';
+		const other = 'https://a.example:8443';
+		await putCursor(origin, 500);
+		await putCursor(other, 7);
+		await putSnapshot(snapshotKey(origin, 'circles', 'list'), { data: {}, fetched_at: 1 });
+		await putSnapshot(snapshotKey(origin, 'feed', 'c1'), { data: {}, fetched_at: 1 });
+		await putSnapshot(snapshotKey(other, 'circles', 'list'), { data: {}, fetched_at: 1 });
+
+		await resetSyncState(origin, 42);
+
+		expect((await getCursor(origin))?.seq).toBe(42);
+		expect((await getCursor(other))?.seq).toBe(7);
+		expect(await keys()).toEqual([snapshotKey(other, 'circles', 'list')]);
 	});
 });
 

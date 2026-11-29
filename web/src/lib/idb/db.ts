@@ -718,6 +718,27 @@ export async function putCursor(origin: string, seq: number): Promise<void> {
 	await db.put('cursors', { origin, seq });
 }
 
+/**
+ * Сброс курсора и снимков одного origin одной транзакцией (аудит 2026-11-29,
+ * № 5). Сервер восстановлен из бэкапа, и наши номера событий из прежней жизни.
+ * Если записывать курсор и чистить кэш двумя транзакциями, закрытие PWA между
+ * ними оставит новый курсор при старом кэше: условие `cursor <= maxSeq` уже
+ * выполнено, и прежние снимки вернутся на первом кадре или офлайн. Снимки
+ * другого origin не трогаются — у соседнего сервера своя жизнь.
+ */
+export async function resetSyncState(origin: string, seq: number): Promise<void> {
+	const db = await getDb();
+	const tx = db.transaction(['cursors', 'snapshots'], 'readwrite');
+	await tx.objectStore('cursors').put({ origin, seq });
+	const snapshots = tx.objectStore('snapshots');
+	let cursor = await snapshots.openCursor();
+	while (cursor) {
+		if (snapshotBelongsToOrigin(cursor.key as string, origin)) await cursor.delete();
+		cursor = await cursor.continue();
+	}
+	await tx.done;
+}
+
 export async function deleteCursor(origin: string): Promise<void> {
 	const db = await getDb();
 	await db.delete('cursors', origin);
@@ -1008,6 +1029,23 @@ export async function clearOriginState(origin: string): Promise<void> {
 }
 
 /**
+ * Принадлежит ли ключ снимка ровно этому origin. Простое `startsWith(origin:)`
+ * путает `https://a.example` и `https://a.example:8443`: второй ключ тоже
+ * начинается с первого префикса, и уборка одного сервера стирала кэш соседа.
+ * Поэтому после origin обязан идти известный вид снимка (аудит 2026-11-29,
+ * № 5). Устаревшие ключи без вида намеренно не трогаются: их нельзя отличить
+ * от чужого origin.
+ */
+function snapshotBelongsToOrigin(key: string, origin: string): boolean {
+	const prefix = `${origin}:`;
+	if (!key.startsWith(prefix)) return false;
+	const rest = key.slice(prefix.length);
+	const sep = rest.indexOf(':');
+	const kind = sep === -1 ? rest : rest.slice(0, sep);
+	return SNAPSHOT_KINDS.has(kind);
+}
+
+/**
  * Ключ снимка — `${origin}:${kind}:${id}`. Без `kind` остаток после
  * `${origin}:` начинается с вида снимка (`feed:<uuid>`), поэтому прежняя
  * сверка «остаток === circleId» не совпадала никогда: после исключения из
@@ -1027,6 +1065,11 @@ export async function invalidateSnapshots(
 	while (cursor) {
 		const key = cursor.key as string;
 		let remove = key.startsWith(prefix);
+		if (remove && !opts.kind && !opts.circleId) {
+			// Полная уборка origin: вид в ключе обязателен, иначе префикс
+			// совпадёт с origin соседнего сервера на другом порту.
+			remove = snapshotBelongsToOrigin(key, origin);
+		}
 		if (remove && opts.circleId) {
 			let idPart = key.slice(prefix.length);
 			if (!opts.kind) {
