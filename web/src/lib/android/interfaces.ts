@@ -126,6 +126,15 @@ export async function selectInterface(origin: string): Promise<InterfaceCatalog>
 }
 
 /**
+ * Можно ли открыть страницы этого сервера. В серверном режиме выбранный
+ * сервер уже открыт; во вшитом нажатие на него возвращает страницы сервера,
+ * даже если он единственный в списке (C192).
+ */
+export function canChooseServer(value: InterfaceCatalog, origin: string): boolean {
+	return origin !== value.selected || value.source === 'embedded';
+}
+
+/**
  * Возвращает вшитый интерфейс (план 50, решение владельца 28.11): страницы из
  * APK, выбранный сервер остаётся источником данных. Выбор сервера из списка,
  * наоборот, открывает его серверный интерфейс.

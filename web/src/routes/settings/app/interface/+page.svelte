@@ -12,6 +12,7 @@
 		removeInterface,
 		selectInterface,
 		selectEmbeddedInterface,
+		canChooseServer,
 		InterfaceError,
 		type InterfaceCatalog,
 		type InterfaceServer
@@ -124,7 +125,7 @@
 		}
 	}
 	async function choose(origin: string) {
-		if (busy || origin === data?.selected) return;
+		if (busy || !data || !canChooseServer(data, origin)) return;
 		busy = true;
 		error = '';
 		try {
@@ -232,13 +233,13 @@
 			<Label>Серверы интерфейса</Label>
 			{#each data.servers as server (server.origin)}
 				{#if server.origin === data.selected && data.source === 'embedded'}
-					<!-- С этого сервера идут данные, но страницы — вшитые: убрать
-					     его из списка, пока он выбран, нельзя. -->
+					<!-- С этого сервера идут данные, а страницы — вшитые: нажатие
+					     открывает его серверные страницы, даже если сервер один (C192). -->
 					<ServerRow
 						name={server.name}
 						subtitle={displayHost(server.origin)}
 						detail="Данные с этого сервера"
-						onclick={() => {}}
+						onclick={() => void choose(server.origin)}
 					/>
 				{:else if server.origin === data.selected}
 					<ServerRow

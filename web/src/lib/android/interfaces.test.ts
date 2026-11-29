@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
 	addInterface,
 	androidInterfacesAvailable,
+	canChooseServer,
 	loadInterfaces,
 	previewInterface,
 	openStartupScreen,
@@ -117,5 +118,13 @@ describe('Android interface source protocol', () => {
 		const rejected = expect(request).rejects.toThrow('timeout');
 		await vi.advanceTimersByTimeAsync(25_000);
 		await rejected;
+	});
+	it('the selected server is clickable only while the embedded pages are open (C192)', () => {
+		const embedded = { ...catalog, source: 'embedded' as const };
+		expect(canChooseServer(embedded, catalog.selected)).toBe(true);
+		expect(canChooseServer({ ...catalog, source: 'server' as const }, catalog.selected)).toBe(
+			false
+		);
+		expect(canChooseServer(embedded, 'https://files.example.org')).toBe(true);
 	});
 });
