@@ -13,6 +13,10 @@ name: Server gates
 on:
   workflow_call:
 
+# C174: вызывающий даёт только чтение репозитория; больше здесь не нужно.
+permissions:
+  contents: read
+
 jobs:
   gates:
     runs-on: ubuntu-latest
