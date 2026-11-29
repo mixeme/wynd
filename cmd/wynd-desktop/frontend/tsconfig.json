@@ -10,6 +10,7 @@
 		"types": ["svelte", "vite/client"],
 		"paths": {
 			"$app/navigation": ["./src/app-navigation.ts"],
+			"$app/state": ["./src/app-state.ts"],
 			"$ui/*": ["../../../web/src/lib/components/*"],
 			"$lib/*": ["../../../web/src/lib/*"]
 		}

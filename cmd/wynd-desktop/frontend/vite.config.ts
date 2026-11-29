@@ -14,6 +14,7 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			'$app/navigation': fileURLToPath(new URL('./src/app-navigation.ts', import.meta.url)),
+			'$app/state': fileURLToPath(new URL('./src/app-state.ts', import.meta.url)),
 			$ui: `${web}/src/lib/components`,
 			$lib: `${web}/src/lib`
 		}
