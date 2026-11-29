@@ -91,6 +91,57 @@ func parseListing(out string) []RemoteFile {
 // immutable — файлы, которые Wynd пишет один раз: их не перекачиваем.
 func immutable(path string) bool { return strings.HasPrefix(path, "data/blobs/") }
 
+// safeListingPath — путь из списка файлов, который прислал сервер: относительно
+// папки установки, без «..», без абсолютного начала и без обратной косой черты.
+// Список приходит по SSH со словами сервера: такой путь вывел бы запись из
+// fetchOne за пределы папки копии на компьютере оператора (аудит 2026-11-29).
+func safeListingPath(path string) bool {
+	if path == "" || strings.ContainsAny(path, "\x00\r\n\\") || strings.HasPrefix(path, "/") {
+		return false
+	}
+	for _, part := range strings.Split(path, "/") {
+		if part == "" || part == "." || part == ".." {
+			return false
+		}
+	}
+	// «C:/…» на Windows — имя диска, а не часть пути.
+	if first := path[1:]; len(first) >= 1 && first[0] == ':' {
+		return false
+	}
+	return true
+}
+
+// backupLocalPath — путь файла из списка внутри папки base; второй результат
+// — ложь, когда путь выходит за её пределы.
+func backupLocalPath(base, path string) (string, bool) {
+	if !safeListingPath(path) {
+		return "", false
+	}
+	local := filepath.Join(base, filepath.FromSlash(path))
+	rel, err := filepath.Rel(base, local)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return "", false
+	}
+	return local, true
+}
+
+// unsafeListing — первый путь списка, выводящий запись за пределы папки
+// установки; пусто, когда список весь внутри.
+func unsafeListing(files []RemoteFile) string {
+	for _, f := range files {
+		if _, ok := backupLocalPath(".", f.Path); !ok {
+			return f.Path
+		}
+	}
+	return ""
+}
+
+const (
+	listingOutsideTitle  = "Сервер прислал список файлов с путём вне папки установки"
+	listingOutsideAdvice = "Копия не начата, на этот компьютер ничего не записано. " +
+		"Возможно, сервер взломан или это не установка Wynd."
+)
+
 // fetchAction — что сделать с файлом.
 type fetchAction int
 
@@ -191,7 +242,11 @@ func PlanLocalBackupAt(ctx context.Context, sess *Session, l Layout, folder stri
 			plan.Fetch += n
 		}
 	}
-	for _, f := range parseListing(res.Output) {
+	files := parseListing(res.Output)
+	if unsafeListing(files) != "" {
+		return LocalBackupPlan{Message: listingOutsideTitle + ". Копия не начата."}
+	}
+	for _, f := range files {
 		plan.Total += f.Size
 		if !(immutable(f.Path) && has && prev.Files[f.Path] == f.Size) {
 			plan.Fetch += f.Size
@@ -274,6 +329,10 @@ func LocalBackup(ctx context.Context, sess *Session, spec LocalBackupSpec, repor
 					return err
 				}
 				files := parseListing(out)
+				if bad := unsafeListing(files); bad != "" {
+					return &StepError{Message: listingOutsideTitle,
+						Advice: listingOutsideAdvice + " Путь: " + bad}
+				}
 				for _, f := range files {
 					total.Add(f.Size)
 				}
@@ -324,12 +383,12 @@ func LocalBackup(ctx context.Context, sess *Session, spec LocalBackupSpec, repor
 					return localErr(errors.New("нет описи бэкапа"))
 				}
 				for path, size := range m.Files {
-					name := filepath.Join(work, filepath.FromSlash(path))
+					name, ok := backupLocalPath(work, path)
 					if key != nil {
 						name += encSuffix
 					}
 					st, err := os.Stat(name)
-					if err != nil || key == nil && st.Size() != size {
+					if !ok || err != nil || key == nil && st.Size() != size {
 						return &StepError{Message: "Скачанный файл не сошёлся с сервером", Advice: path + ". Нажмите «Повторить»."}
 					}
 				}
@@ -380,7 +439,10 @@ func fetchOne(ctx context.Context, r *Run, spec LocalBackupSpec, f RemoteFile, w
 	done bool, prev map[string]int64, fetched *atomic.Int64) error {
 	l := r.layout
 
-	local := filepath.Join(work, filepath.FromSlash(f.Path))
+	local, ok := backupLocalPath(work, f.Path)
+	if !ok {
+		return localErr(errors.New("путь из списка сервера вне папки копии: " + f.Path))
+	}
 	if key != nil {
 		local += encSuffix
 	}
@@ -397,7 +459,7 @@ func fetchOne(ctx context.Context, r *Run, spec LocalBackupSpec, f RemoteFile, w
 		fetched.Add(f.Size)
 		return nil
 	case fetchLink:
-		old := filepath.Join(spec.Folder, filepath.FromSlash(f.Path))
+		old, _ := backupLocalPath(spec.Folder, f.Path)
 		if key != nil {
 			old += encSuffix
 		}

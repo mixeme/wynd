@@ -13,6 +13,40 @@ func TestParseListing(t *testing.T) {
 	}
 }
 
+// Список файлов присылает сервер (аудит 2026-11-29): путь с «..», абсолютный,
+// с именем диска или обратной косой чертой не должен выводить запись за
+// пределы папки копии — fetchOne открывает файл на запись с усечением.
+func TestBackupLocalPathStaysInsideFolder(t *testing.T) {
+	base := filepath.Join(t.TempDir(), "family.new")
+	for _, bad := range []string{
+		"", ".", "..", "../x", "a/../../x", "/etc/passwd", "C:/x", `..\..\..\Users\Public\evil.bat`,
+		`a\b`, "a//b", "a/./b", "a/", "a\nb",
+	} {
+		if local, ok := backupLocalPath(base, bad); ok {
+			t.Errorf("%q приняли как %q", bad, local)
+		}
+	}
+	local, ok := backupLocalPath(base, "data/blobs/ab/x.jpg")
+	if !ok || local != filepath.Join(base, "data", "blobs", "ab", "x.jpg") {
+		t.Fatalf("обычный путь: %q %v", local, ok)
+	}
+	if local, ok := backupLocalPath(base, "Caddyfile"); !ok || local != filepath.Join(base, "Caddyfile") {
+		t.Fatalf("файл в корне установки: %q %v", local, ok)
+	}
+}
+
+// Недобросовестный список останавливает копию до первой записи.
+func TestUnsafeListing(t *testing.T) {
+	if bad := unsafeListing(parseListing("5\tcompose.yaml\n9\tdata/wynd.db\n")); bad != "" {
+		t.Fatalf("обычный список назван недобросовестным: %q", bad)
+	}
+	for _, bad := range []string{"../.ssh/authorized_keys", `..\\..\\evil.bat`, "/etc/shadow"} {
+		if got := unsafeListing(parseListing("5\tcompose.yaml\n9\t" + bad + "\n")); got != bad {
+			t.Errorf("путь %q вне папки не замечен: %q", bad, got)
+		}
+	}
+}
+
 // Докачка (8г): скачанное целиком не качается, оборванное докачивается,
 // фото из прошлого бэкапа берутся ссылкой; зашифрованный кусок — заново.
 func TestPlanFetch(t *testing.T) {
