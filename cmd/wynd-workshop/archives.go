@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
@@ -256,13 +257,39 @@ func (a *App) Split(path string, years []int, from, to, dir string) ArchiveResul
 		if len(picks) == 0 {
 			continue
 		}
-		out := filepath.Join(dir, src.Meta.CircleName+" "+p.label+".zip")
+		name, ok := splitFileName(dir, src.Meta.CircleName, p.label)
+		if !ok {
+			return ArchiveResult{Message: "Не получилось записать файл: имя круга не годится для имени файла", Files: res.Files}
+		}
+		out := filepath.Join(dir, name)
 		if err := archive.AssembleFile(out, picks, src); err != nil {
 			return ArchiveResult{Message: "Не получилось записать файл: " + err.Error(), Files: res.Files}
 		}
 		res.Files = append(res.Files, out)
 	}
 	return res
+}
+
+// splitFileName — имя части деления внутри папки dir. Имя круга приходит из
+// архива, то есть от людей круга: «..» и разделители путей вывели бы запись
+// за пределы выбранной папки (аудит 2026-11-29). Второй результат — ложь,
+// когда имя пустое или выходит из папки.
+func splitFileName(dir, circleName, label string) (string, bool) {
+	replacer := strings.NewReplacer(
+		`\`, "_", "/", "_", ":", "_", "*", "_", "?", "_",
+		`"`, "_", "<", "_", ">", "_", "|", "_",
+	)
+	name := strings.TrimSpace(replacer.Replace(strings.TrimSpace(circleName) + " " + label))
+	name = strings.Trim(name, " .")
+	if name == "" {
+		return "", false
+	}
+	out := filepath.Join(dir, name+".zip")
+	rel, err := filepath.Rel(dir, out)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return "", false
+	}
+	return name + ".zip", true
 }
 
 // FullInfo — нужен ли пароль полному архиву (11г).
