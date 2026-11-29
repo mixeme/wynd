@@ -289,11 +289,11 @@ func (s *Server) routes() {
 	s.Mux.HandleFunc("POST /api/v1/circles/{circle_id}/move/reissue", paid(s.handleReissueMove))
 	s.Mux.HandleFunc("POST /api/v1/circles/{circle_id}/move/cancel", paid(s.handleCancelMove))
 	s.Mux.HandleFunc("POST /api/v1/circles/{circle_id}/move/complete", paid(s.handleCompleteMove))
-	// ...и обмен серверов — без входа, по ключу ссылки.
+	// ...и обмен серверов — без входа, по ключу ссылки; тело — с общим потолком.
 	s.Mux.HandleFunc("GET /api/v1/move", s.handleMoveCard)
-	s.Mux.HandleFunc("POST /api/v1/move/claim", s.handleMoveClaim)
+	s.Mux.HandleFunc("POST /api/v1/move/claim", limitBody(s.handleMoveClaim))
 	s.Mux.HandleFunc("GET /api/v1/move/archive", s.handleMoveArchive)
-	s.Mux.HandleFunc("POST /api/v1/move/accepted", s.handleMoveAccepted)
+	s.Mux.HandleFunc("POST /api/v1/move/accepted", limitBody(s.handleMoveAccepted))
 	// ...и новый сервер: ссылка, место, «Поднять круг здесь», ход и итог.
 	s.Mux.HandleFunc("POST /api/v1/circles/{circle_id}/arrival/seen", paid(s.handleSeeArrival))
 	s.Mux.HandleFunc("GET /api/v1/moves/incoming", paid(s.handleIncomingMove))
