@@ -73,18 +73,36 @@ flowchart LR
 
 ```text
 wynd/
-├── VERSION        # единый номер версии
-├── cmd/wynd/      # main(): сервер и команды wynd backup, wynd admin-password
-├── internal/      # пакеты сервера — по одному на предмет (карта ниже)
-├── web/           # SvelteKit: клиент и панель; сборка web/dist → go:embed
-│   ├── src/lib/   # ядро (api, sync, idb, queue, media, push …) и Wynd UI
+├── VERSION              # единый номер версии сервера и web-клиента
+├── cmd/
+│   ├── wynd/            # сервер: main(), wynd backup, wynd admin-password
+│   ├── wynd-desktop/    # окно «Wynd Настольный» (Wails v3)
+│   ├── wynd-workshop/   # окно «Wynd Мастерская» (Wails v3)
+│   ├── wynd-signer/     # окно «Wynd Подпись» (Wails v3)
+│   └── workshop-sign/   # CLI подписи выпусков (общий internal/signing)
+├── internal/            # пакеты сервера — по одному на предмет (карта ниже)
+├── web/                 # SvelteKit: клиент и панель; web/dist → go:embed
+│   ├── src/lib/         # ядро (api, sync, idb, queue, media, push …) и Wynd UI
 │   └── src/routes/
-├── deploy/        # install.sh, systemd, Docker, Caddy, шаблоны прокси (Apache, nginx, Traefik)
-├── scripts/       # сборка, тесты, локальный запуск (Windows)
-├── assets/        # знак, лок, иконки
-├── .gitea/        # CI
-└── docs/          # образ продукта, стек, макеты, справочники, аудиты, планы
+├── android/             # APK: редакции standard и fdroid, вшитый клиент
+├── deploy/              # install.sh, systemd, Docker, Caddy, шаблоны прокси
+├── scripts/             # сборка, тесты, локальный запуск (Windows и Unix)
+├── assets/              # знак, лок, иконки
+├── .gitea/              # CI Gitea
+├── .github/             # зеркало: сборки сервера, окон, Android и образа
+└── docs/                # образ продукта, справочники, аудиты, планы
 ```
+
+Компонент → точка входа → сборка → проверки:
+
+| Компонент | Точка входа | Сборка | Проверки |
+| --- | --- | --- | --- |
+| Сервер и PWA | `cmd/wynd`, `web/` | `scripts\build.bat` (vite → `go:embed`) | `scripts\test.bat`: web `check`, `check:ui`, `lint`, `test`, `build`; `go vet ./...`, `go test ./...` |
+| Настольное окно | `cmd/wynd-desktop` | `scripts\build-desktop.bat` | `scripts\test-desktop.bat`: frontend + Go с тегом `desktop` |
+| Мастерская | `cmd/wynd-workshop` | `scripts\build-workshop.bat`; Linux — `scripts/build-workshop-linux.sh` | те же ворота: frontend `test`/`check`/`build`, Go `-tags desktop` |
+| Подпись | `cmd/wynd-signer`, `cmd/workshop-sign` | `scripts\build-signer.bat` | `scripts\test-desktop.bat`, `TestSignerBuildInfoVersion` |
+| Android APK | `android/` | `scripts\build-android.ps1` (Gradle, редакции `standard`/`fdroid`) | JVM-тесты Gradle; живые проверки — `docs/testing/pending-device-checks.md` |
+| Wynd Push | отдельный репозиторий | вне этого дерева | план 76 |
 
 Идентификаторы и поля API — на английском (`circle_id`, не `krug_id`). Тексты интерфейса, документация, сообщения коммитов и большая часть комментариев — на русском.
 

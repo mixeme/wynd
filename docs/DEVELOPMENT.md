@@ -64,7 +64,7 @@ go build -o dist/wynd ./cmd/wynd
 | `npm run lint` | Prettier (`web/.prettierrc`: табы, одинарные кавычки, строка до 100) и ESLint (`web/eslint.config.js`); поправить вид — `npm run format` |
 | `npm run test` | Vitest: ядро клиента, компоненты, файл лицензий |
 | `npm run build` | Клиент собирается |
-| `scripts\test-desktop.bat` (Windows) | Оба frontend и настольных Go-входа: проверки, тесты и production-сборки; отдельный Windows CI |
+| `scripts\test-desktop.bat` (Windows) | Три frontend (Мастерская, «Подпись», Настольный) и настольные Go-входа: проверки, тесты и production-сборки; отдельный Windows CI |
 
 Серверный контур одинаков в Makefile, Gitea CI, GitHub и Windows-скрипте. Клиент собирается перед Go — без `web/dist` падает `go vet`; генератор лицензий (`npm run licenses`, он же в тестах) зависимостей от сборки не требует и на чистой копии подставляет пустую заглушку `web/dist`. Windows-скрипт дополнительно запускает настольные ворота; в CI они выполняются на Windows отдельно от серверного Linux-контура.
 
