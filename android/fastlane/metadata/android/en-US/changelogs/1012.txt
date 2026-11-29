@@ -1,0 +1,1 @@
+The app now opens the embedded interface by default: pages and static files come from the APK, the server provides data only. Inputs, circles and the queue stay in place. Switch the source in Settings → App → Interface.
