@@ -96,7 +96,7 @@ func TestSelfUpdateStillRequiresPublishedSignedRelease(t *testing.T) {
 				{Name: "wynd-workshop.exe.sig", URL: "https://example.invalid/a.sig"},
 			}
 		}
-		if up := pickRelease([]ghRelease{r}, "0.3.0", time.Now()); up.Available {
+		if up := pickRelease([]ghRelease{r}, "0.3.0", time.Now(), updateExe, ""); up.Available {
 			t.Fatalf("unsafe release advertised: %+v", r)
 		}
 	}

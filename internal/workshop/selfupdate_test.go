@@ -24,16 +24,71 @@ func TestPickRelease(t *testing.T) {
 		{TagName: "workshop-v0.2.1", PublishedAt: old, Draft: true, Assets: assets},
 		{TagName: "workshop-v0.2.0", PublishedAt: old, Assets: assets},
 	}
-	up := pickRelease(rels, "0.1.0", now)
+	up := pickRelease(rels, "0.1.0", now, updateExe, "")
 	if !up.Available || up.Version != "0.3.0" || len(up.Notes) != 2 {
 		t.Fatalf("выпуск: %+v", up)
 	}
-	if up := pickRelease(rels, "0.3.0", now); up.Available {
+	if up := pickRelease(rels, "0.3.0", now, updateExe, ""); up.Available {
 		t.Fatalf("новее нет, а предложено: %+v", up)
 	}
 	// 10б: «проверить» ведёт на удостоверение сборки, а не на страницу выпуска.
 	if up.Attestation != AttestationsPage {
 		t.Fatalf("ссылка «проверить»: %q, ожидалось %q", up.Attestation, AttestationsPage)
+	}
+}
+
+// Linux-сборка (план 45): в одном выпуске exe и Linux-пакеты; каждая сборка
+// берёт свой файл и свою подпись, а не первый попавшийся.
+func TestPickReleaseLinuxAssets(t *testing.T) {
+	now := time.Date(2026, 11, 10, 12, 0, 0, 0, time.UTC)
+	assets := []struct {
+		Name string `json:"name"`
+		URL  string `json:"browser_download_url"`
+	}{
+		{"wynd-workshop.exe", "https://x/exe"},
+		{"wynd-workshop.exe.sig", "https://x/exe.sig"},
+		{"wynd-workshop_0.3.0_amd64.deb", "https://x/deb"},
+		{"wynd-workshop_0.3.0_amd64.deb.sig", "https://x/deb.sig"},
+		{"Wynd-Workshop-0.3.0-x86_64.AppImage", "https://x/app"},
+		{"Wynd-Workshop-0.3.0-x86_64.AppImage.sig", "https://x/app.sig"},
+	}
+	rels := []ghRelease{{TagName: "workshop-v0.3.0", PublishedAt: now, Assets: assets}}
+
+	deb := pickRelease(rels, "0.2.0", now, updateDeb, "/usr/bin/wynd-workshop")
+	if !deb.Available || deb.fileURL != "https://x/deb" || deb.sigURL != "https://x/deb.sig" {
+		t.Fatalf("deb: %+v", deb)
+	}
+	if deb.kind != updateDeb || deb.target != "/usr/bin/wynd-workshop" {
+		t.Fatalf("deb kind/target: %+v", deb)
+	}
+
+	app := pickRelease(rels, "0.2.0", now, updateAppImage, "/home/u/Wynd-Workshop.AppImage")
+	if !app.Available || app.fileURL != "https://x/app" || app.sigURL != "https://x/app.sig" {
+		t.Fatalf("AppImage: %+v", app)
+	}
+}
+
+// updateKindFor — чем обновляется сборка: AppImage, пакет .deb или exe.
+func TestUpdateKindFor(t *testing.T) {
+	cases := []struct {
+		name     string
+		goos     string
+		appImage string
+		exe      string
+		owns     func(string) bool
+		kind     updateKind
+		target   string
+	}{
+		{"AppImage", "linux", "/home/u/Wynd-Workshop.AppImage", "/tmp/.mount/usr/bin/wynd-workshop", nil, updateAppImage, "/home/u/Wynd-Workshop.AppImage"},
+		{"пакет .deb", "linux", "", "/usr/bin/wynd-workshop", func(string) bool { return true }, updateDeb, "/usr/bin/wynd-workshop"},
+		{"локальная сборка", "linux", "", "/home/u/wynd-workshop", func(string) bool { return false }, updateNone, ""},
+		{"Windows exe", "windows", "", "C:\\Wynd\\wynd-workshop.exe", nil, updateExe, "C:\\Wynd\\wynd-workshop.exe"},
+	}
+	for _, c := range cases {
+		kind, target := updateKindFor(c.goos, c.appImage, c.exe, c.owns)
+		if kind != c.kind || target != c.target {
+			t.Errorf("%s: got (%v, %q), want (%v, %q)", c.name, kind, target, c.kind, c.target)
+		}
 	}
 }
 

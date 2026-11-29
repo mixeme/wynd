@@ -44,6 +44,21 @@ var UpdateDelay = time.Duration(0)
 // (-ldflags "-X …SigningKey=…"). Пусто — самообновление выключено.
 var SigningKey = ""
 
+// updateKind — чем обновляется эта сборка: exe Windows, AppImage или пакет
+// .deb Linux. От этого зависит, какой файл выпуска скачивать и как его ставить
+// (план 45, Linux-сборка).
+type updateKind int
+
+const (
+	updateNone updateKind = iota
+	updateExe
+	updateAppImage
+	updateDeb
+)
+
+// workshopExe — файл выпуска для Windows.
+const workshopExe = "wynd-workshop.exe"
+
 // SelfUpdate — что знает окно о новой Мастерской.
 type SelfUpdate struct {
 	Available bool     `json:"available"`
@@ -51,8 +66,10 @@ type SelfUpdate struct {
 	Notes     []string `json:"notes,omitempty"`
 	// Attestation — страница удостоверения сборки на GitHub (10б, «проверить»).
 	Attestation string `json:"attestation,omitempty"`
-	exeURL      string
+	fileURL     string
 	sigURL      string
+	kind        updateKind
+	target      string
 }
 
 type ghRelease struct {
@@ -73,11 +90,15 @@ func CheckSelfUpdate(ctx context.Context, client *http.Client, current string, n
 	if SigningKey == "" {
 		return SelfUpdate{}
 	}
+	kind, target := detectUpdateKind()
+	if kind == updateNone {
+		return SelfUpdate{}
+	}
 	rels, err := selfUpdateReleases(ctx, client)
 	if err != nil {
 		return SelfUpdate{}
 	}
-	return pickRelease(rels, current, now)
+	return pickRelease(rels, current, now, kind, target)
 }
 
 func selfUpdateReleases(ctx context.Context, client *http.Client) ([]ghRelease, error) {
@@ -104,7 +125,40 @@ func selfUpdateReleases(ctx context.Context, client *http.Client) ([]ghRelease, 
 	})
 }
 
-func pickRelease(rels []ghRelease, current string, now time.Time) SelfUpdate {
+// matchesAsset — файл выпуска для этой сборки. Подписи сюда не попадают:
+// «.sig» не оканчивается именем установочного файла.
+func (k updateKind) matchesAsset(name string) bool {
+	switch k {
+	case updateExe:
+		return name == workshopExe
+	case updateAppImage:
+		return strings.HasPrefix(name, "Wynd-Workshop-") && strings.HasSuffix(name, "-x86_64.AppImage")
+	case updateDeb:
+		return strings.HasPrefix(name, "wynd-workshop_") && strings.HasSuffix(name, "_amd64.deb")
+	}
+	return false
+}
+
+// updateKindFor — что подменять в этой сборке: AppImage, пакет .deb или exe.
+// Отдельно от detectUpdateKind, чтобы проверять без запуска приложения и без
+// настоящего dpkg (как у окна, план 69).
+func updateKindFor(goos, appImage, exe string, dpkgOwns func(string) bool) (updateKind, string) {
+	if goos == "linux" {
+		if appImage != "" {
+			return updateAppImage, appImage
+		}
+		if exe != "" && dpkgOwns != nil && dpkgOwns(exe) {
+			return updateDeb, exe
+		}
+		return updateNone, ""
+	}
+	if exe != "" {
+		return updateExe, exe
+	}
+	return updateNone, ""
+}
+
+func pickRelease(rels []ghRelease, current string, now time.Time, kind updateKind, target string) SelfUpdate {
 	cur, _ := relver.Number(current)
 	var best *ghRelease
 	var bestN [3]int
@@ -123,13 +177,20 @@ func pickRelease(rels []ghRelease, current string, now time.Time) SelfUpdate {
 	if best == nil {
 		return SelfUpdate{}
 	}
-	up := SelfUpdate{Version: strings.TrimPrefix(best.TagName, workshopTag), Attestation: AttestationsPage}
+	up := SelfUpdate{
+		Version:     strings.TrimPrefix(best.TagName, workshopTag),
+		Attestation: AttestationsPage,
+		kind:        kind,
+		target:      target,
+	}
+	urls := make(map[string]string, len(best.Assets))
 	for _, a := range best.Assets {
-		switch a.Name {
-		case "wynd-workshop.exe":
-			up.exeURL = a.URL
-		case "wynd-workshop.exe.sig":
-			up.sigURL = a.URL
+		urls[a.Name] = a.URL
+	}
+	for name, url := range urls {
+		if kind.matchesAsset(name) {
+			up.fileURL = url
+			up.sigURL = urls[name+".sig"]
 		}
 	}
 	for _, line := range strings.Split(best.Body, "\n") {
@@ -137,7 +198,7 @@ func pickRelease(rels []ghRelease, current string, now time.Time) SelfUpdate {
 			up.Notes = append(up.Notes, item)
 		}
 	}
-	up.Available = up.exeURL != "" && up.sigURL != ""
+	up.Available = up.fileURL != "" && up.sigURL != ""
 	return up
 }
 
@@ -154,8 +215,9 @@ func VerifySignature(key string, exe, sig []byte) error {
 type UpdateProgress = selfupdate.Progress
 
 // ApplySelfUpdate скачивает новую Мастерскую, проверяет подпись и ставит её
-// на место своего exe; прежний остаётся рядом (.old) до следующего запуска.
-// Возвращает путь нового exe — его окно запускает и закрывается само.
+// на место: Windows — exe, Linux — AppImage или пакет .deb через pkexec.
+// Возвращает путь, который запускать после обновления; прежний файл остаётся
+// рядом (.old) до следующего запуска.
 // progress (необязательный) получает ход скачивания для полосы обновления.
 func ApplySelfUpdate(
 	ctx context.Context,
@@ -166,8 +228,23 @@ func ApplySelfUpdate(
 	if !up.Available {
 		return "", ErrBadSignature
 	}
-	return selfupdate.Apply(ctx, client, SigningKey, up.exeURL, up.sigURL, progress)
+	switch up.kind {
+	case updateExe:
+		return selfupdate.Apply(ctx, client, SigningKey, up.fileURL, up.sigURL, progress)
+	case updateAppImage:
+		return selfupdate.ApplyTo(ctx, client, SigningKey, up.fileURL, up.sigURL, up.target, progress)
+	case updateDeb:
+		return applyDeb(ctx, client, up, progress)
+	}
+	return "", ErrBadSignature
 }
 
-// CleanOldSelf убирает прежний exe после обновления (при запуске).
-func CleanOldSelf() { selfupdate.CleanOldSelf() }
+// CleanOldSelf убирает прежнюю программу после обновления (при запуске).
+// У AppImage это сам .AppImage рядом с ним, а не временный бинарник образа.
+func CleanOldSelf() {
+	if kind, target := detectUpdateKind(); kind == updateAppImage && target != "" {
+		selfupdate.CleanOldSelfAt(target)
+		return
+	}
+	selfupdate.CleanOldSelf()
+}
