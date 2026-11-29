@@ -240,6 +240,23 @@ elif [[ -n "$PUBLIC_URL" ]]; then
 	echo "Config already exists at $config_path; not overwriting public_url." >&2
 fi
 
+# Действующий адрес — тот, что записан в config.json. При существующем
+# конфиге --public-url файл не перезаписывает, поэтому и подсказки прокси, и
+# bootstrap-ссылка должны относиться к сохранённому адресу, а не к аргументу
+# (аудит 2026-11-29). Иначе оператор настраивает прокси для одного домена, а
+# сервер отвечает на другом.
+public_url=""
+if [[ -f "$config_path" ]]; then
+	public_url="$(sed -n 's/.*"public_url"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$config_path" | head -n1)"
+fi
+if [[ -z "$public_url" ]]; then
+	public_url="${PUBLIC_URL:-http://127.0.0.1:7676}"
+fi
+if [[ -n "$PUBLIC_URL" && -f "$config_path" && "$PUBLIC_URL" != "$public_url" ]]; then
+	echo "Saved public_url is $public_url; --public-url $PUBLIC_URL is ignored." >&2
+	echo "Edit $config_path to change the address." >&2
+fi
+
 unit_path=/etc/systemd/system/wynd.service
 sed \
 	-e "s|Environment=WYND_DATA_DIR=.*|Environment=WYND_DATA_DIR=$DATA_DIR|" \
@@ -251,26 +268,18 @@ systemctl daemon-reload
 systemctl enable wynd.service
 systemctl restart wynd.service
 
-if [[ -n "$PUBLIC_URL" ]] && ! is_loopback_url "$PUBLIC_URL"; then
+if [[ -n "$public_url" ]] && ! is_loopback_url "$public_url"; then
 	if [[ "$OWN_PROXY" -eq 1 || "$CADDY_PREINSTALLED" -eq 1 ]]; then
 		if [[ "$OWN_PROXY" -eq 0 ]]; then
 			echo "Caddy was already installed — /etc/caddy/Caddyfile left untouched." >&2
 		fi
-		print_proxy_snippet "$PUBLIC_URL"
-	elif ! install_caddy_for "$PUBLIC_URL"; then
+		print_proxy_snippet "$public_url"
+	elif ! install_caddy_for "$public_url"; then
 		echo "" >&2
 		echo "Public URL is set but reverse proxy is missing." >&2
 		echo "Wynd listens on loopback only — fix Caddy or pass --own-proxy and configure a proxy." >&2
 		exit 1
 	fi
-fi
-
-public_url="$PUBLIC_URL"
-if [[ -z "$public_url" && -f "$config_path" ]]; then
-	public_url="$(sed -n 's/.*"public_url"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$config_path" | head -n1)"
-fi
-if [[ -z "$public_url" ]]; then
-	public_url="http://127.0.0.1:7676"
 fi
 
 token=""
