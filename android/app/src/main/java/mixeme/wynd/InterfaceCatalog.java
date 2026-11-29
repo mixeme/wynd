@@ -11,6 +11,7 @@ final class InterfaceCatalog {
         String read() throws IOException;
         void write(String value) throws IOException;
     }
+    private static final int VERSION = 1;
     private final Storage storage;
     private final boolean debug;
     private JSONObject data;
@@ -21,6 +22,16 @@ final class InterfaceCatalog {
         String saved = storage.read();
         if (saved != null) {
             data = new JSONObject(saved);
+            // Версия появилась, пока формат молодой (А-3, план 71): файл без
+            // поля — первая версия, переписываем; неизвестную не разбираем.
+            int version = data.optInt("version", 0);
+            if (version != 0 && version != VERSION) {
+                throw new IOException("Unknown interface catalog version");
+            }
+            if (version == 0) {
+                data.put("version", VERSION);
+                storage.write(data.toString());
+            }
             JSONArray servers = data.getJSONArray("servers");
             if (servers.length() > 32) throw new IOException("Invalid interface catalog");
             java.util.HashSet<String> origins = new java.util.HashSet<>();
@@ -34,7 +45,7 @@ final class InterfaceCatalog {
             if (!origins.contains(selected) && !(selected.isEmpty() && servers.length() == 0)) throw new IOException("Invalid selection");
             normalizeSource();
         } else {
-            data = new JSONObject().put("selected", "").put("source", "embedded").put("servers", new JSONArray());
+            data = new JSONObject().put("version", VERSION).put("selected", "").put("source", "embedded").put("servers", new JSONArray());
             if (initial != null && !initial.trim().isEmpty()) {
                 String origin = canonical(initial);
                 data.put("selected", origin).getJSONArray("servers")

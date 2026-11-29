@@ -157,4 +157,22 @@ public final class InterfaceCatalogTest {
         assertEquals(before, store.snapshot().toString());
         assertEquals("embedded", store.source());
     }
+
+    // А-3 (план 71): версия пишется, файл без неё читается как первая и
+    // переписывается; неизвестную версию не разбираем по текущим правилам.
+    @Test public void writesVersionAndUpgradesFilesWithoutIt() throws Exception {
+        Memory disk = new Memory();
+        new InterfaceCatalog(disk, false, "home.example.org");
+        assertEquals(1, new JSONObject(disk.value).getInt("version"));
+        disk.value = "{\"selected\":\"\",\"source\":\"embedded\",\"servers\":[]}";
+        InterfaceCatalog legacy = new InterfaceCatalog(disk, false, null);
+        assertEquals(1, legacy.snapshot().getInt("version"));
+        assertEquals(1, new JSONObject(disk.value).getInt("version"));
+    }
+
+    @Test public void refusesUnknownVersion() {
+        Memory disk = new Memory();
+        disk.value = "{\"version\":2,\"selected\":\"\",\"source\":\"embedded\",\"servers\":[]}";
+        assertThrows(IOException.class, () -> new InterfaceCatalog(disk, false, null));
+    }
 }

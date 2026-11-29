@@ -41,7 +41,13 @@ final class SecretsStore {
         this.debug = debug;
         String saved = storage.read();
         if (saved == null) return;
-        JSONObject stored = new JSONObject(saved).optJSONObject(SESSIONS);
+        JSONObject root = new JSONObject(saved);
+        // Формат молодой, но версия уже пишется (А-2, план 71): файл без
+        // версии считаем первой, неизвестную версию не разбираем по текущим
+        // правилам — иначе будущую миграцию не к чему привязать.
+        int version = root.optInt("version", VERSION);
+        if (version != VERSION) throw new JSONException("Unknown secrets version");
+        JSONObject stored = root.optJSONObject(SESSIONS);
         if (stored == null) throw new JSONException("Invalid secrets");
         if (stored.length() > MAX_SESSIONS) throw new JSONException("Too many sessions");
         Iterator<String> keys = stored.keys();

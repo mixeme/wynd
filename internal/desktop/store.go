@@ -41,7 +41,13 @@ type Server struct {
 	AddedAt   time.Time `json:"added_at"`
 }
 
+// storeVersion — версия формата servers.json (Н-1, план 71). Файл без поля —
+// первая версия: роли выводятся по прежнему правилу; неизвестная версия не
+// читается, чтобы будущий формат не разобрать по текущим правилам.
+const storeVersion = 2
+
 type storeFile struct {
+	Version  int    `json:"version,omitempty"`
 	Selected string `json:"selected"`
 	// Source — откуда окно берёт страницы: embedded (по умолчанию, в том числе
 	// для старых файлов без поля) или server. Выбранный сервер остаётся
@@ -60,7 +66,7 @@ type Store struct {
 
 // OpenStore читает список; отсутствие файла — пустой список, а не ошибка.
 func OpenStore(path string) (*Store, error) {
-	s := &Store{path: path}
+	s := &Store{path: path, data: storeFile{Version: storeVersion}}
 	b, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return s, nil
@@ -71,19 +77,29 @@ func OpenStore(path string) (*Store, error) {
 	if len(b) == 0 {
 		return s, nil
 	}
-	if err := json.Unmarshal(b, &s.data); err != nil {
+	var file storeFile
+	if err := json.Unmarshal(b, &file); err != nil {
 		return nil, fmt.Errorf("parse servers: %w", err)
 	}
-	// До разделения ролей все сохранённые серверы были и источниками, и
-	// разрешёнными для входа. Сохраняем оба поведения при первом чтении.
+	s.data = file
+	// Версия формата (Н-1, план 71): файл без поля — первая версия.
 	migrated := false
-	for i := range s.data.Servers {
-		server := &s.data.Servers[i]
-		if !server.Interface && !server.Account && !server.Allowed {
-			server.Interface = true
-			server.Account = true
-			migrated = true
+	if s.data.Version > storeVersion {
+		return nil, fmt.Errorf("servers: неизвестная версия %d", s.data.Version)
+	}
+	if s.data.Version == 0 {
+		// До разделения ролей все сохранённые серверы были и источниками, и
+		// разрешёнными для входа. Сохраняем оба поведения при первом чтении.
+		for i := range s.data.Servers {
+			server := &s.data.Servers[i]
+			if !server.Interface && !server.Account && !server.Allowed {
+				server.Interface = true
+				server.Account = true
+				migrated = true
+			}
 		}
+		s.data.Version = storeVersion
+		migrated = true
 	}
 	// Выбран может быть только источник интерфейса, а не адрес для входа.
 	if s.data.Selected != "" {

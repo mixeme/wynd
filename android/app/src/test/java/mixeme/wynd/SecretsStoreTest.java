@@ -99,4 +99,18 @@ public final class SecretsStoreTest {
         memory.value = "{not json";
         assertThrows(JSONException.class, () -> store(memory));
     }
+
+    // А-2 (план 71): версия читается; неизвестную не разбираем по текущим
+    // правилам, файл без поля считаем первой версией.
+    @Test public void refusesUnknownVersion() {
+        Memory memory = new Memory();
+        memory.value = "{\"version\":2,\"sessions\":{}}";
+        assertThrows(JSONException.class, () -> store(memory));
+    }
+
+    @Test public void fileWithoutVersionIsFirst() throws Exception {
+        Memory memory = new Memory();
+        memory.value = "{\"sessions\":{}}";
+        assertEquals(0, store(memory).list().length());
+    }
 }

@@ -164,6 +164,43 @@ func TestStoreInterfaceRoleIsIndependent(t *testing.T) {
 	}
 }
 
+// Н-1 (план 71): файл без версии получает текущую версию и переписывается;
+// неизвестная будущая версия не читается.
+func TestStoreWritesFormatVersion(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "servers.json")
+	legacy := []byte(`{"selected":"https://home.example","servers":[{"origin":"https://home.example","name":"Дом Ани"}]}`)
+	if err := os.WriteFile(path, legacy, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := OpenStore(path); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var saved struct {
+		Version int `json:"version"`
+	}
+	if err := json.Unmarshal(b, &saved); err != nil {
+		t.Fatal(err)
+	}
+	if saved.Version != 2 {
+		t.Fatalf("версия после чтения: %d", saved.Version)
+	}
+}
+
+func TestStoreRefusesFutureVersion(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "servers.json")
+	future := []byte(`{"version":3,"selected":"","servers":[]}`)
+	if err := os.WriteFile(path, future, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := OpenStore(path); err == nil {
+		t.Fatal("будущая версия прочитана")
+	}
+}
+
 func TestStoreMigratesLegacyRoles(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "servers.json")
 	legacy := []byte(`{"selected":"https://home.example","servers":[{"origin":"https://home.example","name":"Дом Ани"}]}`)
