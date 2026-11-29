@@ -265,3 +265,66 @@ func TestRunDailyRoutineClearsStaleJoinsAndInvites(t *testing.T) {
 		t.Fatalf("отложенных вступлений осталось %d", joins)
 	}
 }
+
+// Инвариант (аудит 2026-11-29, № 4): если файл просроченной загрузки удалить
+// не удалось, строка сессии не теряется — иначе обход по префиксам уже не
+// узнает этот `.part`, и место останется занятым навсегда. Второй проход
+// после устранения причины освобождает и файл, и строку.
+func TestRunDailyRoutineRetriesBlockedUpload(t *testing.T) {
+	st := openDB(t)
+	ctx := context.Background()
+	blobsDir := t.TempDir()
+	now := time.Date(2026, 8, 30, 12, 0, 0, 0, time.UTC)
+	old := xtime.Format(now.Add(-48 * time.Hour))
+
+	insertAccount(t, st, "member", "member@test.local", xtime.Format(now))
+	mustExec(t, st, `INSERT INTO upload_sessions (id, account_id, expected_size, mime_type, received_bytes, expires_at, created_at)
+		VALUES ('sess-blocked', 'member', 1, 'text/plain', 0, ?, ?)`, xtime.Format(now.Add(-time.Hour)), old)
+
+	uploadsDir := filepath.Join(blobsDir, ".uploads")
+	if err := os.MkdirAll(uploadsDir, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	// Непустой каталог на месте `.part`: os.Remove отказывает на всех ОС.
+	blocker := filepath.Join(uploadsDir, "sess-blocked.part")
+	if err := os.MkdirAll(blocker, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(blocker, "keep"), []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	counts, err := jobs.RunDailyRoutine(ctx, st.DB(), blobsDir, now)
+	if err == nil {
+		t.Fatal("ожидалась ошибка удаления файла")
+	}
+	if counts.AbandonedUploads != 0 {
+		t.Fatalf("сессия учтена удалённой: %+v", counts)
+	}
+	var rows int
+	if err := st.DB().QueryRowContext(ctx,
+		`SELECT COUNT(*) FROM upload_sessions WHERE id = 'sess-blocked'`).Scan(&rows); err != nil {
+		t.Fatal(err)
+	}
+	if rows != 1 {
+		t.Fatalf("строка сессии потеряна: %d", rows)
+	}
+
+	if err := os.RemoveAll(blocker); err != nil {
+		t.Fatal(err)
+	}
+	counts, err = jobs.RunDailyRoutine(ctx, st.DB(), blobsDir, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if counts.AbandonedUploads != 1 {
+		t.Fatalf("повтор не освободил загрузку: %+v", counts)
+	}
+	if err := st.DB().QueryRowContext(ctx,
+		`SELECT COUNT(*) FROM upload_sessions WHERE id = 'sess-blocked'`).Scan(&rows); err != nil {
+		t.Fatal(err)
+	}
+	if rows != 0 {
+		t.Fatalf("строка сессии осталась: %d", rows)
+	}
+}

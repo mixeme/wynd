@@ -176,40 +176,60 @@ func cleanAbandonedUploads(ctx context.Context, db *sql.DB, blobsDir, nowRaw str
 	if err := rows.Close(); err != nil {
 		return 0, err
 	}
+	var errs []error
+	n := 0
 	for _, id := range ids {
 		if blobsDir != "" {
-			_ = os.Remove(filepath.Join(blobsDir, ".uploads", id+".part"))
+			err := os.Remove(filepath.Join(blobsDir, ".uploads", id+".part"))
+			// Отсутствие файла — уже успешная уборка. Иная ошибка (блокировка
+			// файла, отказ диска) не должна терять строку сессии: обход файлов
+			// по префиксам такой `.part` не знает, и место осталось бы занято
+			// навсегда. Строку удаляем только вместе с файлом (аудит
+			// 2026-11-29, № 4).
+			if err != nil && !os.IsNotExist(err) {
+				errs = append(errs, fmt.Errorf("remove abandoned upload %s: %w", id, err))
+				continue
+			}
 		}
+		res, err := db.ExecContext(ctx, `DELETE FROM upload_sessions WHERE id = ? AND expires_at < ?`, id, nowRaw)
+		if err != nil {
+			errs = append(errs, fmt.Errorf("delete abandoned upload %s: %w", id, err))
+			continue
+		}
+		aff, _ := res.RowsAffected()
+		n += int(aff)
 	}
-	res, err := db.ExecContext(ctx, `DELETE FROM upload_sessions WHERE expires_at < ?`, nowRaw)
-	if err != nil {
-		return 0, fmt.Errorf("delete abandoned uploads: %w", err)
-	}
-	aff, _ := res.RowsAffected()
 	// Server-side imports and atomic content publication have no upload-session
 	// row. A crash may leave their private .part files; only stale known prefixes
 	// are eligible, never a live chunked upload.
 	if blobsDir != "" {
 		entries, e := os.ReadDir(filepath.Join(blobsDir, ".uploads"))
 		if e != nil && !os.IsNotExist(e) {
-			return int(aff), e
-		}
-		now, e := xtime.Parse(nowRaw)
-		if e != nil {
-			return int(aff), e
-		}
-		for _, entry := range entries {
-			name := entry.Name()
-			if entry.IsDir() || !strings.HasSuffix(name, ".part") || !(strings.HasPrefix(name, "import-") || strings.HasPrefix(name, "generated-") || strings.HasPrefix(name, "content-")) {
-				continue
-			}
-			info, e := entry.Info()
-			if e == nil && info.ModTime().Before(now.Add(-routineGrace)) {
-				_ = os.Remove(filepath.Join(blobsDir, ".uploads", name))
+			errs = append(errs, e)
+		} else {
+			now, e := xtime.Parse(nowRaw)
+			if e != nil {
+				errs = append(errs, e)
+			} else {
+				for _, entry := range entries {
+					name := entry.Name()
+					if entry.IsDir() || !strings.HasSuffix(name, ".part") || !(strings.HasPrefix(name, "import-") || strings.HasPrefix(name, "generated-") || strings.HasPrefix(name, "content-")) {
+						continue
+					}
+					info, e := entry.Info()
+					if e != nil {
+						continue
+					}
+					if info.ModTime().Before(now.Add(-routineGrace)) {
+						if e := os.Remove(filepath.Join(blobsDir, ".uploads", name)); e != nil && !os.IsNotExist(e) {
+							errs = append(errs, fmt.Errorf("remove stale part %s: %w", name, e))
+						}
+					}
+				}
 			}
 		}
 	}
-	return int(aff), nil
+	return n, errors.Join(errs...)
 }
 
 func cleanEmptyAccounts(ctx context.Context, db *sql.DB, cutoff string, now time.Time) (int, error) {
@@ -243,20 +263,57 @@ func cleanEmptyAccounts(ctx context.Context, db *sql.DB, cutoff string, now time
 	deletedAt := xtime.Format(now)
 	n := 0
 	for _, id := range ids {
-		deletedEmail := fmt.Sprintf("deleted+%s@wynd.local", id)
-		if _, err := db.ExecContext(ctx, `
-			UPDATE accounts SET deleted_at = ?, blocked = 1, email = ? WHERE id = ?
-		`, deletedAt, deletedEmail, id); err != nil {
-			return n, fmt.Errorf("soft delete empty account %s: %w", id, err)
+		ok, err := cleanEmptyAccount(ctx, db, id, deletedAt)
+		if err != nil {
+			return n, err
 		}
-		if _, err := db.ExecContext(ctx, `
-			DELETE FROM sessions WHERE account_id = ? AND kind = ?
-		`, id, auth.SessionParticipant); err != nil {
-			return n, fmt.Errorf("revoke empty account sessions %s: %w", id, err)
+		if ok {
+			n++
 		}
-		n++
 	}
 	return n, nil
+}
+
+// cleanEmptyAccount удаляет одну учётку, отобранную до начала прохода. Между
+// выборкой и записью человек мог вступить в круг: условия отбора повторены в
+// самом UPDATE, иначе очистка блокировала бы действующего участника (аудит
+// 2026-11-29, № 1). Отзыв сессий идёт в той же транзакции: сбой посреди
+// обработки не оставляет учётку заблокированной с живым входом.
+func cleanEmptyAccount(ctx context.Context, db *sql.DB, id, deletedAt string) (bool, error) {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return false, fmt.Errorf("soft delete empty account %s: begin: %w", id, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	deletedEmail := fmt.Sprintf("deleted+%s@wynd.local", id)
+	res, err := tx.ExecContext(ctx, `
+		UPDATE accounts SET deleted_at = ?, blocked = 1, email = ?
+		WHERE id = ?
+		  AND deleted_at IS NULL
+		  AND email != ?
+		  AND NOT EXISTS (SELECT 1 FROM memberships m WHERE m.account_id = accounts.id)
+	`, deletedAt, deletedEmail, id, auth.AdminSentinelEmail)
+	if err != nil {
+		return false, fmt.Errorf("soft delete empty account %s: %w", id, err)
+	}
+	aff, err := res.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("soft delete empty account %s: %w", id, err)
+	}
+	if aff == 0 {
+		// Учётка уже обработана или успела получить членство — её не трогаем.
+		return false, nil
+	}
+	if _, err := tx.ExecContext(ctx, `
+		DELETE FROM sessions WHERE account_id = ? AND kind = ?
+	`, id, auth.SessionParticipant); err != nil {
+		return false, fmt.Errorf("revoke empty account sessions %s: %w", id, err)
+	}
+	if err := tx.Commit(); err != nil {
+		return false, fmt.Errorf("soft delete empty account %s: commit: %w", id, err)
+	}
+	return true, nil
 }
 
 func revokeExpiredInvites(ctx context.Context, db *sql.DB, nowRaw string) (int, error) {
