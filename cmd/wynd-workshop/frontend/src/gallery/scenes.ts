@@ -150,21 +150,21 @@ export const SCENES: Scene[] = [
 	{ name: '2a-blocks', fake: { Inspect: () => blocks }, acts: go },
 	{ name: '2e-raw', fake: { Inspect: () => blocks }, acts: [...go, { click: 'подробнее, что проверили' }] },
 	{ name: '2b-remove', fake: { Inspect: () => wyndHere, ServerPage: () => page({ container: false }) }, acts: [...go, { click: 'Убрать Wynd с сервера' }] },
-	{ name: '3-plan', acts: [...go, ...domain, { click: 'Дальше — план' }] },
-	{ name: '3-plan-blocked', fake: { MakePlan: () => ({ ...plan, ok: false, message: 'Эту версию ещё нельзя поставить', advice: 'Подождите выпуска.' }) }, acts: [...go, ...domain, { click: 'Дальше — план' }] },
-	{ name: '4-install', acts: [...go, ...domain, { click: 'Дальше — план' }, { click: 'Установить' }] },
+	{ name: '3-plan', acts: [...go, ...domain, { click: 'Дальше — план' }, { click: 'Выбрать этот способ' }] },
+	{ name: '3-plan-blocked', fake: { MakePlan: () => ({ ...plan, ok: false, message: 'Эту версию ещё нельзя поставить', advice: 'Подождите выпуска.' }) }, acts: [...go, ...domain, { click: 'Дальше — план' }, { click: 'Выбрать этот способ' }] },
+	{ name: '4-install', acts: [...go, ...domain, { click: 'Дальше — план' }, { click: 'Выбрать этот способ' }, { click: 'Установить' }] },
 	{
 		name: '4a-install-failed',
 		fake: { StartInstall: () => progress(steps(['Docker', 'done'], ['Wynd', 'failed']), { running: false, failure: { step: 's1', message: 'Wynd не скачался', advice: 'Хранилище образов не ответило.' } }) },
-		acts: [...go, ...domain, { click: 'Дальше — план' }, { click: 'Установить' }]
+		acts: [...go, ...domain, { click: 'Дальше — план' }, { click: 'Выбрать этот способ' }, { click: 'Установить' }]
 	},
 	{
 		name: '4a-install-rollback',
 		fake: { Rollback: () => ({ ok: false, message: 'Откат не прошёл', advice: 'Docker не ответил', log: [{ command: 'docker compose down', output: 'Cannot connect to the Docker daemon' }] }), StartInstall: () => progress(steps(['Docker', 'done'], ['Wynd', 'failed']), { running: false, failure: { step: 's1', message: 'Wynd не скачался', advice: 'Хранилище образов не ответило.' } }) },
-		acts: [...go, ...domain, { click: 'Дальше — план' }, { click: 'Установить' }, { click: 'Откатить установку' }, { click: 'Удалить данные Wynd — записи, фотографии, учётные записи — и сертификат сайта' }, { click: 'Да, откатить' }, { click: 'подробности' }]
+		acts: [...go, ...domain, { click: 'Дальше — план' }, { click: 'Выбрать этот способ' }, { click: 'Установить' }, { click: 'Откатить установку' }, { click: 'Удалить данные Wynd — записи, фотографии, учётные записи — и сертификат сайта' }, { click: 'Да, откатить' }, { click: 'подробности' }]
 	},
-	{ name: '5-done-link', fake: { StartInstall: () => progress(doneSteps, { running: false, done: true, link: 'https://family.example.ru/setup#k3J9xQ' }) }, acts: [...go, ...domain, { click: 'Дальше — план' }, { click: 'Установить' }] },
-	{ name: '5-done-nolink', fake: { StartInstall: () => progress(doneSteps, { running: false, done: true, site: 'https://family.example.ru' }) }, acts: [...go, ...domain, { click: 'Дальше — план' }, { click: 'Установить' }] },
+	{ name: '5-done-link', fake: { StartInstall: () => progress(doneSteps, { running: false, done: true, link: 'https://family.example.ru/setup#k3J9xQ' }) }, acts: [...go, ...domain, { click: 'Дальше — план' }, { click: 'Выбрать этот способ' }, { click: 'Установить' }] },
+	{ name: '5-done-nolink', fake: { StartInstall: () => progress(doneSteps, { running: false, done: true, site: 'https://family.example.ru' }) }, acts: [...go, ...domain, { click: 'Дальше — план' }, { click: 'Выбрать этот способ' }, { click: 'Установить' }] },
 	{ name: '7a-server', fake: toPult(pult), acts: go },
 	{ name: '7a-push', fake: pushPult(), acts: go },
 	{ name: '7a2-server-stopped', fake: toPult(stopped), acts: go },

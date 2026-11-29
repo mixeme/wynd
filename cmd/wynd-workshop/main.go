@@ -397,6 +397,22 @@ func (a *App) CopyText(text string) bool {
 	return application.Get().Clipboard.SetText(text)
 }
 
+// SaveTextFile сохраняет готовый файл настройки на этом компьютере (C70.4):
+// диалог сохранения и запись. Пустой путь — человек отменил.
+func (a *App) SaveTextFile(name, content string) (string, error) {
+	path, _ := application.Get().Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
+		Filename: name,
+		Filters:  []application.FileFilter{{DisplayName: "Файл настройки", Pattern: "*" + filepath.Ext(name)}},
+	}).PromptForSingleSelection()
+	if path == "" {
+		return "", nil
+	}
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		return "", errors.New("Не удалось сохранить файл: " + err.Error())
+	}
+	return path, nil
+}
+
 // Version — номер версии Мастерской для полосы заголовка (своя рамка окна).
 func (a *App) Version() string { return workshop.WorkshopVersion }
 
@@ -407,6 +423,14 @@ func (a *App) Disconnect(id string) error {
 }
 
 func main() {
+	// --smoke-test — проверка запуска окна в CI/Xvfb (Linux-сборка, план 45):
+	// приложение открывает окно и само закрывается.
+	smokeTest := false
+	for _, arg := range os.Args[1:] {
+		if arg == "--smoke-test" {
+			smokeTest = true
+		}
+	}
 	factory := func() *workshop.Wizard {
 		return &workshop.Wizard{
 			Dialer: devDialer(),
@@ -450,6 +474,13 @@ func main() {
 		Frameless: true,
 		URL:       "/",
 	})
+	if smokeTest {
+		go func() {
+			time.Sleep(5 * time.Second)
+			log.Printf("smoke: окно запущено")
+			program.Quit()
+		}()
+	}
 	if err := program.Run(); err != nil {
 		log.Fatal(err)
 	}

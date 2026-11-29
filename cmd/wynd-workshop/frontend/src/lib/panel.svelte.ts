@@ -14,6 +14,7 @@ import {
 	type LogEntry,
 	type MovePlan,
 	type Plan,
+	type ExternalSiteCheck,
 	type ProfileRequest,
 	type ProfileViewState,
 	type Progress,
@@ -34,6 +35,12 @@ export type Screen =
 	| 'connect'
 	| 'fingerprint'
 	| 'inspect'
+	| 'xmode'
+	| 'xaddress'
+	| 'xroute'
+	| 'xcheck'
+	| 'xerror'
+	| 'xready'
 	| 'plan'
 	| 'install'
 	| 'done'
@@ -103,6 +110,18 @@ export class Panel {
 	checkingDomain = $state(false);
 	pushEnabled = $state(false);
 	pushDomain = $state('');
+
+	// --- C70: веб-сервер на другой машине (кадры C70.1–C70.8) ---
+	xmode = $state(false);
+	xbind = $state('');
+	xproxy = $state('');
+	xkind = $state('Apache');
+	xfile = $state<{ name: string; content: string } | undefined>();
+	xfileError = $state('');
+	xcopied = $state(false);
+	xsaved = $state('');
+	xchecking = $state(false);
+	xcheck = $state<ExternalSiteCheck | undefined>();
 
 	findings = $derived<Finding[]>(this.inspection?.report.findings ?? []);
 	blocks = $derived(this.findings.filter((f) => f.level === 'block'));
@@ -888,6 +907,118 @@ export class Panel {
 		}
 	}
 
+	// «Дальше — план» на осмотре: сначала выбор, где будет веб-сервер (кадр
+	// C70.1); «на этой машине» — прежний путь toPlan.
+	toPlanChoice = () => {
+		if (this.planning || !this.canPlan) return;
+		this.operationError = '';
+		this.xmode = false;
+		this.screen = 'xmode';
+	}
+
+	chooseLocal = async () => {
+		this.xmode = false;
+		await this.attempt(() => this.api.ClearExternal());
+		await this.attempt(() => this.toPlan());
+	}
+
+	chooseExternal = () => {
+		this.xmode = true;
+		this.operationError = '';
+		this.xcheck = undefined;
+		this.screen = 'xaddress';
+	}
+
+	// Проверить и показать план режима C70 (кадр C70.3): адреса и свободный
+	// порт проверяет мастер, выбранное сохраняется в профиле.
+	xplan = async () => {
+		if (this.planning) return;
+		this.planning = true;
+		this.operationError = '';
+		try {
+			const root = this.installRoot.trim();
+			if (this.knownRoot && root && root !== this.knownRoot) {
+				this.operationError =
+					'Папка уже известна: ' + this.knownRoot + '. Каталог меняется переездом, а не правкой профиля.';
+				return;
+			}
+			await this.api.SetInstallRoot(this.input.profile().id, root || this.knownRoot || '/opt/wynd');
+			const plan = await this.api.MakeExternalPlan(
+				this.xbind.trim(),
+				this.xproxy.trim(),
+				this.xkind,
+				this.domain
+			);
+			if (!plan.ok) {
+				this.operationError = [plan.message, plan.advice].filter(Boolean).join('. ');
+				return;
+			}
+			await this.api.SetExternalProxy(
+				this.input.profile().id,
+				this.xbind.trim(),
+				this.xproxy.trim(),
+				this.domain
+			);
+			this.plan = plan;
+			this.progress = undefined;
+			this.xmode = true;
+			this.screen = 'plan';
+		} catch (e) {
+			this.operationError = String(e).replace(/^RuntimeError:\s*/, '');
+		} finally {
+			this.planning = false;
+		}
+	}
+
+	// Готовый файл настройки для машины с веб-сервером (кадр C70.4).
+	loadExternal = async () => {
+		this.xfileError = '';
+		this.xfile = undefined;
+		this.xcopied = false;
+		this.xsaved = '';
+		try {
+			const res = await this.api.ExternalSiteConfig('');
+			if (res.name && res.content) this.xfile = { name: res.name, content: res.content };
+			else this.xfileError = res.message ?? 'Не удалось подготовить файл настройки';
+		} catch (e) {
+			this.xfileError = String(e).replace(/^RuntimeError:\s*/, '');
+		}
+	}
+
+	copyExternal = async () => {
+		if (!this.xfile) return;
+		this.xcopied = await this.api.CopyText(this.xfile.content);
+	}
+
+	saveExternal = async () => {
+		if (!this.xfile) return;
+		try {
+			this.xsaved = await this.api.SaveTextFile(this.xfile.name, this.xfile.content);
+		} catch (e) {
+			this.xfileError = String(e).replace(/^RuntimeError:\s*/, '');
+		}
+	}
+
+	// Проверка сайта (кадры C70.5–C70.7): мастер сам сверяет метку экземпляра.
+	checkSite = async () => {
+		if (this.xchecking) return;
+		this.xchecking = true;
+		this.xcheck = undefined;
+		this.operationError = '';
+		this.screen = 'xcheck';
+		try {
+			const res = await this.api.CheckExternalSite();
+			this.xcheck = res;
+			await this.api.SetSiteChecked(this.input.profile().id, res.ok);
+			this.screen = res.ok ? 'xready' : 'xerror';
+		} catch (e) {
+			this.operationError = String(e).replace(/^RuntimeError:\s*/, '');
+			this.screen = 'xerror';
+		} finally {
+			this.xchecking = false;
+		}
+	}
+
 	// Собрать Wynd на сервере или скачать готовым (окна 3а–3в).
 	choosing = $state(false);
 	chooseBuild = async (on: boolean) => {
@@ -910,7 +1041,8 @@ export class Panel {
 		if (next.running) return;
 		this.stopPoll();
 		if (next.done) {
-			this.screen = 'done';
+			this.screen = this.xmode ? 'xroute' : 'done';
+			if (this.xmode) void this.loadExternal();
 			// Осмотр заново: после установки у сервера уже есть каталог и
 			// сертификат; окно удаления берёт их из свежего отчёта (C130).
 			// Экран успеха не подменяем — на нём ссылка первого запуска.
