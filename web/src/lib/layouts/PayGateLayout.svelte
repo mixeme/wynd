@@ -42,6 +42,7 @@
 	// Ответ каждого сервера; не ответил — undefined, его круги не закрываем.
 	let statuses = $state<Array<PayStatus | undefined>>([]);
 	let loading = $state(true);
+	let refreshing = false;
 
 	const closedIdx = $derived(
 		sessions.map((_, i) => i).filter((i) => isPayGatewayBlocked(statuses[i]))
@@ -67,13 +68,41 @@
 	// отдаст; вход, отозванный сервером, уберёт фоновая сверка (C99), а
 	// запросы к нему всё равно ответят 401.
 	async function refreshStatuses(): Promise<void> {
-		const loaded = sessions;
-		const got = await Promise.all(
-			loaded.map((s) => fetchPayStatus(s.origin).catch(() => undefined))
-		);
-		statuses = got;
-		setClosedServers(loaded.filter((_, i) => isPayGatewayBlocked(got[i])).map((s) => s.origin));
+		if (refreshing) return;
+		refreshing = true;
+		try {
+			const loaded = sessions;
+			const got = await Promise.all(
+				loaded.map((s) => fetchPayStatus(s.origin).catch(() => undefined))
+			);
+			// Неудачный опрос не должен открывать круги закрытого сервера:
+			// оставляем последний известный статус, пока не ответит следующий.
+			const merged = got.map((value, i) => value ?? statuses[i]);
+			statuses = merged;
+			setClosedServers(
+				loaded.filter((_, i) => isPayGatewayBlocked(merged[i])).map((s) => s.origin)
+			);
+		} finally {
+			refreshing = false;
+		}
 	}
+
+	// Пока шлюз открыт, поток /sync у запертой учётки рвётся — живого сигнала
+	// об отказе по заявке нет. Спрашиваем /pay/status сами: решение админа
+	// доходит без перезагрузки, а неудача опроса шлюз не снимает (C165).
+	const gateOpen = $derived(gateIdx >= 0);
+	$effect(() => {
+		if (!gateOpen || typeof document === 'undefined') return;
+		const timer = setInterval(() => void refreshStatuses(), 10_000);
+		const onVisible = () => {
+			if (document.visibilityState === 'visible') void refreshStatuses();
+		};
+		document.addEventListener('visibilitychange', onVisible);
+		return () => {
+			clearInterval(timer);
+			document.removeEventListener('visibilitychange', onVisible);
+		};
+	});
 
 	onMount(() => {
 		const unsubs: Array<() => void> = [];
