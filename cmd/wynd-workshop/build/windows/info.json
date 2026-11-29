@@ -1,12 +1,12 @@
 {
 	"fixed": {
-		"file_version": "0.4.12",
-		"product_version": "0.4.12"
+		"file_version": "0.5.0",
+		"product_version": "0.5.0"
 	},
 	"info": {
 		"0419": {
-			"FileVersion": "0.4.12",
-			"ProductVersion": "0.4.12",
+			"FileVersion": "0.5.0",
+			"ProductVersion": "0.5.0",
 			"CompanyName": "Wynd",
 			"FileDescription": "Wynd Мастерская",
 			"LegalCopyright": "AGPL-3.0",
