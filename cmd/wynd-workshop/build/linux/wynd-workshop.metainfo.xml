@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.wynd.workshop</id>
+  <name>Wynd Мастерская</name>
+  <summary>Установка и обслуживание сервера Wynd</summary>
+  <description>
+    <p>Мастерская ставит Wynd на свой сервер по SSH, обновляет и откатывает его, делает копии, переносит круг и собирает архивы.</p>
+  </description>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-or-later</project_license>
+  <launchable type="desktop-id">wynd-workshop.desktop</launchable>
+  <url type="homepage">https://github.com/mixeme/wynd</url>
+  <categories>
+    <category>Network</category>
+    <category>System</category>
+  </categories>
+</component>

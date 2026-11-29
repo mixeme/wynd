@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Wynd Мастерская
+Comment=Установка и обслуживание сервера Wynd
+Exec=wynd-workshop %u
+Icon=wynd-workshop
+Terminal=false
+Categories=Network;System;
+StartupWMClass=wynd-workshop
