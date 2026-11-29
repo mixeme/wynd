@@ -7,6 +7,7 @@ import {
 	getSession,
 	listSessions,
 	migrateSessionsToSystemStorage,
+	putAdminSession,
 	putSession
 } from './db';
 
@@ -153,7 +154,10 @@ describe('окно (apiBase есть)', () => {
 
 	it('чтение берёт мешок хранилища окна', async () => {
 		vi.spyOn(window, 'fetch').mockImplementation(async () =>
-			bagResponse({ sessions: [session], admin: { origin: '', token: 'adm' } })
+			bagResponse({
+				sessions: [session],
+				admin: { origin: 'https://home.example.org', token: 'adm' }
+			})
 		);
 		expect(await listSessions()).toHaveLength(1);
 		expect((await getSession(session.origin))?.token).toBe('tok');
@@ -191,6 +195,66 @@ describe('окно (apiBase есть)', () => {
 		vi.spyOn(window, 'fetch').mockResolvedValue(bagResponse({ sessions: [] }));
 		expect(await listSessions()).toHaveLength(1);
 		expect((await getSession(''))?.token).toBe('tok');
+	});
+});
+
+// Запись панели в окне одна на все серверы (ключ admin в хранилище окна): в ней
+// хранится адрес сервера, чья это панель, и читается она только для него.
+// Без адреса проверка входа отправляла токен панели одного сервера другому
+// (аудит 2026-11-29).
+describe('запись панели в окне принадлежит своему серверу', () => {
+	const setBridge = (origin: string) => {
+		(window as unknown as { __wyndDesktop?: unknown }).__wyndDesktop = {
+			origin,
+			apiBase: 'http://127.0.0.1:41234'
+		};
+	};
+
+	it('хранится с адресом сервера, чья это панель', async () => {
+		setBridge('https://a.example.org');
+		const put = vi.spyOn(window, 'fetch').mockResolvedValue(new Response(null, { status: 204 }));
+		await putAdminSession({ origin: '', token: 'tok-a' });
+		expect(JSON.parse(String(put.mock.calls[0][1]?.body))).toEqual({
+			origin: 'https://a.example.org',
+			token: 'tok-a'
+		});
+	});
+
+	it('после смены сервера чужая панель не читается', async () => {
+		const admin = { origin: 'https://a.example.org', token: 'tok-a' };
+		vi.spyOn(window, 'fetch').mockImplementation(async () => bagResponse({ sessions: [], admin }));
+		setBridge('https://a.example.org');
+		expect((await getAdminSession())?.token).toBe('tok-a');
+		setBridge('https://b.example.org');
+		expect(await getAdminSession()).toBeUndefined();
+	});
+
+	it('старая запись без адреса не считается своей', async () => {
+		setBridge('https://a.example.org');
+		vi.spyOn(window, 'fetch').mockImplementation(async () =>
+			bagResponse({ sessions: [], admin: { origin: '', token: 'tok-legacy' } })
+		);
+		expect(await getAdminSession()).toBeUndefined();
+	});
+
+	it('в IndexedDB общего origin окна запись тоже привязана к серверу', async () => {
+		setBridge('https://a.example.org');
+		vi.spyOn(window, 'fetch').mockRejectedValue(new Error('store down'));
+		await putAdminSession({ origin: '', token: 'tok-a' });
+		setBridge('https://b.example.org');
+		expect(await getAdminSession()).toBeUndefined();
+		setBridge('https://a.example.org');
+		expect((await getAdminSession())?.token).toBe('tok-a');
+	});
+
+	it('старая запись панели без адреса не выгружается в хранилище окна', async () => {
+		setBridge('https://a.example.org');
+		const db = await (await import('./db')).getDb();
+		await db.put('admin_session', { origin: '', token: 'tok-legacy' }, 'admin');
+		const put = vi.spyOn(window, 'fetch').mockResolvedValue(new Response(null, { status: 204 }));
+		await migrateSessionsToSystemStorage();
+		expect(put).not.toHaveBeenCalled();
+		expect(await db.get('admin_session', 'admin')).toBeUndefined();
 	});
 });
 

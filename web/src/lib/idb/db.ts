@@ -1,6 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { CircleColor } from '$lib/theme/colors';
-import { desktopApiBase, pageOrigin, pageOwnOrigin } from '$lib/desktop/bridge';
+import { desktopApiBase, desktopBridge, pageOrigin, pageOwnOrigin } from '$lib/desktop/bridge';
 import {
 	androidSecretsAvailable,
 	androidSecretsDelete,
@@ -440,6 +440,27 @@ function localSession(session: SessionRecord): SessionRecord {
 	return { ...session, origin: pageOwnOrigin(session.origin) ? '' : session.origin };
 }
 
+// Запись панели в окне одна на все серверы (ключ admin в хранилище окна, а до
+// него — IndexedDB общего origin окна). В ней хранится адрес сервера, чья это
+// панель, и читается она только для него: без адреса проверка входа
+// отправляла токен панели одного сервера другому (аудит 2026-11-29). В браузере
+// и приложении Android хранилище у каждого сервера своё — запись без адреса.
+function adminSharedStore(): boolean {
+	return desktopBridge() !== undefined;
+}
+
+function adminStored(session: AdminSessionRecord): AdminSessionRecord {
+	return adminSharedStore() ? { ...session, origin: sharedOrigin(session.origin) } : session;
+}
+
+function adminOwn(session: AdminSessionRecord | null | undefined): AdminSessionRecord | undefined {
+	if (!session) return undefined;
+	if (!adminSharedStore()) return session;
+	// Пустой адрес — старая запись: чья она, неизвестно.
+	if (!session.origin || !pageOwnOrigin(session.origin)) return undefined;
+	return { ...session, origin: '' };
+}
+
 async function systemBag(
 	base: string
 ): Promise<{ sessions: SessionRecord[]; admin: AdminSessionRecord | null }> {
@@ -570,24 +591,25 @@ export async function getAdminSession(): Promise<AdminSessionRecord | undefined>
 	const base = desktopApiBase();
 	if (base) {
 		try {
-			return (await systemBag(base)).admin ?? undefined;
+			return adminOwn((await systemBag(base)).admin);
 		} catch {
 			// хранилище окна недоступно — прежнее место
 		}
 	}
 	const db = await getDb();
-	return db.get('admin_session', 'admin');
+	return adminOwn(await db.get('admin_session', 'admin'));
 }
 
 export async function putAdminSession(session: AdminSessionRecord): Promise<void> {
 	const db = await getDb();
+	const stored = adminStored(session);
 	const base = desktopApiBase();
 	if (base) {
 		try {
 			const res = await fetch(`${base}/__secrets/admin`, {
 				method: 'PUT',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify(session)
+				body: JSON.stringify(stored)
 			});
 			if (res.ok) {
 				await db.delete('admin_session', 'admin');
@@ -597,7 +619,7 @@ export async function putAdminSession(session: AdminSessionRecord): Promise<void
 			// хранилище окна недоступно — запись в прежнее место
 		}
 	}
-	await db.put('admin_session', session, 'admin');
+	await db.put('admin_session', stored, 'admin');
 }
 
 export async function clearAdminSession(): Promise<void> {
@@ -672,11 +694,13 @@ export async function migrateSessionsToSystemStorage(): Promise<void> {
 		});
 		if (!res.ok) return; // продолжится при следующем запуске,IndexedDB цел
 	}
-	if (admin) {
+	// Запись панели без адреса — старая: чья она, неизвестно, в хранилище окна
+	// она не нужна (не читается), ниже она убирается вместе с профилем.
+	if (admin && admin.origin) {
 		const res = await fetch(`${base}/__secrets/admin`, {
 			method: 'PUT',
 			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify(admin)
+			body: JSON.stringify(adminStored(admin))
 		});
 		if (!res.ok) return;
 	}
