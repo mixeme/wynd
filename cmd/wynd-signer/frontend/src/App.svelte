@@ -459,7 +459,7 @@
 					{/snippet}
 				</MarkRow>
 			{/snippet}
-			<MarkRows>
+			<MarkRows class="mt-16 signer-rows">
 				{#each draftReleases as r (r.tag)}{@render releaseRow(r)}{/each}
 				{#if publishedReleases.length}
 					<MarkRow mark={showPublished ? '▾' : '▸'}>
@@ -477,7 +477,7 @@
 				{/if}
 			</MarkRows>
 			{#if st.key_exists}
-				<MarkRows class="mt-8">
+				<MarkRows class="mt-8 signer-rows">
 					<MarkRow mark="↓">
 						Подписать файл на этом компьютере
 						{#snippet action()}
@@ -671,3 +671,12 @@
 		{/if}
 	</main>
 </div>
+
+<style>
+	/* Список выпусков: точка, название, статус и действие — по центру строки. */
+	:global(.ins-rows.signer-rows .ins-row) {
+		align-items: center;
+		box-sizing: border-box;
+		min-height: 36px;
+	}
+</style>
