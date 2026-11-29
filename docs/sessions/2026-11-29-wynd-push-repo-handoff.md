@@ -29,8 +29,15 @@
 - **Документы:** в [плане 76](../plans/76-wynd-push.plan.md) обновлены шапка
   и шаг 5; эта передача.
 - **Проверки:** `assembleStandardDebug` — успешно. `testStandardDebugUnitTest`
-  — NO-SOURCE. `lintStandardDebug` — успешно (4 мин 38 с, отчёт
-  `app/build/reports/lint-results-standardDebug.html`).
+  — успешно (тесты адреса и известных серверов). `lintStandardDebug` —
+  успешно (отчёт `app/build/reports/lint-results-standardDebug.html`).
+- **Контракт без экранов (коммит `b7e6268b`):** `ServerAddress` — https,
+  публичный хост, без пути/запроса/учётных данных; `KnownServers` — известные
+  адреса и активный, миграция из подписок, `ensure` при подписке; read-only
+  `ServerListProvider` (`content://<applicationId>.servers/servers`, колонки
+  `address`, `active`). Проверено на OPPO: запрос отдал
+  `https://push.wynd2.mixfed.ru`, `content insert` отклонён, список не
+  изменился. Экраны подтверждения и список адресов не делались — ждут кадров.
 
 ## Открыто и дальше
 
@@ -40,9 +47,10 @@
    хеш ассета, FileProvider), отдельный ключ подписи, GitHub Releases, карточка
    Google Play; F-Droid — позже вместе с Wynd. Кадры строки и экрана
    обновления — до кода.
-3. **Шаг 6:** exported Activity подтверждения и чтение списка адресов
-   (`list`, `ensure`, `activate`), настройки списка с одним активным; кадры
-   списка и вопроса о переключении — до кода.
+3. **Шаг 6:** exported Activity подтверждения и экраны списка адресов; UI ещё
+   не делался, ждёт кадров. Невизуальная основа уже в `b7e6268b`: проверка
+   адреса, известные адреса, read-only provider. Дальше — `activate` с
+   повторной регистрацией UP-подписок, экраны, instrumentation-тесты.
 4. **Шаг 7:** Android Wynd — передача `push_server` в доставщик и умный выбор;
    кадры изменённого экрана настроек.
 5. **Шаг 8:** живая приёмка на OPPO/realme и выпуск Wynd Push 0.1.0.
@@ -109,7 +117,7 @@
 - Основной репозиторий: HEAD `23faba89` (параллельные сессии ушли вперёд);
   изменён только `docs/plans/76-wynd-push.plan.md` и эта передача,
   untracked `.zcode/`.
-- `wynd-push`: чисто, HEAD `33a88ea9`, `main` отправлен в Gitea; тег `v1.25.2`
+- `wynd-push`: чисто, HEAD `b7e6268b`, `main` отправлен в Gitea; тег `v1.25.2`
   отправлен.
 - OPPO `aa8d50d0`: установлен `mixeme.wynd.push.debug` 0.1.0-debug, тёмная
   тема, тестовая подписка `push.wynd2.mixfed.ru/upframetest8291`; на стенде
