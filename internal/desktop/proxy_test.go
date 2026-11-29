@@ -109,6 +109,51 @@ func TestProxyForeignServerAllowlist(t *testing.T) {
 	}
 }
 
+// Страница чужого сервера не исполняется на origin окна (аудит 2026-11-29):
+// через /__srv идут только данные. Переход по такому адресу рамкой или окном
+// отклоняется, а HTML без признака перехода отдаётся вложением в песочнице.
+func TestProxyForeignPageNotRenderable(t *testing.T) {
+	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = io.WriteString(w, "<html><script>window.parent</script></html>")
+	}))
+	defer target.Close()
+
+	proxy := NewProxy()
+	if err := proxy.SetAllowed([]string{target.URL}); err != nil {
+		t.Fatal(err)
+	}
+	handler := proxy.Handler(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	page := "/__srv/http/" + strings.TrimPrefix(target.URL, "http://") + "/invite/x"
+
+	for _, dest := range []string{"iframe", "document", "embed"} {
+		rec := httptest.NewRecorder()
+		req := httptest.NewRequest(http.MethodGet, page, nil)
+		req.Header.Set("Sec-Fetch-Dest", dest)
+		handler.ServeHTTP(rec, req)
+		if rec.Code != http.StatusForbidden {
+			t.Fatalf("переход %s открыл страницу чужого сервера: %d", dest, rec.Code)
+		}
+	}
+
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, page, nil))
+	res := rec.Result()
+	if res.StatusCode != 200 {
+		t.Fatalf("данные чужого сервера: %d", res.StatusCode)
+	}
+	if got := res.Header.Get("Content-Disposition"); got != "attachment" {
+		t.Fatalf("HTML чужого сервера остался страницей: %q", got)
+	}
+	if got := res.Header.Get("Content-Security-Policy"); !strings.Contains(got, "sandbox") {
+		t.Fatalf("без песочницы: %q", got)
+	}
+	if got := res.Header.Get("X-Frame-Options"); got != "DENY" {
+		t.Fatalf("ограничение сервера на встраивание снято: %q", got)
+	}
+}
+
 func TestProxyAllowsSameOriginFrame(t *testing.T) {
 	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("X-Frame-Options", "DENY")

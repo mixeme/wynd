@@ -32,6 +32,14 @@ func TestParseInviteURL(t *testing.T) {
 		"javascript":      `wynd:open?url=javascript%3Aalert(1)`,
 		"кривой адрес":    `wynd:open?url=%zz`,
 		"пустой параметр": `wynd:open?url=`,
+		// Путь приглашения — маршрут клиента, не служебный путь окна: иначе
+		// ссылка открывала бы в рамке страницу другого добавленного сервера
+		// или командную страницу источника на origin окна (аудит 2026-11-29).
+		"путь чужого сервера": `wynd:open?url=https%3A%2F%2Fhome.example.org%2F__srv%2Fhttps%2Fx.example.org%2F`,
+		"командный источник":  `wynd:open?url=https%3A%2F%2Fhome.example.org%2F%3Fwynd%3Dserver`,
+		"страница сервера":    `wynd:open?url=https%3A%2F%2Fhome.example.org%2F__server%2F`,
+		"файлы оболочки":      `wynd:open?url=https%3A%2F%2Fhome.example.org%2F__shell%2Findex.html`,
+		"секреты":             `wynd:open?url=https%3A%2F%2Fhome.example.org%2F__secrets`,
 	} {
 		if link, ok := ParseInviteURL(arg); ok {
 			t.Errorf("%s принято: %q", name, link)

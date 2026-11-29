@@ -211,6 +211,10 @@ export function parseInviteLink(arg: string): InviteLink | null {
 	try {
 		const target = new URL(urlParam);
 		if (target.protocol !== 'https:') return null;
+		// Путь приглашения — маршрут клиента. Служебные пути окна (/__srv,
+		// /__server, /__shell) и метка источника открыли бы в рамке страницу
+		// другого сервера или командную страницу на origin окна (аудит 29.11).
+		if (target.pathname.startsWith('/__') || target.searchParams.has('wynd')) return null;
 		return { origin: target.origin, path: target.pathname + target.search };
 	} catch {
 		return null;
