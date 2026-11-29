@@ -219,3 +219,19 @@ func TestReadableFromFull(t *testing.T) {
 		t.Fatal("data/ в ленте")
 	}
 }
+
+// C169: не-ZIP без строки шифрования — не полный архив, а не «нужен пароль».
+func TestReadableFromFullRejectsForeignFile(t *testing.T) {
+	dir := t.TempDir()
+	bad := filepath.Join(dir, "bad.wynd")
+	if err := os.WriteFile(bad, []byte("this is not an archive\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if archive.IsEncryptedFull(bad) {
+		t.Fatal("чужой файл принят за зашифрованный архив")
+	}
+	err := archive.ReadableFromFull(bad, "any", filepath.Join(dir, "out.zip"))
+	if !errors.Is(err, archive.ErrNoMeta) {
+		t.Fatalf("чужой файл: %v, ждали ErrNoMeta", err)
+	}
+}

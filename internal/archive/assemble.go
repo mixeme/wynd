@@ -2,6 +2,7 @@ package archive
 
 import (
 	"archive/zip"
+	"bufio"
 	"bytes"
 	"encoding/json"
 	"errors"
@@ -410,6 +411,9 @@ var ErrPassword = errors.New("archive: wrong password")
 func ReadableFromFull(fullPath, password, outPath string) error {
 	src := fullPath
 	if !isZip(fullPath) {
+		if !IsEncryptedFull(fullPath) {
+			return ErrNoMeta
+		}
 		if password == "" {
 			return ErrPassword
 		}
@@ -485,8 +489,21 @@ func ReadableFromFull(fullPath, password, outPath string) error {
 	return os.Rename(part, outPath)
 }
 
-// IsEncryptedFull — нужен ли пароль: зашифрованный .wynd — не ZIP.
-func IsEncryptedFull(path string) bool { return !isZip(path) }
+// IsEncryptedFull — нужен ли пароль: зашифрованный .wynd начинается строкой
+// EncryptedMagic и не является ZIP. Любой другой не-ZIP — не архив: раньше
+// такой файл показывал поле пароля и отвечал «Пароль не подошёл» (C169).
+func IsEncryptedFull(path string) bool {
+	if isZip(path) {
+		return false
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	line, err := bufio.NewReader(f).ReadString('\n')
+	return err == nil && strings.TrimSpace(line) == EncryptedMagic
+}
 
 func isZip(path string) bool {
 	f, err := os.Open(path)
