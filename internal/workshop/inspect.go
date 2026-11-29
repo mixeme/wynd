@@ -151,6 +151,7 @@ echo '## wyndelse'; { pgrep -x wynd; docker ps -a --format '{{.Image}}' | grep w
 echo '## foreignsite'; for f in $(grep -RlsE '(127\.0\.0\.1|localhost):7676' /etc/apache2/sites-enabled /etc/nginx/sites-enabled /etc/nginx/conf.d ` + path.Dir(caddyConfig) + ` 2>/dev/null); do grep -qsF ` + shQuote(siteMark) + ` "$f" || echo "$f"; done
 echo '## ownproxy'; docker ps --filter ` + shQuote("label=com.docker.compose.project.working_dir="+l.Root()) + ` --filter publish=443 --format '{{.Names}} {{.Image}}' 2>/dev/null
 echo '## own7676'; docker ps --filter ` + shQuote("label=com.docker.compose.project.working_dir="+l.Root()) + ` --filter publish=7676 --format '{{.Names}} {{.Image}}' 2>/dev/null
+echo '## done'
 `
 }
 
@@ -167,10 +168,22 @@ func InspectAt(ctx context.Context, s *Session, l Layout) (Report, error) {
 	if err != nil {
 		return Report{}, err
 	}
+	// Код возврата осмотра сам по себе ничего не значит (последняя команда
+	// может не найти docker), а вот отсутствие метки — значит: скрипт не
+	// доехал до конца, и вывод неполный (C189).
+	if !inspectionComplete(out) {
+		return Report{}, fmt.Errorf("%w: осмотр не закончился", ErrUnreachable)
+	}
 	// Часы сервера сверяем с серединой запроса: команда идёт доли секунды,
 	// но на медленной связи — секунды.
 	mid := sent.Add(time.Since(sent) / 2)
 	return ParseInspectionAt(out, s.User, mid, l), nil
+}
+
+// inspectionComplete — скрипт осмотра доехал до последней метки: вывод не
+// оборван на середине (C189).
+func inspectionComplete(out string) bool {
+	return strings.Contains(out, "## done")
 }
 
 func sections(out string) map[string][]string {

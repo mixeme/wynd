@@ -90,6 +90,27 @@ func (e *ChangedHostError) Error() string {
 	return "workshop: host key changed for " + e.Host
 }
 
+// shortPeerMessage — текст ошибки от ещё не проверенного сервера: в
+// disconnect он может прислать что угодно, поэтому причину не показываем, а
+// начало ограничиваем 200 знаками (C189).
+func shortPeerMessage(msg string) string {
+	if i := strings.Index(msg, "disconnect"); i >= 0 {
+		msg = strings.TrimSpace(msg[:i])
+	}
+	msg = strings.TrimSpace(msg)
+	runes := []rune(msg)
+	if len(runes) > 200 {
+		msg = string(runes[:200]) + "…"
+	}
+	if msg == "" {
+		return "сервер закрыл соединение"
+	}
+	if msg == "ssh:" {
+		return "сервер закрыл соединение"
+	}
+	return msg
+}
+
 // Dialer подключается к серверам и помнит их отпечатки в known_hosts — том
 // же файле, что у ssh: терминал потом тоже узнает сервер.
 type Dialer struct {
@@ -174,7 +195,7 @@ func (d Dialer) Dial(ctx context.Context, access Access) (*Session, error) {
 		case strings.Contains(err.Error(), "unable to authenticate"):
 			return nil, ErrAuth
 		}
-		return nil, fmt.Errorf("%w: %v", ErrUnreachable, err)
+		return nil, fmt.Errorf("%w: %s", ErrUnreachable, shortPeerMessage(err.Error()))
 	}
 	_ = conn.SetDeadline(time.Time{})
 	sess := &Session{client: ssh.NewClient(sshConn, chans, reqs), Host: a.Host, User: a.User}
@@ -443,6 +464,12 @@ func (b *limitedBuffer) Write(p []byte) (int, error) {
 	return len(p), nil
 }
 
+func (b *limitedBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
+}
+
 // Run выполняет команду на сервере и возвращает её вывод. Ненулевой код
 // выхода — не ошибка подключения: осмотр читает вывод и в этом случае.
 func (s *Session) Run(ctx context.Context, command string) (string, error) {
@@ -452,21 +479,32 @@ func (s *Session) Run(ctx context.Context, command string) (string, error) {
 	}
 	defer func() { _ = sess.Close() }()
 	out := &limitedBuffer{max: maxCommandOutput}
+	// Ошибки команды не выбрасываем: они попадают в отчёт осмотра отдельным
+	// разделом, который разбор не читает (C189).
+	errs := &limitedBuffer{max: 4 << 10}
 	sess.Stdout = out
+	sess.Stderr = errs
 	runCtx, cancel := context.WithTimeout(ctx, commandTimeout)
 	defer cancel()
 	done := make(chan error, 1)
 	go func() { done <- sess.Run(command) }()
 	select {
 	case err := <-done:
+		text := out.String()
+		if extra := strings.TrimSpace(errs.String()); extra != "" {
+			text += "\n## stderr\n" + extra
+		}
 		var exit *ssh.ExitError
 		if err != nil && !errors.As(err, &exit) {
-			return out.buf.String(), fmt.Errorf("%w: %v", ErrUnreachable, err)
+			return text, fmt.Errorf("%w: %s", ErrUnreachable, shortPeerMessage(err.Error()))
 		}
-		return out.buf.String(), nil
+		return text, nil
 	case <-runCtx.Done():
+		// Закрытие канала не всегда останавливает команду на сервере: просим
+		// завершиться, затем закрываем (C189; сигнал — по возможности).
+		_ = sess.Signal(ssh.SIGTERM)
 		_ = sess.Close()
-		return "", fmt.Errorf("%w: %v", ErrUnreachable, runCtx.Err())
+		return out.String(), ErrTimeout
 	}
 }
 
@@ -510,11 +548,12 @@ func (s *Session) Download(ctx context.Context, command string, w io.Writer) err
 		case err == nil:
 			return nil
 		case errors.As(err, &exit):
-			return &commandError{command: command, output: errs.buf.String(), code: exit.ExitStatus()}
+			return &commandError{command: command, output: errs.String(), code: exit.ExitStatus()}
 		default:
-			return fmt.Errorf("%w: %v", ErrUnreachable, err)
+			return fmt.Errorf("%w: %s", ErrUnreachable, shortPeerMessage(err.Error()))
 		}
 	case <-ctx.Done():
+		_ = sess.Signal(ssh.SIGTERM)
 		_ = sess.Close()
 		return fmt.Errorf("%w: %v", ErrUnreachable, ctx.Err())
 	}
@@ -550,21 +589,20 @@ func (s *Session) ExecWatch(ctx context.Context, command string, stdin io.Reader
 	go func() { done <- sess.Run(command) }()
 	select {
 	case err := <-done:
-		res := ExecResult{Output: out.buf.String()}
+		res := ExecResult{Output: out.String()}
 		var exit *ssh.ExitError
 		switch {
 		case err == nil:
 		case errors.As(err, &exit):
 			res.Code = exit.ExitStatus()
 		default:
-			return res, fmt.Errorf("%w: %v", ErrUnreachable, err)
+			return res, fmt.Errorf("%w: %s", ErrUnreachable, shortPeerMessage(err.Error()))
 		}
 		return res, nil
 	case <-runCtx.Done():
+		_ = sess.Signal(ssh.SIGTERM)
 		_ = sess.Close()
-		out.mu.Lock()
-		partial := out.buf.String()
-		out.mu.Unlock()
+		partial := out.String()
 		if ctx.Err() == nil {
 			return ExecResult{Output: partial}, ErrTimeout
 		}
