@@ -60,7 +60,7 @@ type product struct {
 }
 
 var products = []product{
-	{ID: ProductWorkshop, Name: "Wynd Мастерская", Exe: "wynd-workshop.exe", Prefix: "workshop-v", Key: "signing-key.pub", Notes: "cmd/wynd-workshop/whatsnew.md"},
+	{ID: ProductWorkshop, Name: "Wynd Мастерская", Exe: "wynd-workshop.exe", Prefix: "workshop-v", Key: "signing-key.pub", Notes: "cmd/wynd-workshop/whatsnew.md", Extras: []string{"wynd-workshop_*_amd64.deb", "Wynd-Workshop-*-x86_64.AppImage"}},
 	{ID: ProductDesktop, Name: "Wynd Настольный", Exe: "wynd-desktop.exe", Prefix: "desktop-v", Key: "signing-key.pub", Notes: "cmd/wynd-desktop/whatsnew.md", Extras: []string{"wynd-desktop_*_amd64.deb", "Wynd-*-x86_64.AppImage"}},
 	{ID: ProductAndroid, Name: "Wynd Android", Exe: "wynd-android.apk", Unsigned: "wynd-android-unsigned.apk", SignedAsset: "wynd-android.apk", Prefix: "android-v", Notes: "android/whatsnew.md", KeyAlias: androidKeyAlias, APK: true},
 }

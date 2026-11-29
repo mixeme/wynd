@@ -461,6 +461,16 @@ func fixtureExtraNames(f releaseFixture) []string {
 	if !f.Extras {
 		return nil
 	}
+	if strings.HasPrefix(f.Tag, "workshop-v") {
+		version := strings.TrimPrefix(f.Tag, "workshop-v")
+		if version == "" {
+			version = "0.4.13"
+		}
+		return []string{
+			fmt.Sprintf("wynd-workshop_%s_amd64.deb", version),
+			fmt.Sprintf("Wynd-Workshop-%s-x86_64.AppImage", version),
+		}
+	}
 	version := strings.TrimPrefix(f.Tag, "desktop-v")
 	if version == "" {
 		version = "0.5.0"
@@ -681,6 +691,46 @@ func TestDesktopLinuxExtras(t *testing.T) {
 	}
 	calls, _ := os.ReadFile(filepath.Join(dir, "calls"))
 	for _, sig := range []string{"wynd-desktop.exe.sig", "wynd-desktop_0.5.0_amd64.deb.sig", "Wynd-0.5.0-x86_64.AppImage.sig"} {
+		if !strings.Contains(string(calls), sig) {
+			t.Fatalf("нет подписи %s в загрузке: %s", sig, calls)
+		}
+	}
+}
+
+// Linux-пакеты Мастерской — та же поставка, что у Настольного: .deb и
+// AppImage проверяются по SHA256SUMS и удостоверению и подписываются тем же
+// ключом (план 45, Linux-сборка).
+func TestWorkshopLinuxExtras(t *testing.T) {
+	const tag = "workshop-v0.4.13"
+	key := filepath.Join(t.TempDir(), "signing.key")
+	const pass = "test-release-password"
+	pub, err := Keygen(key, key+".pub", pass)
+	if err != nil {
+		t.Fatal(err)
+	}
+	g, dir := fixtureGitHub(t, releaseFixture{Tag: tag, Draft: true, Notes: true, PubKey: pub, KeyPresent: true, Extras: true})
+	c, err := g.FetchWithProgress(context.Background(), tag, func(Progress) {})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	if c.Problem != "" || len(c.Extra) != 2 {
+		t.Fatalf("Linux extras: %+v", c)
+	}
+	for _, a := range c.Extra {
+		if !a.SumOK || !a.AttestOK || a.Size == 0 {
+			t.Fatalf("extra check: %+v", a)
+		}
+	}
+	if _, _, err := g.SignAndPublishWithProgress(context.Background(), c, key, pass, func(Progress) {}); err != nil {
+		t.Fatal(err)
+	}
+	calls, _ := os.ReadFile(filepath.Join(dir, "calls"))
+	for _, sig := range []string{
+		"wynd-workshop.exe.sig",
+		"wynd-workshop_0.4.13_amd64.deb.sig",
+		"Wynd-Workshop-0.4.13-x86_64.AppImage.sig",
+	} {
 		if !strings.Contains(string(calls), sig) {
 			t.Fatalf("нет подписи %s в загрузке: %s", sig, calls)
 		}

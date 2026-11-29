@@ -1,16 +1,18 @@
 @echo off
 setlocal EnableExtensions EnableDelayedExpansion
 
-rem Signing key for Workshop releases (plan 45). Self-update installs only an
-rem exe signed with this key: Ed25519 over the whole file, base64 signature in
-rem wynd-workshop.exe.sig next to the exe in the GitHub release.
+rem Signing key for Workshop releases (plan 45). Self-update installs only files
+rem signed with this key: Ed25519 over the whole file, base64 signature in
+rem <file>.sig next to the file in the GitHub release. Since the Linux build it
+rem signs the Windows exe and the Linux .deb/AppImage with the same key.
 rem
 rem   sign-workshop.bat keygen          create the key (once); the private key is
 rem                                     stored encrypted with your password, the
-rem                                     public one goes to cmd\wynd-workshop\signing-key.pub
-rem   sign-workshop.bat workshop-vX.Y.Z download that draft release, check its sum
+rem                                     public one goes to signing-key.pub in the
+rem                                     repository root
+rem   sign-workshop.bat workshop-vX.Y.Z download that draft release, check its sums
 rem                                     and build attestation, sign the exe and
-rem                                     upload wynd-workshop.exe.sig to the draft
+rem                                     Linux packages, upload their .sig files
 rem   sign-workshop.bat file PATH.exe   sign a local exe (PATH.exe.sig next to it)
 rem
 rem gh is called with "call": installed as a .bat wrapper it would not return otherwise.
@@ -105,9 +107,50 @@ if errorlevel 1 (
   echo ERROR: could not upload the signature to %TAG%.
   exit /b 1
 )
+rem Linux packages since the Linux build: .deb and AppImage with SHA256SUMS,
+rem checked and signed the same way as the exe. Releases before it have no
+rem Linux files; then only the exe is signed, as before.
+call gh release download "%TAG%" -R %REPO% -D "%DIR%" -p "*_amd64.deb" -p "*-x86_64.AppImage" -p SHA256SUMS --clobber 2>nul
+if exist "%DIR%\SHA256SUMS" (
+  for %%F in ("%DIR%\*.deb" "%DIR%\*.AppImage") do (
+    call :signExtra "%%~fF"
+    if errorlevel 1 exit /b 1
+  )
+)
 echo.
-echo Signed %TAG%: wynd-workshop.exe.sig is in the draft. The draft is NOT
+echo Signed %TAG%: the signatures are in the draft. The draft is NOT
 echo published: add "what's new" lines and publish it on GitHub.
+exit /b 0
+
+:signExtra
+if not exist "%~1" exit /b 0
+set "NAME=%~nx1"
+set "WANT="
+for /f "tokens=1,2" %%A in ('findstr /i /c:"%NAME%" "%DIR%\SHA256SUMS"') do (
+  if /i "%%B"=="%NAME%" set "WANT=%%A"
+)
+if not defined WANT (
+  echo ERROR: %NAME% is not in SHA256SUMS - not signing.
+  exit /b 1
+)
+for /f "usebackq delims=" %%H in (`powershell -NoProfile -Command "(Get-FileHash -Algorithm SHA256 '%~1').Hash.ToLower()"`) do set "GOT=%%H"
+if /i not "!GOT!"=="!WANT!" (
+  echo ERROR: %NAME% does not match SHA256SUMS - not signing.
+  exit /b 1
+)
+echo SHA-256 matches SHA256SUMS: %NAME%
+call gh attestation verify "%~1" --repo %REPO% --source-ref "refs/tags/%TAG%"
+if errorlevel 1 (
+  echo ERROR: build attestation does not match %TAG% for %NAME% - not signing.
+  exit /b 1
+)
+call :sign "%~1"
+if errorlevel 1 exit /b 1
+call gh release upload "%TAG%" "%~1.sig" -R %REPO% --clobber
+if errorlevel 1 (
+  echo ERROR: could not upload the signature for %NAME%.
+  exit /b 1
+)
 exit /b 0
 
 :sign
@@ -129,5 +172,5 @@ exit /b 0
 echo Usage:
 echo   sign-workshop.bat keygen
 echo   sign-workshop.bat workshop-vX.Y.Z
-echo   sign-workshop.bat file PATH.exe
+echo   sign-workshop.bat file PATH
 exit /b 1
