@@ -134,7 +134,7 @@ tasks.register('prepareStartupSync', Exec) {
     // tsconfig веб-проекта расширяет сгенерированный .svelte-kit/tsconfig.json;
     // на свежем каталоге (CI, новая машина) его нет, поэтому sync перед сборкой.
     commandLine 'node', 'node_modules/@sveltejs/kit/svelte-kit.js', 'sync'
-    inputs.file(rootProject.file('../web/svelte.config.js'))
+    inputs.file(rootProject.file('../web/vite.config.ts'))
     outputs.file(rootProject.file('../web/.svelte-kit/tsconfig.json'))
 }
 tasks.register('prepareStartupAssets', Exec) {
@@ -153,7 +153,7 @@ tasks.register('prepareEmbeddedWeb', Exec) {
     workingDir rootProject.file('../web')
     commandLine 'node', 'node_modules/vite/bin/vite.js', 'build'
     inputs.files(fileTree(rootProject.file('../web/src')), rootProject.file('../web/vite.config.ts'),
-            rootProject.file('../web/svelte.config.js'), rootProject.file('../web/package-lock.json'))
+            rootProject.file('../web/package-lock.json'))
     inputs.dir rootProject.file('../web/static')
     outputs.dir rootProject.file('../web/dist')
 }
