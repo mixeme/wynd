@@ -389,6 +389,7 @@ LISTEN 0      128          0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=702
 ## addr
 2: eth0    inet 185.12.34.56/24 brd 185.12.34.255 scope global eth0\       valid_lft forever preferred_lft forever
 ## wynd
+## done
 `
 
 func findings(rep Report) map[string]Finding {
