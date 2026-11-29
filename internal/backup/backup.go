@@ -63,6 +63,14 @@ func backup(dataDir, destDir string, incremental, blobs bool) (result error) {
 	if err := os.MkdirAll(destDir, 0o700); err != nil {
 		return fmt.Errorf("backup: mkdir dest: %w", err)
 	}
+	// Два прогона в один каталог делят `.vacuum` и `.part`: второй обязан
+	// отказаться. Блокировка ОС снимается при выходе процесса, поэтому авария
+	// не оставляет «вечный замок» (аудит 2026-11-29, № 2).
+	unlock, err := lockDirectory(destDir)
+	if err != nil {
+		return err
+	}
+	defer unlock()
 
 	// Первый проход сохраняет файлы до возможного удаления; после снимка
 	// базы второй проход подбирает новые загрузки (справочник сервера, «Бэкап»).
@@ -116,6 +124,11 @@ func backup(dataDir, destDir string, incremental, blobs bool) (result error) {
 // лежит внутри того, что копируется.
 var ErrBadDestination = errors.New("backup: destination inside the data being copied")
 
+// ErrBackupBusy — каталог уже пишет другой процесс. Имена временных файлов
+// (`*.vacuum`, `*.part`) фиксированы, поэтому два параллельных прогона в один
+// каталог недопустимы: второй обязан отказаться, а не портить снимок первого.
+var ErrBackupBusy = errors.New("backup: another backup is already writing this directory")
+
 // checkDestination не пускает бэкап в сам каталог данных и внутрь blobs/ или
 // keys/: в первом случае VACUUM INTO пишет поверх живой базы, во втором обход
 // копирует каталог сам в себя, пока не кончится диск (BKP-7). Отдельный
@@ -164,12 +177,15 @@ func backupDatabase(srcPath, destPath string) error {
 
 	escaped := strings.ReplaceAll(filepath.ToSlash(tmpPath), "'", "''")
 	if _, err := db.Exec(`VACUUM INTO '` + escaped + `'`); err != nil {
+		_ = os.Remove(tmpPath)
 		return fmt.Errorf("backup vacuum into: %w", err)
 	}
-	if err := os.Remove(destPath); err != nil && !os.IsNotExist(err) {
-		_ = os.Remove(tmpPath)
-		return err
-	}
+	// Публикация одним переименованием поверх прежнего файла: os.Rename
+	// заменяет существующий файл и на Windows (MoveFileEx с
+	// MOVEFILE_REPLACE_EXISTING), и на Unix. Прежний код сначала удалял
+	// destPath, и обрыв между удалением и переименованием оставлял каталог
+	// без базы (аудит 2026-11-29, № 2). До переименования destPath всегда
+	// остаётся прежним, после — новым; промежуточного состояния без базы нет.
 	if err := os.Rename(tmpPath, destPath); err != nil {
 		_ = os.Remove(tmpPath)
 		return fmt.Errorf("backup db rename: %w", err)
