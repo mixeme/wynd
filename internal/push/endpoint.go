@@ -4,9 +4,12 @@ import (
 	"context"
 	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"strings"
 	"time"
+
+	"gitea.mixdep.ru/mix/wynd/internal/netaddr"
 )
 
 // SubscriberMailto is the VAPID `sub` claim. Строгие push-сервисы отвечают 400
@@ -144,20 +147,13 @@ func validateEndpoint(ctx context.Context, raw string) error {
 	return nil
 }
 
+// isPublicIP — та же проверка, что у переноса и push-сервера в конфигурации
+// (netaddr.IsPublic): NAT64, 6to4, Teredo, служебные и документационные
+// диапазоны исключены (C172, снятый риск №10).
 func isPublicIP(ip net.IP) bool {
-	if ip.IsLoopback() || ip.IsPrivate() || ip.IsUnspecified() ||
-		ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() ||
-		ip.IsInterfaceLocalMulticast() || ip.IsMulticast() {
+	addr, ok := netip.AddrFromSlice(ip)
+	if !ok {
 		return false
 	}
-	// 100.64.0.0/10 (CGNAT) и 0.0.0.0/8 не покрыты IsPrivate.
-	if v4 := ip.To4(); v4 != nil {
-		if v4[0] == 100 && v4[1] >= 64 && v4[1] <= 127 {
-			return false
-		}
-		if v4[0] == 0 {
-			return false
-		}
-	}
-	return true
+	return netaddr.IsPublic(addr)
 }
