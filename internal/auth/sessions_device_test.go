@@ -135,6 +135,27 @@ func TestRevokeSessionByIDOnlyOwn(t *testing.T) {
 	}
 }
 
+func TestRevokeSessionByIDRejectsShortID(t *testing.T) {
+	// C171: отзыв по началу хеша сносил все свои сессии с таким префиксом.
+	e := newEnv(t)
+	e.bootstrap(t)
+	const email = "ana@example.com"
+	openAccount(t, e, email)
+	first := loginSession(t, e, email, "", e.t0.Add(time.Minute))
+	second := loginSession(t, e, email, "Chrome на Android", e.t0.Add(2*time.Minute))
+	full := auth.SessionID(first.Token)
+	for _, id := range []string{"", full[:1], full[:15], "zzzzzzzzzzzzzzzz", full + "00"} {
+		if err := e.auth.RevokeSessionByID(e.ctx, first.AccountID, auth.SessionParticipant, id); err == nil {
+			t.Fatalf("неполный id %q принят", id)
+		}
+	}
+	for _, token := range []string{first.Token, second.Token} {
+		if _, err := e.auth.SessionByToken(e.ctx, token, auth.SessionParticipant); err != nil {
+			t.Fatalf("сессия задета неполным id: %v", err)
+		}
+	}
+}
+
 func TestDeviceLabel(t *testing.T) {
 	cases := []struct{ ua, want string }{
 		{"", ""},
