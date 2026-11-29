@@ -72,6 +72,21 @@ export function serverHost(url: string | undefined): string {
 	}
 }
 
+/**
+ * Куда вести «Перейти на новый сервер». Адрес нового сервера — поле сервера,
+ * и оно попадает в переход: только веб-адрес, иначе `javascript:` от такого
+ * сервера исполнился бы на origin клиента (правило source_url, аудит 29.11).
+ */
+export function moveDestinationUrl(destUrl: string | undefined): string | null {
+	if (!destUrl) return null;
+	try {
+		const { protocol } = new URL(destUrl);
+		return protocol === 'https:' || protocol === 'http:' ? destUrl : null;
+	} catch {
+		return null;
+	}
+}
+
 /** «Войти в круг» на встрече 1.10: больше не показывать. */
 export async function seeArrival(origin: string, circleId: string): Promise<void> {
 	await apiJson(origin, `/circles/${circleId}/arrival/seen`, { method: 'POST' });

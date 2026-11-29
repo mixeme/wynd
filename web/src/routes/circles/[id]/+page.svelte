@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { serverHost } from '$lib/circles/move';
+	import { moveDestinationUrl, serverHost } from '$lib/circles/move';
 	import { spaceNotice } from '$lib/circles/space';
 	import { navigateBack } from '$lib/navigation/up';
 	import PostByline from '$ui/data/PostByline.svelte';
@@ -769,7 +769,8 @@
 					: () => {
 							// C69: новый сервер — его собственная страница, там и вход;
 							// добавить его сюда веб-приложение пока не может.
-							if (circle.move?.dest_url) window.location.assign(circle.move.dest_url);
+							const dest = moveDestinationUrl(circle.move?.dest_url);
+							if (dest) window.location.assign(dest);
 						}}
 			>
 				«{circle.name}» теперь на <strong>{dest}</strong>. Войдите там почтой {circle.move.email} — попадёте
