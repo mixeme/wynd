@@ -17,7 +17,7 @@
 
 ## Версия «Подписи»
 
-Любая правка программы «Подпись» (`cmd/wynd-signer`: экран, поведение, сборка) поднимает её номер в том же коммите. Меняются оба файла: `cmd/wynd-signer/build/windows/info.json` (`file_version`, `product_version`, `FileVersion`, `ProductVersion`) и `cmd/wynd-signer/build/windows/wails.exe.manifest` (`version="X.Y.Z.0"`). Номер — SemVer: минорный для новых возможностей и заметных изменений, патч для исправлений. `TestSignerBuildInfoVersion` должен быть зелёным, exe пересобран `scripts\build-signer.bat`. В заголовке окна и в интерфейсе номер не пишется — он виден только в свойствах exe; публичного выпуска у «Подписи» нет.
+Любая правка программы «Подпись» (`cmd/wynd-signer`: экран, поведение, сборка) поднимает её номер в том же коммите. Меняются три места: `Version` в `cmd/wynd-signer/main.go`, `cmd/wynd-signer/build/windows/info.json` (`file_version`, `product_version`, `FileVersion`, `ProductVersion`) и `cmd/wynd-signer/build/windows/wails.exe.manifest` (`version="X.Y.Z.0"`). Номер — SemVer: минорный для новых возможностей и заметных изменений, патч для исправлений. `TestSignerBuildInfoVersion` сверяет константу с ресурсами и должен быть зелёным, exe пересобран `scripts\build-signer.bat`. Заголовок окна — «Wynd Подпись [X.Y.Z]», как у Мастерской и Настольного; в остальном интерфейсе номер не дублируется. Публичного выпуска у «Подписи» нет.
 
 ## Среда и доступы
 

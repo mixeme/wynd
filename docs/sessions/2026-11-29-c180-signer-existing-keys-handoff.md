@@ -12,8 +12,9 @@
   - Проверки: svelte-check 0/0, `npm test` 8/8, `go test -tags desktop ./cmd/wynd-signer`, `npm run check:ui` (web), `node docs/visual/check-workshop-servers.mjs`.
 - **Приёмка 29.11:** «Все, кроме "Выпуски с одним Android-ключом", принимаем. В "Выпуски с одним Android-ключом" проблемы с отступами и зазорами»; после v2 — «Принимаем». Приняты 12а, «Ключи» на первом запуске и список v2. Список v1 помечен отклонённым и основой не является.
 - **Галерея:** в `docs/visual/workshop.html` кадр `12а` заменён принятым; добавлены `signer-keys-no-windows` и `signer-list-no-windows-key`.
-- **Живое окно:** `scripts\build-signer.bat` пересобран, `dist\wynd-signer.exe` (gitignored, версия 0.4.0) запущен с чистым профилем — 12а с кнопкой «Уже есть ключи» снят PrintWindow (`12a-live.png`, 620×560). Геометрию по нему не сверять: основа вёрстки — кадры стенда 640×560.
-- **Версия «Подписи» 0.4.0:** `cmd/wynd-signer/build/windows/info.json` (file/product) и `wails.exe.manifest` (`0.4.0.0`) подняты с 0.3.0 с учётом всего после 20.11 — подпись Linux `.deb`/AppImage, Wynd Push, C180 и накопленные правки экранов; сторож `TestSignerBuildInfoVersion` зелёный, exe отдаёт `FileVersion/ProductVersion 0.4.0`.
+- **Живое окно:** `scripts\build-signer.bat` пересобран, `dist\wynd-signer.exe` (gitignored, версия 0.4.1) запущен с чистым профилем — 12а с кнопкой «Уже есть ключи» и заголовком «Wynd Подпись [0.4.1]» снят PrintWindow (`12a-live.png`, 620×560). Геометрию по нему не сверять: основа вёрстки — кадры стенда 640×560.
+- **Версия «Подписи» 0.4.0:** `cmd/wynd-signer/build/windows/info.json` (file/product) и `wails.exe.manifest` (`0.4.0.0`) подняты с 0.3.0 с учётом всего после 20.11 — подпись Linux `.deb`/AppImage, Wynd Push, C180 и накопленные правки экранов; сторож `TestSignerBuildInfoVersion` зелёный.
+- **Заголовок с номером, 0.4.1:** по слову владельца 29.11 номер виден в заголовке, как у Мастерской и Настольного — «Wynd Подпись [X.Y.Z]». Добавлена Go-константа `Version` (`main.go`), `App.Version()` отдаёт её окну, `Window.svelte` ставит заголовок после ответа; сторож сверяет константу с `info.json`/манифестом. Кадр не требовался (владелец утвердил формат). exe 0.4.1 отдаёт `FileVersion/ProductVersion 0.4.1`; в остальном интерфейсе номер не дублируется. Правило — `AGENTS.md` и `docs/DEVELOPMENT.md`.
 - **C181** заведён как отдельный след C120: `.ins p { margin: 0 }` перебивает `.ins-sub`; в C180 закрыт только случай «подзаголовок → плашка» на списке, `.lab`/`.ins-check` остаются.
 
 ## Открыто и дальше
@@ -39,4 +40,4 @@
 
 ## Состояние дерева
 
-HEAD — `5af6aabf` (после этой передачи — следующий коммит, отправлен в Gitea). Незакоммичено — только untracked `.zcode/` (служебное, не трогать). `dist/wynd-signer.exe` пересобран 29.11, версия 0.4.0, gitignored. Временные стенды 5178/8910, worktree `wynd-c180-head` и черновики `dev/c180-*` убраны.
+HEAD — `5af6aabf` (после этой передачи — следующие коммиты, отправлены в Gitea). Незакоммичено — только untracked `.zcode/` (служебное, не трогать). `dist/wynd-signer.exe` пересобран 29.11, версия 0.4.1, gitignored. Временные стенды 5178/8910, worktree `wynd-c180-head` и черновики `dev/c180-*` убраны.

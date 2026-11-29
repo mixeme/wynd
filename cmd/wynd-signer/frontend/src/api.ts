@@ -111,6 +111,8 @@ export function watchProgress(callback: (progress: Progress) => void): () => voi
 }
 
 interface Backend {
+	// Version — номер «Подписи» для заголовка окна.
+	Version(): Promise<string>;
 	State(): Promise<State>;
 	ChooseKeyPlace(current: string): Promise<string>;
 	ChooseKey(): Promise<State>;
@@ -132,6 +134,7 @@ interface Backend {
 }
 
 const native: Backend = {
+	Version: () => Call.ByName('main.App.Version'),
 	State: () => Call.ByName('main.App.State'),
 	ChooseKeyPlace: (current) => Call.ByName('main.App.ChooseKeyPlace', current),
 	ChooseKey: () => Call.ByName('main.App.ChooseKey'),

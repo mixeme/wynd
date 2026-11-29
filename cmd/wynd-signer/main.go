@@ -30,6 +30,11 @@ import (
 //go:embed all:frontend/dist
 var assets embed.FS
 
+// Version — версия «Подписи»; та же, что в build/windows/info.json и
+// wails.exe.manifest (равенство сверяет TestSignerBuildInfoVersion). Идёт
+// в заголовок окна как «Wynd Подпись [X.Y.Z]», как у остальных окон.
+const Version = "0.4.1"
+
 // App — то, что окно может попросить (window.go.main.App.*). Пароль ключа
 // дальше signing.Unlock не уходит и нигде не сохраняется.
 type releaseBackend interface {
@@ -200,6 +205,9 @@ func (a *App) State() State {
 		KeyStorePath: s.KeyStorePath, KeyStoreExists: storeExists,
 	}
 }
+
+// Version — номер для заголовка окна (тот же, что в свойствах exe).
+func (a *App) Version() string { return Version }
 
 // Отмена диалога в Wails v3 — ошибка внутренней библиотеки
 // (internal/go-common-file-dialog: «cancelled by user»), а не пустой путь, как
@@ -498,7 +506,7 @@ func main() {
 		Assets:      application.AssetOptions{Handler: application.AssetFileServerFS(assets)},
 	})
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title:            "Wynd Подпись",
+		Title:            "Wynd Подпись [" + Version + "]",
 		Width:            640,
 		Height:           560,
 		MinWidth:         560,

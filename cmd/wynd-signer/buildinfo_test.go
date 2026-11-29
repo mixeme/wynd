@@ -9,9 +9,10 @@ import (
 	"testing"
 )
 
-// У «Подписи» нет Go-константы версии: номер живёт только в ресурсах exe.
-// Сторож — равенство полей info.json и версии манифеста (0.2.0 → 0.2.0.0),
-// чтобы расхождение не уехало в выпуск.
+// У «Подписи» номер живёт в ресурсах exe и в Go-константе Version: она идёт
+// в заголовок окна «Wynd Подпись [X.Y.Z]». Сторож — равенство Version,
+// полей info.json и версии манифеста (0.4.1 → 0.4.1.0), чтобы расхождение
+// не уехало в выпуск.
 func TestSignerBuildInfoVersion(t *testing.T) {
 	raw, err := os.ReadFile("build/windows/info.json")
 	if err != nil {
@@ -32,6 +33,9 @@ func TestSignerBuildInfoVersion(t *testing.T) {
 	version := info.Fixed.ProductVersion
 	if version == "" {
 		t.Fatal("info.json: пустой product_version")
+	}
+	if Version != version {
+		t.Fatalf("Version %q, info.json %q", Version, version)
 	}
 	for name, got := range map[string]string{
 		"fixed.file_version":    info.Fixed.FileVersion,
