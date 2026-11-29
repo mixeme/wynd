@@ -23,9 +23,27 @@ import java.io.ByteArrayInputStream;
 import java.util.Collections;
 
 /** Выбранный источник открывается напрямую, без прокси; данные WebView остаются у своих origin. */
-public final class MainActivity extends Activity {
+public final class MainActivity extends Activity implements MediaChromeClient.InputClock {
     private static final String TAG = "WyndAndroid";
     private static final long COLD_RETRY_DELAY_MS = 250;
+    private volatile long lastInputAt;
+
+    /** Когда человек последний раз касался экрана или нажимал клавишу (C186). */
+    @Override public long lastInputAt() {
+        return lastInputAt;
+    }
+
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+        if (event.getActionMasked() == android.view.MotionEvent.ACTION_DOWN)
+            lastInputAt = android.os.SystemClock.elapsedRealtime();
+        return super.dispatchTouchEvent(event);
+    }
+
+    @Override public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+        if (event.getAction() == android.view.KeyEvent.ACTION_DOWN)
+            lastInputAt = android.os.SystemClock.elapsedRealtime();
+        return super.dispatchKeyEvent(event);
+    }
 
     private enum ColdLoad { FIRST, WAITING, ISSUED, STARTED, FINISHED }
 
@@ -87,7 +105,7 @@ public final class MainActivity extends Activity {
         embeddedReset = embedded != null && embeddedNeedsReset();
         if (embedded != null) Log.i(TAG, "embedded ui: interface from APK");
         webView = new WebView(this);
-        media = new MediaChromeClient(this, webView, server);
+        media = new MediaChromeClient(this, webView, server, this);
         webView.setWebChromeClient(media);
         configureWebView(coldUrl);
         if (!local) {

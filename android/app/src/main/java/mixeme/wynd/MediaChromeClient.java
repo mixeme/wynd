@@ -13,6 +13,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Process;
+import android.os.SystemClock;
 import android.os.ext.SdkExtensions;
 import android.provider.MediaStore;
 import android.view.View;
@@ -46,6 +47,7 @@ final class MediaChromeClient extends WebChromeClient {
     private final WebView view;
     private final ServerOrigin server;
     private final ExecutorService files = Executors.newSingleThreadExecutor();
+    private final InputClock input;
     private PermissionRequest media;
     private ValueCallback<Uri[]> selection;
     private boolean selectionMultiple;
@@ -69,10 +71,26 @@ final class MediaChromeClient extends WebChromeClient {
     private boolean askingLocation;
     private boolean locationDeclined;
 
-    MediaChromeClient(Activity activity, WebView view, ServerOrigin server) {
+    MediaChromeClient(Activity activity, WebView view, ServerOrigin server, InputClock input) {
         this.activity = activity;
         this.view = view;
         this.server = server;
+        this.input = input;
+    }
+
+    /** Когда человек последний раз касался экрана или нажимал клавишу. */
+    interface InputClock {
+        long lastInputAt();
+    }
+
+    // Права камеры и микрофона выдаём только вскоре после настоящего действия
+    // человека: страница не должна получить их сама после первого разрешения
+    // (C186).
+    private static final long INPUT_WINDOW_MS = 3000;
+
+    private boolean recentInput() {
+        long at = input == null ? 0 : input.lastInputAt();
+        return at > 0 && SystemClock.elapsedRealtime() - at <= INPUT_WINDOW_MS;
     }
 
     private boolean trusted() {
@@ -90,7 +108,8 @@ final class MediaChromeClient extends WebChromeClient {
     @Override public void onPermissionRequest(PermissionRequest request) {
         String[] required = MediaPolicy.permissions(request.getResources());
         if (!resumed || !trusted() || !server.contains(request.getOrigin().toString())
-                || required.length == 0 || media != null || askingPermissions || selection != null || askingPhotoLocation) {
+                || required.length == 0 || media != null || askingPermissions || selection != null || askingPhotoLocation
+                || !recentInput()) {
             request.deny(); return;
         }
         media = request;
@@ -149,7 +168,9 @@ final class MediaChromeClient extends WebChromeClient {
         }
         // Android 12+ сам предложит приблизительное место: просим обе точности.
         if (has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION)) {
-            callback.invoke(origin, true, true);
+            // Разрешение не запоминаем: следующий запрос снова пройдёт через
+            // объяснение и системный выбор (C186).
+            callback.invoke(origin, true, false);
             return;
         }
         location = callback;
@@ -208,7 +229,7 @@ final class MediaChromeClient extends WebChromeClient {
         GeolocationPermissions.Callback callback = location;
         String origin = locationOrigin;
         clearLocation();
-        if (callback != null) callback.invoke(origin, true, true);
+        if (callback != null) callback.invoke(origin, true, false);
     }
 
     private void denyLocation() {
