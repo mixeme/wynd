@@ -44,6 +44,9 @@
 	let selected = $state('');
 	let loaded = $state(false);
 	let error = $state('');
+	// Wails присылает ошибку Go строкой с префиксом «RuntimeError:»; человеку
+	// показываем сам текст, без имени класса (C167, как C131).
+	const errorText = (e: unknown) => String(e).replace(/^RuntimeError:\s*/, '');
 	let editing = $state<string | undefined>();
 	let returnToMove = $state('');
 	let requests = $state<Record<string, ProfileRequest | undefined>>({});
@@ -79,7 +82,7 @@
 			if (!loaded) selected = profiles[0]?.id ?? '';
 			loaded = true;
 		} catch (e) {
-			error = String(e);
+			error = errorText(e);
 		}
 	}
 	void refreshProfiles();
@@ -144,7 +147,7 @@
 			loaded = true;
 			selected = targetFor || p.id;
 		} catch (e) {
-			error = String(e);
+			error = errorText(e);
 		} finally {
 			formBusy = false;
 		}
@@ -158,7 +161,7 @@
 			await refreshProfiles();
 			if (selected === id) selected = profiles[0]?.id ?? '';
 		} catch (e) {
-			error = String(e);
+			error = errorText(e);
 		}
 	}
 	function select(id: string) {
