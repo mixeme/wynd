@@ -26,8 +26,18 @@
   Осталось 8 advisories — только мажорная группа.
 - **C176: мажорная группа проверена и оценена** (`c1e8b418`, `fcf12502`).
   Kit 3.4.1 + Vite 8 + TS 6 + vite-plugin-svelte 7 + adapter-static 4 +
-  vite-pwa 2.0.5 разрешаются, `npm audit` 0, но миграция не косметическая:
-  см. «Открыто».
+  vite-pwa 2.0.5 разрешаются, `npm audit` 0, но миграция не косметическая.
+- **C176: миграция сделана целиком** (`700bfdd5`): Kit 3.4.1, Vite 8.4,
+  TypeScript 6.0, vite-plugin-svelte 7.3, adapter-static 4, vite-pwa 2.0.5;
+  `npm audit` — 0. `svelte.config.js` перенесён в `withPwa(config, options)`,
+  `$lib`/`$ui` — в `resolve.alias` Vite + `paths` tsconfig, `$app/stores` →
+  `$app/state`, `goto` → `reset: false`, тестовые page-моки — реактивный
+  `src/test/page-state.svelte.ts`. PWA — `buildSW` со своим
+  `src/service-worker.ts` (378 записей precache, SPA-навигация, push и click
+  из `src/lib/pwa/push.ts`); `static/push-sw.js` удалён. Ворота: svelte-check
+  0/0, check:ui, 804 теста, сборка, prettier+eslint, `go test ./web`.
+  Живая проверка в браузере: SW активен, 378 записей в `wynd-precache-v3`,
+  после остановки сервера перезагрузка отдала оболочку из кэша.
 
 ## Открыто и дальше
 
@@ -35,14 +45,12 @@
    `docs/SECURITY.md`; затем живой прогон на двух машинах (обновление,
    откат, удаление, повторный запуск, смена профиля), снимок окна удаления.
    Реестр §7, чек-лист плана.
-2. **Мажорная миграция toolchain (C176, остаток).** Точный объём — в плане 46:
-   `svelte.config.js` → `withPwa(config, options)` + `$app/tsconfig`; 30
-   импортов `$app/stores` → `$app/state` и 76 `$page.*`; 7 мест `goto`
-   `noScroll`/`keepFocus` → `reset: false`; PWA `workbox` → `generateSW`,
-   `importScripts` убран → `injectManifest` со своим service worker (precache
-   + push из `static/push-sw.js`); типы `@unplugin-pwa/core/...`. В копии
-   после механических правок осталось 76 ошибок типов; PWA/push требуют живой
-   проверки в браузере. Отдельная сессия, не попутная правка.
+2. **PWA на реальном origin.** Локально проверены установка SW, precache и
+   офлайн-оболочка; на 127.0.0.1 приложение само не регистрирует SW (guard
+   `+layout.svelte`), поэтому живая проверка обновления PWA и пуша через
+   установленный воркер — на выпущенном сервере (реестр §1.10/§7).
+   Проверить: строка «Перейти на новую версию» после сборки, офлайн-запуск,
+   пуш-уведомление с открытием круга.
 3. **Выпуски ждут подписи владельца:** Мастерская 0.5.0 (черновик), Настольный
    0.5.11 (черновик, соседняя сессия). Android 0.1.12 — после реестра §33;
    F-Droid — дата повторной подачи за владельцем (25.12 или 16.02).
@@ -53,8 +61,8 @@
 - Приняты кадры вшитого интерфейса Настольного и Android (вёрстка отдельно от
   смысла; смысл был принят 27–28.11).
 - C70-обслуживание сделано без новых экранов — только принятые C70.4/C70.8.
-- Мажорная миграция Kit 3 **не начата в репозитории**: объём и риски для
-  PWA/push записаны, нужна отдельная сессия с живой проверкой.
+- Мажорная миграция Kit 3 **сделана целиком** в репозитории (`700bfdd5`);
+  C176 закрыт, `npm audit` — 0. Проверка PWA на реальном origin — отдельно.
 
 ## Грабли
 
@@ -62,15 +70,22 @@
   `config_file_unsupported`; конфиг переносится в `sveltekit()`/`withPwa`.
   `tsconfig` обязан `extends "$app/tsconfig"`, `$lib`-пути добавляются вручную;
   `$app/stores` нет — только `$app/state`.
-- **vite-pwa 2**: `SvelteKitPWA` → `withPwa`, `workbox` → `generateSW`,
-  `importScripts` в новом workbox-build отсутствует — push-обработчик
-  потребует `injectManifest`.
+- **vite-pwa 2**: `SvelteKitPWA` → `withPwa`, `workbox` заменён стратегией
+  `buildSW` (бывшая injectManifest) со своим `service-worker.ts`;
+  `importScripts` в новом workbox-build нет. Workbox ищет буквально
+  `self.__WB_MANIFEST` — через псевдоним манифест не подставляется, SW падает
+  на `map of undefined`.
+- **Windows**: `python -m http.server` из `web/dist` держит каталог, и
+  `vite build` падает `EPERM` на очистке `dist`; перед сборкой сервер гасить.
 - Соседняя сессия в те же часы вела пачку аудита (C170–C175, C177, C181) и
   выпуск 0.59.2/0.5.11 — tree и ROADMAP менялись между проверками.
 - `go vet/build ./cmd/wynd-workshop` — только с `-tags desktop`.
 
 ## Состояние дерева
 
-HEAD после этой сессии — `fcf12502`, отправлен в Gitea. Дерево чистое, кроме
-untracked `.zcode/` (не наш). Временные копии `tmp/toolchain-probe` и
-`tmp/kit3` удалены. Тесты web (804) и workshop зелёные.
+HEAD после миграции — `700bfdd5`, отправлен в Gitea. В дереве остаются только
+незакоммиченные правки соседней сессии (`internal/workshop/**`), их не трогать.
+Временные копии `tmp/toolchain-probe` и `tmp/kit3` удалены. Тесты web (804),
+`web` и workshop (на закоммиченном дереве) зелёные; полный `go test ./...` на
+текущем дереве красный из-за незакоммиченного `internal/workshop/proxy.go`
+соседа — не наша правка.
