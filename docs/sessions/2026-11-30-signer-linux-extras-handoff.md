@@ -24,13 +24,21 @@
   3 файла), `check-files-one.png` (Мастерская 0.4.5, 1 файл); запись с хешами и
   границами — [README](../testing/signer-linux-extras-2026-11-30/README.md).
   Первая редакция `check-extras.png` оставлена как запись, основой не является.
+- **Приёмка и протокол чата** (`2f44ff12`): кадры записаны в
+  [docs/visual/workshop.html](../visual/workshop.html) как «Подпись 18–20»;
+  в [ui-review-protocol.md](../testing/ui-review-protocol.md) добавлен раздел
+  «Как выложить кадр в чат» — Markdown-картинка `![alt](D:/...)` в ответе,
+  правила абсолютного пути, `alt` и границы (Read видит только агент; вставка
+  не заменяет приёмку).
 - **Проверено:** `go vet ./internal/signing/`, `go test ./internal/signing/`,
   `go test -tags desktop ./cmd/wynd-signer` (включая
   `TestSignerBuildInfoVersion`), `npm run check` в `cmd/wynd-signer/frontend`,
-  сборка exe. Тесты: порядок
-  `release,download,checksum,attestation,files,key,notes`, «3 файла» и «1 файл»,
-  `Latest` на ходу и пустой на итоге, `failed` при плохой сумме, склонение
-  «1 файл / 2 файла / 5 файлов».
+  сборка exe; сторож кадров — `node --test
+  docs/visual/workshop-baseline-guard.test.mjs` (5/5) и
+  `node docs/visual/check-workshop-servers.mjs` (80 кадров, 0 ошибок).
+  Тесты: порядок `release,download,checksum,attestation,files,key,notes`,
+  «3 файла» и «1 файл», `Latest` на ходу и пустой на итоге, `failed` при плохой
+  сумме, склонение «1 файл / 2 файла / 5 файлов».
 
 ## Открыто и дальше
 
@@ -65,15 +73,21 @@
   (`SignAll`/`PublishDraft`, её коммиты `1d58fd33`, `498611b6`). Мои правки
   вынесены отдельным коммитом через временный индекс; общий индекс после этого
   освежён. При новой работе сверять `git log` и `git status` до правок.
-- **Версия 0.5.0 общая**: соседняя сессия подняла её же под «Подписать всё»;
-  номер в трёх местах сверяет `TestSignerBuildInfoVersion`, exe пересобран.
+- **Версия 0.5.2**: 0.5.0 подняла соседняя сессия под «Подписать всё»;
+  0.5.1 — её же (пароль в сессии окна); 0.5.2 — отступы строк (эта сессия).
+  Номер в трёх местах сверяет `TestSignerBuildInfoVersion`, exe пересобран.
 - Стенд кадров — общий vite на 5178 (`mock/mock.html`); headless Edge с отдельным
   профилем, иначе чужие headless-экземпляры мешают.
+- Соседняя сессия при чистке удалила `dev/signer-linux-extras/` (сценарий
+  съёмки); он восстанавливается из текста записи в README кадров, `dev/` не в git.
 
 ## Состояние дерева
 
-HEAD — `99abc5c4`; `dist\wynd-signer.exe` пересобран (0.5.0). В дереве остаются
-незакоммиченные правки соседней сессии (`package.json`, `releases_test.go`,
-`docs/CHANGELOG.md`, `docs/plans/45-workshop.plan.md`,
-`docs/visual/workshop.html`) — их не трогать. Каталог `dev/` (сценарий съёмки)
-вне репозитория. Стенд 5178 запущен.
+HEAD — коммит этой передачи (родитель `2f44ff12`); main содержит все коммиты
+сессии (`0a3d2a17`, `9d38c5d7`, `406ca60b`, `1a7f2320`, `2f44ff12`);
+`dist\wynd-signer.exe` пересобран (0.5.2). Незакоммиченных правок нет; в дереве
+только служебные untracked-файлы (логи сборки, `.zcode/`, `wynd-signer.exe` в
+корне). Каталог `dev/` вне репозитория, стенд 5178 запущен при съёмке.
+**В Gitea не отправлено:** `git push origin main` 30.11 вернул
+`Failed to authenticate user`; отправить после восстановления доступа
+(источник учёток — `myenv`).
