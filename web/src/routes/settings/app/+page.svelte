@@ -17,8 +17,7 @@
 	import { androidSecretsAvailable } from '$lib/android/secrets';
 	import { setAndroidPushEnabled } from '$lib/push/push';
 	import NumberField from '$ui/forms/NumberField.svelte';
-	import Sheet from '$ui/overlays/Sheet.svelte';
-	import Scrim from '$ui/overlays/Scrim.svelte';
+	import OverlayLayout from '$lib/layouts/OverlayLayout.svelte';
 	import { onDestroy, onMount } from 'svelte';
 	import { androidUpdate, setAndroidImmediate } from '$lib/android/update.svelte';
 	import Chip from '$ui/forms/Chip.svelte';
@@ -156,6 +155,8 @@
 		const sessions = await loadSessions();
 		const addresses = new Set<string>();
 		if (pushServer) addresses.add(pushServer);
+		// Доставщик помнит адреса прошлых переключений: их тоже предлагаем.
+		for (const item of pushServerState?.servers ?? []) addresses.add(item.address);
 		for (const session of sessions) {
 			if (!session.origin) continue;
 			try {
@@ -439,16 +440,16 @@
 					{:else}
 						Сервер не назначает адрес доставки: уведомления идут через внешний доставщик.
 					{/if}
+					{#if pushOptions.length > 0 && (!pushServerState.active || pushOptions.length > 1)}
+						<div class="mt-8">
+							<TextButton
+								variant="link"
+								disabled={pushServerBusy}
+								onclick={() => (choosePushOpen = true)}>Сменить сервер</TextButton
+							>
+						</div>
+					{/if}
 				</Hint>
-				{#if pushOptions.length > 0 && (!pushServerState.active || pushOptions.length > 1)}
-					<div class="mt-8">
-						<TextButton
-							variant="link"
-							disabled={pushServerBusy}
-							onclick={() => (choosePushOpen = true)}>Сменить сервер</TextButton
-						>
-					</div>
-				{/if}
 			{:else}
 				<Hint class="mt-8">
 					Приложение Wynd Push на телефоне не установлено. Подойдёт любой доставщик из <a
@@ -459,20 +460,6 @@
 			{/if}
 		{/if}
 		{#if pushServerError}<Hint class="mt-8">{pushServerError}</Hint>{/if}
-		{#if choosePushOpen}
-			<Scrim onclick={() => (choosePushOpen = false)} />
-			<Sheet label="Сервер уведомлений" ondismiss={() => (choosePushOpen = false)}>
-				<SectionLabel>Сервер уведомлений</SectionLabel>
-				{#each pushOptions as address (address)}
-					<SettingsRow
-						title={displayHost(address)}
-						subtitle={address === pushServerState?.active ? 'Сейчас' : 'Переключить на него'}
-						onclick={address === pushServerState?.active ? undefined : () => choosePushServer(address)}
-						chevron={address !== pushServerState?.active}
-					/>
-				{/each}
-			</Sheet>
-		{/if}
 	{/if}
 	<SectionLabel>Уведомления по умолчанию</SectionLabel>
 	<Hint class="mt-8 mb-8">Для новых кругов и тех, где настройки уведомлений не менялись.</Hint>
@@ -578,5 +565,18 @@
 	{/if}
 	{#if error}
 		<Hint>{error}</Hint>
+	{/if}
+	{#if choosePushOpen}
+		<OverlayLayout label="Сервер уведомлений" ondismiss={() => (choosePushOpen = false)}>
+			<SectionLabel>Сервер уведомлений</SectionLabel>
+			{#each pushOptions as address (address)}
+				<SettingsRow
+					title={displayHost(address)}
+					subtitle={address === pushServerState?.active ? 'Сейчас' : 'Переключить на него'}
+					onclick={address === pushServerState?.active ? undefined : () => choosePushServer(address)}
+					chevron={address !== pushServerState?.active}
+				/>
+			{/each}
+		</OverlayLayout>
 	{/if}
 </FormLayout>
