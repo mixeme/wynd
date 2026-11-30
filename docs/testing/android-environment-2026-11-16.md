@@ -9,6 +9,11 @@
 утверждения в передачах 27–29.11 о том, что «SDK/JDK 17 нет», к этой папке не
 относятся — они проверяли только системные пути и `ANDROID_HOME` оболочки.
 
+**Сборка проверена 30.11.2026:** `scripts\build-android.ps1 -Tasks assembleStandardDebug`
+— `BUILD SUCCESSFUL in 3m 8s`; APK
+`android/app/build/outputs/apk/standard/debug/app-standard-debug.apk` (debug 0.1.13
+по текущему `version.properties`). Это проверка среды и компиляции, не выпуск APK.
+
 | Инструмент | Версия | Путь от `D:\android-env` |
 |---|---|---|
 | Liberica JDK | 17.0.21.0.3+5 LTS, Windows x64 | `jdk/jdk-17.0.21.0.3` |

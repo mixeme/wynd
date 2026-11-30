@@ -175,6 +175,7 @@ Command-line Tools 19.0 закреплены для работы под согл
 `sdk\platforms\android-36`, `sdk\build-tools\35.0.0`). Системный JDK 11 в `PATH`
 для Android не используется. Утверждение «локальной сборки нет, потому что нет
 SDK/JDK 17» неверно — проверяйте эту папку и `scripts\build-android.ps1`.
+Сборка `assembleStandardDebug` 30.11.2026 прошла: `BUILD SUCCESSFUL in 3m 8s`.
 
 ```powershell
 .\scripts\build-android.ps1 -ServerUrl 'https://home.example.org'
