@@ -11,12 +11,22 @@
  */
 
 import './lib/pwa/push';
+import { precache } from './lib/pwa/precache';
 
 type Extendable = Event & { waitUntil(promise: Promise<unknown>): void };
+
+type ClientLike = { postMessage(message: unknown): void };
 
 type SWSelf = {
 	location: { origin: string };
 	addEventListener(type: string, listener: (event: Event) => void): void;
+	clients?: {
+		matchAll(options: {
+			type: string;
+			includeUncontrolled: boolean;
+		}): Promise<ClientLike[]>;
+	};
+	skipWaiting(): Promise<void>;
 };
 
 const sw = self as unknown as SWSelf;
@@ -29,15 +39,42 @@ const manifest = (
 		__WB_MANIFEST: Array<{ url: string; revision: string | null }>;
 	}
 ).__WB_MANIFEST;
-const PRECACHE = manifest.map((entry) => entry.url);
+
+/**
+ * Ход установки видно открытым страницам: сам он не контролирует их,
+ * поэтому просим и неконтролируемые (`includeUncontrolled`). Без сообщений
+ * страница могла показать только «загружаем новую версию…» — сколько идёт
+ * загрузка, не знал никто.
+ */
+function announceProgress(done: number, total: number): void {
+	void sw.clients
+		?.matchAll({ type: 'window', includeUncontrolled: true })
+		.then((clients) => {
+			for (const client of clients) {
+				client.postMessage({ type: 'wynd:sw-progress', done, total });
+			}
+		})
+		.catch(() => {});
+}
 
 sw.addEventListener('install', (event) => {
 	(event as Extendable).waitUntil(
 		(async () => {
 			const cache = await caches.open(CACHE);
-			await cache.addAll(PRECACHE);
+			// Файлы кладутся по одному: ход установки видно, а сбой называет
+			// файл. Отказ по-прежнему не даёт установке пройти.
+			await precache(cache, manifest, announceProgress);
 		})()
 	);
+});
+
+sw.addEventListener('message', (event) => {
+	// «Перейти на новую версию» в «Настройках»: workbox-window шлёт
+	// SKIP_WAITING ожидающему воркеру. generateSW знал его сам, свой воркер —
+	// нет: без этого ожидающий воркер не вставал, перезагрузка отдавала
+	// старую оболочку, и обновление выглядело сломанным (C176).
+	const data = (event as Event & { data?: { type?: string } }).data;
+	if (data?.type === 'SKIP_WAITING') void sw.skipWaiting();
 });
 
 sw.addEventListener('activate', (event) => {

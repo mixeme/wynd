@@ -19,17 +19,31 @@ export const appUpdate = $state({
 	/** Переходим на неё: страница перезагружается. */
 	applying: false,
 	/** Сервис-воркер есть: проверять можно. */
-	supported: false
+	supported: false,
+	/** Ход установки нового воркера: файлов уже в кэше и всего. */
+	done: 0,
+	total: 0
 });
 
 let update: UpdateFn | null = null;
 let registration: ServiceWorkerRegistration | undefined;
+/** Сообщения воркера слушаем один раз, сколько бы раз ни звали init. */
+let listening = false;
 
 function useRegistration(reg: ServiceWorkerRegistration | undefined): void {
 	if (!reg) return;
 	registration = reg;
 	appUpdate.supported = true;
 	if (reg.waiting) appUpdate.pending = true;
+}
+
+/** Воркер сообщает, сколько файлов оболочки уже в кэше. */
+function onWorkerMessage(event: MessageEvent): void {
+	const data = event.data as { type?: string; done?: number; total?: number } | undefined;
+	if (data?.type !== 'wynd:sw-progress') return;
+	if (typeof data.done !== 'number' || typeof data.total !== 'number' || data.total <= 0) return;
+	appUpdate.done = Math.min(data.done, data.total);
+	appUpdate.total = data.total;
 }
 
 /** Уже установленный воркер: строка в «Настройках» не ждёт регистрации. */
@@ -43,11 +57,18 @@ function useExistingRegistration(): void {
 /** Корневой макет: регистрация сервис-воркера (не на 127.0.0.1). */
 export function initAppUpdate(): void {
 	useExistingRegistration();
+	if (!listening && typeof navigator !== 'undefined' && navigator.serviceWorker) {
+		navigator.serviceWorker.addEventListener?.('message', onWorkerMessage);
+		listening = true;
+	}
 	void import('virtual:pwa-register').then(({ registerSW }) => {
 		update = registerSW({
 			immediate: true,
 			onNeedRefresh() {
 				appUpdate.pending = true;
+				// Оболочка скачана целиком: ход установки больше не нужен.
+				appUpdate.done = 0;
+				appUpdate.total = 0;
 			},
 			onRegisteredSW(_url, reg) {
 				useRegistration(reg);
@@ -76,6 +97,9 @@ export async function checkAppUpdate(
 ): Promise<'available' | 'latest' | 'failed' | 'downloading'> {
 	if (!registration) return 'failed';
 	if (appUpdate.pending) return 'available';
+	// Новая проверка — новый счёт файлов: прежний ход к этой установке не относится.
+	appUpdate.done = 0;
+	appUpdate.total = 0;
 	if (!registration.installing) {
 		try {
 			await registration.update();

@@ -36,6 +36,18 @@ func SPA(root fs.FS, loopback bool) http.Handler {
 				setSPAAssetCachePolicy(w.Header(), name, loopback)
 				files.ServeHTTP(w, r)
 				return
+			} else if name == "sw.js" {
+				// PWA до 0.60 (generateSW) регистрировала воркер как /sw.js.
+				// После перехода на buildSW файл называется service-worker.js,
+				// и установленное приложение не могло даже проверить обновление:
+				// браузер перезапрашивает /sw.js и получает 404. Отдаём новый
+				// воркер по старому адресу — браузер видит новое содержимое,
+				// ставит его и показывает «Перейти на новую версию».
+				r2 := r.Clone(r.Context())
+				r2.URL.Path = "/service-worker.js"
+				setSPAAssetCachePolicy(w.Header(), "service-worker.js", loopback)
+				files.ServeHTTP(w, r2)
+				return
 			}
 			if strings.Contains(path.Base(name), ".") {
 				http.NotFound(w, r)

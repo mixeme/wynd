@@ -13,6 +13,7 @@ func TestSPA_fallbackAndAssets(t *testing.T) {
 		"index.html":           &fstest.MapFile{Data: []byte("<html>app</html>")},
 		"_app/chunk.js":        &fstest.MapFile{Data: []byte("console.log(1)")},
 		"manifest.webmanifest": &fstest.MapFile{Data: []byte(`{"name":"Wynd"}`)},
+		"service-worker.js":    &fstest.MapFile{Data: []byte("// new sw")},
 	}
 
 	h := SPA(root, true)
@@ -59,6 +60,23 @@ func TestSPA_fallbackAndAssets(t *testing.T) {
 		}
 	})
 
+	t.Run("legacy sw.js serves the new worker", func(t *testing.T) {
+		// PWA до 0.60 (generateSW) регистрировала /sw.js: после перехода на
+		// buildSW установленное приложение должно взять новый воркер по
+		// старому адресу, а не получить 404 и остаться на прежней сборке.
+		req := httptest.NewRequest(http.MethodGet, "/sw.js", nil)
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("status: %d", rec.Code)
+		}
+		if rec.Body.String() != "// new sw" {
+			t.Fatalf("body: %q", rec.Body.String())
+		}
+		if got := rec.Header().Get("Cache-Control"); got != "no-cache" {
+			t.Fatalf("cache-control: %q", got)
+		}
+	})
 	t.Run("webmanifest mime", func(t *testing.T) {
 		req := httptest.NewRequest(http.MethodGet, "/manifest.webmanifest", nil)
 		rec := httptest.NewRecorder()

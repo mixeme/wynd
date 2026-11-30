@@ -139,6 +139,27 @@ describe('appUpdate', () => {
 		expect(reload).toHaveBeenCalled();
 	});
 
+	it('получает ход установки нового воркера', async () => {
+		const reg = fakeRegistration();
+		const addEventListener = vi.fn();
+		vi.stubGlobal('navigator', {
+			...navigator,
+			serviceWorker: { getRegistration: vi.fn().mockResolvedValue(reg), addEventListener }
+		});
+		const { appUpdate, initAppUpdate } = await import('./appUpdate.svelte');
+		initAppUpdate();
+		await flush();
+		expect(addEventListener).toHaveBeenCalledWith('message', expect.any(Function));
+		const handler = addEventListener.mock.calls[0][1] as (e: MessageEvent) => void;
+		handler(new MessageEvent('message', { data: { type: 'wynd:sw-progress', done: 12, total: 50 } }));
+		expect(appUpdate.done).toBe(12);
+		expect(appUpdate.total).toBe(50);
+		// Чужое сообщение не меняет счёт.
+		handler(new MessageEvent('message', { data: { type: 'other' } }));
+		expect(appUpdate.done).toBe(12);
+		expect(appUpdate.total).toBe(50);
+	});
+
 	it('не удалось переключиться — строка снова работает, версия не потеряна', async () => {
 		const worker = fakeWorker('installed');
 		const reg = fakeRegistration({ waiting: worker });
