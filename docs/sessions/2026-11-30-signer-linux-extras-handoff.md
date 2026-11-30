@@ -1,33 +1,37 @@
-# Передача сессии 30.11: этап «Проверяем Linux-пакеты» в «Подписи»
+# Передача сессии 30.11: файлы выпуска одним этапом в «Подписи»
 
 ## Сделано
 
-- **Этап Linux-пакетов** (`0a3d2a17`): в `internal/signing` появился шаг `extras`
-  «Проверяем Linux-пакеты» — вставляется между удостоверением сборки и ключом
-  (`addBefore("key", …)`), создаётся только когда файлы в выпуске есть. Файлы
-  качаются по одному, этап показывает имя текущего (`Step.Latest`), на итоге
-  пишет «2 пакета» (`linuxFilesNote`), отказ отмечает этап как `failed`.
-  В окне строки файлов идут под своим этапом: два `StepList` склеиваются швом
-  `ins-steps`, вёрстка прежняя. Версия «Подписи» — 0.5.0 (`main.go`,
-  `info.json`, манифест), exe пересобран `scripts\build-signer.bat`.
-- **Кадр и запись** (`99abc5c4`): настоящий рендер экрана проверки
-  (`docs/testing/signer-linux-extras-2026-11-30/check-extras.png`, стенд
-  `mock/mock.html`, headless Edge 640 × 560), запись с хешем и границами —
-  [README](../testing/signer-linux-extras-2026-11-30/README.md); в
-  [DEVELOPMENT](../DEVELOPMENT.md) добавлена строка про отдельный этап.
-- **Проверено:** `go test ./internal/signing/`, `go test -tags desktop
-  ./cmd/wynd-signer` (включая `TestSignerBuildInfoVersion`), `go vet`,
-  `npm run check` и `npm test` в `cmd/wynd-signer/frontend`, сборка exe.
-  Новые тесты: порядок этапов `release,download,checksum,attestation,extras,key,notes`,
+- **Этап файлов, редакция 2** (`9d38c5d7`): у программ с exe появился этап
+  `files` «Проверяем файлы выпуска» между удостоверением сборки и ключом. Под
+  ним одинаковыми строками идут все файлы: `wynd-desktop.exe`, `.deb`, AppImage;
+  у старого выпуска без Linux-пакетов — одна строка exe («1 файл»). Linux-файлы
+  качаются по одному, имя текущего видно в `Step.Latest`, отказ отмечает этап
+  `failed`. Итог подписи — «Подписи всех файлов выпуска выложены». Версия
+  «Подписи» 0.5.1, exe пересобран `scripts\build-signer.bat`.
+- **Редакция 1** (`0a3d2a17`): этап `extras` «Проверяем Linux-пакеты», строки
+  только Linux-файлов. Отклонена владельцем 30.11: «Windows пакет скрыт. Надо
+  сделать как-то более унифицированно». Выбран вариант «Все файлы под одним
+  этапом».
+- **Кадры и запись** (`9d38c5d7`): настоящие рендеры стенда `mock/mock.html`
+  (headless Edge, 640 × 560) — `check-files.png` (Настольный 0.5.0, 3 файла) и
+  `check-files-one.png` (Мастерская 0.4.5, 1 файл); запись с хешами и границами
+  — [README](../testing/signer-linux-extras-2026-11-30/README.md). Первая
+  редакция `check-extras.png` оставлена как запись, основой не является.
+- **Проверено:** `go vet ./internal/signing/`, `go test ./internal/signing/`,
+  `go test -tags desktop ./cmd/wynd-signer` (включая
+  `TestSignerBuildInfoVersion`), `npm run check` в `cmd/wynd-signer/frontend`,
+  сборка exe. Тесты: порядок
+  `release,download,checksum,attestation,files,key,notes`, «3 файла» и «1 файл»,
   `Latest` на ходу и пустой на итоге, `failed` при плохой сумме, склонение
-  «1 пакет / 2 пакета / 5 пакетов».
+  «1 файл / 2 файла / 5 файлов».
 
 ## Открыто и дальше
 
-1. **Приёмка кадра** — ждёт слова владельца по
-   `check-extras.png`. После «Принимаем»: добавить кадр в
+1. **Приёмка кадров** — ждёт слова владельца по `check-files.png` и
+   `check-files-one.png`. После «Принимаем»: добавить кадр в
    [docs/visual/workshop.html](../visual/workshop.html) рядом с 12в и записать
-   приёмку в README кадра.
+   приёмку в README кадров.
 2. **Живая проверка** — на следующем настоящем черновике с Linux-пакетами:
    этап идёт между удостоверением и ключом, имя файла меняется на `.deb` →
    AppImage, итог «2 пакета», `.sig` обоих файлов в выпуске. Записать в
