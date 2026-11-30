@@ -40,7 +40,7 @@
 - `assembleStandardRelease` — `BUILD SUCCESSFUL in 2m 16s`; локальный unsigned
   APK: `versionCode 1014`, `versionName 0.1.14`, внутри `assets/www/LICENSE.txt`
   и `assets/www/THIRD_PARTY_LICENSES.txt`.
-- В локальном APK 7 550 671 байт, SHA-256
+- В локальном APK 7 550 865 байт, SHA-256
   `2995a48f…` (локальная сборка не равна CI-артефакту).
 
 ## CI и черновик
