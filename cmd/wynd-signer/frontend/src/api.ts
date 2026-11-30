@@ -90,6 +90,9 @@ export interface Step {
 	title: string;
 	status: 'pending' | 'running' | 'done' | 'failed';
 	note?: string;
+	// latest — что идёт внутри этапа: у Linux-пакетов имя файла, который
+	// скачивается или проверяется. На итоге этапа приходит пустым.
+	latest?: string;
 	// link — действие в строке шага; приходит из Go вместе с итогом шага.
 	link?: { label: string; url: string };
 }

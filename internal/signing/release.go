@@ -471,7 +471,7 @@ func (g GitHub) FetchWithProgress(ctx context.Context, tag string, report func(P
 	}
 	p.doneLink("attestation", "коммит "+c.Commit[:min(8, len(c.Commit))], "проверить", g.AttestationURL())
 	if len(prod.Extras) > 0 {
-		if problem := g.checkExtras(ctx, c, prod); problem != "" {
+		if problem := g.checkExtras(ctx, c, prod, p); problem != "" {
 			c.Problem = problem
 			return c, nil
 		}
@@ -511,7 +511,11 @@ func (g GitHub) FetchWithProgress(ctx context.Context, tag string, report func(P
 
 // checkExtras проверяет Linux-файлы выпуска: сумму из SHA256SUMS и
 // удостоверение сборки. В старых выпусках Linux-файлов нет — это не ошибка.
-func (g GitHub) checkExtras(ctx context.Context, c *Check, prod *product) string {
+// Этап «Проверяем Linux-пакеты» появляется только при найденных файлах: в
+// выпуске без них окно не должно показывать лишнюю строку. Файлы качаются по
+// одному, чтобы окно видело, какой идёт сейчас, а не молчало над сотней
+// мегабайт (release.go, steps пакетов).
+func (g GitHub) checkExtras(ctx context.Context, c *Check, prod *product, p *progress) string {
 	out, err := g.gh(ctx, "release", "view", c.Tag, "-R", g.Repo, "--json", "assets", "--jq", ".assets[].name")
 	if err != nil {
 		return "Не удалось прочитать файлы выпуска: " + err.Error()
@@ -537,6 +541,9 @@ func (g GitHub) checkExtras(ctx context.Context, c *Check, prod *product) string
 	if len(matched) == 0 {
 		return ""
 	}
+	// Этап встаёт перед ключом: проверка идёт после удостоверения сборки, и
+	// строки окна обязаны идти в том же порядке.
+	p.addBefore("key", Step{ID: "extras", Title: "Проверяем Linux-пакеты"})
 	if len(missing) > 0 {
 		return "В выпуске нет файлов: " + strings.Join(missing, ", ")
 	}
@@ -550,13 +557,8 @@ func (g GitHub) checkExtras(ctx context.Context, c *Check, prod *product) string
 		return "В выпуске нет SHA256SUMS"
 	}
 
-	args := []string{"release", "download", c.Tag, "-R", g.Repo, "-D", c.dir}
-	for _, name := range matched {
-		args = append(args, "-p", name)
-	}
-	args = append(args, "-p", "SHA256SUMS", "--clobber")
-	if _, err := g.gh(ctx, args...); err != nil {
-		return "Скачать Linux-файлы не получилось: " + err.Error()
+	if _, err := g.gh(ctx, "release", "download", c.Tag, "-R", g.Repo, "-D", c.dir, "-p", "SHA256SUMS", "--clobber"); err != nil {
+		return "Скачать SHA256SUMS не получилось: " + err.Error()
 	}
 	sums := make(map[string]string)
 	body, err := os.ReadFile(filepath.Join(c.dir, "SHA256SUMS"))
@@ -571,6 +573,12 @@ func (g GitHub) checkExtras(ctx context.Context, c *Check, prod *product) string
 	}
 
 	for _, name := range matched {
+		// Имя файла — единственный признак работы на этом этапе: gh не отдаёт
+		// байты по сети, а загрузка .deb и AppImage идёт подолгу.
+		p.latest("extras", name)
+		if _, err := g.gh(ctx, "release", "download", c.Tag, "-R", g.Repo, "-D", c.dir, "-p", name, "--clobber"); err != nil {
+			return name + ": скачать не получилось: " + err.Error()
+		}
 		full := filepath.Join(c.dir, name)
 		data, err := os.ReadFile(full)
 		if err != nil {
@@ -593,7 +601,20 @@ func (g GitHub) checkExtras(ctx context.Context, c *Check, prod *product) string
 		c.Extra = append(c.Extra, asset)
 		c.extraFiles = append(c.extraFiles, full)
 	}
+	p.done("extras", linuxFilesNote(len(c.Extra)))
 	return ""
+}
+
+// linuxFilesNote — итог этапа словами: «1 пакет», «2 пакета», «5 пакетов».
+func linuxFilesNote(n int) string {
+	word := "пакетов"
+	switch {
+	case n%10 == 1 && n%100 != 11:
+		word = "пакет"
+	case n%10 >= 2 && n%10 <= 4 && (n%100 < 12 || n%100 > 14):
+		word = "пакета"
+	}
+	return fmt.Sprintf("%d %s", n, word)
 }
 
 // verifyAttestation проверяет, что файл собран GitHub Actions из тега.

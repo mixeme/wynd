@@ -391,6 +391,12 @@
 	const draftReleases = $derived(releases.filter((r) => r.draft));
 	const publishedReleases = $derived(releases.filter((r) => !r.draft));
 	const fileName = $derived(filePath.slice(Math.max(filePath.lastIndexOf('\\'), filePath.lastIndexOf('/')) + 1));
+	// Этап «Проверяем Linux-пакеты» приходит из Go, только если файлы в
+	// выпуске есть; его строки с суммами и размерами идут сразу под ним, а
+	// ключ и описание — ниже. У Android и старых выпусков деления нет.
+	const extrasAt = $derived(checkSteps.findIndex((s) => s.id === 'extras'));
+	const stepsToExtras = $derived(extrasAt >= 0 ? checkSteps.slice(0, extrasAt + 1) : checkSteps);
+	const stepsAfterExtras = $derived(extrasAt >= 0 ? checkSteps.slice(extrasAt + 1) : []);
 </script>
 
 <svelte:window onfocus={() => { if (screen === 'list' && st && !listing) void list(); }} />
@@ -559,7 +565,11 @@
 			<h2>{productName} {version}</h2>
 			{#if keyNote}<Notice tone="note">{keyNote}</Notice>{/if}
 			{#if keyError}<Notice tone="bad" alert>{keyError}</Notice>{/if}
-			<StepList steps={checkSteps} onlink={(url) => void backend().OpenLink(url)}>
+			<!-- Linux-файлы — строками прямо под своим этапом: проверка идёт
+			     между удостоверением сборки и ключом, и порядок строк должен
+			     совпадать с порядком работы. Два списка склеиваются швом
+			     ins-steps в один, поэтому вёрстка та же, что была. -->
+			<StepList steps={stepsToExtras} onlink={(url) => void backend().OpenLink(url)}>
 				{#snippet extra()}
 					{#if check?.extra?.length}
 						{#each check.extra as a (a.name)}
@@ -574,6 +584,9 @@
 					{/if}
 				{/snippet}
 			</StepList>
+			{#if stepsAfterExtras.length}
+				<StepList steps={stepsAfterExtras} onlink={(url) => void backend().OpenLink(url)} />
+			{/if}
 			{#if checkError}<Notice tone="bad" alert>{checkError}</Notice>{/if}
 			{#if check?.problem}<Notice tone="bad" alert>{check.problem}. Такой выпуск подписывать нельзя.</Notice>{/if}
 			{#if signSteps.length}<StepList steps={signSteps} />{/if}

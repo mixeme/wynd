@@ -721,7 +721,8 @@ func TestDesktopLinuxExtras(t *testing.T) {
 		t.Fatal(err)
 	}
 	g, dir := fixtureGitHub(t, releaseFixture{Tag: tag, Draft: true, Notes: true, PubKey: pub, KeyPresent: true, Extras: true})
-	c, err := g.FetchWithProgress(context.Background(), tag, func(Progress) {})
+	var checks []Progress
+	c, err := g.FetchWithProgress(context.Background(), tag, func(p Progress) { checks = append(checks, p) })
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -733,6 +734,38 @@ func TestDesktopLinuxExtras(t *testing.T) {
 		if !a.SumOK || !a.AttestOK || a.Size == 0 {
 			t.Fatalf("extra check: %+v", a)
 		}
+	}
+	// Этап Linux-пакетов стоит между удостоверением сборки и ключом: окно
+	// показывает проверку в том же порядке, в каком она идёт.
+	var ids []string
+	for _, step := range c.Steps {
+		ids = append(ids, step.ID)
+	}
+	if got := strings.Join(ids, ","); got != "release,download,checksum,attestation,extras,key,notes" {
+		t.Fatalf("desktop check steps: %s", got)
+	}
+	extras := c.Steps[4]
+	if extras.Status != "done" || extras.Note != "2 пакета" || extras.Latest != "" {
+		t.Fatalf("этап Linux-пакетов: %+v", extras)
+	}
+	// Пока файл качается и проверяется, окно видит его имя; на итоге оно
+	// стирается, иначе под галочкой висело бы имя последнего файла.
+	sawLatest := false
+	for _, p := range checks {
+		for _, step := range p.Steps {
+			if step.ID != "extras" {
+				continue
+			}
+			if step.Status == "running" && step.Latest == "wynd-desktop_0.5.0_amd64.deb" {
+				sawLatest = true
+			}
+			if step.Status == "done" && step.Latest != "" {
+				t.Fatalf("имя файла осталось на итоге этапа: %+v", step)
+			}
+		}
+	}
+	if !sawLatest {
+		t.Fatalf("окно не видело, какой Linux-файл проверяется: %+v", checks)
 	}
 	if _, _, err := g.SignAndPublishWithProgress(context.Background(), c, key, pass, func(Progress) {}); err != nil {
 		t.Fatal(err)
@@ -795,6 +828,30 @@ func TestDesktopLinuxExtrasBadSum(t *testing.T) {
 	defer c.Close()
 	if c.Problem == "" || !strings.Contains(c.Problem, "сумма не сходится") {
 		t.Fatalf("плохая сумма Linux-файла не остановила проверку: %+v", c)
+	}
+	// Отказ виден на своём этапе: не «где-то в проверке», а в строке
+	// Linux-пакетов, и проверка на ней останавливается.
+	var extras *Step
+	for i := range c.Steps {
+		if c.Steps[i].ID == "extras" {
+			extras = &c.Steps[i]
+		}
+	}
+	if extras == nil || extras.Status != "failed" || extras.Latest != "" {
+		t.Fatalf("этап Linux-пакетов после отказа: %+v", extras)
+	}
+}
+
+// Итог этапа Linux-пакетов склоняется по числу: «1 пакет», «2 пакета»,
+// «5 пакетов», включая 11–14.
+func TestLinuxFilesNote(t *testing.T) {
+	for n, want := range map[int]string{
+		1: "1 пакет", 2: "2 пакета", 4: "4 пакета", 5: "5 пакетов",
+		11: "11 пакетов", 12: "12 пакетов", 21: "21 пакет", 22: "22 пакета", 25: "25 пакетов",
+	} {
+		if got := linuxFilesNote(n); got != want {
+			t.Fatalf("linuxFilesNote(%d) = %q, want %q", n, got, want)
+		}
 	}
 }
 
