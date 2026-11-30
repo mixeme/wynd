@@ -82,14 +82,31 @@ function collectNpm() {
 function collectGo() {
 	const format = '{{if .Module}}{{.Module.Path}}|{{.Module.Version}}|{{.Module.Dir}}{{end}}';
 	const found = new Map();
-	// Чистая копия: go:embed в web/embed.go требует web/dist, а сборка клиента
-	// идёт после этого шага (ворота C76). Зависимостям сборка не нужна —
-	// подставляем пустую заглушку на время go list и убираем её, если создали.
-	const dist = path.join(repoRoot, 'web', 'dist');
-	const distStub = path.join(dist, '.licenses-gate-stub');
-	const createdStub = !fs.existsSync(distStub);
-	if (createdStub) fs.mkdirSync(dist, { recursive: true });
-	if (createdStub) fs.writeFileSync(distStub, '');
+	// Чистая копия: go:embed требует собранного dist — web/dist у сервера и
+	// frontend/dist у каждого окна (cmd/wynd-desktop, cmd/wynd-workshop,
+	// cmd/wynd-signer), а сборка идёт после этого шага (ворота C76). Самим
+	// зависимостям сборка не нужна — подставляем пустые заглушки на время
+	// go list и убираем только то, что создали. Без заглушек окон генератор
+	// падал на чистой машине: «pattern all:frontend/dist: no matching files».
+	const distDirs = [
+		path.join(repoRoot, 'web', 'dist'),
+		path.join(repoRoot, 'cmd', 'wynd-desktop', 'frontend', 'dist'),
+		path.join(repoRoot, 'cmd', 'wynd-workshop', 'frontend', 'dist'),
+		path.join(repoRoot, 'cmd', 'wynd-signer', 'frontend', 'dist')
+	];
+	const created = [];
+	for (const dir of distDirs) {
+		const stub = path.join(dir, '.licenses-gate-stub');
+		if (!fs.existsSync(dir)) {
+			fs.mkdirSync(dir, { recursive: true });
+			created.push(dir);
+		} else if (fs.existsSync(stub)) {
+			// Заглушка соседнего прогона — не наша, не удаляем её.
+			continue;
+		}
+		fs.writeFileSync(stub, '');
+		created.push(stub);
+	}
 	// Список пакетов зависит от GOOS (x/sys/windows против x/sys/unix): берём
 	// объединение платформ, на которых собирается бинарь. Окна входят в
 	// поставку под тегом desktop — их модули (Wails и его окружение) тоже
@@ -125,7 +142,8 @@ function collectGo() {
 			}
 		}
 	} finally {
-		if (createdStub) fs.rmSync(distStub, { force: true });
+		// В обратном порядке: сначала заглушки, потом созданные каталоги.
+		for (const entry of created.reverse()) fs.rmSync(entry, { recursive: true, force: true });
 	}
 	return [...found]
 		.sort(([a], [b]) => a.localeCompare(b))
