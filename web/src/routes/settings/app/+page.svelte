@@ -431,16 +431,20 @@
 					chevron={false}
 					opacity={pushServerBusy ? 0.6 : 1}
 				/>
-				{#if !pushServerState.active || pushOptions.length > 1}
+				{#if pushServerState.active}
+					{#if pushOptions.length > 1}
+						<Hint class="mt-8">
+							<TextButton
+								variant="link"
+								disabled={pushServerBusy}
+								onclick={() => (choosePushOpen = true)}>Сменить сервер</TextButton
+							>
+						</Hint>
+					{/if}
+				{:else}
 					<Hint class="mt-8">
-						{#if !pushServerState.active}
-							{#if pushOptions.length}
-								Уведомления не подключены. Можно выбрать сервер уведомлений.
-							{:else}
-								Сервер не назначает адрес доставки: уведомления идут через внешний доставщик.
-							{/if}
-						{/if}
-						{#if pushOptions.length > 0 && (!pushServerState.active || pushOptions.length > 1)}
+						{#if pushOptions.length}
+							Уведомления не подключены. Можно выбрать сервер уведомлений.
 							<div class="mt-8">
 								<TextButton
 									variant="link"
@@ -448,6 +452,8 @@
 									onclick={() => (choosePushOpen = true)}>Сменить сервер</TextButton
 								>
 							</div>
+						{:else}
+							Сервер не назначает адрес доставки: уведомления идут через внешний доставщик.
 						{/if}
 					</Hint>
 				{/if}
