@@ -111,10 +111,9 @@
 
 ## Состояние дерева
 
-HEAD — `cd5410ba` (OPERATOR C70); мои правки этой сессии — ещё не
-закоммичены: реестр `docs/testing/pending-device-checks.md`, протокол
-`docs/testing/live-2026-12-01/` (12 кадров + README), передача
-`docs/sessions/2026-12-01-live-checks-handoff.md`. Откачены: временная
+HEAD — `00195efb` (документы этой сессии: реестр §45/§43, протокол
+`docs/testing/live-2026-12-01/` из 12 кадров, эта передача), отправлен в
+Gitea (`origin/main`). Откачены: временная
 CDP-ветка в `cmd/wynd-desktop/platform_windows.go` (дерево чистое по
 отслеживаемым файлам). Остались артефакты вне коммитов: `dist/wynd-desktop.exe`
 (сборка с CDP-веткой из main), `dist/verify-*`, `tmp-*.png`,
