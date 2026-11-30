@@ -40,4 +40,4 @@
 
 ## Состояние дерева
 
-HEAD — `5fb4227d` (после коммитов `39988522`, `3892571f`, `5fb4227d`); main в Gitea, отправлено. Незакоммиченные чужие правки: `web/serve.go`, `web/src/lib/news/notes.ts`, `notes.test.ts` — не мои. Untracked: `tmp-*.log`, `.zcode/`, `wynd-signer.exe` — не коммитить. `dev/probe-c71/` — временные скрипты и снимки проверки (gitignored). Стенд wynd3 — штатный, 0.59.0, сайт 200; пробных контейнеров и файлов нет.
+HEAD — `5397260b`; коммиты `39988522`, `3892571f`, `5fb4227d`, `5397260b`; main в Gitea, отправлено. Незакоммиченные чужие правки: `web/serve.go`, `web/src/lib/news/notes.ts`, `notes.test.ts` — не мои. Untracked: `tmp-*.log`, `.zcode/`, `wynd-signer.exe` — не коммитить. `dev/probe-c71/` — временные скрипты и снимки проверки (gitignored). Стенд wynd3 — штатный, 0.59.0, сайт 200; пробных контейнеров и файлов нет.
