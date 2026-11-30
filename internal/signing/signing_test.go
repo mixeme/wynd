@@ -74,4 +74,24 @@ func TestWhatsNew(t *testing.T) {
 	if WhatsNew(string(raw), desktop.Version) == "" {
 		t.Fatalf("в whatsnew.md нет раздела текущей версии Настольного %s", desktop.Version)
 	}
+	raw, err = os.ReadFile("../../android/version.properties")
+	if err != nil {
+		t.Fatal(err)
+	}
+	androidVersion := ""
+	for _, line := range strings.Split(strings.ReplaceAll(string(raw), "\r\n", "\n"), "\n") {
+		if v, ok := strings.CutPrefix(line, "versionName="); ok {
+			androidVersion = strings.TrimSpace(v)
+		}
+	}
+	if androidVersion == "" {
+		t.Fatal("в android/version.properties нет versionName")
+	}
+	raw, err = os.ReadFile("../../android/whatsnew.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if WhatsNew(string(raw), androidVersion) == "" {
+		t.Fatalf("в android/whatsnew.md нет раздела текущей версии Android %s", androidVersion)
+	}
 }

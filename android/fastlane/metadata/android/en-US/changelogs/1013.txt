@@ -1,0 +1,1 @@
+The embedded interface opens the selected server when you tap it, even if it is the only one. Camera and microphone are available only right after you tap; location is no longer remembered between requests. Signing out releases access to saved files. The APK includes the full AGPL text, and the offline queue saves entries more reliably.

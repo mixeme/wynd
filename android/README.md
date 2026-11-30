@@ -37,7 +37,7 @@ ACTION_CREATE_DOCUMENT; «Открыть в…» доступно из увед�
 Без начального или сохранённого адреса открывается локальная стартовая форма.
 Release-вариант
 собирается unsigned для CI; подписанный APK публикует окно «Wynd Подпись» по
-признаку `releaseReady` в теге. В `android/version.properties` сейчас 0.1.12 и
+признаку `releaseReady` в теге. В `android/version.properties` сейчас 0.1.13 и
 `releaseReady=true` — публикация разрешена по решению владельца.
 
 Стартовый пакет собирается Gradle-задачей `prepareStartupAssets` из того же
