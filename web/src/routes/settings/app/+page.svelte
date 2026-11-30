@@ -160,8 +160,8 @@
 		for (const session of sessions) {
 			if (!session.origin) continue;
 			try {
-				const saved = (await getSnapshot(snapshotKey(session.origin, 'instance', '')))
-					?.data as InstanceInfo | undefined;
+				const saved = (await getSnapshot(snapshotKey(session.origin, 'instance', '')))?.data as
+					InstanceInfo | undefined;
 				if (saved?.push_server) {
 					addresses.add(saved.push_server);
 					continue;
@@ -222,7 +222,8 @@
 		}
 	}
 
-	async function toggleAutostart(next: boolean) {		if (!auto || autostartBusy) return;
+	async function toggleAutostart(next: boolean) {
+		if (!auto || autostartBusy) return;
 		const before = !next;
 		autostartBusy = true;
 		autostartError = '';
@@ -579,8 +580,12 @@
 			{#each pushOptions as address (address)}
 				<SettingsRow
 					title={displayHost(address)}
-					subtitle={address === pushServerState?.active ? 'Используется сейчас' : 'Переключить на него'}
-					onclick={address === pushServerState?.active ? undefined : () => choosePushServer(address)}
+					subtitle={address === pushServerState?.active
+						? 'Используется сейчас'
+						: 'Переключить на него'}
+					onclick={address === pushServerState?.active
+						? undefined
+						: () => choosePushServer(address)}
 					chevron={address !== pushServerState?.active}
 				/>
 			{/each}
