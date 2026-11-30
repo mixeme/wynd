@@ -19,8 +19,16 @@ export const androidUpdate = $state<
 	error: '',
 	blocked: false,
 	installing: false,
-	permission: false
+	permission: false,
+	done: 0,
+	total: 0
 });
+
+/** Проценты скачивания APK; 0, пока размер неизвестен. */
+export function androidDownloadPercent(): number {
+	if (androidUpdate.total <= 0) return 0;
+	return Math.min(100, Math.round((androidUpdate.done / androidUpdate.total) * 100));
+}
 
 function accept(status: AndroidUpdateStatus): void {
 	if (androidUpdate.nextVersion !== status.nextVersion) androidUpdate.hidden = false;
@@ -45,9 +53,17 @@ export async function applyAndroidUpdate(): Promise<void> {
 	if (androidUpdate.busy || androidUpdate.installing || androidUpdate.blocked) return;
 	androidUpdate.busy = true;
 	androidUpdate.error = '';
+	let poll: ReturnType<typeof setInterval> | undefined;
 	try {
 		if (!androidUpdate.ready) {
 			androidUpdate.state = 'downloading';
+			androidUpdate.done = 0;
+			androidUpdate.total = 0;
+			// prepare — один долгий запрос; ход скачивания спрашиваем отдельно,
+			// иначе страница узнает о нём только в конце.
+			poll = setInterval(() => {
+				void androidRequest('status').then(accept).catch(() => {});
+			}, 300);
 			accept(await androidRequest('prepare'));
 		}
 		if (androidUpdate.ready && !androidUpdate.blocked) accept(await androidRequest('install'));
@@ -55,6 +71,7 @@ export async function applyAndroidUpdate(): Promise<void> {
 		androidUpdate.error = 'network';
 		androidUpdate.state = 'failed';
 	} finally {
+		if (poll) clearInterval(poll);
 		androidUpdate.busy = false;
 	}
 }
@@ -79,7 +96,14 @@ export function androidUpdateNote(): string {
 		return 'Android не завершил установку обновления';
 	if (androidUpdate.error) return 'не удалось обновить — попробуйте позже';
 	if (androidUpdate.state === 'checking') return 'проверяем…';
-	if (androidUpdate.state === 'downloading') return 'скачиваем и проверяем…';
+	if (androidUpdate.state === 'downloading') {
+		// Размер APK обычно известен (GitHub отдаёт Content-Length): показываем
+		// проценты, иначе прежнюю неопределённую строку.
+		if (androidUpdate.total > 0) {
+			return `скачиваем ${androidDownloadPercent()} %…`;
+		}
+		return 'скачиваем и проверяем…';
+	}
 	if (androidUpdate.installing) return 'устанавливаем…';
 	if (androidUpdate.permission) return 'разрешите Wynd устанавливать обновления';
 	if (androidUpdate.available) return 'установку подтвердит Android';

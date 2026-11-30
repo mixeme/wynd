@@ -30,10 +30,17 @@ final class AndroidBridge {
                             reply.postMessage(new JSONObject().put("id", id).put("result", updates.status()).toString());
                             return;
                         }
+                        if (method.equals("status")) {
+                            // Статус отвечает сразу, не через рабочий поток: пока
+                            // prepare качает APK, поток занят, и опрос прогресса
+                            // встал бы в очередь за самой загрузкой — проценты
+                            // появились бы только в конце.
+                            reply.postMessage(new JSONObject().put("id", id).put("result", updates.status()).toString());
+                            return;
+                        }
                         updates.worker.execute(() -> {
                             try {
                                 switch (method) {
-                                    case "status": break;
                                     case "check": updates.check(); break;
                                     case "prepare": updates.prepare(); break;
                                     case "setImmediately": updates.setImmediately(request.getBoolean("value")); updates.check(); break;

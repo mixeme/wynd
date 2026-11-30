@@ -20,6 +20,11 @@ final class UpdateTransport {
         this.fixtureOrigin = fixtureOrigin;
     }
 
+    /** Ход скачивания: записано байт и известный размер (0 — неизвестен). */
+    interface Progress {
+        void update(long done, long total);
+    }
+
     long responseTimeMillis() throws IOException {
         if (responseTimeMillis <= 0) throw new IOException("Release server time unavailable");
         return responseTimeMillis;
@@ -27,20 +32,24 @@ final class UpdateTransport {
 
     String text(String url, int limit) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        transfer(url, out, limit);
+        transfer(url, out, limit, null);
         return new String(out.toByteArray(), StandardCharsets.UTF_8);
     }
 
     void download(String url, File file, long limit) throws IOException {
+        download(url, file, limit, null);
+    }
+
+    void download(String url, File file, long limit, Progress progress) throws IOException {
         try (OutputStream out = new FileOutputStream(file)) {
-            transfer(url, out, limit);
+            transfer(url, out, limit, progress);
         } catch (IOException e) {
             if (file.exists() && !file.delete()) file.deleteOnExit();
             throw e;
         }
     }
 
-    private void transfer(String address, OutputStream out, long limit) throws IOException {
+    private void transfer(String address, OutputStream out, long limit, Progress progress) throws IOException {
         URL url = new URL(address);
         for (int redirects = 0; redirects <= 5; redirects++) {
             if (!UpdatePolicy.transportUrlAllowed(url.toString(), debug, fixtureOrigin)) throw new IOException("Untrusted update URL");

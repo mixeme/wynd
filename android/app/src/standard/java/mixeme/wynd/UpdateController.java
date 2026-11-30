@@ -39,6 +39,12 @@ final class UpdateController {
     private boolean awaitingPermission;
     private volatile boolean signatureBlocked;
     private volatile int activeSessionId;
+    /** Ход скачивания APK: записано байт и известный размер (0 — неизвестен).
+     *  Пишется из рабочего потока, читается из UI-потока через status();
+     *  volatile достаточно, потому что значения только растут и не требуют
+     *  атомарной пары. */
+    private volatile long downloadDone;
+    private volatile long downloadTotal;
     private WeakReference<Activity> foreground = new WeakReference<>(null);
     private Intent confirmation;
 
@@ -68,7 +74,10 @@ final class UpdateController {
                 .put("state", state).put("available", release != null)
                 .put("nextVersion", release == null ? "" : release.version)
                 .put("ready", ready).put("error", error).put("blocked", signatureBlocked)
-                .put("installing", installing).put("permission", awaitingPermission);
+                .put("installing", installing).put("permission", awaitingPermission)
+                // Ход скачивания: веб-страница опрашивает status, пока prepare
+                // занят, и показывает проценты вместо голого «скачиваем…».
+                .put("done", downloadDone).put("total", downloadTotal);
     }
 
     synchronized void setImmediately(boolean value) {
@@ -132,9 +141,16 @@ final class UpdateController {
         ready = false;
         state = "downloading";
         error = "";
+        downloadDone = 0;
+        downloadTotal = 0;
         String expected = transport.text(release.checksumUrl, 256).trim().toLowerCase(Locale.ROOT);
         if (!expected.matches("[a-f0-9]{64}")) throw new ApkVerifier.Rejected("checksum");
-        transport.download(release.apkUrl, apk, 200L << 20);
+        // Ход передаётся в status(): страница опрашивает его, пока prepare
+        // занят, и показывает проценты скачивания APK.
+        transport.download(release.apkUrl, apk, 200L << 20, (done, total) -> {
+            downloadDone = done;
+            downloadTotal = total;
+        });
         if (!ApkVerifier.sha256(apk).equals(expected)) throw new ApkVerifier.Rejected("checksum");
         ApkVerifier.verify(context, apk, release);
         ready = true;
@@ -147,6 +163,8 @@ final class UpdateController {
         ready = false;
         installing = false;
         state = "failed";
+        downloadDone = 0;
+        downloadTotal = 0;
         if (apk.exists()) apk.delete();
     }
 

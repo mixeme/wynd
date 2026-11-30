@@ -13,6 +13,9 @@ export interface AndroidUpdateStatus {
 	blocked: boolean;
 	installing: boolean;
 	permission: boolean;
+	/** Ход скачивания APK: записано байт и известный размер (0 — неизвестен). */
+	done: number;
+	total: number;
 }
 
 interface NativePort {
