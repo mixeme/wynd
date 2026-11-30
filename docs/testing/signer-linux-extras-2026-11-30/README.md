@@ -65,5 +65,7 @@ Linux-пакеты», Windows-файл был скрыт. Отклонена в�
 
 ## Статус
 
-Кадры сняты 30.11 и **ждут приёмки владельца**. До приёмки запись в
-`docs/visual/workshop.html` не добавлена.
+**Принято владельцем 30.11: «Кадры принимаем».** Кадры `check-files.png`,
+`check-files-workshop.png` и `check-files-one.png` записаны в
+[docs/visual/workshop.html](../../visual/workshop.html) как «Подпись 18–20».
+Первая редакция `check-extras.png` отклонена и основой не является.
