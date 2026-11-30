@@ -41,6 +41,11 @@ func (b *controlledReleases) SignAndPublishWithProgress(_ context.Context, c *si
 	return ok, "", err
 }
 
+// PublishDraft нужен только «Подписать всё»; одиночной подписи он не нужен.
+func (*controlledReleases) PublishDraft(context.Context, *signing.Check, func(signing.Progress)) (bool, error) {
+	return true, nil
+}
+
 // Ключ Android подписывает keystore из настроек, а не общий ключ экосистемы.
 func TestSignReleasePicksAndroidKeyStore(t *testing.T) {
 	t.Setenv("WYND_SIGNER_SETTINGS", filepath.Join(t.TempDir(), "signer.json"))

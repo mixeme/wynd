@@ -1,0 +1,84 @@
+// «Подписать всё» (кадр «Подпись · Подписать всё», 30.11.2026): один проход
+// по всем черновикам. Неподписанные выпуски подписываются, уже подписанные
+// проверяются и публикуются без ключа. Пароль один на все ключи (решение
+// владельца 30.11), поэтому спрашиваем его только когда есть что подписывать.
+//
+// Здесь — чистые правила экрана, без Svelte: их проверяют batch.test.mjs.
+import type { BatchItem, BatchResult, Release } from './api';
+
+/** Черновики, которые берёт «Подписать всё»: опубликованные не трогаем. */
+export function batchTargets(releases: Release[]): Release[] {
+	return releases.filter((r) => r.draft);
+}
+
+/** Пароль нужен, только если среди черновиков есть неподписанные. */
+export function needsPassword(targets: Release[]): boolean {
+	return targets.some((r) => !r.signed);
+}
+
+/** Можно ли начинать проход: есть что делать и введён пароль, если он нужен. */
+export function canStart(targets: Release[], pass: string, running: boolean): boolean {
+	if (running || targets.length === 0) return false;
+	return !needsPassword(targets) || pass !== '';
+}
+
+/** Текущий этап выпуска по снимку прогресса: выполняющийся, иначе последний. */
+export function currentStep(steps: { title: string; status: string }[]): string {
+	const running = steps.find((s) => s.status === 'running');
+	if (running) return running.title;
+	const last = steps[steps.length - 1];
+	return last ? last.title : '';
+}
+
+/** Строка выпуска на экране прохода: значок, цвет, бледность и пояснение. */
+export interface BatchRow {
+	mark: string;
+	tone?: 'ok' | 'note' | 'block';
+	dim: boolean;
+	note: string;
+}
+
+/**
+ * batchRow собирает строку из итога по выпуску и текущего этапа.
+ * Пока итога нет, строка показывает этап (или «ждёт»); после — итог.
+ */
+export function batchRow(item: BatchItem | undefined, step: string): BatchRow {
+	if (!item) {
+		return step
+			? { mark: '…', tone: 'note', dim: false, note: step }
+			: { mark: '·', dim: true, note: 'ждёт' };
+	}
+	if (!item.ok) {
+		if (item.skipped) {
+			return { mark: '·', tone: 'note', dim: true, note: item.message ?? 'пропущен' };
+		}
+		return { mark: '!', tone: 'block', dim: false, note: item.message ?? 'не удалось' };
+	}
+	if (item.verified) {
+		return {
+			mark: '✓',
+			tone: 'ok',
+			dim: false,
+			note:
+				item.message ??
+				(item.published ? 'подпись проверена и опубликована' : 'подпись проверена, остался черновиком')
+		};
+	}
+	return {
+		mark: '✓',
+		tone: 'ok',
+		dim: false,
+		note: item.message ?? (item.published ? 'подписан и опубликован' : 'подписан, остался черновиком')
+	};
+}
+
+/** Сводка прохода словами для плашки итога. */
+export function batchSummary(targets: Release[], result: BatchResult | undefined): string {
+	if (!result) return '';
+	const done = Math.max(0, targets.length - result.failed - result.skipped);
+	const parts = [`Готово: ${done} из ${targets.length}`];
+	if (result.published) parts.push(`опубликовано: ${result.published}`);
+	if (result.failed) parts.push(`не удалось: ${result.failed}`);
+	if (result.skipped) parts.push(`пропущено: ${result.skipped}`);
+	return parts.join(' · ') + '.';
+}

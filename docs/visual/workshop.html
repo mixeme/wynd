@@ -1198,6 +1198,28 @@ x86_64
 <img class="shot" src="../testing/signer-list-collapsed-2026-11-25/list-collapsed.png" width="640" height="560" alt="Окно «Wynd Подпись»: черновики с «подписать», строка «▸ Опубликованные выпуски — 3» с «показать», «Подписать файл на этом компьютере»">
 <p class="note">Принят 25.11. Черновики на виду; готовые выпуски — одной строкой со стрелкой ▸ и числом, «показать» раскрывает прежними строками (стрелка ▾), «свернуть» убирает обратно.</p>
 </div>
+<div style="grid-column:1/-1"><h2>Подпись: «Подписать всё»</h2>
+<p class="note">Сделано 30.11 по слову владельца «В Подпись надо добавить кнопку „Подписать всё“». <b>Кадры ждут приёмки.</b> Настоящие снимки (640 × 560, светлая тема) через стенд <code>cmd/wynd-signer/frontend/mock/mock.html</code>; что изменено, проверки и границы — <a href="../testing/signer-sign-all-2026-11-30/README.md">signer-sign-all-2026-11-30</a>. Кнопка — в шапке 12б существующим компонентом; экран собран из тех же строк, полей и нижнего ряда, что 12в.</p></div>
+<div id="fsigner-list-sign-all" data-frame-id="signer-list-sign-all">
+<p class="cap">Подпись 14 · Выпуски: кнопка «Подписать всё»</p>
+<img class="shot" src="../testing/signer-sign-all-2026-11-30/list-sign-all.png" width="640" height="560" alt="Окно «Wynd Подпись»: список выпусков, в шапке рядом с «Обновить» — цветная кнопка «Подписать всё»">
+<p class="note">30.11, ждёт приёмки. Единственное отличие от 12б — кнопка «Подписать всё» в шапке рядом с «Обновить»: цветная, когда есть черновики, и неактивная, когда их нет. Строки выпусков, «Ключи подписи настроить», свёрнутые опубликованные и «Подписать файл на этом компьютере» не менялись.</p>
+</div>
+<div id="fsigner-batch-before" data-frame-id="signer-batch-before">
+<p class="cap">Подпись 15 · Подписать всё: до пуска</p>
+<img class="shot" src="../testing/signer-sign-all-2026-11-30/batch-before.png" width="640" height="560" alt="Окно «Wynd Подпись»: экран «Подписать всё» — три черновика «ждёт», поле «ПАРОЛЬ КЛЮЧА», неактивная «Подписать всё» и «К выпускам»">
+<p class="note">30.11, ждёт приёмки. Все черновики строками со значком «·» и словом «ждёт»; одно поле пароля на все ключи (решение владельца 30.11); главная кнопка неактивна, пока пароль не введён. Уже подписанные черновики проверяются и публикуются без пароля.</p>
+</div>
+<div id="fsigner-batch-after" data-frame-id="signer-batch-after">
+<p class="cap">Подпись 16 · Подписать всё: готово</p>
+<img class="shot" src="../testing/signer-sign-all-2026-11-30/batch-after.png" width="640" height="560" alt="Окно «Wynd Подпись»: все три черновика «подписан и опубликован», плашка «Проход закончен», кнопка «К выпускам»">
+<p class="note">30.11, ждёт приёмки. Полный успех: у каждой строки «✓» и итог, плашка «Проход закончен» со сводкой, поле пароля убрано, главное действие — «К выпускам». Список выпусков за окном обновляется сам.</p>
+</div>
+<div id="fsigner-batch-failed" data-frame-id="signer-batch-failed">
+<p class="cap">Подпись 17 · Подписать всё: отказ по одному</p>
+<img class="shot" src="../testing/signer-sign-all-2026-11-30/batch-failed.png" width="640" height="560" alt="Окно «Wynd Подпись»: у Android-выпуска «!» и причина, остальные подписаны, пароль сохранён, «Повторить» и сводка с «не удалось: 1»">
+<p class="note">30.11, ждёт приёмки. Ошибка одного выпуска не отменяет остальные: у отказанной строки «!» и причина, пароль остаётся для повтора, сводка говорит «не удалось: 1». Неверный пароль одного ключа пропускает остальные выпуски этого ключа, выпуски другого ключа продолжаются.</p>
+</div>
 <!-- C70_START -->
 <div id="c70" style="grid-column:1/-1"><h2>C70 · Веб-сервер на другой машине</h2><p class="note">Реализация отложена владельцем 5 ноября 2026. Решение о поддержке и эти восемь кадров сохранены; кадры не согласованы, в утверждение от 3 ноября не входят. Это макет: подключения, установка и проверка сайта не выполняются. Фрагмент Apache иллюстрирует адрес, полный пример появится при реализации.</p><a href="workshop-servers.fragment.html#c70-mode">Открыть интерактивный просмотр — группа «Внешний прокси — C70»</a></div>
 <div data-frame-id="c70-mode" class="server-card"><p class="cap">C70.1 · Где будет веб-сервер</p><div class="win workshop-v2" aria-label="C70.1 · Где будет веб-сервер"><div class="tb">●<b>Wynd Мастерская</b><span class="dots" aria-hidden="true">— ▢ ✕</span></div><nav class="wtabs" aria-label="Разделы Мастерской"><button type="button" class="on cursor-interaction" data-frame="6">Серверы</button><span>Архивы</span></nav><div class="main"><aside class="server-rail"><div class="rail-head"><h3>Серверы</h3><button type="button" class="link rail-add cursor-interaction" data-frame="1">+ Добавить</button></div><button type="button" class="server-entry cursor-interaction selected" data-server="family" data-frame="c70-mode" aria-pressed="true"><strong>Raspberry Pi</strong><small>192.168.1.20</small><small class="">Wynd ещё не установлен</small></button><button type="button" class="server-entry cursor-interaction" data-server="new" data-frame="s2j" aria-pressed="false"><strong>Новый сервер</strong><small>203.0.113.7</small><small class="">Нет подключения</small></button></aside><main class="body"><header class="server-context" data-profile="family"><div class="server-heading"><h3>Raspberry Pi</h3><span class="connection-badge" data-state="connected">Подключён</span></div><div class="identity">SSH: root@192.168.1.20<br>Сайт: wynd.example.org</div><div class="connection-row"><button type="button" class="btn gh cursor-interaction" data-frame="6">Отключиться</button><label class="check"><input type="checkbox" data-auto-profile="family" checked="">Подключаться при запуске</label></div></header>
