@@ -30,9 +30,18 @@ import {
 // а не «Назад» на телефоне.
 
 let idx = 0;
+// SvelteKit 3 хранит индекс записи в `sveltekit:metadata.historyIndex`
+// (до 3.0 — верхним ключом `sveltekit:history`). Тесты идут основным путём
+// SvelteKit 3; совместимость со старым ключом проверяется отдельно.
 const push = (path: string, record = true): void => {
-	window.history.pushState({ 'sveltekit:history': ++idx }, '', path);
+	window.history.pushState({ 'sveltekit:metadata': { historyIndex: ++idx } }, '', path);
 	if (record) recordEntry(new URL(path, location.origin));
+};
+
+/** Запись в старом формате SvelteKit 2: индекс верхним ключом. */
+const pushLegacy = (path: string): void => {
+	window.history.pushState({ 'sveltekit:history': ++idx }, '', path);
+	recordEntry(new URL(path, location.origin));
 };
 
 beforeEach(() => {
@@ -78,6 +87,24 @@ describe('upTarget — родитель по адресу', () => {
 		expect(upTarget(new URL('https://w/circles/c1/quota'))).toBe('/circles/c1/settings');
 		expect(upTarget(new URL('https://w/circles/c1/settings/notify'))).toBe('/circles/c1/settings');
 		expect(upTarget(new URL('https://w/circles/c1/settings'))).toBe('/circles/c1');
+	});
+
+	// C193: вложенный экран «Серверов» без прошлой записи (прямая ссылка,
+	// перезагрузка) поднимается на сам раздел, а не закрывает правую панель.
+	it('вложенные экраны серверов — к «Серверам», сам раздел — к «Настройкам»', () => {
+		expect(upTarget(new URL('https://w/settings/servers/email'))).toBe('/settings/servers');
+		expect(upTarget(new URL('https://w/settings/servers/email/code'))).toBe(
+			'/settings/servers/email'
+		);
+		expect(upTarget(new URL('https://w/settings/servers/leave'))).toBe('/settings/servers');
+		expect(upTarget(new URL('https://w/settings/servers/connect'))).toBe('/settings/servers');
+		expect(upTarget(new URL('https://w/settings/servers/sessions'))).toBe('/settings/servers');
+		expect(upTarget(new URL('https://w/settings/servers/accept'))).toBe('/settings/servers');
+		expect(upTarget(new URL('https://w/settings/servers/accept/move'))).toBe(
+			'/settings/servers/accept'
+		);
+		// Сам раздел по-прежнему закрывает панель до пустого `/settings`.
+		expect(upTarget(new URL('https://w/settings/servers'))).toBe('/settings');
 	});
 
 	it('вход и приглашения — на вход', () => {
@@ -215,11 +242,41 @@ describe('navigateBack', () => {
 
 	it('позади пусто (вход по ссылке) — к родителю с заменой записи', async () => {
 		const back = vi.spyOn(window.history, 'back');
-		window.history.pushState({ 'sveltekit:history': ++idx }, '', '/circles/c4/days/2026-11-09');
+		window.history.pushState(
+			{ 'sveltekit:metadata': { historyIndex: ++idx } },
+			'',
+			'/circles/c4/days/2026-11-09'
+		);
 		recordEntry(new URL('/circles/c4/days/2026-11-09', location.origin));
 		await navigateBack();
 		expect(back).not.toHaveBeenCalled();
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/circles/c4/days', { replaceState: true });
+		back.mockRestore();
+	});
+
+	// C193: после SvelteKit 3 «Назад» с формы смены почты закрывал правую
+	// панель до «Выберите раздел» — старый ключ индекса истории больше не
+	// пишется, и правило падало в таблицу родителей (`/settings`).
+	// Прямой заход на форму (позади нет записи) обязан вести на «Серверы».
+	it('C193: форма смены почты без прошлой записи — на «Серверы»', async () => {
+		const back = vi.spyOn(window.history, 'back');
+		push('/settings/servers/email');
+		await navigateBack();
+		expect(back).not.toHaveBeenCalled();
+		expect(vi.mocked(goto)).toHaveBeenCalledWith('/settings/servers', { replaceState: true });
+		back.mockRestore();
+	});
+
+	// Совместимость: записи, открытые до перехода на SvelteKit 3, ещё несут
+	// индекс верхним ключом. Их карта истории должна читаться как раньше.
+	it('старый ключ sveltekit:history ещё понимается', async () => {
+		const back = vi.spyOn(window.history, 'back');
+		pushLegacy('/settings/servers');
+		pushLegacy('/settings/servers/email');
+		expect(previousEntry()).toBe('/settings/servers');
+		await navigateBack();
+		expect(back).toHaveBeenCalledTimes(1);
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
 		back.mockRestore();
 	});
 
@@ -375,7 +432,7 @@ describe('C157 — запись-копия улочки', () => {
 	});
 
 	it('позади пусто (улица — точка входа) — копия', () => {
-		window.history.pushState({ 'sveltekit:history': ++idx }, '', '/circles');
+		window.history.pushState({ 'sveltekit:metadata': { historyIndex: ++idx } }, '', '/circles');
 		recordEntry(new URL('/circles', location.origin));
 		expect(armStreetGuard(new URL(location.href))).toBe(true);
 		expect(pushState).toHaveBeenCalledTimes(1);
@@ -398,7 +455,11 @@ describe('C157 — запись-копия улочки', () => {
 
 	it('шлюз «Доступ закрыт» — не улица, копии нет', () => {
 		push('/');
-		window.history.pushState({ 'sveltekit:history': ++idx }, '', '/circles?closed=x');
+		window.history.pushState(
+			{ 'sveltekit:metadata': { historyIndex: ++idx } },
+			'',
+			'/circles?closed=x'
+		);
 		recordEntry(new URL(location.href));
 		expect(armStreetGuard(new URL(location.href))).toBe(false);
 		expect(pushState).not.toHaveBeenCalled();
@@ -425,7 +486,7 @@ describe('C158 — «Назад» с улочки закрывает прило�
 	});
 
 	it('позади пусто (улица — точка входа) — приложение закрывается', () => {
-		window.history.pushState({ 'sveltekit:history': ++idx }, '', '/circles');
+		window.history.pushState({ 'sveltekit:metadata': { historyIndex: ++idx } }, '', '/circles');
 		recordEntry(new URL('/circles', location.origin));
 		expect(androidBackClosesApp()).toBe(true);
 	});

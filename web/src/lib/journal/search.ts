@@ -206,12 +206,24 @@ export function replaceSearchUrl(pathname: string, state: SearchChipState): void
 	const href = searchLocation(pathname, state);
 	const current = `${pathname}${window.location.search}`;
 	if (href !== current) {
-		// SvelteKit на шаге назад берёт адрес из состояния записи
-		// (`sveltekit:pageurl`), а не из location. Без обновления состояния
-		// «Назад» из открытой записи возвращал поиск без запроса и фильтров —
-		// «другая страница, где нет результатов» (замечание владельца 27.11).
+		// SvelteKit на шаге назад берёт адрес из состояния записи, а не из
+		// location. Без обновления состояния «Назад» из открытой записи
+		// возвращал поиск без запроса и фильтров — «другая страница, где нет
+		// результатов» (замечание владельца 27.11).
+		//
+		// SvelteKit 3 (C176) держит адрес в `sveltekit:metadata.pageUrl`;
+		// прежние версии — верхним ключом `sveltekit:pageurl`. Записываем
+		// туда, где он сейчас живёт, и сохраняем остальные поля metadata
+		// (historyIndex и прочие): поверх них замена адреса не должна
+		// затирать историю — иначе «Назад» снова пойдёт по таблице родителей.
+		const absolute = new URL(href, location.origin).href;
 		const next: Record<string, unknown> = { ...(history.state as Record<string, unknown> | null) };
-		next['sveltekit:pageurl'] = new URL(href, location.origin).href;
+		const meta = next['sveltekit:metadata'];
+		if (meta && typeof meta === 'object') {
+			next['sveltekit:metadata'] = { ...(meta as Record<string, unknown>), pageUrl: absolute };
+		} else {
+			next['sveltekit:pageurl'] = absolute;
+		}
 		history.replaceState(next, '', href);
 	}
 	// Замена адреса не проходит через afterNavigate, поэтому карта истории

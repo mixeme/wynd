@@ -105,7 +105,38 @@ describe('searchChipsFromParams', () => {
 });
 
 describe('replaceSearchUrl', () => {
-	it('обновляет адрес записи истории вместе с sveltekit:pageurl', () => {
+	it('обновляет адрес записи в sveltekit:metadata, не затирая историю', () => {
+		history.replaceState(
+			{
+				'sveltekit:metadata': {
+					historyIndex: 7,
+					navigationIndex: 6,
+					resetIndex: 7,
+					state: '[{}]',
+					persistState: false,
+					pageUrl: 'http://localhost/search'
+				}
+			},
+			'',
+			'/search'
+		);
+		replaceSearchUrl('/search', { q: 'Ольга', hasPhoto: true });
+		expect(location.pathname + location.search).toBe(
+			'/search?q=%D0%9E%D0%BB%D1%8C%D0%B3%D0%B0&photo=1'
+		);
+		const state = history.state as Record<string, unknown>;
+		const meta = state['sveltekit:metadata'] as Record<string, unknown>;
+		// SvelteKit на шаге назад берёт адрес отсюда — без обновления «Назад»
+		// возвращал поиск без запроса и фильтров (замечание владельца 27.11).
+		expect(meta.pageUrl).toBe(new URL(location.href).href);
+		// Индекс и прочие поля записи не должны пропасть: иначе «Назад» снова
+		// пойдёт по таблице родителей, а не по истории (C193).
+		expect(meta.historyIndex).toBe(7);
+		expect(meta.navigationIndex).toBe(6);
+		expect(meta.resetIndex).toBe(7);
+	});
+
+	it('старый верхний sveltekit:pageurl ещё обновляется', () => {
 		history.replaceState(
 			{
 				'sveltekit:history': 7,
@@ -116,16 +147,10 @@ describe('replaceSearchUrl', () => {
 			'',
 			'/search'
 		);
-		replaceSearchUrl('/search', { q: 'Ольга', hasPhoto: true });
-		expect(location.pathname + location.search).toBe(
-			'/search?q=%D0%9E%D0%BB%D1%8C%D0%B3%D0%B0&photo=1'
-		);
+		replaceSearchUrl('/search', { q: 'Ольга' });
 		const state = history.state as Record<string, unknown>;
-		// SvelteKit на шаге назад берёт адрес отсюда — без обновления «Назад»
-		// возвращал поиск без запроса и фильтров (замечание владельца 27.11).
 		expect(state['sveltekit:pageurl']).toBe(new URL(location.href).href);
 		expect(state['sveltekit:history']).toBe(7);
-		expect(state['sveltekit:navigation']).toBe(6);
 	});
 });
 

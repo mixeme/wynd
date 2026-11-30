@@ -34,9 +34,23 @@ function save() {
 	}
 }
 
+// SvelteKit 3 (C176, 29.11) переложил все служебные поля записи истории в
+// объект `sveltekit:metadata`: historyIndex, navigationIndex, resetIndex,
+// state, pageUrl. Прежние версии держали индекс верхним ключом
+// `sveltekit:history`. Читаем новый формат первым: после перехода на
+// SvelteKit 3 старый ключ не пишется, история переставала запоминаться,
+// «Назад» всегда шёл по таблице `upTarget` — из формы смены почты это
+// закрывало правую панель до «Выберите раздел» вместо «Серверов» (C193).
+// Старый ключ оставлен для страниц, открытых до обновления, и старых
+// тестовых стендов.
+const HISTORY_METADATA = 'sveltekit:metadata';
+
 function historyIndex(): number | undefined {
-	const v = (history.state as Record<string, unknown> | null)?.['sveltekit:history'];
-	return typeof v === 'number' ? v : undefined;
+	const state = history.state as Record<string, unknown> | null;
+	const meta = state?.[HISTORY_METADATA] as { historyIndex?: unknown } | undefined;
+	if (typeof meta?.historyIndex === 'number') return meta.historyIndex;
+	const legacy = state?.['sveltekit:history'];
+	return typeof legacy === 'number' ? legacy : undefined;
 }
 
 function key(url: ReadonlyURL): string {
@@ -115,8 +129,15 @@ const UP_RULES: Array<[RegExp, string]> = [
 	[/^\/share$/, '/circles'],
 	[/^\/search$/, '/circles'],
 	[/^\/settings\/app\/interface$/, '/settings/app'],
+	// Вложенные экраны «Серверов» (пароль/код почты, подключение устройства,
+	// сессии, уход, приём круга) поднимаются на сам раздел, а не закрывают
+	// правую панель до пустого `/settings`. Правило о разделе ниже остаётся
+	// для самого `/settings/servers`: из него «Назад» закрывает панель —
+	// так и задумано в плане 76. Порядок важен: частные строки выше общей.
 	[/^\/settings\/servers\/email\/code$/, '/settings/servers/email'],
+	[/^\/settings\/servers\/email$/, '/settings/servers'],
 	[/^\/settings\/servers\/accept\/move$/, '/settings/servers/accept'],
+	[/^\/settings\/servers\/(accept|connect|sessions|leave)$/, '/settings/servers'],
 	[/^\/settings\/(servers|app|news)(\/[^/]+)*$/, '/settings'],
 	[/^\/settings$/, '/circles'],
 	[/^\/pay\/(extend|help)$/, '/pay'],
