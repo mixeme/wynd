@@ -171,6 +171,11 @@ AGP 8.13.2 совместим с JDK 17 и Gradle 8.13:
 [таблица Android](https://developer.android.com/build/releases/agp-8-13-0-release-notes).
 Command-line Tools 19.0 закреплены для работы под согласованным JDK 17.
 
+**Среда установлена и проверена 30.11.2026** (`D:\android-env\jdk\jdk-17.0.21.0.3`,
+`sdk\platforms\android-36`, `sdk\build-tools\35.0.0`). Системный JDK 11 в `PATH`
+для Android не используется. Утверждение «локальной сборки нет, потому что нет
+SDK/JDK 17» неверно — проверяйте эту папку и `scripts\build-android.ps1`.
+
 ```powershell
 .\scripts\build-android.ps1 -ServerUrl 'https://home.example.org'
 ```

@@ -6,6 +6,8 @@
 
 Go 1.27.4 или новее (`go.mod`) и Node 22 с npm. CI читает Go из `go.mod`, Docker закрепляет исправленный patch в `deploy/docker/Dockerfile`; локальный Go с `GOTOOLCHAIN=auto` при необходимости загрузит его. Проверять фактический компилятор артефакта командой `go version -m <бинарник>`. Для `scripts\test-integration.bat` — учётки SMTP-релеев в `dev/`.
 
+Android собирается локально: переносные JDK 17 и Android SDK лежат в `D:\android-env`, сборка — `scripts\build-android.ps1` (скрипт сам задаёт `JAVA_HOME`, `ANDROID_HOME`, `ANDROID_USER_HOME` и `GRADLE_USER_HOME` процессу). Системный JDK 11 в `PATH` не подходит. Подробности — `android/README.md`.
+
 ## Среда и доступы
 
 Источник истины по среде — закрытый репозиторий `myenv` (`https://gitea.mixdep.ru/mix/myenv`). В нём `wynd/env.txt`: серверы, стенды, адреса репозиториев и их зеркал, где что развёрнуто; `wynd/credentials.txt`: учётки почты и служб; там же ключи подписи. Обычно репозиторий лежит рядом с `wynd` (`../myenv`).

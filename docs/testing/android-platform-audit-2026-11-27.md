@@ -1,7 +1,12 @@
 # Аудит оболочки Android по документации платформы (C159)
 
 27 ноября 2026. Вопрос владельца после C158: «Есть ли ещё какие-то аспекты, где
-нам следовало в поведении опираться на документацию Android?» Проведён разбор
+нам следовало в поведении опираться на документацию Android?»
+
+**Уточнение 30.11.2026:** локальная Android-среда существует — `D:\android-env`
+(JDK 17, SDK 36); см. [android-environment-2026-11-16](android-environment-2026-11-16.md).
+Упоминания ниже об отсутствии SDK/JDK 17 устарели и к проверке C159 не относятся.
+Проведён разбор
 `android/app/src/main/java/mixeme/wynd` и веб-клиента против документации
 Android: [Back и задачи](https://developer.android.com/guide/components/activities/tasks-and-back-stack),
 [WebViewClient](https://developer.android.com/reference/android/webkit/WebViewClient),
