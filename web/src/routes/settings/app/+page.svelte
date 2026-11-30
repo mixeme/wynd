@@ -573,7 +573,7 @@
 			{#each pushOptions as address (address)}
 				<SettingsRow
 					title={displayHost(address)}
-					subtitle={address === pushServerState?.active ? 'Сейчас' : 'Переключить на него'}
+					subtitle={address === pushServerState?.active ? 'Используется сейчас' : 'Переключить на него'}
 					onclick={address === pushServerState?.active ? undefined : () => choosePushServer(address)}
 					chevron={address !== pushServerState?.active}
 				/>
