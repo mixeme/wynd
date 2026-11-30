@@ -1430,7 +1430,7 @@
 		{#if p.xcheck?.advice}
 			<p>{p.xcheck.advice}</p>
 		{/if}
-		<p class="ins-dim mt">Проверку можно повторить после изменения настройки.</p>
+		<p class="ins-sub ins-dim mt">Проверку можно повторить после изменения настройки.</p>
 		<FootBar>
 			<Button variant="colored" onclick={() => void p.checkSite()}>Проверить снова</Button>
 			<Button variant="ghost" onclick={() => (p.screen = 'xroute')}>К настройке</Button>
