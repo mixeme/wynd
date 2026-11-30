@@ -105,17 +105,19 @@
 
 ## Состояние дерева
 
-- `wynd`: HEAD `3e82b2f0` (приёмка тёмных кадров); мои коммиты — `274e619f`
-  (кадры) и `3e82b2f0` (приёмка), эта передача идёт следующим коммитом.
-  Параллельные `6e3b7efd`/`1d0e6dd3` — выпуск 0.61.0 и передачи. В корне —
-  чужие untracked `tmp-*.log`, `.zcode/`, `wynd-signer.exe`; не коммитить.
+- `wynd`: HEAD `cd3cd3aa` (передача с дефектом включения); мои коммиты —
+  `274e619f` (кадры), `3e82b2f0` (приёмка), `8f207d6a`/`cd3cd3aa` (передача).
+  Эта правка — отдельный коммит. Параллельные `6e3b7efd`/`1d0e6dd3` — выпуск
+  0.61.0 и передачи. В корне — чужие untracked `tmp-*.log`, `.zcode/`,
+  `wynd-signer.exe`; не коммитить.
 - `wynd-push`: HEAD `399068e6`, main в Gitea и GitHub; незакоммиченного нет.
   `version.properties` — 0.1.0/1000, `releaseReady=false`; сертификата
   `android/wynd-push.cert.pem` ещё нет.
 - Телефон: `mixeme.wynd.debug` 0.1.13-debug; `mixeme.wynd.push.debug`
   0.1.0-debug переустановлен, адреса `push.wynd.mixfed.ru` (активен) и
-  `push.wynd2.mixfed.ru`; ntfy `io.heckel.ntfy` включён; уведомления в Wynd
-  включены.
+  `push.wynd2.mixfed.ru`; ntfy `io.heckel.ntfy` включён и запущен. Уведомления
+  в Wynd сейчас **выключены**: после выбора Wynd Push `enabled=true`
+  записался, но подписка не создалась; в `push.xml` — `enabled=false`.
 - Локальный стенд: сервер Wynd 0.61.0 на `127.0.0.1:7677` с
   `WYND_PUSH_SERVER=https://push.wynd2.mixfed.ru`, данные `dev/data`;
   `adb reverse tcp:7677` установлен. Процесс фоновый, при завершении сессии
