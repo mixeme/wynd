@@ -739,6 +739,7 @@
 					{#if filesAt >= 0 && check}
 						<!-- Windows-файл: тот, что выпускается как программа. -->
 						<MarkRow
+							class="ins-file"
 							mark={check.sum_ok && check.attest_ok ? '✓' : '!'}
 							tone={check.sum_ok && check.attest_ok ? 'ok' : 'block'}
 						>
@@ -747,6 +748,7 @@
 						</MarkRow>
 						{#each check.extra ?? [] as a (a.name)}
 							<MarkRow
+								class="ins-file"
 								mark={a.sum_ok && a.attest_ok ? '✓' : '!'}
 								tone={a.sum_ok && a.attest_ok ? 'ok' : 'block'}
 							>
@@ -879,5 +881,11 @@
 		align-items: center;
 		box-sizing: border-box;
 		min-height: 36px;
+	}
+	/* Файлы выпуска — вложенные строки под этапом: отступ на ширину значка
+	   и зазора, чтобы название файла встало под названием этапа и было
+	   видно, что строки относятся к «Файлам выпуска». */
+	:global(.ins-rows .ins-row.ins-file) {
+		padding-left: 26px;
 	}
 </style>

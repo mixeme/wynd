@@ -68,6 +68,18 @@ const releases = [
         ),
       ]
     : []),
+  // Мастерская тоже выпускает Linux-пакеты: у свежего черновика .deb и
+  // AppImage лежат рядом с exe, у старого 0.4.5 их нет.
+  release(
+    "workshop",
+    "Wynd Мастерская",
+    "wynd-workshop.exe",
+    "workshop-v0.4.13",
+    "0.4.13",
+    true,
+    undefined,
+    false,
+  ),
   release(
     "workshop",
     "Wynd Мастерская",
@@ -190,6 +202,49 @@ const checks = {
       ["notes", "Читаем описание выпуска"],
     ]),
   },
+  "workshop-v0.4.13": {
+    check_id: "mock-check-workshop-linux",
+    product: "workshop",
+    name: "Wynd Мастерская",
+    exe: "wynd-workshop.exe",
+    self_update: true,
+    publishes: true,
+    tag: "workshop-v0.4.13",
+    draft: true,
+    size: 91250688,
+    sum_ok: true,
+    commit: "a0c6c556",
+    attest_ok: true,
+    key_in_release: true,
+    extra: [
+      {
+        name: "wynd-workshop_0.4.13_amd64.deb",
+        size: 5450000,
+        sum_ok: true,
+        attest_ok: true,
+        commit: "a0c6c556",
+      },
+      {
+        name: "Wynd-Workshop-0.4.13-x86_64.AppImage",
+        size: 7010000,
+        sum_ok: true,
+        attest_ok: true,
+        commit: "a0c6c556",
+      },
+    ],
+    notes:
+      "## 0.4.13\n\n- Linux-пакеты Мастерской\n- Архивы и папки",
+    steps: done([
+      ["release", "Получаем сведения о выпуске"],
+      ["download", "Скачиваем программу и контрольную сумму"],
+      ["checksum", "Проверяем контрольную сумму"],
+      ["attestation", "Проверяем происхождение сборки", "коммит a0c6c556", attestationLink],
+      // У Мастерской Linux-пакеты тоже есть: три строки файлов.
+      ["files", "Проверяем файлы выпуска", "3 файла"],
+      ["key", "Проверяем открытый ключ"],
+      ["notes", "Читаем описание выпуска"],
+    ]),
+  },
   "workshop-v0.4.5": {
     check_id: "mock-check-workshop",
     product: "workshop",
@@ -250,7 +305,7 @@ const checks = {
 };
 
 const app = {
-  Version: async () => "0.5.1",
+  Version: async () => "0.5.2",
   State: async () => state,
   Releases: async () => ({ ok: true, releases }),
   CheckRelease: async (tag, requestId) => ({
@@ -451,8 +506,11 @@ async function drive() {
       : tag.startsWith("android")
         ? "Wynd Android"
         : "Wynd Мастерская";
-    const row = [...document.querySelectorAll("main .ins-row")].find((r) =>
-      r.textContent.includes(label),
+    // Строку ищем по программе и версии: у Мастерской в стенде два черновика
+    // (0.4.13 с Linux-пакетами и старый 0.4.5 без них).
+    const version = tag.replace(/^[a-z]+-v/, "");
+    const row = [...document.querySelectorAll("main .ins-row")].find(
+      (r) => r.textContent.includes(label) && r.textContent.includes(version),
     );
     const action = androidSigned ? "опубликовать" : "подписать";
     const link = row
