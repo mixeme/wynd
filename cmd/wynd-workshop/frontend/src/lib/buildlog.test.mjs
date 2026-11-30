@@ -14,7 +14,7 @@ const bundled = await build({
 	format: 'esm',
 	write: false
 });
-const { logChunkBytes, nextLogChunk } = await import(
+const { logChunkBytes, logTail, nextLogChunk } = await import(
 	'data:text/javascript;base64,' + Buffer.from(bundled.outputFiles[0].text).toString('base64')
 );
 
@@ -56,4 +56,35 @@ test('выровненный на порцию start даёт полный ша�
 test('малый журнал: порция не выходит за начало показанного', () => {
 	// Хвост меньше порции (сборка выдала меньше 256 КБ): start мал.
 	assert.deepEqual(nextLogChunk(1200), { offset: 0, limit: 1200 });
+});
+
+test('хвост без команды и пометки: стык с порциями не сдвигается', () => {
+	// C195, живой прогон на wynd3 30.11: в длину хвоста попадала строка
+	// «$ bash -c …», которой в журнале сервера нет; стык уезжал на её длину
+	// и терял строку 2788.
+	const marker = '… (начало вывода не сохранено';
+	const tail = 'C71 synthetic build line 02788: x\nC71 synthetic build line 02789: x';
+	const got = logTail(
+		[
+			{
+				command: "bash -c 'set -e … docker build --progress=plain …'",
+				output: marker + '; показаны последние 256 КБ)\n' + tail
+			}
+		],
+		marker
+	);
+	assert.equal(got, tail);
+	assert.equal(Buffer.byteLength(got, 'utf8'), Buffer.byteLength(tail, 'utf8'));
+});
+
+test('хвост берёт только вывод сборки', () => {
+	const marker = '… (начало вывода не сохранено';
+	const got = logTail(
+		[
+			{ command: 'docker image inspect', output: 'не журнал сборки' },
+			{ command: 'bash -c docker build', output: 'вывод сборки' }
+		],
+		marker
+	);
+	assert.equal(got, 'вывод сборки');
 });

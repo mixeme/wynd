@@ -16,3 +16,21 @@ export function nextLogChunk(start: number): { offset: number; limit: number } {
 	const want = Math.min(logChunkBytes, start);
 	return { offset: start - want, limit: want };
 }
+
+// logTail — вывод сборки без служебных строк. Команда (`$ bash -c …`) и
+// пометка «начало не сохранено» живут только в окне: в журнале сервера их
+// нет. Длину показанного хвоста считаем по этому тексту, иначе стык с
+// порциями сервера сдвигается на длину команды и теряет строку журнала
+// (живой прогон на wynd3, 2026-11-30: пропала строка 2788 из 3000).
+export function logTail(
+	entries: { command: string; output: string }[],
+	marker: string
+): string {
+	return entries
+		.filter((e) => e.command.includes('docker build'))
+		.map((e) => e.output)
+		.join('\n\n')
+		.split('\n')
+		.filter((line) => !line.startsWith(marker))
+		.join('\n');
+}

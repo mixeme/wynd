@@ -24,7 +24,7 @@ import {
 	type ServerProfile,
 	type ServiceAction
 } from '../api';
-import { nextLogChunk } from './buildlog';
+import { logTail, nextLogChunk } from './buildlog';
 import { noRoom } from './display';
 import { rawSections } from '../raw';
 import { removalNote } from './rollback';
@@ -1234,12 +1234,10 @@ export class Panel {
 	static readonly logTruncatedMarker = '… (начало вывода не сохранено';
 	logTruncated = $derived(this.buildLogText.includes(Panel.logTruncatedMarker));
 	logStartShown = $derived(this.buildLogStart === 0);
-	// Хвост без служебной строки Go: на сервере её нет.
+	// Хвост без служебных строк — только вывод сборки: команда и пометка Go в
+	// журнал сервера не входят, поэтому длина хвоста считается по нему (C195).
 	tailWithoutMarker = $derived(
-		this.buildLogText
-			.split('\n')
-			.filter((line) => !line.startsWith(Panel.logTruncatedMarker))
-			.join('\n')
+		logTail(this.progress?.log ?? [], Panel.logTruncatedMarker)
 	);
 	shownBuildLog = $derived(
 		this.earlierBuildLog

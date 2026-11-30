@@ -443,7 +443,9 @@ func (s *Session) RemoteIP() string {
 	return ""
 }
 
-// limitedBuffer копит вывод до потолка, остальное молча отбрасывает.
+// limitedBuffer держит последние max байт вывода: окно показывает хвост
+// сборки (C71), а объяснения ошибок ищут конец вывода. Чужой сервер не должен
+// заливать память приложения.
 type limitedBuffer struct {
 	// Exec пишет сюда и вывод, и ошибки — из двух горутин.
 	mu  sync.Mutex
@@ -454,12 +456,12 @@ type limitedBuffer struct {
 func (b *limitedBuffer) Write(p []byte) (int, error) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	if room := b.max - b.buf.Len(); room > 0 {
-		if len(p) > room {
-			b.buf.Write(p[:room])
-		} else {
-			b.buf.Write(p)
-		}
+	b.buf.Write(p)
+	if extra := b.buf.Len() - b.max; extra > 0 {
+		// bytes.Buffer не умеет отрезать начало дёшево: копируем хвост.
+		rest := append([]byte(nil), b.buf.Bytes()[extra:]...)
+		b.buf.Reset()
+		b.buf.Write(rest)
 	}
 	return len(p), nil
 }
