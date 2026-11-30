@@ -929,8 +929,16 @@ func main() {
 		// Своя рамка (TitleBar), как на утверждённых кадрах; системный
 		// заголовок Windows 10 в цвет бумаги не перекрашивается.
 		Frameless: true,
-		Hidden:    startInTray,
-		URL:       "/",
+		Windows: application.WindowsWindow{
+			// Безрамочное окно Wails v3.1.0 умеет тянуть за края только в
+			// режиме композиционного хостинга WebView2: без него WndProc не
+			// зовёт routeNonClientInput, WM_NCCALCSIZE прячет системную рамку,
+			// и WM_NCHITTEST всегда отвечает «клиент» — размер окна не
+			// меняется (C194). Включаем его; на Linux настройка не действует.
+			WebView2CompositionHosting: true,
+		},
+		Hidden: startInTray,
+		URL:    "/",
 	})
 	mainWindow = win
 	// Меню в трее: на Windows — своё маленькое окно в стиле рамки (C66);
