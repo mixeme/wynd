@@ -63,24 +63,6 @@ func (p *progress) latest(id, text string) {
 	p.change(id, func(s *Step) { s.Latest = text })
 }
 
-// addBefore вставляет этап перед указанным. Нужен Linux-пакетам: есть ли они
-// в выпуске, известно только по списку файлов, а стоять они должны между
-// удостоверением сборки и ключом, а не в конце списка.
-func (p *progress) addBefore(beforeID string, step Step) {
-	step.Status = "running"
-	at := len(p.value.Steps)
-	for i := range p.value.Steps {
-		if p.value.Steps[i].ID == beforeID {
-			at = i
-			break
-		}
-	}
-	p.value.Steps = append(p.value.Steps, Step{})
-	copy(p.value.Steps[at+1:], p.value.Steps[at:])
-	p.value.Steps[at] = step
-	p.emit()
-}
-
 func (p *progress) change(id string, f func(*Step)) {
 	changed := false
 	for i := range p.value.Steps {

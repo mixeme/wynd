@@ -381,6 +381,12 @@ func (g GitHub) FetchWithProgress(ctx context.Context, tag string, report func(P
 			Step{ID: "package", Title: "Проверяем пакет и версию"},
 			Step{ID: "align", Title: "Проверяем выравнивание"})
 	}
+	// У программ с exe сборка выпуска — это сам exe и, у Настольного с
+	// Мастерской, Linux-пакеты. Все файлы показываются одним списком под этим
+	// этапом, чтобы Windows-файл не был скрыт рядом с Linux-пакетами.
+	if !prod.APK {
+		steps = append(steps, Step{ID: "files", Title: "Проверяем файлы выпуска"})
+	}
 	if prod.Key != "" {
 		steps = append(steps, Step{ID: "key", Title: "Проверяем открытый ключ"})
 	}
@@ -470,11 +476,17 @@ func (g GitHub) FetchWithProgress(ctx context.Context, tag string, report func(P
 		return c, nil
 	}
 	p.doneLink("attestation", "коммит "+c.Commit[:min(8, len(c.Commit))], "проверить", g.AttestationURL())
-	if len(prod.Extras) > 0 {
-		if problem := g.checkExtras(ctx, c, prod, p); problem != "" {
-			c.Problem = problem
-			return c, nil
+	if !prod.APK {
+		// Этап файлов идёт всегда у программ с exe: у старого выпуска без
+		// Linux-пакетов в нём одна строка — сам exe.
+		p.start("files")
+		if len(prod.Extras) > 0 {
+			if problem := g.checkExtras(ctx, c, prod, p); problem != "" {
+				c.Problem = problem
+				return c, nil
+			}
 		}
+		p.done("files", releaseFilesNote(1+len(c.Extra)))
 	}
 	if prod.APK {
 		// Пакет, выравнивание, описание и готовность — шаги android.go;
@@ -511,10 +523,9 @@ func (g GitHub) FetchWithProgress(ctx context.Context, tag string, report func(P
 
 // checkExtras проверяет Linux-файлы выпуска: сумму из SHA256SUMS и
 // удостоверение сборки. В старых выпусках Linux-файлов нет — это не ошибка.
-// Этап «Проверяем Linux-пакеты» появляется только при найденных файлах: в
-// выпуске без них окно не должно показывать лишнюю строку. Файлы качаются по
-// одному, чтобы окно видело, какой идёт сейчас, а не молчало над сотней
-// мегабайт (release.go, steps пакетов).
+// Файлы качаются по одному, чтобы окно видело, какой идёт сейчас, а не
+// молчало над сотней мегабайт; строки всех файлов выпуска выводятся под
+// этапом «Проверяем файлы выпуска» (release.go, steps пакетов).
 func (g GitHub) checkExtras(ctx context.Context, c *Check, prod *product, p *progress) string {
 	out, err := g.gh(ctx, "release", "view", c.Tag, "-R", g.Repo, "--json", "assets", "--jq", ".assets[].name")
 	if err != nil {
@@ -541,9 +552,6 @@ func (g GitHub) checkExtras(ctx context.Context, c *Check, prod *product, p *pro
 	if len(matched) == 0 {
 		return ""
 	}
-	// Этап встаёт перед ключом: проверка идёт после удостоверения сборки, и
-	// строки окна обязаны идти в том же порядке.
-	p.addBefore("key", Step{ID: "extras", Title: "Проверяем Linux-пакеты"})
 	if len(missing) > 0 {
 		return "В выпуске нет файлов: " + strings.Join(missing, ", ")
 	}
@@ -575,7 +583,7 @@ func (g GitHub) checkExtras(ctx context.Context, c *Check, prod *product, p *pro
 	for _, name := range matched {
 		// Имя файла — единственный признак работы на этом этапе: gh не отдаёт
 		// байты по сети, а загрузка .deb и AppImage идёт подолгу.
-		p.latest("extras", name)
+		p.latest("files", name)
 		if _, err := g.gh(ctx, "release", "download", c.Tag, "-R", g.Repo, "-D", c.dir, "-p", name, "--clobber"); err != nil {
 			return name + ": скачать не получилось: " + err.Error()
 		}
@@ -601,18 +609,17 @@ func (g GitHub) checkExtras(ctx context.Context, c *Check, prod *product, p *pro
 		c.Extra = append(c.Extra, asset)
 		c.extraFiles = append(c.extraFiles, full)
 	}
-	p.done("extras", linuxFilesNote(len(c.Extra)))
 	return ""
 }
 
-// linuxFilesNote — итог этапа словами: «1 пакет», «2 пакета», «5 пакетов».
-func linuxFilesNote(n int) string {
-	word := "пакетов"
+// releaseFilesNote — итог этапа словами: «1 файл», «2 файла», «5 файлов».
+func releaseFilesNote(n int) string {
+	word := "файлов"
 	switch {
 	case n%10 == 1 && n%100 != 11:
-		word = "пакет"
+		word = "файл"
 	case n%10 >= 2 && n%10 <= 4 && (n%100 < 12 || n%100 > 14):
-		word = "пакета"
+		word = "файла"
 	}
 	return fmt.Sprintf("%d %s", n, word)
 }

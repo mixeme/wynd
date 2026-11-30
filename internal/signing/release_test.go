@@ -606,8 +606,8 @@ func TestSignReleasePublication(t *testing.T) {
 			if link := c.Steps[3].Link; link == nil || link.URL != "https://github.com/test/wynd/attestations" || link.Label != "проверить" {
 				t.Fatalf("ссылка «проверить» в итоге проверки: %+v", link)
 			}
-			assertProgress(t, checks, "check", "release,download,checksum,attestation,key,notes", "")
-			if len(c.Steps) != 6 || c.Steps[5].Status != "done" {
+			assertProgress(t, checks, "check", "release,download,checksum,attestation,files,key,notes", "")
+			if len(c.Steps) != 7 || c.Steps[6].Status != "done" {
 				t.Fatalf("final check snapshot: %+v", c.Steps)
 			}
 			var signs []Progress
@@ -680,8 +680,12 @@ func TestDesktopReleaseCheckAndSign(t *testing.T) {
 			t.Fatalf("unfinished step: %+v", step)
 		}
 	}
-	if strings.Join(ids, ",") != "release,download,checksum,attestation,key,notes" {
+	// Старый выпуск без Linux-пакетов: этап файлов есть, в нём один exe.
+	if got := strings.Join(ids, ","); got != "release,download,checksum,attestation,files,key,notes" {
 		t.Fatalf("desktop check steps: %v", ids)
+	}
+	if files := c.Steps[4]; files.ID != "files" || files.Status != "done" || files.Note != "1 файл" {
+		t.Fatalf("этап файлов без Linux-пакетов: %+v", files)
 	}
 	calls, _ := os.ReadFile(filepath.Join(dir, "calls"))
 	if !strings.Contains(string(calls), "cmd/wynd-desktop/whatsnew.md") {
@@ -741,19 +745,19 @@ func TestDesktopLinuxExtras(t *testing.T) {
 	for _, step := range c.Steps {
 		ids = append(ids, step.ID)
 	}
-	if got := strings.Join(ids, ","); got != "release,download,checksum,attestation,extras,key,notes" {
+	if got := strings.Join(ids, ","); got != "release,download,checksum,attestation,files,key,notes" {
 		t.Fatalf("desktop check steps: %s", got)
 	}
-	extras := c.Steps[4]
-	if extras.Status != "done" || extras.Note != "2 пакета" || extras.Latest != "" {
-		t.Fatalf("этап Linux-пакетов: %+v", extras)
+	files := c.Steps[4]
+	if files.Status != "done" || files.Note != "3 файла" || files.Latest != "" {
+		t.Fatalf("этап файлов выпуска: %+v", files)
 	}
 	// Пока файл качается и проверяется, окно видит его имя; на итоге оно
 	// стирается, иначе под галочкой висело бы имя последнего файла.
 	sawLatest := false
 	for _, p := range checks {
 		for _, step := range p.Steps {
-			if step.ID != "extras" {
+			if step.ID != "files" {
 				continue
 			}
 			if step.Status == "running" && step.Latest == "wynd-desktop_0.5.0_amd64.deb" {
@@ -829,28 +833,28 @@ func TestDesktopLinuxExtrasBadSum(t *testing.T) {
 	if c.Problem == "" || !strings.Contains(c.Problem, "сумма не сходится") {
 		t.Fatalf("плохая сумма Linux-файла не остановила проверку: %+v", c)
 	}
-	// Отказ виден на своём этапе: не «где-то в проверке», а в строке
-	// Linux-пакетов, и проверка на ней останавливается.
-	var extras *Step
+	// Отказ виден на своём этапе: не «где-то в проверке», а в строке файлов
+	// выпуска, и проверка на ней останавливается.
+	var files *Step
 	for i := range c.Steps {
-		if c.Steps[i].ID == "extras" {
-			extras = &c.Steps[i]
+		if c.Steps[i].ID == "files" {
+			files = &c.Steps[i]
 		}
 	}
-	if extras == nil || extras.Status != "failed" || extras.Latest != "" {
-		t.Fatalf("этап Linux-пакетов после отказа: %+v", extras)
+	if files == nil || files.Status != "failed" || files.Latest != "" {
+		t.Fatalf("этап файлов выпуска после отказа: %+v", files)
 	}
 }
 
-// Итог этапа Linux-пакетов склоняется по числу: «1 пакет», «2 пакета»,
-// «5 пакетов», включая 11–14.
-func TestLinuxFilesNote(t *testing.T) {
+// Итог этапа файлов склоняется по числу: «1 файл», «2 файла», «5 файлов»,
+// включая 11–14.
+func TestReleaseFilesNote(t *testing.T) {
 	for n, want := range map[int]string{
-		1: "1 пакет", 2: "2 пакета", 4: "4 пакета", 5: "5 пакетов",
-		11: "11 пакетов", 12: "12 пакетов", 21: "21 пакет", 22: "22 пакета", 25: "25 пакетов",
+		1: "1 файл", 2: "2 файла", 4: "4 файла", 5: "5 файлов",
+		11: "11 файлов", 12: "12 файлов", 21: "21 файл", 22: "22 файла", 25: "25 файлов",
 	} {
-		if got := linuxFilesNote(n); got != want {
-			t.Fatalf("linuxFilesNote(%d) = %q, want %q", n, got, want)
+		if got := releaseFilesNote(n); got != want {
+			t.Fatalf("releaseFilesNote(%d) = %q, want %q", n, got, want)
 		}
 	}
 }
@@ -913,11 +917,13 @@ func TestReleaseChecksBlockSigning(t *testing.T) {
 			if c.Problem == "" {
 				t.Fatal("unsafe release passed checks")
 			}
+			// Этап файлов идёт после удостоверения сборки и до ключа: у
+			// отказа по ключу он уже пройден.
 			started := "release,download,checksum"
 			if tt.failed != "checksum" {
 				started += ",attestation"
 				if tt.failed != "attestation" {
-					started += ",key"
+					started += ",files,key"
 				}
 			}
 			assertProgress(t, events, "check", started, tt.failed)
