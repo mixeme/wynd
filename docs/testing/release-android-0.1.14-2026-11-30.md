@@ -57,6 +57,15 @@
   как принято.
 - Подпись и публикация — владелец, «Подпись» (продукт Android).
 
+## Проверка скачанного черновика
+
+30.11 скачан `wynd-android-unsigned.apk` из черновика: 7 550 671 байт,
+SHA-256 `4b38a455…` совпал с файлом `.sha256`; `aapt dump badging` —
+`versionCode 1014`, `versionName 0.1.14`; `gh attestation verify` — exit 0,
+удостоверение ссылается на workflow `android.yaml` и тег `android-v0.1.14`,
+run `46403854335`; внутри APK `assets/www/LICENSE.txt` (35 234 байта) и
+`assets/www/THIRD_PARTY_LICENSES.txt` (214 940 байт).
+
 ## Живые проверки после публикации (§33)
 
 1. Обновление поверх 0.1.12/серверного режима открывает вшитый интерфейс;
