@@ -597,7 +597,6 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == MediaChromeClient.FILE_REQUEST && media != null) media.filesReturned(resultCode, data);
         if (requestCode == FileExports.SAVE_REQUEST && exports != null) exports.returned(resultCode, data);
-        if (requestCode == PushBridge.SERVER_CONFIRM_REQUEST && push != null) push.serverResult();
     }
 
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
