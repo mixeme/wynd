@@ -431,25 +431,26 @@
 					chevron={false}
 					opacity={pushServerBusy ? 0.6 : 1}
 				/>
-				<Hint class="mt-8">
-					{#if pushServerState.active}
-						Уведомления идут через него.
-						{#if pushOptions.length > 1}Есть другие варианты — сервер можно сменить.{/if}
-					{:else if pushOptions.length}
-						Уведомления не подключены. Можно выбрать сервер уведомлений.
-					{:else}
-						Сервер не назначает адрес доставки: уведомления идут через внешний доставщик.
-					{/if}
-					{#if pushOptions.length > 0 && (!pushServerState.active || pushOptions.length > 1)}
-						<div class="mt-8">
-							<TextButton
-								variant="link"
-								disabled={pushServerBusy}
-								onclick={() => (choosePushOpen = true)}>Сменить сервер</TextButton
-							>
-						</div>
-					{/if}
-				</Hint>
+				{#if !pushServerState.active || pushOptions.length > 1}
+					<Hint class="mt-8">
+						{#if !pushServerState.active}
+							{#if pushOptions.length}
+								Уведомления не подключены. Можно выбрать сервер уведомлений.
+							{:else}
+								Сервер не назначает адрес доставки: уведомления идут через внешний доставщик.
+							{/if}
+						{/if}
+						{#if pushOptions.length > 0 && (!pushServerState.active || pushOptions.length > 1)}
+							<div class="mt-8">
+								<TextButton
+									variant="link"
+									disabled={pushServerBusy}
+									onclick={() => (choosePushOpen = true)}>Сменить сервер</TextButton
+								>
+							</div>
+						{/if}
+					</Hint>
+				{/if}
 			{:else}
 				<Hint class="mt-8">
 					Приложение Wynd Push на телефоне не установлено. Подойдёт любой доставщик из <a
