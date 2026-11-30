@@ -15,6 +15,11 @@ const androidReady = params.get("ready") !== "0";
 // signed — в черновике уже лежит подписанный APK (прежний прогон оборвался
 // после загрузки): окно сверяет подпись и публикует, пароля нет.
 const androidSigned = params.get("signed") === "1";
+// bfail — кадр «Подписать всё» с отказом по одному выпуску.
+const batchFail = params.get("bfail") === "1";
+// progressListeners — окно подписывается на ход работы через runtime.EventsOn;
+// стенд отдаёт те же снимки этапов, что и настоящее окно.
+const progressListeners = [];
 
 const state = {
   key_path: "C:\\Users\\Mix\\.wynd\\workshop-signing.key",
@@ -244,7 +249,7 @@ const checks = {
 };
 
 const app = {
-  Version: async () => "0.4.1",
+  Version: async () => "0.5.0",
   State: async () => state,
   Releases: async () => ({ ok: true, releases }),
   CheckRelease: async (tag, requestId) => ({
@@ -282,6 +287,81 @@ const app = {
   PickExe: async () => "C:\\Users\\Mix\\Downloads\\wynd-desktop.exe",
   FileSize: async () => 47185920,
   SignFile: async (path) => ({ ok: true, path: path + ".sig" }),
+  // «Подписать всё»: те же этапы, что у настоящего прохода, и та же форма
+  // итога. ?bfail=1 — отказ по Android-выпуску, чтобы был кадр с «!».
+  SignAll: async (tags, pass, requestId) => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const emit = (tag, titles, finished) =>
+      progressListeners.forEach((cb) =>
+        cb({
+          check_id: "mock-batch",
+          request_id: requestId,
+          tag,
+          phase: "sign",
+          steps: titles.map((title, i) => ({
+            id: "s" + i,
+            title,
+            status: finished ? (finished[i] ? "failed" : "done") : i === 0 ? "running" : "pending",
+          })),
+        }),
+      );
+    const steps = (tag) =>
+      tag.startsWith("android") || tag.startsWith("push")
+        ? [
+            "Проверяем состояние выпуска",
+            "Подписываем и проверяем подпись",
+            "Загружаем подписанный APK на GitHub",
+            "Публикуем выпуск",
+          ]
+        : [
+            "Проверяем состояние выпуска",
+            "Подписываем и проверяем подпись",
+            "Загружаем подпись на GitHub",
+            "Публикуем выпуск",
+          ];
+    const items = [];
+    let signed = 0;
+    let published = 0;
+    for (const tag of tags) {
+      const titles = steps(tag);
+      const rel = releases.find((r) => r.tag === tag);
+      emit(tag, titles);
+      await wait(320);
+      if (batchFail && tag.startsWith("android")) {
+        const failed = titles.map((_, i) => i === 0);
+        emit(tag, titles, failed);
+        items.push({
+          tag,
+          ok: false,
+          url: rel?.url,
+          message:
+            "Сертификат подписи не совпал с эталонным из тега — подписывать этим ключом нельзя",
+        });
+        continue;
+      }
+      emit(tag, titles, titles.map(() => false));
+      const publishes = !tag.startsWith("android") || androidReady;
+      items.push({
+        tag,
+        ok: true,
+        signed: true,
+        published: publishes,
+        url: rel?.url,
+        ...(publishes ? {} : { message: androidBlocked }),
+      });
+      signed++;
+      if (publishes) published++;
+    }
+    return {
+      ok: true,
+      items,
+      signed,
+      verified: 0,
+      published,
+      failed: items.filter((i) => !i.ok).length,
+      skipped: 0,
+    };
+  },
   ChooseKeyPlace: async (current) => current,
   ChooseKey: async () => state,
   CreateKey: async () => ({
@@ -294,7 +374,12 @@ const app = {
 
 window.go = { main: { App: app } };
 window.runtime = {
-  EventsOn: () => () => {},
+  // Окно подписывается на «signer:progress»: стенд запоминает обработчики,
+  // чтобы SignAll мог отдать ему те же снимки этапов.
+  EventsOn: (name, cb) => {
+    if (name === "signer:progress") progressListeners.push(cb);
+    return () => {};
+  },
   WindowMinimise() {},
   WindowToggleMaximise() {},
   WindowIsMaximised: async () => false,
@@ -384,6 +469,21 @@ async function drive() {
       button("Подписать").click();
     } else if (androidSigned && params.get("press") === "1") {
       button(androidReady ? "Опубликовать" : "Проверить подпись").click();
+    }
+  }
+  if (params.get("batch") === "1") {
+    // «Подписать всё»: открыть экран; ?bpass=… — ввести пароль и пустить проход.
+    await tick(1200);
+    const start = button("Подписать всё");
+    if (!start) throw new Error("кадр: нет кнопки «Подписать всё»");
+    start.click();
+    await tick(500);
+    const bpass = params.get("bpass");
+    if (bpass) {
+      type(document.querySelector('main input[type="password"]'), bpass);
+      await tick(200);
+      button("Подписать всё").click();
+      await tick(2600);
     }
   }
   if (params.get("scroll") === "1") {

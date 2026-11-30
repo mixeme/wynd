@@ -41,6 +41,8 @@ type releaseBackend interface {
 	Releases(context.Context) ([]signing.Release, error)
 	FetchWithProgress(context.Context, string, func(signing.Progress)) (*signing.Check, error)
 	SignAndPublishWithProgress(context.Context, *signing.Check, string, string, func(signing.Progress)) (bool, string, error)
+	// PublishDraft — уже подписанный черновик без ключа и пароля: «Подписать всё».
+	PublishDraft(context.Context, *signing.Check, func(signing.Progress)) (bool, error)
 	ReleaseURL(string) string
 }
 
@@ -409,6 +411,173 @@ func (a *App) SignRelease(checkID, tag, requestID, pass string) Result {
 	c.Close()
 	a.check = nil
 	return Result{OK: true, Published: published, URL: a.gh.ReleaseURL(c.Tag), Steps: steps, Detail: detail}
+}
+
+// BatchItem — итог «Подписать всё» по одному выпуску.
+type BatchItem struct {
+	Tag string `json:"tag"`
+	// OK — нужное действие выполнено: подпись поставлена или проверена,
+	// выпуск опубликован либо остался черновиком без «Что нового».
+	OK bool `json:"ok"`
+	// Signed — подпись поставлена этим прогоном.
+	Signed bool `json:"signed,omitempty"`
+	// Verified — подпись уже лежала в выпуске: её проверили, а не ставили.
+	Verified bool `json:"verified,omitempty"`
+	// Published — выпуск опубликован (или уже был опубликован).
+	Published bool `json:"published,omitempty"`
+	// Skipped — выпуск не трогали: уже опубликован, не подошёл пароль или
+	// приложение закрывается.
+	Skipped bool `json:"skipped,omitempty"`
+	// WrongPassword — пароль не подошёл к ключу этого выпуска.
+	WrongPassword bool           `json:"wrong_password,omitempty"`
+	Message       string         `json:"message,omitempty"`
+	Detail        string         `json:"detail,omitempty"`
+	Steps         []signing.Step `json:"steps,omitempty"`
+	URL           string         `json:"url,omitempty"`
+}
+
+// BatchResult — итог «Подписать всё»: строки по выпускам и сводка для окна.
+type BatchResult struct {
+	OK        bool        `json:"ok"`
+	Message   string      `json:"message,omitempty"`
+	Items     []BatchItem `json:"items"`
+	Signed    int         `json:"signed"`
+	Verified  int         `json:"verified"`
+	Published int         `json:"published"`
+	Failed    int         `json:"failed"`
+	Skipped   int         `json:"skipped"`
+}
+
+// SignAll — «Подписать всё»: по очереди проверяет черновики, подписывает
+// неподписанные и публикует уже подписанные. Пароль один на все ключи
+// (решение владельца 2026-11-30): если он не подошёл к одному ключу,
+// остальные выпуски этого ключа пропускаются, а выпуски другого ключа
+// продолжаются — их подпись не зависит от чужого пароля. Уже подписанный
+// выпуск ключа и пароля не требует: подпись сверяется с ключом из тега.
+func (a *App) SignAll(tags []string, pass, requestID string) BatchResult {
+	res := BatchResult{Items: make([]BatchItem, 0, len(tags))}
+	if err := a.acquireOperation(a.ctx); err != nil {
+		res.Message = err.Error()
+		return res
+	}
+	defer a.releaseOperation()
+	if a.closed {
+		res.Message = "Приложение закрывается"
+		return res
+	}
+	res.OK = true
+	s := loadSettings()
+	wrongKey := map[string]bool{}
+	for _, tag := range tags {
+		if a.ctx.Err() != nil {
+			// Закрытие окна обрывает проход: что не успели — не трогаем.
+			res.Items = append(res.Items, BatchItem{Tag: tag, Skipped: true, Message: "Приложение закрывается"})
+			res.Skipped++
+			continue
+		}
+		item := a.signAllOne(tag, pass, requestID, s, wrongKey)
+		res.Items = append(res.Items, item)
+		switch {
+		case item.Skipped:
+			res.Skipped++
+		case !item.OK:
+			res.Failed++
+		}
+		if item.Signed {
+			res.Signed++
+		}
+		if item.Verified {
+			res.Verified++
+		}
+		if item.Published {
+			res.Published++
+		}
+	}
+	return res
+}
+
+// signAllOne проходит один выпуск «Подписать всё»: проверка, затем подпись
+// или публикация уже подписанного. Ошибка одного выпуска не останавливает
+// остальные; неверный пароль запоминается по ключу, чтобы не повторять его
+// на каждом выпуске той же группы.
+func (a *App) signAllOne(tag, pass, requestID string, s settings, wrongKey map[string]bool) BatchItem {
+	item := BatchItem{Tag: tag, URL: a.gh.ReleaseURL(tag)}
+	checkID := rand.Text()
+	report := func(p signing.Progress) {
+		p.CheckID = checkID
+		p.RequestID = requestID
+		a.reportProgress(p)
+	}
+	c, err := a.gh.FetchWithProgress(a.ctx, tag, report)
+	if err != nil {
+		item.Message = err.Error()
+		return item
+	}
+	defer c.Close()
+	item.Steps = c.Steps
+	if c.Problem != "" {
+		item.Message = c.Problem + ". Такой выпуск подписывать нельзя."
+		return item
+	}
+	if !c.Draft {
+		// Черновик опубликовали, пока шёл проход: второй раз не трогаем.
+		item.OK, item.Published = true, true
+		item.Message = "уже опубликован"
+		return item
+	}
+	// Файл ключа свой у каждой программы, как и в SignRelease.
+	keyPath := s.KeyPath
+	if c.Product == signing.ProductAndroid || c.Product == signing.ProductPush {
+		keyPath = s.KeyStorePath
+	}
+	if c.Signed {
+		// Подпись уже в выпуске: её достаточно проверить и опубликовать.
+		if c.Product == signing.ProductAndroid || c.Product == signing.ProductPush {
+			published, detail, err := a.gh.SignAndPublishWithProgress(a.ctx, c, keyPath, pass, report)
+			if err != nil {
+				item.Message = err.Error()
+				return item
+			}
+			item.OK, item.Verified, item.Published, item.Detail = true, true, published, detail
+			if !published {
+				item.Message = c.PublishNote
+				if item.Message == "" {
+					item.Message = "Подпись проверена, но выпуск остался черновиком: нет текста «Что нового»"
+				}
+			}
+			return item
+		}
+		published, err := a.gh.PublishDraft(a.ctx, c, report)
+		if err != nil {
+			item.Message = err.Error()
+			return item
+		}
+		item.OK, item.Verified, item.Published = true, true, published
+		if !published {
+			item.Message = "Подпись проверена, но выпуск остался черновиком: нет раздела «Что нового»"
+		}
+		return item
+	}
+	if wrongKey[keyPath] {
+		item.Skipped = true
+		item.Message = "Пароль этого ключа не подошёл — выпуск не подписан"
+		return item
+	}
+	if pass == "" {
+		item.Message = "Не введён пароль ключа"
+		return item
+	}
+	published, detail, err := a.gh.SignAndPublishWithProgress(a.ctx, c, keyPath, pass, report)
+	if err != nil {
+		if errors.Is(err, signing.ErrWrongPassword) {
+			item.WrongPassword = true
+			wrongKey[keyPath] = true
+		}
+		item.Message = err.Error()
+		return item
+	}
+	item.OK, item.Signed, item.Published, item.Detail = true, true, published, detail
+	return item
 }
 
 // ChooseKeystore — файл ключа Android (план 65): на экране «Ключи» или на

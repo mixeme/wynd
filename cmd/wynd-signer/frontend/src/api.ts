@@ -105,6 +105,36 @@ export interface Progress {
 	steps: Step[];
 }
 
+// BatchItem — итог «Подписать всё» по одному выпуску (main.go, BatchItem).
+export interface BatchItem {
+	tag: string;
+	// ok — нужное действие выполнено; signed — подпись поставлена этим
+	// прогоном; verified — подпись уже была и её проверили; published —
+	// выпуск опубликован; skipped — выпуск не трогали.
+	ok: boolean;
+	signed?: boolean;
+	verified?: boolean;
+	published?: boolean;
+	skipped?: boolean;
+	wrong_password?: boolean;
+	message?: string;
+	detail?: string;
+	steps?: Step[];
+	url?: string;
+}
+
+// BatchResult — итог и сводка «Подписать всё» (main.go, BatchResult).
+export interface BatchResult {
+	ok: boolean;
+	message?: string;
+	items: BatchItem[];
+	signed: number;
+	verified: number;
+	published: number;
+	failed: number;
+	skipped: number;
+}
+
 export function watchProgress(callback: (progress: Progress) => void): () => void {
 	const rt = (window as unknown as {
 		runtime?: { EventsOn(name: string, callback: (progress: Progress) => void): () => void };
@@ -129,6 +159,9 @@ interface Backend {
 	Releases(): Promise<Releases>;
 	CheckRelease(tag: string, requestId: string): Promise<Check>;
 	SignRelease(checkId: string, tag: string, requestId: string, pass: string): Promise<Result>;
+	// SignAll — «Подписать всё»: неподписанные черновики подписываются,
+	// подписанные проверяются и публикуются. Пароль один на все ключи.
+	SignAll(tags: string[], pass: string, requestId: string): Promise<BatchResult>;
 	PickExe(): Promise<string>;
 	FileSize(path: string): Promise<number>;
 	SignFile(path: string, pass: string): Promise<Result>;
@@ -150,6 +183,7 @@ const native: Backend = {
 	CheckRelease: (tag, requestId) => Call.ByName('main.App.CheckRelease', tag, requestId),
 	SignRelease: (checkId, tag, requestId, pass) =>
 		Call.ByName('main.App.SignRelease', checkId, tag, requestId, pass),
+	SignAll: (tags, pass, requestId) => Call.ByName('main.App.SignAll', tags, pass, requestId),
 	PickExe: () => Call.ByName('main.App.PickExe'),
 	FileSize: (path) => Call.ByName('main.App.FileSize', path),
 	SignFile: (path, pass) => Call.ByName('main.App.SignFile', path, pass),

@@ -10,7 +10,8 @@
 	import MarkRows from '$ui/workshop/MarkRows.svelte';
 	import Notice from '$ui/workshop/Notice.svelte';
 	import StepList from '$ui/workshop/StepList.svelte';
-	import { backend, watchProgress, type Check, type Release, type State, type Step } from './api';
+	import { backend, watchProgress, type BatchItem, type BatchResult, type Check, type Release, type State, type Step } from './api';
+	import { batchRow, batchSummary, batchTargets, canStart, currentStep, needsPassword } from './batch';
 	import { ReleaseRequests } from './release-requests';
 	import { readReleaseScroll, releaseScrollTarget, type ReleaseScroll } from './release-scroll';
 	import { uuid } from '$lib/uuid';
@@ -20,8 +21,8 @@
 	// Экраны (docs/visual/workshop.html): 12а — ключа нет, 12б — выпуски,
 	// 12в–12г — проверка, подпись и итог на одном экране, 12д — подписан файл;
 	// file — пароль для файла на этом компьютере; keys — ключи подписи (план 65);
-	// androidcreate — создание ключа Android (план 65).
-	type Screen = 'create' | 'list' | 'keys' | 'androidcreate' | 'release' | 'file' | 'filedone';
+	// androidcreate — создание ключа Android (план 65); batch — «Подписать всё».
+	type Screen = 'create' | 'list' | 'keys' | 'androidcreate' | 'release' | 'file' | 'filedone' | 'batch';
 	let screen = $state<Screen>('list');
 	let body = $state<HTMLElement>();
 	let st = $state<State | undefined>();
@@ -45,6 +46,26 @@
 	// они не должны мешать актуальным черновикам. «показать» раскрывает.
 	let showPublished = $state(false);
 	let listRequest = 0;
+
+	// «Подписать всё»: все черновики одним проходом. Список снимается при
+	// открытии экрана, итог приходит по выпускам, ход показывает текущий этап.
+	let batchTargetsList = $state<Release[]>([]);
+	let batchItems = $state<BatchItem[]>([]);
+	let batchSteps = $state<Record<string, string>>({});
+	let batchResult = $state<BatchResult | undefined>();
+	let batchPass = $state('');
+	let batchRunning = $state(false);
+	let batchDone = $state(false);
+	let batchWrong = $state(false);
+	let batchError = $state('');
+	// batchRequest — заявка прохода: по ней отсеиваются чужие сообщения о ходе.
+	let batchRequest = '';
+	const batchNeedsPass = $derived(needsPassword(batchTargetsList));
+	const canBatch = $derived(canStart(batchTargetsList, batchPass, batchRunning));
+	const batchFailed = $derived(batchDone && (batchResult?.failed ?? 0) > 0);
+	// Полный успех: повторять нечего, пароль в поле больше не нужен.
+	const batchSuccess = $derived(batchDone && !batchFailed);
+	const batchItem = (tag: string) => batchItems.find((i) => i.tag === tag);
 
 	// 12в, 12г
 	let check = $state<Check | undefined>();
@@ -91,6 +112,14 @@
 	}
 
 	onMount(() => watchProgress((p) => {
+		// Проход «Подписать всё»: строки идут по тегу, текущий этап — последний
+		// снимок по этому выпуску. Чужие заявки отсеиваем.
+		if (screen === 'batch') {
+			if (batchRequest && p.request_id === batchRequest) {
+				batchSteps = { ...batchSteps, [p.tag]: currentStep(p.steps) };
+			}
+			return;
+		}
 		if (screen !== 'release' || !requests.acceptsProgress(p, selectedRelease?.tag, check?.check_id)) return;
 		if (p.phase === 'check' && checking) {
 			rememberReleaseScroll();
@@ -179,6 +208,69 @@
 			if (request === listRequest) listing = false;
 		}
 	}
+
+	// «Подписать всё» открывается по всем черновикам, какие сейчас в списке.
+	// Снимок списка не меняется во время прохода: строки экрана остаются на
+	// месте, а сам список за окном обновляется после прохода.
+	function openBatch() {
+		const targets = batchTargets(releases);
+		if (!targets.length) return;
+		batchTargetsList = targets;
+		batchItems = [];
+		batchSteps = {};
+		batchResult = undefined;
+		batchPass = '';
+		batchDone = false;
+		batchWrong = false;
+		batchError = '';
+		batchRunning = false;
+		batchRequest = '';
+		requests.clear();
+		check = undefined;
+		selectedRelease = undefined;
+		checking = false;
+		signing = false;
+		screen = 'batch';
+		void tick().then(() => body?.scrollTo({ top: 0 }));
+	}
+
+	async function runBatch() {
+		if (!canBatch) return;
+		const request = uuid();
+		batchRequest = request;
+		batchRunning = true;
+		batchDone = false;
+		batchWrong = false;
+		batchError = '';
+		batchResult = undefined;
+		batchItems = [];
+		batchSteps = {};
+		void tick().then(() => body?.scrollTo({ top: 0 }));
+		try {
+			const res = await backend().SignAll(
+				batchTargetsList.map((r) => r.tag),
+				batchPass,
+				request
+			);
+			if (batchRequest !== request) return;
+			batchResult = res;
+			batchItems = res.items ?? [];
+			batchWrong = batchItems.some((i) => i.wrong_password);
+			if (!res.ok) batchError = res.message ?? 'Подписать всё не получилось';
+			batchDone = true;
+			// Всё сошлось — пароль в поле не держим. Если что-то не удалось,
+			// оставляем его для повтора.
+			if (!res.failed && !res.skipped) batchPass = '';
+			// Список за окном обновляем сразу: возврат «К выпускам» покажет
+			// новые состояния, не дожидаясь ручного «Обновить».
+			void list();
+		} catch (err) {
+			if (batchRequest === request) batchError = String(err);
+		} finally {
+			if (batchRequest === request) batchRunning = false;
+		}
+	}
+
 	async function otherKey() {
 		keyError = '';
 		try {
@@ -248,6 +340,16 @@
 		signError = '';
 		doneDetail = '';
 		keyNote = '';
+		// Проход закончен или покинут: запоздавшие сообщения о ходе уже не нужны.
+		batchRequest = '';
+		batchRunning = false;
+		batchItems = [];
+		batchSteps = {};
+		batchResult = undefined;
+		batchPass = '';
+		batchDone = false;
+		batchWrong = false;
+		batchError = '';
 		screen = 'list';
 		void list();
 	}
@@ -435,6 +537,11 @@
 			{#if keyNote}<Notice tone="note">{keyNote}</Notice>{/if}
 			<FieldLine>
 				<h2 class="ins-grow">Выпуски</h2>
+				<Button
+					variant={draftReleases.length ? 'colored' : 'off'}
+					disabled={!draftReleases.length || listing}
+					onclick={openBatch}>Подписать всё</Button
+				>
 				<Button variant="ghost" disabled={listing} onclick={() => void list()}>{listing ? 'Обновляем…' : 'Обновить'}</Button>
 			</FieldLine>
 			<p class="ins-sub">
@@ -503,6 +610,58 @@
 					</MarkRow>
 				</MarkRows>
 			{/if}
+		{:else if screen === 'batch'}
+			<!-- «Подписать всё»: все черновики проходом; пароль один на все ключи. -->
+			<h2>Подписать всё</h2>
+			<p class="ins-sub">
+				{#if batchNeedsPass}
+					Черновики проверяются и подписываются по очереди; выпуски с готовой подписью — только проверяются и
+					публикуются. Пароль нужен один раз и на все ключи.
+				{:else}
+					У всех черновиков подпись уже есть: её проверим и опубликуем, ключ и пароль не нужны.
+				{/if}
+			</p>
+			<MarkRows class="signer-rows">
+				{#each batchTargetsList as r (r.tag)}
+					{@const row = batchRow(batchItem(r.tag), batchSteps[r.tag])}
+					<MarkRow mark={row.mark} tone={row.tone} dim={row.dim}>
+						{r.name} {r.version}
+						<span class="ins-dim">— {row.note}</span>
+					</MarkRow>
+				{/each}
+			</MarkRows>
+			{#if batchNeedsPass && !batchSuccess}
+				<Label>Пароль ключа</Label>
+				<Input type="password" autocomplete="off" bind:value={batchPass} disabled={batchRunning} />
+				{#if batchWrong}<p class="ins-note" role="alert">Пароль не подошёл</p>{/if}
+				<p class="ins-note">
+					Один пароль на все ключи. Если он подходит к одному ключу и не подходит к другому, выпуски второго
+					останутся без подписи.
+				</p>
+			{/if}
+			{#if batchError}<Notice tone="bad" alert>{batchError}</Notice>{/if}
+			{#if batchDone}
+				<Notice
+					tone={batchFailed ? 'bad' : 'note'}
+					title={batchFailed ? 'Проход закончен, но не всё готово' : 'Проход закончен'}
+				>
+					{batchSummary(batchTargetsList, batchResult)}
+				</Notice>
+			{/if}
+			<FootBar>
+				{#if batchSuccess}
+					<Button variant="colored" onclick={toList}>К выпускам</Button>
+				{:else}
+					<Button
+						variant={canBatch ? 'colored' : 'off'}
+						disabled={!canBatch}
+						loading={batchRunning}
+						loadingLabel="Подписываем…"
+						onclick={() => void runBatch()}>{batchDone ? 'Повторить' : 'Подписать всё'}</Button
+					>
+					<Button variant="ghost" disabled={batchRunning} onclick={toList}>К выпускам</Button>
+				{/if}
+			</FootBar>
 		{:else if screen === 'keys' && st}
 			<!-- Ключи подписи: оба ключа в одном месте (решение владельца 2026-11-19). -->
 			<h2>Ключи подписи</h2>
