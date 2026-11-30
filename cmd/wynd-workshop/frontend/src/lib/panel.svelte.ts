@@ -29,6 +29,16 @@ import { noRoom } from './display';
 import { rawSections } from '../raw';
 import { removalNote } from './rollback';
 
+/** Локальный адрес IPv4 (RFC 1918) — веб-сервер в режиме C70 стоит рядом. */
+function isLocalIPv4(value: string): boolean {
+	const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(value.trim());
+	if (!m) return false;
+	const [a, b] = [Number(m[1]), Number(m[2])];
+	if (a === 10) return true;
+	if (a === 192 && b === 168) return true;
+	return a === 172 && b >= 16 && b <= 31;
+}
+
 export type Screen =
 	| 'offline'
 	| 'new'
@@ -960,7 +970,18 @@ export class Panel {
 		this.xmode = true;
 		this.operationError = '';
 		this.xcheck = undefined;
+		// Адрес машины с Wynd берём из подключения: поля на экране нет
+		// (кадр C70.2), а план без адреса не составляется.
+		this.xbind = this.wyndAddress();
 		this.screen = 'xaddress';
+	}
+
+	// Адрес машины с Wynd для режима C70 — из осмотра; локальный предпочтительнее
+	// публичного: веб-сервер стоит рядом, в той же сети.
+	wyndAddress = () => {
+		const addresses = this.inspection?.report?.addresses ?? [];
+		const local = addresses.find((a) => isLocalIPv4(a));
+		return local ?? addresses[0] ?? '';
 	}
 
 	// Проверить и показать план режима C70 (кадр C70.3): адреса и свободный

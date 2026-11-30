@@ -181,10 +181,10 @@ async function open(t, rows, overrides = {}) {
 	};
 	const visible = (e) => !e.closest('.ins-hidden,[hidden],[inert]');
 	const elements = (sel) => [...dom.window.document.querySelectorAll(sel)].filter(visible);
-	const click = async (text) => {
-		const button = elements('button,label').find(
+	const click = async (text, nth = 0) => {
+		const button = elements('button,label').filter(
 			(e) => e.textContent.replace(/\s+/g, ' ').trim() === text
-		);
+		)[nth];
 		assert.ok(button, `no visible «${text}»: ${elements('h2').map((e) => e.textContent)}`);
 		button.click();
 		await settle();
@@ -587,6 +587,63 @@ test('Push controls are scoped to the profile and retry changes after a partial 
 		['PushControl', 'b', 'remove', ''],
 		['PushControl', 'b', 'remove', '']
 	]);
+});
+
+test('C70: the external-proxy plan takes the Wynd machine address from the connection', async (t) => {
+	const app = await open(
+		t,
+		[profile('pi', { name: 'Raspberry Pi', host: '192.168.1.20' })],
+		{
+			Inspect: () => ({
+				ok: true,
+				report: {
+					findings: [{ id: 'os', level: 'ok', text: 'Debian 13' }],
+					addresses: ['192.168.1.20'],
+					raw: ''
+				}
+			}),
+			CheckDomain: (d) => ({ domain: d, level: 'ok', text: 'указывает на этот сервер' }),
+			MakeExternalPlan: (bind, proxy, kind, domain) => ({
+				ok: true,
+				domain,
+				version: '0.62.0',
+				install: [
+					`Wynd и каталог данных /opt/wynd на ${bind}.`,
+					`К Wynd из локальной сети сможет обращаться только ваш веб-сервер (${proxy}).`,
+					'Готовую настройку для вашего веб-сервера дадим после установки — применить её нужно будет самостоятельно.'
+				],
+				change: [],
+				keep: [],
+				duration: 'около минуты',
+				build: false,
+				canBuild: false,
+				unpublished: false,
+				note: 'Проверка пройдена: порт свободен.'
+			})
+		}
+	);
+	const doc = app.dom.window.document;
+	await app.click('Подключиться');
+	await app.click('Установить Wynd');
+	await app.set(doc.querySelector('input[placeholder="family.example.ru"]'), 'wynd.example.org');
+	await app.click('Проверить');
+	await app.click('Дальше — план');
+	// Вторая карточка — «На другой машине» (режим C70).
+	await app.click('Выбрать этот способ', 1);
+	await app.set(doc.querySelector('input[placeholder="family.example.ru"]'), 'wynd.example.org');
+	await app.set(doc.querySelector('input[placeholder="192.168.1.10"]'), '192.168.1.10');
+	await app.click('Проверить и показать план');
+	const call = app.calls.find(([k]) => k === 'MakeExternalPlan');
+	assert.ok(call, 'план режима не составлялся');
+	assert.deepEqual(
+		call.slice(2),
+		['192.168.1.20', '192.168.1.10', 'Apache', 'wynd.example.org'],
+		'адрес машины с Wynd должен прийти из подключения'
+	);
+	assert.equal(app.elements('h2')[0].textContent.trim(), 'Установим только Wynd');
+	const plan = app.elements('.ins-sec, strong').map((e) => e.textContent.trim());
+	assert.ok(plan.includes('Откроем Wynd только для вашего веб-сервера'), plan.join(' / '));
+	assert.ok(plan.includes('Веб-сервер сайта — на другой машине'), plan.join(' / '));
 });
 
 test('all gallery scenarios use the current compiled window without remote servers', async (t) => {

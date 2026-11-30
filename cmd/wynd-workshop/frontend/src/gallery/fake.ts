@@ -126,7 +126,23 @@ export const toPult = (p: ServerPage): Fake => ({
 });
 
 export function makeBackend(over: Fake): Fake {
-	let profiles = [
+	type FakeProfile = {
+		id: string;
+		name: string;
+		host: string;
+		user: string;
+		use_keys: boolean;
+		remember: boolean;
+		auto_connect: boolean;
+		mode?: string;
+		bind?: string;
+		proxy_addr?: string;
+		site_url?: string;
+		site_kind?: string;
+		site_checked?: boolean;
+		root?: string;
+	};
+	let profiles: FakeProfile[] = [
 		{
 			id: 'family',
 			name: 'Семейный сервер',
@@ -146,6 +162,67 @@ export function makeBackend(over: Fake): Fake {
 			auto_connect: false
 		}
 	];
+	// Режим C70 помнит адреса в профиле — как в настоящем Go: окно после
+	// перезапуска и смены профиля должно помнить режим и адреса.
+	const externalState = () => {
+		const p = profiles[0];
+		return {
+			bind: p?.bind ?? '',
+			proxy_addr: p?.proxy_addr ?? '',
+			site_kind: p?.site_kind ?? '',
+			site_url: p?.site_url ?? ''
+		};
+	};
+	const setExternal = (id: string, bind: string, proxy: string, kind: string, domain: string) => {
+		const p = profiles.find((x) => x.id === id) ?? profiles[0];
+		if (!p) return;
+		p.mode = 'external-proxy';
+		p.bind = bind;
+		p.proxy_addr = proxy;
+		p.site_kind = kind;
+		p.site_url = domain ? `https://${domain}` : '';
+		p.site_checked = false;
+	};
+	const clearExternal = () => {
+		const p = profiles[0];
+		if (p) {
+			delete p.mode;
+			delete p.bind;
+			delete p.proxy_addr;
+			delete p.site_kind;
+			delete p.site_url;
+			p.site_checked = false;
+		}
+		return {};
+	};
+	const setSiteChecked = (id: string, ok: boolean) => {
+		const p = profiles.find((x) => x.id === id) ?? profiles[0];
+		if (p) p.site_checked = ok;
+	};
+	// Готовый файл настройки для выбранного веб-сервера (кадр C70.4): имя
+	// зависит от вида сервера, содержимое — короткая заготовка.
+	const externalFile = () => {
+		const p = profiles[0];
+		const domain = (p?.site_url ?? '').replace(/^https:\/\//, '') || 'wynd.example.org';
+		const kind = p?.site_kind ?? 'Caddy';
+		const upstream = `http://${p?.bind ?? '192.168.1.20'}:7676`;
+		if (kind === 'Apache') {
+			return {
+				name: `${domain}.apache.conf`,
+				content: `# Wynd за Apache. Положите файл в sites-available и включите сайт.\nProxyPreserveHost On\nProxyPass / ${upstream}/ timeout=300\nProxyPassReverse / ${upstream}/\n`
+			};
+		}
+		if (kind === 'nginx') {
+			return {
+				name: `${domain}.nginx.conf`,
+				content: `# Wynd за nginx. Положите файл в sites-available и включите сайт.\nlocation / {\n\tproxy_pass ${upstream};\n\tproxy_read_timeout 300s;\n}\n`
+			};
+		}
+		return {
+			name: `Caddyfile.${domain}`,
+			content: `# Wynd за Caddy. Допишите в Caddyfile на машине с веб-сервером.\n${domain} {\n\treverse_proxy ${upstream}\n}\n`
+		};
+	};
 	const destinations = new Map<string, string>();
 	const directories = new Map<string, Set<string>>();
 	const canSelectDirectory = (path: string) => !['/', '/opt', '/srv', '/var'].includes(path);
@@ -183,12 +260,17 @@ export function makeBackend(over: Fake): Fake {
 		}),
 		MakePlan: () => plan,
 		MakeExternalPlan: () => plan,
-		ExternalState: () => ({}),
-		ClearExternal: () => ({}),
-		ExternalSiteConfig: () => ({ name: 'family.example.ru.conf', content: '# Wynd\n' }),
-		CheckExternalSite: () => ({ ok: true, message: 'Сайт открылся. Соединение защищено. Ответил установленный Wynd.' }),
-		SetExternalProxy: () => undefined,
-		SetSiteChecked: () => undefined,
+		ExternalState: () => externalState(),
+		ClearExternal: () => clearExternal(),
+		ExternalSiteConfig: () => externalFile(),
+		CheckExternalSite: () => ({ ok: true, message: 'Соединение защищено. Ответил установленный Wynd.' }),
+		SetExternalProxy: (id: string, bind: string, proxy: string, kind: string, domain: string) =>
+			setExternal(id, bind, proxy, kind, domain),
+		SetSiteChecked: (id: string, ok: boolean) => setSiteChecked(id, ok),
+		SetInstallRoot: (id: string, root: string) => {
+			const p = profiles.find((x) => x.id === id);
+			if (p) p.root = root;
+		},
 		SaveTextFile: () => '',
 		MakePlanWithPush: (domain: string, pushDomain: string) => ({
 			...plan,

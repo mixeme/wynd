@@ -1226,6 +1226,27 @@
 		<FootBar>
 			<Button variant="ghost" onclick={() => (p.screen = 'inspect')}>Назад</Button>
 		</FootBar>
+	{:else if p.screen === 'plan' && p.plan && p.xmode}
+		<!-- Кадр C70.3: план режима «веб-сервер на другой машине» — свой экран:
+		     три строки с названием и пояснением, без знаков «+». -->
+		<h2>Установим только Wynd</h2>
+		<p class="ins-sub">{p.plan.note ?? 'Проверка пройдена: порт свободен.'}</p>
+		{#each [
+			['Поставим', p.plan.install?.[0]],
+			['Откроем Wynd только для вашего веб-сервера', p.plan.install?.[1]],
+			['Веб-сервер сайта — на другой машине', p.plan.install?.[2]]
+		] as row (row[0])}
+			<MarkRow mark="">
+				<div>
+					<strong>{row[0]}</strong>
+					<p class="ins-dim">{row[1]}</p>
+				</div>
+			</MarkRow>
+		{/each}
+		<FootBar>
+			<Button variant="colored" onclick={() => void p.attempt(() => p.install())}>Установить Wynd</Button>
+			<Button variant="ghost" onclick={() => (p.screen = 'xaddress')}>Назад</Button>
+		</FootBar>
 	{:else if p.screen === 'plan' && p.plan}
 		<h2>Что сделаем</h2>
 		<p class="ins-sub">До кнопки «Установить» на сервере ничего не меняется.</p>
@@ -1287,7 +1308,6 @@
 		</FootBar>
 	{:else if p.screen === 'xaddress'}
 		<h2>Веб-сервер на другой машине</h2>
-		<p class="ins-dim">Адрес машины с Wynd возьмём из подключения.</p>
 		<Label>Домен сайта</Label>
 		<Input
 			mono
@@ -1384,20 +1404,33 @@
 		<h2>Проверяем сайт</h2>
 		<p class="ins-sub">https://{p.domain}</p>
 		<MarkRows>
-			<MarkRow mark="✓" tone="ok">Wynd работает</MarkRow>
-			<MarkRow mark="✓" tone="ok">Сертификат подходит</MarkRow>
-			<MarkRow mark="·">Проверяем, что это ваш Wynd…</MarkRow>
+			<MarkRow mark="✓" tone="ok">
+				<div>
+					<strong>Wynd работает</strong>
+					<p class="ins-dim">Установка на {profile.name} завершена.</p>
+				</div>
+			</MarkRow>
+			<MarkRow mark="✓" tone="ok">
+				<div>
+					<strong>Сертификат подходит</strong>
+					<p class="ins-dim">Соединение защищено.</p>
+				</div>
+			</MarkRow>
+			<MarkRow mark="">Проверяем, что это ваш Wynd…</MarkRow>
 		</MarkRows>
 		<FootBar>
 			<Button variant="ghost" onclick={() => (p.screen = 'xroute')}>Отмена</Button>
 		</FootBar>
 	{:else if p.screen === 'xerror'}
 		<h2>{p.xcheck?.message ?? 'Сайт пока не отвечает'}</h2>
-		<p class="ins-sub">https://{p.domain}</p>
-		{#if p.xcheck?.advice}
-			<Notice>{p.xcheck.advice}</Notice>
+		<p class="ins-sub">https://{p.domain} не ответил вовремя.</p>
+		{#if p.xcheck?.title}
+			<Notice tone="bad" title={p.xcheck.title} />
 		{/if}
-		<p class="ins-sub">Проверку можно повторить после изменения настройки.</p>
+		{#if p.xcheck?.advice}
+			<p>{p.xcheck.advice}</p>
+		{/if}
+		<p class="ins-dim mt">Проверку можно повторить после изменения настройки.</p>
 		<FootBar>
 			<Button variant="colored" onclick={() => void p.checkSite()}>Проверить снова</Button>
 			<Button variant="ghost" onclick={() => (p.screen = 'xroute')}>К настройке</Button>

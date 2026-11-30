@@ -1962,6 +1962,9 @@ type Plan struct {
 	OK      bool   `json:"ok"`
 	Message string `json:"message,omitempty"`
 	Advice  string `json:"advice,omitempty"`
+	// Note — короткая строка под заголовком плана: что уже проверено
+	// (режим C70, кадр C70.3).
+	Note string `json:"note,omitempty"`
 
 	Domain  string `json:"domain"`
 	Version string `json:"version"`

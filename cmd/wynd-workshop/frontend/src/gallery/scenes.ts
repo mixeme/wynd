@@ -115,6 +115,56 @@ const archiveFile = (name: string, ok = true) => ({
 	summary: archiveSummary
 });
 
+// C70: веб-сервер на другой машине (кадры C70.1–C70.8, приняты 29.11).
+// Данные подставные — как в утверждённых кадрах: Raspberry Pi в локальной
+// сети, веб-сервер на 192.168.1.10, сайт wynd.example.org.
+const piProfile = {
+	id: 'pi',
+	name: 'Raspberry Pi',
+	host: '192.168.1.20',
+	user: 'root',
+	use_keys: true,
+	remember: false,
+	auto_connect: false
+};
+const piReport = {
+	ok: true,
+	report: {
+		findings: [{ id: 'os', level: 'ok' as const, text: 'Debian 13' }],
+		addresses: ['192.168.1.20'],
+		raw: '## os\nDebian GNU/Linux 13 (trixie)'
+	}
+};
+// Строки плана режима C70 — как в настоящем Go (internal/workshop/external.go).
+const c70PlanResult = {
+	...plan,
+	domain: 'wynd.example.org',
+	install: [
+		'Wynd и каталог данных /opt/wynd на 192.168.1.20.',
+		'К Wynd из локальной сети сможет обращаться только ваш веб-сервер (192.168.1.10).',
+		'Готовую настройку для вашего веб-сервера дадим после установки — применить её нужно будет самостоятельно.'
+	],
+	change: undefined,
+	keep: undefined,
+	duration: 'около минуты'
+};
+const c70Fakes = (over: Fake = {}) => ({
+	Profiles: () => [piProfile],
+	Inspect: () => piReport,
+	MakeExternalPlan: () => c70PlanResult,
+	...over
+});
+const c70Go = [...go, ...domain];
+const c70Mode = [...c70Go, { click: 'Дальше — план' }];
+const c70Address = [...c70Mode, { click: 'Выбрать этот способ', nth: 1 }];
+const c70Form = [
+	...c70Address,
+	{ fill: 'family.example.ru', value: 'wynd.example.org' },
+	{ fill: '192.168.1.10', value: '192.168.1.10' }
+];
+const c70Plan = [...c70Form, { click: 'Проверить и показать план' }];
+const c70Route = [...c70Plan, { click: 'Установить Wynd' }];
+
 export const SCENES: Scene[] = [
 	{name:'0-empty',fake:{Profiles:()=>[]}},
  {name:'1-add',fake:{Profiles:()=>[]},acts:[{click:'Добавить сервер'}]},
@@ -367,6 +417,69 @@ export const SCENES: Scene[] = [
 		fake: { PickArchive: () => 'C:\\Архивы\\Семья.wynd', FullInfo: () => ({ ok: true, name: 'Семья.wynd', bytes: 1, encrypted: false }), Readable: () => ({ ok: true, files: ['C:\\Архивы\\Семья — весь круг.zip'] }) },
 		acts: [{ tab: 'archives' }, { click: 'выбрать', nth: 2 }, { click: 'выбрать файл .wynd' }, { click: 'Сделать ленту' }]
 	},
-	{ name: '11-error', fake: { PickArchive: () => 'C:\\a.wynd', FullInfo: () => ({ ok: true, name: 'a.wynd', bytes: 1 }), Readable: () => ({ ok: false, message: 'Файл повреждён' }) }, acts: [{ tab: 'archives' }, { click: 'выбрать', nth: 2 }, { click: 'выбрать файл .wynd' }, { click: 'Сделать ленту' }] }
+	{ name: '11-error', fake: { PickArchive: () => 'C:\\a.wynd', FullInfo: () => ({ ok: true, name: 'a.wynd', bytes: 1 }), Readable: () => ({ ok: false, message: 'Файл повреждён' }) }, acts: [{ tab: 'archives' }, { click: 'выбрать', nth: 2 }, { click: 'выбрать файл .wynd' }, { click: 'Сделать ленту' }] },
+	// C70 (кадры C70.1–C70.8): веб-сервер на другой машине.
+	{ name: 'c70-mode', fake: c70Fakes(), acts: c70Mode },
+	{ name: 'c70-address', fake: c70Fakes(), acts: c70Address },
+	{ name: 'c70-plan', fake: c70Fakes(), acts: c70Plan },
+	{
+		name: 'c70-route',
+		fake: c70Fakes({ StartInstall: () => progress(doneSteps, { running: false, done: true }) }),
+		acts: c70Route
+	},
+	{
+		name: 'c70-check',
+		fake: c70Fakes({
+			StartInstall: () => progress(doneSteps, { running: false, done: true }),
+			CheckExternalSite: never
+		}),
+		acts: [...c70Route, { click: 'Проверить сайт' }]
+	},
+	{
+		name: 'c70-error',
+		fake: c70Fakes({
+			StartInstall: () => progress(doneSteps, { running: false, done: true }),
+			CheckExternalSite: () => ({
+				ok: false,
+				message: 'Сайт пока не отвечает',
+				advice: 'Проверьте, что на веб-сервере действуют предложенные Мастерской настройки сайта.',
+				title: 'Проблема в веб-сервере перед Wynd'
+			})
+		}),
+		acts: [...c70Route, { click: 'Проверить сайт' }]
+	},
+	{
+		name: 'c70-ready',
+		fake: c70Fakes({
+			StartInstall: () => progress(doneSteps, { running: false, done: true }),
+			CheckExternalSite: () => ({ ok: true, message: 'Соединение защищено. Ответил установленный Wynd.' })
+		}),
+		acts: [...c70Route, { click: 'Проверить сайт' }]
+	},
+	{
+		// C70.8: удаление при внешнем прокси — профиль помнит режим и адрес
+		// машины с веб-сервером.
+		name: 'c70-remove',
+		fake: {
+			...c70Fakes(),
+			Profiles: () => [
+				{
+					...piProfile,
+					mode: 'external-proxy',
+					bind: '192.168.1.20',
+					proxy_addr: '192.168.1.10',
+					site_url: 'https://wynd.example.org',
+					site_kind: 'Apache',
+					site_checked: false
+				}
+			],
+			Inspect: () => ({
+				...piReport,
+				report: { ...piReport.report, findings: [{ id: 'wynd', level: 'ok' as const, text: 'Wynd 0.62.0' }] }
+			}),
+			ServerPage: () => page({ domain: 'wynd.example.org' })
+		},
+		acts: [...go, { click: 'Позже' }, { click: 'Убрать Wynd с сервера' }]
+	}
 ];
 

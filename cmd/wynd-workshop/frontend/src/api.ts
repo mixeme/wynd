@@ -72,6 +72,8 @@ export interface Plan {
 	ok: boolean;
 	message?: string;
 	advice?: string;
+	/** Короткая строка под заголовком плана: что уже проверено (режим C70). */
+	note?: string;
 	domain: string;
 	version: string;
 	push_domain?: string;
@@ -372,6 +374,8 @@ export interface ExternalSiteCheck {
 	ok: boolean;
 	message: string;
 	advice?: string;
+	/** Заголовок плашки с причиной (кадр C70.6). */
+	title?: string;
 }
 
 export interface ExternalState {

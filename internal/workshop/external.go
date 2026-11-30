@@ -392,6 +392,9 @@ type ExternalSiteCheck struct {
 	OK      bool   `json:"ok"`
 	Message string `json:"message"`
 	Advice  string `json:"advice,omitempty"`
+	// Title — заголовок плашки с причиной (кадр C70.6): «Проблема в
+	// веб-сервере перед Wynd».
+	Title string `json:"title,omitempty"`
 }
 
 // ExternalState отдаёт окну выбранные адреса и последнюю проверку сайта.
@@ -442,6 +445,7 @@ func (w *Wizard) MakeExternalPlan(ctx context.Context, bind, proxyAddr, siteKind
 		OK:      true,
 		Domain:  spec.Domain,
 		Version: wynd,
+		Note:    "Проверка пройдена: порт свободен.",
 		Install: []string{
 			"Wynd и каталог данных " + root + " на " + spec.Bind + ".",
 			"К Wynd из локальной сети сможет обращаться только ваш веб-сервер (" + spec.ProxyAddr + ").",
@@ -585,7 +589,8 @@ func (w *Wizard) CheckExternalSite(ctx context.Context) ExternalSiteCheck {
 	if err != nil {
 		return ExternalSiteCheck{
 			Message: "Сайт пока не отвечает",
-			Advice:  "Проверьте, что настройки предложенные Мастерской применены на машине с веб-сервером, и повторите проверку.",
+			Advice:  "Проверьте, что на веб-сервере действуют предложенные Мастерской настройки сайта.",
+			Title:   "Проблема в веб-сервере перед Wynd",
 		}
 	}
 	var site struct {
@@ -610,7 +615,7 @@ func (w *Wizard) CheckExternalSite(ctx context.Context) ExternalSiteCheck {
 			Advice:  "Веб-сервер направляет запросы не на эту машину. Проверьте адрес в настройке сайта: нужен " + ext.Bind + ":7676.",
 		}
 	}
-	ok := ExternalSiteCheck{OK: true, Message: "Сайт открылся. Соединение защищено. Ответил установленный Wynd."}
+	ok := ExternalSiteCheck{OK: true, Message: "Соединение защищено. Ответил установленный Wynd."}
 	w.mu.Lock()
 	if w.external == ext {
 		c := ok
