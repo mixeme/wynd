@@ -69,7 +69,9 @@ function mutateFrame(list, id, change) {
 
 test("real approved baselines pass and nothing is pending", () => {
   const result = checkWorkshopBaselines(frames, styles, manifest);
-  assert.equal(result.pinnedFrames, 4);
+  // Число закреплённых кадров сверяем с реестром, а не с литералом:
+  // после приёмки C70 в основе 12 кадров (7в, три C71 и восемь C70).
+  assert.equal(result.pinnedFrames, Object.keys(manifest.frames).length);
   assert.deepEqual(result.pendingVisualReview, []);
 });
 
