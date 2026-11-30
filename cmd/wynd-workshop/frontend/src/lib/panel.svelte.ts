@@ -29,16 +29,6 @@ import { noRoom } from './display';
 import { rawSections } from '../raw';
 import { removalNote } from './rollback';
 
-/** Локальный адрес IPv4 (RFC 1918) — веб-сервер в режиме C70 стоит рядом. */
-function isLocalIPv4(value: string): boolean {
-	const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(value.trim());
-	if (!m) return false;
-	const [a, b] = [Number(m[1]), Number(m[2])];
-	if (a === 10) return true;
-	if (a === 192 && b === 168) return true;
-	return a === 172 && b >= 16 && b <= 31;
-}
-
 export type Screen =
 	| 'offline'
 	| 'new'
@@ -976,12 +966,15 @@ export class Panel {
 		this.screen = 'xaddress';
 	}
 
-	// Адрес машины с Wynd для режима C70 — из осмотра; локальный предпочтительнее
-	// публичного: веб-сервер стоит рядом, в той же сети.
+	// Адрес машины с Wynd для режима C70 — из подключения: поля на экране
+	// C70.2 нет, а план без адреса не составляется. Это SSH-хост профиля:
+	// в локальной сети он и есть адрес машины; если это имя — берём первый
+	// адрес машины из осмотра (Go сверит его с адресами сервера).
 	wyndAddress = () => {
+		const host = (this.input.profile().host ?? '').trim();
+		if (host) return host;
 		const addresses = this.inspection?.report?.addresses ?? [];
-		const local = addresses.find((a) => isLocalIPv4(a));
-		return local ?? addresses[0] ?? '';
+		return addresses[0] ?? '';
 	}
 
 	// Проверить и показать план режима C70 (кадр C70.3): адреса и свободный

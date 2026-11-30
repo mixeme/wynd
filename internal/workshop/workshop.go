@@ -201,10 +201,25 @@ func validateProfile(p ServerProfile) error {
 
 // lanAddress accepts only a concrete unicast IPv4 address: 0.0.0.0, ::, сетевой
 // и широковещательный адреса как «безопасное значение по умолчанию» не годятся.
+// Имя хоста разбирается один раз (LookupIP): адрес машины с Wynd — это тот же
+// адрес, по которому подключились; дальше его сверяют с адресами сервера.
 func lanAddress(value string) (string, error) {
-	ip := net.ParseIP(strings.TrimSpace(value))
+	raw := strings.TrimSpace(value)
+	ip := net.ParseIP(raw)
 	if ip == nil || ip.To4() == nil {
-		return "", errors.New("Укажите адрес вида 192.168.1.20")
+		found, err := net.LookupIP(raw)
+		if err != nil {
+			return "", errors.New("Укажите адрес вида 192.168.1.20")
+		}
+		for _, candidate := range found {
+			if v4 := candidate.To4(); v4 != nil {
+				ip = v4
+				break
+			}
+		}
+		if ip == nil || ip.To4() == nil {
+			return "", errors.New("Укажите адрес вида 192.168.1.20")
+		}
 	}
 	v4 := ip.To4()
 	if v4[0] == 0 || v4.IsUnspecified() || v4.Equal(net.IPv4bcast) {
