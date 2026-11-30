@@ -691,6 +691,6 @@ Push оставлен работающим со сроком 12 часов. [П�
 30.11 в форке добавлен выпускной workflow (`399068e6`): тег `push-vX.Y.Z` проверяет `version.properties`, собирает `standardRelease`, кладёт `wynd-push-unsigned.apk` с суммой, создаёт удостоверение сборки и черновик релиза на GitHub. Gradle читает версию из `version.properties` и сверяет `versionCode` со схемой; APK 0.1.0 — пакет `mixeme.wynd.push`, `versionCode` 1000. Локальные тесты, lint, `assembleStandardDebug` и `assembleStandardRelease` зелёные; CI на GitHub — run 46405873738, success. Прежние прогоны падали на `setup-android@v3`, исправлено переходом на `@v4`.
 
 - [x] **Черновик собирается CI.** Проверить прогон на теге можно только после тега; job `draft` собран по образцу зелёного Android-workflow основного Wynd.
-- [ ] **Тег `push-v0.1.0` и сертификат.** До тега владелец создаёт ключ `wynd-push`, экспортирует `android/wynd-push.cert.pem` (инструкция — `android/README.md` форка) и ставит `releaseReady=true`.
+- [ ] **Тег `push-v0.1.0` и сертификат.** До тега владелец создаёт alias `wynd-push` в общем keystore, экспортирует `android/wynd-push.cert.pem` (инструкция — `android/README.md` форка) и ставит `releaseReady=true`.
 - [ ] **Подпись и публикация.** `wynd-push.apk` и `.sig` в выпуске; публикация через «Подпись».
 - [ ] **Установка поверх и обновление.** После выпуска — установить 0.1.0 на телефон с отключённой Play Защитой и проверить самообновление с предыдущей версии; карточки GitHub/Play.
