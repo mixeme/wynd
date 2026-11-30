@@ -13,6 +13,7 @@
 	import { backend, watchProgress, type BatchItem, type BatchResult, type Check, type Release, type State, type Step } from './api';
 	import { batchRow, batchSummary, batchTargets, canStart, currentStep, needsPassword } from './batch';
 	import { ReleaseRequests } from './release-requests';
+	import { rememberedPassword, rememberPassword } from './session-password';
 	import { readReleaseScroll, releaseScrollTarget, type ReleaseScroll } from './release-scroll';
 	import { uuid } from '$lib/uuid';
 	const requests = new ReleaseRequests(uuid);
@@ -219,7 +220,8 @@
 		batchItems = [];
 		batchSteps = {};
 		batchResult = undefined;
-		batchPass = '';
+		// Пароль прошлой подписи в этом окне уже введён — подставляем его.
+		batchPass = rememberedPassword();
 		batchDone = false;
 		batchWrong = false;
 		batchError = '';
@@ -238,6 +240,9 @@
 		if (!canBatch) return;
 		const request = uuid();
 		batchRequest = request;
+		// Введённый пароль держим до закрытия окна: повтор прохода и одиночная
+		// подпись обойдутся без повторного ввода.
+		rememberPassword(batchPass);
 		batchRunning = true;
 		batchDone = false;
 		batchWrong = false;
@@ -258,9 +263,6 @@
 			batchWrong = batchItems.some((i) => i.wrong_password);
 			if (!res.ok) batchError = res.message ?? 'Подписать всё не получилось';
 			batchDone = true;
-			// Всё сошлось — пароль в поле не держим. Если что-то не удалось,
-			// оставляем его для повтора.
-			if (!res.failed && !res.skipped) batchPass = '';
 			// Список за окном обновляем сразу: возврат «К выпускам» покажет
 			// новые состояния, не дожидаясь ручного «Обновить».
 			void list();
@@ -362,7 +364,9 @@
 		screen = 'release';
 		check = undefined;
 		checkError = '';
-		pass = '';
+		// Пароль, которым уже подписывали в этом окне, подставляем сам:
+		// повторная подпись не должна требовать ввода заново.
+		pass = rememberedPassword();
 		wrong = false;
 		signError = '';
 		doneDetail = '';
@@ -421,7 +425,9 @@
 				anchorRelease();
 				return;
 			}
-			pass = '';
+			// Подпись удалась: пароль запоминаем до закрытия окна — следующая
+			// подпись (в том числе «Подписать всё») обойдётся без ввода.
+			rememberPassword(pass);
 			published = Boolean(res.published);
 			releaseUrl = res.url ?? '';
 			doneDetail = res.detail ?? '';
@@ -450,7 +456,7 @@
 		if (!p) return;
 		filePath = p;
 		fileSize = await backend().FileSize(p);
-		pass = '';
+		pass = rememberedPassword();
 		wrong = false;
 		signError = '';
 		screen = 'file';
@@ -470,7 +476,7 @@
 				signError = res.message ?? 'Подписать не получилось';
 				return;
 			}
-			pass = '';
+			rememberPassword(pass);
 			sigPath = res.path ?? '';
 			screen = 'filedone';
 		} finally {
@@ -493,12 +499,12 @@
 	const draftReleases = $derived(releases.filter((r) => r.draft));
 	const publishedReleases = $derived(releases.filter((r) => !r.draft));
 	const fileName = $derived(filePath.slice(Math.max(filePath.lastIndexOf('\\'), filePath.lastIndexOf('/')) + 1));
-	// Этап «Проверяем Linux-пакеты» приходит из Go, только если файлы в
-	// выпуске есть; его строки с суммами и размерами идут сразу под ним, а
-	// ключ и описание — ниже. У Android и старых выпусков деления нет.
-	const extrasAt = $derived(checkSteps.findIndex((s) => s.id === 'extras'));
-	const stepsToExtras = $derived(extrasAt >= 0 ? checkSteps.slice(0, extrasAt + 1) : checkSteps);
-	const stepsAfterExtras = $derived(extrasAt >= 0 ? checkSteps.slice(extrasAt + 1) : []);
+	// Этап «Проверяем файлы выпуска» появляется у программ с exe; под ним
+	// одинаковыми строками идут все файлы выпуска — Windows-файл и, если они
+	// есть, Linux-пакеты. Ключ и описание — ниже. У Android список свой.
+	const filesAt = $derived(checkSteps.findIndex((s) => s.id === 'files'));
+	const stepsToFiles = $derived(filesAt >= 0 ? checkSteps.slice(0, filesAt + 1) : checkSteps);
+	const stepsAfterFiles = $derived(filesAt >= 0 ? checkSteps.slice(filesAt + 1) : []);
 </script>
 
 <svelte:window onfocus={() => { if (screen === 'list' && st && !listing) void list(); }} />
@@ -724,14 +730,22 @@
 			<h2>{productName} {version}</h2>
 			{#if keyNote}<Notice tone="note">{keyNote}</Notice>{/if}
 			{#if keyError}<Notice tone="bad" alert>{keyError}</Notice>{/if}
-			<!-- Linux-файлы — строками прямо под своим этапом: проверка идёт
-			     между удостоверением сборки и ключом, и порядок строк должен
-			     совпадать с порядком работы. Два списка склеиваются швом
-			     ins-steps в один, поэтому вёрстка та же, что была. -->
-			<StepList steps={stepsToExtras} onlink={(url) => void backend().OpenLink(url)}>
+			<!-- Файлы выпуска — строками прямо под своим этапом: Windows-файл и
+			     Linux-пакеты в одном виде, проверка идёт между удостоверением
+			     сборки и ключом. Два списка склеиваются швом ins-steps в один,
+			     поэтому вёрстка та же, что была. -->
+			<StepList steps={stepsToFiles} onlink={(url) => void backend().OpenLink(url)}>
 				{#snippet extra()}
-					{#if check?.extra?.length}
-						{#each check.extra as a (a.name)}
+					{#if filesAt >= 0 && check}
+						<!-- Windows-файл: тот, что выпускается как программа. -->
+						<MarkRow
+							mark={check.sum_ok && check.attest_ok ? '✓' : '!'}
+							tone={check.sum_ok && check.attest_ok ? 'ok' : 'block'}
+						>
+							{check.exe}
+							<span class="ins-dim">— {mb(check.size)}</span>
+						</MarkRow>
+						{#each check.extra ?? [] as a (a.name)}
 							<MarkRow
 								mark={a.sum_ok && a.attest_ok ? '✓' : '!'}
 								tone={a.sum_ok && a.attest_ok ? 'ok' : 'block'}
@@ -743,8 +757,8 @@
 					{/if}
 				{/snippet}
 			</StepList>
-			{#if stepsAfterExtras.length}
-				<StepList steps={stepsAfterExtras} onlink={(url) => void backend().OpenLink(url)} />
+			{#if stepsAfterFiles.length}
+				<StepList steps={stepsAfterFiles} onlink={(url) => void backend().OpenLink(url)} />
 			{/if}
 			{#if checkError}<Notice tone="bad" alert>{checkError}</Notice>{/if}
 			{#if check?.problem}<Notice tone="bad" alert>{check.problem}. Такой выпуск подписывать нельзя.</Notice>{/if}
@@ -756,7 +770,7 @@
 					{:else}
 						{check?.key_in_release ? 'Подпись проверена открытым ключом из репозитория.' : 'Подпись проверена открытой частью выбранного ключа.'}
 						{check?.extra?.length
-							? `Файл ${exeFile}.sig и подписи Linux-пакетов выложены`
+							? 'Подписи всех файлов выпуска выложены'
 							: `Файл ${exeFile}.sig выложен`}{published ? ' в выпуск на GitHub.' : ' в черновик.'}
 						{published ? '' : `Он не опубликован: в whatsnew.md нет раздела ${version}.`}
 						Временные файлы на этом компьютере удалены.

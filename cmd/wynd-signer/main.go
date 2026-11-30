@@ -33,7 +33,7 @@ var assets embed.FS
 // Version — версия «Подписи»; та же, что в build/windows/info.json и
 // wails.exe.manifest (равенство сверяет TestSignerBuildInfoVersion). Идёт
 // в заголовок окна как «Wynd Подпись [X.Y.Z]», как у остальных окон.
-const Version = "0.5.0"
+const Version = "0.5.1"
 
 // App — то, что окно может попросить (window.go.main.App.*). Пароль ключа
 // дальше signing.Unlock не уходит и нигде не сохраняется.
