@@ -13,9 +13,12 @@
 		androidPushStatus,
 		type AndroidPushServers
 	} from '$lib/android/push';
+	import { type InstanceInfo } from '$lib/auth/auth';
 	import { androidSecretsAvailable } from '$lib/android/secrets';
 	import { setAndroidPushEnabled } from '$lib/push/push';
 	import NumberField from '$ui/forms/NumberField.svelte';
+	import Sheet from '$ui/overlays/Sheet.svelte';
+	import Scrim from '$ui/overlays/Scrim.svelte';
 	import { onDestroy, onMount } from 'svelte';
 	import { androidUpdate, setAndroidImmediate } from '$lib/android/update.svelte';
 	import Chip from '$ui/forms/Chip.svelte';
@@ -33,7 +36,9 @@
 	import {
 		clearMediaStore,
 		getAppSettings,
+		getSnapshot,
 		mediaStoreBytes,
+		snapshotKey,
 		snapshotStoreBytes,
 		type Theme
 	} from '$lib/idb/db';
@@ -115,8 +120,10 @@
 	let pushServerBusy = $state(false);
 	let pushServerError = $state('');
 	const pushServerInstalled = $derived(pushServerState?.installed === true);
-	const pushServerActive = $derived(pushServerState?.active === pushServer);
-	const serverLabel = $derived(interfaceName ? `Сервер «${interfaceName}»` : 'Сервер');
+	// Текущий сервер уведомлений — активный у доставщика, а не адрес одного
+	// сервера Wynd: входов может быть несколько, у каждого свой push_server.
+	let pushOptions = $state<string[]>([]);
+	let choosePushOpen = $state(false);
 
 	const themes: { key: Theme; label: string }[] = [
 		{ key: 'system', label: 'Как в системе' },
@@ -141,12 +148,43 @@
 		}
 	}
 
-	async function switchPushServer() {
-		if (!pushServer || pushServerBusy) return;
+	/**
+	 * Адреса, которые предлагают серверы Wynd: у каждого входа свой
+	 * `push_server`. Текущий адрес доставщика добавляется отдельно.
+	 */
+	async function loadPushOptions() {
+		const sessions = await loadSessions();
+		const addresses = new Set<string>();
+		if (pushServer) addresses.add(pushServer);
+		for (const session of sessions) {
+			if (!session.origin) continue;
+			try {
+				const saved = (await getSnapshot(snapshotKey(session.origin, 'instance', '')))
+					?.data as InstanceInfo | undefined;
+				if (saved?.push_server) {
+					addresses.add(saved.push_server);
+					continue;
+				}
+			} catch {
+				/* без снимка — пробуем спросить сервер */
+			}
+			if (session.origin === interfaceOrigin) continue;
+			try {
+				const card = await loadServerCard(session.origin);
+				if (card.info?.push_server) addresses.add(card.info.push_server);
+			} catch {
+				/* сервер не отвечает — вариант появится позже */
+			}
+		}
+		pushOptions = [...addresses];
+	}
+
+	async function switchPushServer(address: string) {
+		if (!address || pushServerBusy) return;
 		pushServerBusy = true;
 		pushServerError = '';
 		try {
-			const result = await activateAndroidPushServer(pushServer);
+			const result = await activateAndroidPushServer(address);
 			if (!result.started) {
 				pushServerError = 'Wynd Push не открылся. Установите приложение и попробуйте снова.';
 			}
@@ -155,6 +193,11 @@
 		} finally {
 			pushServerBusy = false;
 		}
+	}
+
+	function choosePushServer(address: string) {
+		choosePushOpen = false;
+		void switchPushServer(address);
 	}
 
 	async function togglePush(enabled: boolean) {
@@ -260,6 +303,7 @@
 			interfaceName = card.info?.name || displayHost(interfaceOrigin);
 			pushServer = card.info?.push_server || '';
 		}
+		if (nativePush) void loadPushOptions();
 		if (androidInterfaces) {
 			void loadInterfaces()
 				.then((value) => (androidSource = value.source))
@@ -376,32 +420,35 @@
 				>: установите одно и включите переключатель ещё раз.
 			</Hint>
 		{:else if pushError}<Hint class="mt-8">{pushError}</Hint>{/if}
-		{#if pushEnabled && pushServer}
+		{#if pushEnabled}
 			{#if pushServerState === null}
 				<Hint class="mt-8">Не удалось прочитать настройку доставщика.</Hint>
 			{:else if pushServerInstalled}
 				<SettingsRow
 					title="Сервер уведомлений"
-					subtitle={displayHost(pushServer)}
+					subtitle={pushServerState.active ? displayHost(pushServerState.active) : 'Не выбран'}
 					chevron={false}
 					opacity={pushServerBusy ? 0.6 : 1}
 				/>
 				<Hint class="mt-8">
-					{#if pushServerActive}
-						{serverLabel} сообщил этот адрес. Уведомления идут через него.
+					{#if pushServerState.active}
+						Уведомления идут через него.
+						{#if pushOptions.length > 1}Есть другие варианты — сервер можно сменить.{/if}
+					{:else if pushOptions.length}
+						Уведомления не подключены. Можно выбрать сервер уведомлений.
 					{:else}
-						{serverLabel} сообщил этот адрес. Сейчас уведомления идут через {pushServerState.active
-							? displayHost(pushServerState.active)
-							: 'другой сервер'}. Переключение не обязательно.
-						<div class="mt-8">
-							<TextButton
-								variant="link"
-								disabled={pushServerBusy}
-								onclick={() => void switchPushServer()}>Переключить на этот адрес</TextButton
-							>
-						</div>
+						Сервер не назначает адрес доставки: уведомления идут через внешний доставщик.
 					{/if}
 				</Hint>
+				{#if pushOptions.length > 0 && (!pushServerState.active || pushOptions.length > 1)}
+					<div class="mt-8">
+						<TextButton
+							variant="link"
+							disabled={pushServerBusy}
+							onclick={() => (choosePushOpen = true)}>Сменить сервер</TextButton
+						>
+					</div>
+				{/if}
 			{:else}
 				<Hint class="mt-8">
 					Приложение Wynd Push на телефоне не установлено. Подойдёт любой доставщик из <a
@@ -410,12 +457,22 @@
 					>.
 				</Hint>
 			{/if}
-		{:else if pushEnabled}
-			<Hint class="mt-8">
-				Сервер не назначает адрес доставки: уведомления идут через внешний доставщик.
-			</Hint>
 		{/if}
 		{#if pushServerError}<Hint class="mt-8">{pushServerError}</Hint>{/if}
+		{#if choosePushOpen}
+			<Scrim onclick={() => (choosePushOpen = false)} />
+			<Sheet label="Сервер уведомлений" ondismiss={() => (choosePushOpen = false)}>
+				<SectionLabel>Сервер уведомлений</SectionLabel>
+				{#each pushOptions as address (address)}
+					<SettingsRow
+						title={displayHost(address)}
+						subtitle={address === pushServerState?.active ? 'Сейчас' : 'Переключить на него'}
+						onclick={address === pushServerState?.active ? undefined : () => choosePushServer(address)}
+						chevron={address !== pushServerState?.active}
+					/>
+				{/each}
+			</Sheet>
+		{/if}
 	{/if}
 	<SectionLabel>Уведомления по умолчанию</SectionLabel>
 	<Hint class="mt-8 mb-8">Для новых кругов и тех, где настройки уведомлений не менялись.</Hint>
