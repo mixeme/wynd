@@ -49,9 +49,7 @@
 	// Проценты показываем только пока идёт загрузка, иначе строка «Проверить
 	// обновления» осталась бы с прежним счётом после сбоя установки.
 	const updatePercent = $derived(
-		appUpdate.total > 0
-			? Math.min(100, Math.round((appUpdate.done / appUpdate.total) * 100))
-			: 0
+		appUpdate.total > 0 ? Math.min(100, Math.round((appUpdate.done / appUpdate.total) * 100)) : 0
 	);
 	// Строка отвечает на месте своей подписью (кадры 7.1–7.5).
 	const updateNote = $derived(

@@ -21,10 +21,7 @@ type SWSelf = {
 	location: { origin: string };
 	addEventListener(type: string, listener: (event: Event) => void): void;
 	clients?: {
-		matchAll(options: {
-			type: string;
-			includeUncontrolled: boolean;
-		}): Promise<ClientLike[]>;
+		matchAll(options: { type: string; includeUncontrolled: boolean }): Promise<ClientLike[]>;
 	};
 	skipWaiting(): Promise<void>;
 };

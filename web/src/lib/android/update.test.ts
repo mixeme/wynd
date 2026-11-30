@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { androidUpdate, androidUpdateNote, applyAndroidUpdate, androidDownloadPercent } from './update.svelte';
+import {
+	androidUpdate,
+	androidUpdateNote,
+	applyAndroidUpdate,
+	androidDownloadPercent
+} from './update.svelte';
 
 function baseStatus(): Record<string, unknown> {
 	return {

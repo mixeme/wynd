@@ -62,7 +62,9 @@ export async function applyAndroidUpdate(): Promise<void> {
 			// prepare — один долгий запрос; ход скачивания спрашиваем отдельно,
 			// иначе страница узнает о нём только в конце.
 			poll = setInterval(() => {
-				void androidRequest('status').then(accept).catch(() => {});
+				void androidRequest('status')
+					.then(accept)
+					.catch(() => {});
 			}, 300);
 			accept(await androidRequest('prepare'));
 		}

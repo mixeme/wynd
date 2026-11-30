@@ -13,7 +13,11 @@ describe('precache', () => {
 			added.push(url);
 		});
 		const progress: Array<[number, number]> = [];
-		await precache(cache, urls.map((url) => ({ url })), (done, total) => progress.push([done, total]));
+		await precache(
+			cache,
+			urls.map((url) => ({ url })),
+			(done, total) => progress.push([done, total])
+		);
 		expect(added.sort()).toEqual([...urls].sort());
 		// Первый отчёт — «ничего ещё»: строка в настройках показывает ход с нуля.
 		expect(progress[0]).toEqual([0, urls.length]);
