@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -7,7 +7,11 @@ vi.mock('$app/navigation', () => ({
 	pushState: vi.fn()
 }));
 
+// Ширина окна: раскладка решает, куда ведёт «Назад» из раздела настроек.
+vi.mock('$lib/session/layout.svelte', () => ({ splitLayout: vi.fn(() => false) }));
+
 import { goto, pushState } from '$app/navigation';
+import { splitLayout } from '$lib/session/layout.svelte';
 import { replaceSearchUrl } from '$lib/journal/search';
 import {
 	androidBackClosesApp,
@@ -48,6 +52,8 @@ beforeEach(() => {
 	sessionStorage.clear();
 	vi.mocked(goto).mockClear();
 	vi.mocked(pushState).mockClear();
+	// По умолчанию телефон: тесты широкого окна включают раскладку сами.
+	vi.mocked(splitLayout).mockReturnValue(false);
 	idx += 20;
 	// ownBack снимается настоящим popstate; history.back в тестах замокан,
 	// поэтому после шага прошлого теста флаг остался бы висеть.
@@ -324,6 +330,80 @@ describe('navigateBack', () => {
 		replaceSearchUrl('/search', { q: 'dom' });
 		push('/circles/c6/posts/p6');
 		expect(previousEntry()).toBe('/search?q=dom');
+	});
+});
+
+// Владелец 01.12: в широком окне «Назад» из раздела настроек гасил правую
+// панель до «Выберите раздел». Список разделов и так стоит слева, поэтому шаг
+// должен вести туда, откуда пришли в настройки. На телефоне списка на экране
+// нет — там шаг к нему остаётся.
+describe('широкое окно: «Назад» из раздела настроек', () => {
+	beforeEach(() => vi.mocked(splitLayout).mockReturnValue(true));
+	afterEach(() => vi.mocked(splitLayout).mockReturnValue(false));
+
+	it('из раздела — на экран перед списком разделов', async () => {
+		const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+		const go = vi.spyOn(window.history, 'go').mockImplementation(() => {});
+		push('/circles');
+		push('/settings');
+		push('/settings/app');
+		await navigateBack();
+		expect(go).toHaveBeenCalledWith(-2);
+		expect(back).not.toHaveBeenCalled();
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		go.mockRestore();
+		back.mockRestore();
+	});
+
+	it('смена раздела заменяет запись — прыжок тот же', async () => {
+		const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+		const go = vi.spyOn(window.history, 'go').mockImplementation(() => {});
+		push('/circles/c9');
+		push('/settings');
+		push('/settings/app');
+		// Переключение раздела на широком окне заменяет запись, а не растит её.
+		window.history.replaceState(
+			{ 'sveltekit:metadata': { historyIndex: idx } },
+			'',
+			'/settings/news'
+		);
+		recordEntry(new URL('/settings/news', location.origin));
+		await navigateBack();
+		expect(go).toHaveBeenCalledWith(-2);
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		go.mockRestore();
+		back.mockRestore();
+	});
+
+	it('прямой заход в раздел — выходим на улицу, а не в пустую панель', async () => {
+		const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+		push('/settings/app');
+		await navigateBack();
+		expect(back).not.toHaveBeenCalled();
+		expect(vi.mocked(goto)).toHaveBeenCalledWith('/circles', { replaceState: true });
+		back.mockRestore();
+	});
+
+	it('вложенный экран «Серверов» — обычный шаг к своему разделу', async () => {
+		const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+		push('/settings/servers');
+		push('/settings/servers/email');
+		await navigateBack();
+		expect(back).toHaveBeenCalledTimes(1);
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		back.mockRestore();
+	});
+
+	it('на телефоне шаг к списку разделов прежний', async () => {
+		vi.mocked(splitLayout).mockReturnValue(false);
+		const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+		push('/circles');
+		push('/settings');
+		push('/settings/app');
+		await navigateBack();
+		expect(back).toHaveBeenCalledTimes(1);
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		back.mockRestore();
 	});
 });
 

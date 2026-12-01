@@ -1,5 +1,6 @@
 import type { ReadonlyURL } from '$app/state';
 import { goto, pushState } from '$app/navigation';
+import { splitLayout } from '$lib/session/layout.svelte';
 
 /**
  * «Назад» — на уровень вверх (план 46, C13), и в шапке, и системной кнопкой.
@@ -87,6 +88,29 @@ export function previousEntry(): string | undefined {
 	const i = historyIndex();
 	const entry = i !== undefined ? entries.get(i - 1) : undefined;
 	return typeof entry === 'string' ? entry : entry?.path;
+}
+
+/** Запись истории по индексу — нужна, чтобы перескочить список разделов. */
+function entryAt(index: number | undefined): string | undefined {
+	if (index === undefined) return undefined;
+	const entry = entries.get(index);
+	return typeof entry === 'string' ? entry : entry?.path;
+}
+
+/**
+ * Верхний раздел общих настроек. Вложенные экраны «Серверов» сюда не входят:
+ * у них свой родитель (`/settings/servers`), и «Назад» у них обычный.
+ */
+const SETTINGS_SECTION = /^\/settings\/(?:servers|app|news)$/;
+
+/**
+ * Широкое окно: список разделов — постоянная левая колонка. Шаг из раздела в
+ * `/settings` здесь ничего не открывает, а гасит правую панель, поэтому
+ * «Назад» идёт мимо списка — туда, откуда в настройки пришли. На телефоне
+ * списка на экране нет, и шаг к нему остаётся верным.
+ */
+function settingsSectionInSplit(url: URL): boolean {
+	return splitLayout() && SETTINGS_SECTION.test(barePath(url));
 }
 
 // Шаг назад сделал сам goUp — его не перехватываем.
@@ -213,6 +237,20 @@ export function navigateBack(): Promise<void> {
 	}
 	const prev = previousEntry();
 	if (prev && prev !== here) {
+		// Широкое окно: `/settings` — это постоянный список разделов слева, и
+		// шаг в пустую правую панель человек читает как «закрылось, а не
+		// назад» (замечание владельца 01.12). Из раздела идём на запись,
+		// которая стоит перед списком: туда, откуда пришли в настройки.
+		if (settingsSectionInSplit(url) && barePath(prev) === '/settings') {
+			const before = entryAt(i !== undefined ? i - 2 : undefined);
+			if (before && barePath(before) !== '/settings' && !blockedHomeBack(url, before)) {
+				ownBack = true;
+				history.go(-2);
+				return Promise.resolve();
+			}
+			// Записи перед списком нет — выходим из настроек на улицу.
+			return goto(upTarget(new URL('/settings', location.origin)), { replaceState: true });
+		}
 		if (!blockedHomeBack(url, prev)) {
 			ownBack = true;
 			history.back();
@@ -222,6 +260,12 @@ export function navigateBack(): Promise<void> {
 	const parent = upTarget(url);
 	if (key(new URL(parent, location.origin)) === here) return Promise.resolve();
 	if (blockedHomeBack(url, parent)) return Promise.resolve();
+	// Прямой заход в раздел настроек на широком окне: позади записи нет, и
+	// родитель `/settings` показал бы пустую правую панель. Выходим на улицу —
+	// так же, как «Назад» из самого списка разделов.
+	if (settingsSectionInSplit(url) && barePath(parent) === '/settings') {
+		return goto(upTarget(new URL('/settings', location.origin)), { replaceState: true });
+	}
 	return goto(parent, { replaceState: true });
 }
 
