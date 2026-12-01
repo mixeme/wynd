@@ -19,6 +19,12 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.window.OnBackInvokedDispatcher;
 
+import org.json.JSONObject;
+
+import androidx.webkit.ServiceWorkerClientCompat;
+import androidx.webkit.ServiceWorkerControllerCompat;
+import androidx.webkit.WebViewFeature;
+
 import java.io.ByteArrayInputStream;
 import java.util.Collections;
 
@@ -48,8 +54,10 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
     private enum ColdLoad { FIRST, WAITING, ISSUED, STARTED, FINISHED }
 
     private WebView webView;
-    private ServerOrigin server;
-    private EmbeddedAssets embedded;
+    private volatile ServerOrigin server;
+    private volatile EmbeddedAssets embedded;
+    /** C197: запросы самого service worker тоже обслуживаем из APK. */
+    private volatile boolean swClientInstalled;
     private NativeQueueBridge queueBridge;
     private ArchiveBridge archiveBridge;
     private MediaChromeClient media;
@@ -104,6 +112,27 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
                 : null;
         embeddedReset = embedded != null && embeddedNeedsReset();
         if (embedded != null) Log.i(TAG, "embedded ui: interface from APK");
+        // C197: запросы самого service worker тоже обслуживаем из APK.
+        // Ставим клиент один раз на процесс; он читает актуальные embedded/server
+        // через volatile-поле и не ломается при пересоздании Activity.
+        if (!swClientInstalled && WebViewFeature.isFeatureSupported(WebViewFeature.SERVICE_WORKER_BASIC_USAGE)) {
+            try {
+                ServiceWorkerControllerCompat.getInstance().setServiceWorkerClient(new ServiceWorkerClientCompat() {
+                    @Override public WebResourceResponse shouldInterceptRequest(WebResourceRequest request) {
+                        EmbeddedAssets e = embedded;
+                        ServerOrigin s = server;
+                        if (e == null || s == null) return null;
+                        if (!s.contains(request.getUrl().toString())) return null;
+                        // null — обычный сетевой ответ; вшитый клиент отдаёт файл из APK
+                        // (в том числе безопасную заглушку вместо service worker).
+                        return e.intercept(request);
+                    }
+                });
+                swClientInstalled = true;
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Cannot install SW client", e);
+            }
+        }
         webView = new WebView(this);
         media = new MediaChromeClient(this, webView, server, this);
         webView.setWebChromeClient(media);
@@ -140,6 +169,25 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
         failedUrl = null;
         createPage(origin, false, cold && state == null && url.startsWith("https://") ? url : null);
         if (state == null) receiveShare(getIntent());
+        // C197: перед первой загрузкой снимаем service worker и кэши прежней
+        // сборки. Делаем это отдельным документом того же origin: навигацию
+        // к интерфейсу уже перехватил бы старый воркер и вернул ERR_FAILED.
+        if (embedded != null) {
+            boolean switchReset = sourceSwitchPending();
+            if (embeddedReset || switchReset) {
+                embeddedReset = false;
+                if (switchReset) clearSourceSwitchReset();
+                markEmbeddedReset();
+                Log.i(TAG, "embedded reset: clearing SW/caches before load");
+                String script = "(async()=>{try{const rs=await navigator.serviceWorker"
+                        + ".getRegistrations();await Promise.all(rs.map(r=>r.unregister()));"
+                        + "const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}"
+                        + "catch(e){}location.replace(" + JSONObject.quote(url) + ");})()";
+                String html = "<!doctype html><meta charset=utf-8><script>" + script + "</script>";
+                webView.loadDataWithBaseURL(server.url(), html, "text/html", "UTF-8", null);
+                return;
+            }
+        }
         if (state == null || !server.url().equals(state.getString("interface_origin"))
                 || webView.restoreState(state) == null || !server.contains(webView.getUrl())) {
             webView.loadUrl(url);
@@ -240,6 +288,9 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
 
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 if (view != webView) return;
+                // C197: сброс service worker выполняется до загрузки (showInterface),
+                // здесь он больше не нужен — иначе сброс повторился бы после каждого
+                // перехода и стирал бы кэш воркера.
                 if (coldUrl != null && coldLoad != ColdLoad.FINISHED) {
                     if (!coldUrl.equals(url)) finishColdLoad(view);
                     else if (coldLoad == ColdLoad.ISSUED) coldLoad = ColdLoad.STARTED;
@@ -273,7 +324,12 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
 
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                if (assets != null) return assets.intercept(request.getUrl());
+                boolean mainFrame = request.isForMainFrame();
+                if (assets != null) {
+                    WebResourceResponse page = assets.intercept(request.getUrl());
+                    if (mainFrame) Log.d(TAG, "main frame (startup) intercept=" + (page != null));
+                    return page;
+                }
                 if (shares != null) {
                     WebResourceResponse shared = shares.intercept(request);
                     if (shared != null) return shared;
@@ -282,8 +338,10 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
                 if (archive != null) return archive;
                 if (embedded != null) {
                     WebResourceResponse page = embedded.intercept(request);
+                    if (mainFrame) Log.d(TAG, "main frame embedded intercept=" + (page != null) + " url=" + request.getUrl());
                     if (page != null) return page;
                 }
+                if (mainFrame) Log.d(TAG, "main frame not intercepted url=" + request.getUrl());
                 // Включая POST-переходы: shouldOverrideUrlLoading их не перехватывает.
                 String url = request.getUrl().toString();
                 // На API 21–23 networkSecurityConfig ещё не действует.
@@ -346,6 +404,8 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
                 // Платформа вызывает этот overload только с API 23; guard и для lint при minSdk 21.
                 if (Build.VERSION.SDK_INT < 23) return;
                 if (request.isForMainFrame() && assets == null && server.contains(request.getUrl().toString())) {
+                    Log.w(TAG, "main frame error " + error.getErrorCode() + " " + error.getDescription()
+                            + " url=" + request.getUrl());
                     if (error.getErrorCode() == ERROR_CONNECT && retryColdLoad(view, request)) return;
                     view.post(() -> unavailable(view, request.getUrl().toString()));
                 }

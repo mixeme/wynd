@@ -62,6 +62,18 @@ public class EmbeddedAssetsTest {
         assertEquals("application/octet-stream", EmbeddedAssets.mime("unknown"));
     }
 
+    @Test public void embeddedClientServesNoopWorker() {
+        // C197: настоящий воркер кэшировал интерфейс и после обновления APK
+        // перехватывал навигацию, возвращая ERR_FAILED. Вшитый клиент обязан
+        // отдавать заглушку без кэшей и подмены навигации.
+        assertTrue(EmbeddedAssets.isServiceWorker("service-worker.js"));
+        assertFalse(EmbeddedAssets.isServiceWorker("sw.js"));
+        assertFalse(EmbeddedAssets.isServiceWorker("push-sw.js"));
+        assertTrue(EmbeddedAssets.NOOP_WORKER.contains("addEventListener('fetch'"));
+        assertFalse(EmbeddedAssets.NOOP_WORKER.contains("caches"));
+        assertFalse(EmbeddedAssets.NOOP_WORKER.contains("precache"));
+    }
+
     @Test public void cacheRulesFollowTheServerSpa() {
         assertEquals("no-cache", EmbeddedAssets.cacheControl("index.html"));
         assertEquals("no-cache", EmbeddedAssets.cacheControl("sw.js"));

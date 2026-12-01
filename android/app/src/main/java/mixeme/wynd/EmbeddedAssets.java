@@ -21,6 +21,19 @@ import java.util.Map;
 final class EmbeddedAssets {
     static final String PREFIX = "www/";
     private static final String TAG = "WyndAndroid";
+    /**
+     * C197: вшитому клиенту service worker не нужен — файлы и так в APK.
+     * Настоящий воркер кэшировал интерфейс и после обновления APK перехватывал
+     * навигацию, возвращая ERR_FAILED. Отдаём пустой обработчик: регистрация
+     * проходит, воркер ничего не подменяет.
+     */
+    static final String NOOP_WORKER =
+            "self.addEventListener('fetch',function(e){e.respondWith(fetch(e.request))});";
+
+    /** Файл воркера, который во вшитом клиенте заменяется заглушкой (C197). */
+    static boolean isServiceWorker(String asset) {
+        return "service-worker.js".equals(asset);
+    }
 
     /** Файл вшитого клиента; null — такого файла нет. */
     interface Source {
@@ -52,6 +65,10 @@ final class EmbeddedAssets {
         if (!origin.contains(request.getUrl().toString())) return null;
         String asset = assetPath(request.getUrl().getPath());
         if (asset == null) return null;
+        if (isServiceWorker(asset)) {
+            return response(asset, new ByteArrayInputStream(NOOP_WORKER.getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+                    "HEAD".equals(method));
+        }
         try {
             InputStream body = source.open(storagePath(asset));
             if (body != null) return response(asset, body, "HEAD".equals(method));
