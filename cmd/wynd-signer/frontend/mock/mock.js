@@ -305,7 +305,7 @@ const checks = {
 };
 
 const app = {
-  Version: async () => "0.5.2",
+  Version: async () => "0.6.1",
   State: async () => state,
   Releases: async () => ({ ok: true, releases }),
   CheckRelease: async (tag, requestId) => ({

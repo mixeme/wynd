@@ -302,6 +302,12 @@
 		createError = '';
 		screen = 'androidcreate';
 	}
+	// Ключ Wynd Push — alias в том же файле .p12: из «Ключей подписи» его
+	// можно добавить и при существующем файле ключа Android.
+	function goPushCreate() {
+		goAndroidCreate();
+		createPush = true;
+	}
 	const canCreateKeystore = $derived([...pass1].length >= 12 && pass1 === pass2 && akeyPath !== '');
 	async function chooseKeystorePlace() {
 		createError = '';
@@ -682,14 +688,21 @@
 						{#if !st?.key_exists}<TextButton class="link under" onclick={() => (screen = 'create')}>создать</TextButton>{/if}
 					{/snippet}
 				</MarkRow>
-				<MarkRow mark="·">
-					Ключ программ под Android
-					<span class="ins-dim">— {st?.key_store_exists ? st.key_store_path : 'не выбран'}</span>
-					{#snippet action()}
-						<TextButton class="link under" onclick={() => void chooseKeystore()}>{st?.key_store_exists ? 'другой' : 'выбрать'}</TextButton>
-						{#if !st?.key_store_exists}<TextButton class="link under" onclick={goAndroidCreate}>создать</TextButton>{/if}
-					{/snippet}
-				</MarkRow>
+			<MarkRow mark="·">
+				Ключ программ под Android
+				<span class="ins-dim">— {st?.key_store_exists ? st.key_store_path : 'не выбран'}</span>
+				{#snippet action()}
+					<TextButton class="link under" onclick={() => void chooseKeystore()}>{st?.key_store_exists ? 'другой' : 'выбрать'}</TextButton>
+					{#if !st?.key_store_exists}<TextButton class="link under" onclick={goAndroidCreate}>создать</TextButton>{/if}
+				{/snippet}
+			</MarkRow>
+			<MarkRow mark="·">
+				Ключ Wynd Push
+				<span class="ins-dim">— alias wynd-push в файле ключа Android</span>
+				{#snippet action()}
+					<TextButton class="link under" onclick={goPushCreate}>создать</TextButton>
+				{/snippet}
+			</MarkRow>
 			</MarkRows>
 			<p class="ins-note">
 				Выпуски всех программ Wynd подписаны: установленная копия принимает обновление, только если
@@ -700,11 +713,18 @@
 				<Button variant="ghost" onclick={toList}>К выпускам</Button>
 			</FootBar>
 		{:else if screen === 'androidcreate'}
-			<!-- Создание ключа Android (как 12а, для .p12): пароль, повтор, место хранения. -->
-			<h2>Ключ программ под Android</h2>
+			<!-- Создание ключа Android (как 12а, для .p12): пароль, повтор, место хранения.
+			     Для Wynd Push — alias wynd-push в том же файле и выгрузка сертификата. -->
+			<h2>{createPush ? 'Ключ Wynd Push' : 'Ключ программ под Android'}</h2>
 			<p class="ins-sub">
-				Этим ключом подписываются выпуски Wynd Android (APK). Установленное приложение принимает
-				обновление, только если оно подписано тем же ключом. Ключ создаётся один раз.
+				{#if createPush}
+					Этим ключом подписывается Wynd Push (APK). Ключ добавляется в тот же файл .p12, что
+					и ключ Android; после создания «Подпись» сохранит сертификат wynd-push.cert.pem —
+					он нужен в репозитории wynd-push.
+				{:else}
+					Этим ключом подписываются выпуски Wynd Android (APK). Установленное приложение принимает
+					обновление, только если оно подписано тем же ключом. Ключ создаётся один раз.
+				{/if}
 			</p>
 			<Label>Пароль ключа</Label>
 			<Input type="password" autocomplete="off" bind:value={pass1} />
