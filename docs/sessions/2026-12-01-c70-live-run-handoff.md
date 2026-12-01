@@ -39,9 +39,16 @@
 
 ## Открыто и дальше
 
-1. **Выпуск Мастерской 0.5.4** — ветка `release-workshop-0.5.4` от `main`, тег
-   `workshop-v0.5.4`, CI соберёт черновик; подпись и публикация — за владельцем
-   (`scripts\sign-workshop.bat workshop-v0.5.4`). Ворота: `scripts\test.bat`.
+1. **Выпуск Мастерской 0.5.4** — **черновик собран и ждёт подписи владельца.**
+   Ветка `release-workshop-0.5.4`, тег `workshop-v0.5.4` (оба на `7903ebb5`),
+   отправлены в Gitea и в зеркало GitHub. CI: Workshop — success (exe, `.deb`,
+   AppImage, SHA256SUMS), Desktop checks и Server на `main` — success; ворота
+   локально `scripts\test.bat` — `[test] OK`, `[desktop] OK`. Черновик «Wynd
+   Мастерская 0.5.4» (Draft, `workshop-v0.5.4`) содержит `wynd-workshop.exe`
+   (sha256 `9fb20ef7…`), `wynd-workshop_0.5.4_amd64.deb`,
+   `Wynd-Workshop-0.5.4-x86_64.AppImage`, `SHA256SUMS`. Подпись и публикация —
+   за владельцем: `scripts\sign-workshop.bat workshop-v0.5.4`, затем публикация
+   черновика.
 2. **Проверка подписанного обновления с сохранением режима** (0.3.1 → 0.5.4) —
    реестр §7.
 3. **Домашний сценарий C70** (Apache + Raspberry Pi в одной сети) — нужен Pi
