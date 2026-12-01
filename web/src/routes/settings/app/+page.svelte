@@ -11,6 +11,7 @@
 		androidPushAvailable,
 		androidPushServers,
 		androidPushStatus,
+		ensureAndroidPushServer,
 		type AndroidPushServers
 	} from '$lib/android/push';
 	import { type InstanceInfo } from '$lib/auth/auth';
@@ -186,6 +187,24 @@
 		pushServerError = '';
 		try {
 			const result = await activateAndroidPushServer(address);
+			if (!result.started) {
+				pushServerError = 'Wynd Push не открылся. Установите приложение и попробуйте снова.';
+			}
+		} catch {
+			pushServerError = 'Не удалось открыть подтверждение. Попробуйте ещё раз.';
+		} finally {
+			pushServerBusy = false;
+		}
+	}
+
+	/** Оставить адрес в списке доставщика без смены доставки (ENSURE). */
+	async function ensurePushServer(address: string) {
+		if (!address || pushServerBusy) return;
+		choosePushOpen = false;
+		pushServerBusy = true;
+		pushServerError = '';
+		try {
+			const result = await ensureAndroidPushServer(address);
 			if (!result.started) {
 				pushServerError = 'Wynd Push не открылся. Установите приложение и попробуйте снова.';
 			}
@@ -574,21 +593,30 @@
 	{#if error}
 		<Hint>{error}</Hint>
 	{/if}
-	{#if choosePushOpen}
-		<OverlayLayout label="Сервер уведомлений" ondismiss={() => (choosePushOpen = false)}>
-			<SectionLabel>Сервер уведомлений</SectionLabel>
-			{#each pushOptions as address (address)}
-				<SettingsRow
-					title={displayHost(address)}
-					subtitle={address === pushServerState?.active
-						? 'Используется сейчас'
-						: 'Переключить на него'}
-					onclick={address === pushServerState?.active
-						? undefined
-						: () => choosePushServer(address)}
-					chevron={address !== pushServerState?.active}
-				/>
-			{/each}
-		</OverlayLayout>
-	{/if}
+		{#if choosePushOpen}
+			<OverlayLayout label="Сервер уведомлений" ondismiss={() => (choosePushOpen = false)}>
+				<SectionLabel>Сервер уведомлений</SectionLabel>
+				{#each pushOptions as address (address)}
+					<SettingsRow
+						title={displayHost(address)}
+						subtitle={address === pushServerState?.active
+							? 'Используется сейчас'
+							: 'Переключить на него'}
+						onclick={address === pushServerState?.active
+							? undefined
+							: () => choosePushServer(address)}
+						chevron={address !== pushServerState?.active}
+					/>
+					{#if address !== pushServerState?.active}
+						<Hint class="mt-8">
+							<TextButton
+								variant="link"
+								disabled={pushServerBusy}
+								onclick={() => void ensurePushServer(address)}>Добавить без переключения</TextButton
+							>
+						</Hint>
+					{/if}
+				{/each}
+			</OverlayLayout>
+		{/if}
 </FormLayout>
