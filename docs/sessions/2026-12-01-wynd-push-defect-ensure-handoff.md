@@ -1,5 +1,7 @@
 # Передача сессии 01.12: Wynd Push — дефект «существующая подписка», ENSURE в UI, выпуск 0.1.0
 
+Сессия завершена по просьбе владельца «Завершай сессию.».
+
 ## Сделано
 
 - **Решения владельца о составе 0.1.0** (`ccc7c2e2`, план 76): дефект
@@ -114,6 +116,13 @@
   (`WRITE_SETTINGS` запрещён) — `KEYCODE_WAKEUP` перед каждым screencap;
   чёрный снимок = погашенный экран. Ввод URL с клавиатуры теряет символы —
   открывать через `am start -a android.intent.action.VIEW -d <url>`.
+- **Delta Chat — не UP-клиент:** его «Служба Push» привязана к FCM
+  (`setEnabled(BuildConfig.USE_PLAY_SERVICES)`) и не работает без Play;
+  UnifiedPush в Delta нет (в репозитории deltachat — 0 упоминаний). Для
+  сценария «чужое UP-приложение» использовать настоящий UP-клиент
+  (UP-Example, Tusky, FluffyChat и т.п.). Chatmail-релеи владельца для
+  Delta: `delta.mixfed.ru` (старый, push-тумблер погашен), `chatmail.uk`
+  (профиль создаётся), `deltachat.kz`, `cm.dc09.xyz` — не понадобились.
 
 ## Состояние дерева
 
