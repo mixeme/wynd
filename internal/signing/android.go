@@ -616,3 +616,30 @@ func CreateAndroidKeyAlias(envRoot, keyPath, pass, alias, dname string) error {
 	}
 	return nil
 }
+
+// ExportAndroidCert выгружает открытый сертификат alias в PEM-файл — та же
+// команда, что в android/README.md форка wynd-push; владельцу не нужно
+// вводить её в консоли. Ошибка возвращается и когда alias в keystore ещё нет.
+func ExportAndroidCert(envRoot, keyPath, pass, alias, outPath string) error {
+	tools, err := findAndroidTools(envRoot)
+	if err != nil {
+		return err
+	}
+	keytool := filepath.Join(tools.JavaBin, "keytool"+toolSuffix())
+	cmd := exec.Command(keytool,
+		"-exportcert", "-rfc", "-storetype", "PKCS12", "-keystore", keyPath,
+		"-alias", alias, "-file", outPath)
+	hideWindow(cmd)
+	cmd.Env = tools.toolEnv()
+	cmd.Stdin = strings.NewReader(pass + "\n")
+	var errb bytes.Buffer
+	cmd.Stderr = &errb
+	if err := cmd.Run(); err != nil {
+		msg := strings.TrimSpace(errb.String())
+		if msg == "" {
+			msg = err.Error()
+		}
+		return fmt.Errorf("keytool не выгрузил сертификат: %s", msg)
+	}
+	return nil
+}

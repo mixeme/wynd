@@ -33,7 +33,7 @@ var assets embed.FS
 // Version — версия «Подписи»; та же, что в build/windows/info.json и
 // wails.exe.manifest (равенство сверяет TestSignerBuildInfoVersion). Идёт
 // в заголовок окна как «Wynd Подпись [X.Y.Z]», как у остальных окон.
-const Version = "0.5.2"
+const Version = "0.6.0"
 
 // App — то, что окно может попросить (window.go.main.App.*). Пароль ключа
 // дальше signing.Unlock не уходит и нигде не сохраняется.
@@ -639,21 +639,48 @@ func (a *App) CreateKeystore(keyPath, pass string) Result {
 }
 
 // CreatePushKeystore — добавить ключ Wynd Push (alias wynd-push) в выбранный
-// keystore. Файл может уже существовать: у основного Android свой alias.
+// keystore и выгрузить его сертификат для тега форка wynd-push: владелец не
+// вводит keytool в консоли. Файл keystore может уже существовать: у основного
+// Android свой alias. Повторный запуск доделывает выгрузку сертификата.
 func (a *App) CreatePushKeystore(keyPath, pass string) Result {
 	if keyPath == "" {
 		return Result{Message: "Укажите, где хранить ключ"}
 	}
-	if err := signing.CreateAndroidKeyAlias(loadSettings().AndroidEnv, keyPath, pass, "wynd-push", "CN=Wynd Push"); err != nil {
-		return fail(err)
+	env := loadSettings().AndroidEnv
+	out, err := application.Get().Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
+		Title: "Сертификат Wynd Push: куда сохранить",
+		Directory: keyDialogDirectory(keyPath), Filename: "wynd-push.cert.pem",
+	}).PromptForSingleSelection()
+	if dialogCancelled(err) {
+		// Без выбора кладём рядом с ключом: путь будет в сообщении.
+		out = filepath.Join(filepath.Dir(keyPath), "wynd-push.cert.pem")
+	} else if err != nil {
+		return fail(fmt.Errorf("Не удалось открыть окно выбора файла: %w", err))
 	}
+	// Alias может быть уже создан (прежний запуск): тогда ключ не трогаем.
+	created := false
+	if err := signing.ExportAndroidCert(env, keyPath, pass, "wynd-push", out); err != nil {
+		if err := signing.CreateAndroidKeyAlias(env, keyPath, pass, "wynd-push", "CN=Wynd Push"); err != nil {
+			return fail(err)
+		}
+		created = true
+		if err := signing.ExportAndroidCert(env, keyPath, pass, "wynd-push", out); err != nil {
+			return Result{OK: true, Path: keyPath,
+				Message: fmt.Sprintf("Ключ создан, но сертификат не выгружен: %v", err)}
+		}
+	}
+	note := "Ключ создан. "
+	if !created {
+		note = "Ключ уже был создан. "
+	}
+	note += fmt.Sprintf("Сертификат сохранён: %s — это файл android/wynd-push.cert.pem для репозитория wynd-push.", out)
 	s := loadSettings()
 	s.KeyStorePath = keyPath
 	if err := saveSettings(s); err != nil {
 		return Result{OK: true, Path: keyPath,
-			Message: fmt.Sprintf("Ключ создан, но запомнить путь не удалось: %v. Выберите файл ключа вручную.", err)}
+			Message: fmt.Sprintf("%s Путь не запомнился: %v. Выберите файл ключа вручную.", note, err)}
 	}
-	return Result{OK: true, Path: keyPath}
+	return Result{OK: true, Path: keyPath, Message: note}
 }
 
 // PickExe — «Подписать файл на этом компьютере» (12б).
