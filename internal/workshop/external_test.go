@@ -81,6 +81,22 @@ func TestInstallExternalProxy(t *testing.T) {
 	}
 }
 
+// C70: свой compose узнаётся установщиком по метке «установщик Wynd».
+// Без неё повторная установка в тот же каталог отказывается («уже есть
+// свой compose.yaml») — после удаления с сохранением данных compose остаётся.
+func TestExternalComposeCarriesInstallMark(t *testing.T) {
+	c := externalProxyCompose(Spec{
+		Mode:      ModeExternalProxy,
+		Domain:    "wynd.example.org",
+		Bind:      "192.168.1.20",
+		ProxyAddr: "192.168.1.10",
+		Version:   "0.62.0",
+	})
+	if !strings.Contains(c, installMark) {
+		t.Fatalf("в compose режима C70 нет метки %q:\n%s", installMark, c)
+	}
+}
+
 func TestExternalProxyPlanValidation(t *testing.T) {
 	rep := ParseInspection(cleanUbuntu, "root", time.Unix(1791460003, 0))
 	spec, err := ExternalProxySpec(rep, "185.12.34.56", "185.12.34.57", "https://family.example.ru/path")
