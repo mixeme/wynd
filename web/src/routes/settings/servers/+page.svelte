@@ -23,7 +23,7 @@
 		loadServerCardCached,
 		type ServerCardState
 	} from '$lib/instance/serverCard';
-	import { fetchCircles, loadCirclesSnapshot, type CirclesResponse } from '$lib/circles/circles';
+	import { fetchCircles, loadCirclesSnapshot } from '$lib/circles/circles';
 	import { desktopBridge } from '$lib/desktop/bridge';
 
 	interface ServerRowState {
