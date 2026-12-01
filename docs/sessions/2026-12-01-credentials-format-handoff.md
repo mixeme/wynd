@@ -48,13 +48,13 @@
   возвращает `false`, фикстура исчезает без предупреждения. Проверка —
   пробник или `-v` с `t.Logf` по числу фикстур.
 - `## Подзаголовок` тоже обрывает секцию (`flush` на любой строке `#`).
-- Незакоммиченные чужие правки в документах (`docs/sessions/*handoff.md`,
-  `docs/testing/*/README.md` — исправления битых ссылок) в этот коммит не
-  включались.
+- Незакоммиченные чужие правки в документах (`docs/plans/46…`, `docs/plans/50…`,
+  `docs/sessions/*handoff.md`, `docs/testing/**` — исправления битых ссылок) в
+  этот коммит не включались.
 
 ## Состояние дерева
 
-HEAD — `ffcabefa` (после коммита передачи — следующий). Ветка `main`, origin —
-Gitea. Незакоммичено — правки подписи и её экранов в `cmd/wynd-signer`
-(`info.json`, `wails.exe.manifest`, `App.svelte`, `main.go`), чужие правки
-документов из списка выше, untracked `tmp-*`, `.zcode/`, `wynd-signer.exe`.
+HEAD — `233e808b`, `origin/main` совпадает (Gitea), ветка `main`. Незакоммичено —
+правки подписи и её экранов в `cmd/wynd-signer` (`info.json`,
+`wails.exe.manifest`, `App.svelte`, `main.go`), чужие правки документов из
+списка выше, untracked `tmp-*`, `.zcode/`, `wynd-signer.exe`.
