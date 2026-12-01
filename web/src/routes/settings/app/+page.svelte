@@ -593,30 +593,30 @@
 	{#if error}
 		<Hint>{error}</Hint>
 	{/if}
-		{#if choosePushOpen}
-			<OverlayLayout label="Сервер уведомлений" ondismiss={() => (choosePushOpen = false)}>
-				<SectionLabel>Сервер уведомлений</SectionLabel>
-				{#each pushOptions as address (address)}
-					<SettingsRow
-						title={displayHost(address)}
-						subtitle={address === pushServerState?.active
-							? 'Используется сейчас'
-							: 'Переключить на него'}
-						onclick={address === pushServerState?.active
-							? undefined
-							: () => choosePushServer(address)}
-						chevron={address !== pushServerState?.active}
-					/>
-					{#if address !== pushServerState?.active}
-						<Hint class="mt-8">
-							<TextButton
-								variant="link"
-								disabled={pushServerBusy}
-								onclick={() => void ensurePushServer(address)}>Добавить без переключения</TextButton
-							>
-						</Hint>
-					{/if}
-				{/each}
-			</OverlayLayout>
-		{/if}
+	{#if choosePushOpen}
+		<OverlayLayout label="Сервер уведомлений" ondismiss={() => (choosePushOpen = false)}>
+			<SectionLabel>Сервер уведомлений</SectionLabel>
+			{#each pushOptions as address (address)}
+				<SettingsRow
+					title={displayHost(address)}
+					subtitle={address === pushServerState?.active
+						? 'Используется сейчас'
+						: 'Переключить на него'}
+					onclick={address === pushServerState?.active
+						? undefined
+						: () => choosePushServer(address)}
+					chevron={address !== pushServerState?.active}
+				/>
+				{#if address !== pushServerState?.active}
+					<Hint class="mt-8">
+						<TextButton
+							variant="link"
+							disabled={pushServerBusy}
+							onclick={() => void ensurePushServer(address)}>Добавить без переключения</TextButton
+						>
+					</Hint>
+				{/if}
+			{/each}
+		</OverlayLayout>
+	{/if}
 </FormLayout>
