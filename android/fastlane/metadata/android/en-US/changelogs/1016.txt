@@ -1,0 +1,1 @@
+After the app is updated, the embedded interface opens right away: a stale page cache no longer blocks loading.
