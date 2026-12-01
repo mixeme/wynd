@@ -1,0 +1,1 @@
+Update progress is shown in percent. An unselected push server address can be added without switching delivery. Wynd Push no longer loses its subscription when syncing sessions on a server without https.
