@@ -9,6 +9,13 @@ cd /d "%WYND_DESKTOP_ROOT%\web"
 call npx svelte-kit sync
 if errorlevel 1 exit /b 1
 
+rem Сторож пересборки Настольного: интерфейс вшивается в exe при сборке и там
+rem замораживается. Если клиент изменился после последней сборки окна, ворота
+rem останавливаются и просят scripts\build-desktop.bat — он обновит маркер.
+echo [desktop] Embedded interface fingerprint
+call npm run check:desktop-embed
+if errorlevel 1 exit /b 1
+
 cd /d "%WYND_DESKTOP_ROOT%\cmd\wynd-workshop\frontend"
 echo [desktop] Workshop frontend check and build
 call npm run test

@@ -11,6 +11,8 @@
 		"preview": "vite preview",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
 		"check:ui": "node scripts/check-ui.mjs",
+		"check:desktop-embed": "node scripts/check-desktop-embed.mjs",
+		"embed:write": "node scripts/interface-fingerprint.mjs --write",
 		"licenses": "node scripts/third-party-licenses.mjs",
 		"test": "vitest run",
 		"lint": "prettier --check . && eslint .",

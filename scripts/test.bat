@@ -13,6 +13,12 @@ call npm run check
 if errorlevel 1 exit /b 1
 call npm run check:ui
 if errorlevel 1 exit /b 1
+rem Сторож пересборки Настольного: вшитый интерфейс в exe замораживается,
+rem и без этой проверки окно оставалось на старой оболочке после выпусков
+rem сервера (так «Что нового» застряло на 0.59). Маркер пишет
+rem scripts\build-desktop.bat после успешной сборки окна.
+call npm run check:desktop-embed
+if errorlevel 1 exit /b 1
 call npm run lint
 if errorlevel 1 exit /b 1
 call npm run test
