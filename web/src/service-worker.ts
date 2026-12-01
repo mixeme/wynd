@@ -11,7 +11,7 @@
  */
 
 import './lib/pwa/push';
-import { precache } from './lib/pwa/precache';
+import { fetchClean, precache } from './lib/pwa/precache';
 
 type Extendable = Event & { waitUntil(promise: Promise<unknown>): void };
 
@@ -28,7 +28,10 @@ type SWSelf = {
 
 const sw = self as unknown as SWSelf;
 
-const CACHE = 'wynd-precache-v3';
+// v4: в v3 оболочка могла лечь ответом с пометкой redirected — сервер до
+// 0.64.1 отвечал на прямой запрос к /index.html редиректом «Location: ./»
+// (C201). При активации v4 кэш v3 стирается, оболочка качается начисто.
+const CACHE = 'wynd-precache-v4';
 // Именно `self.__WB_MANIFEST`: по этой строке workbox подставляет список
 // файлов на сборке; через псевдоним он её не находит.
 const manifest = (
@@ -89,6 +92,22 @@ sw.addEventListener('activate', (event) => {
 	);
 });
 
+/**
+ * Оболочка в кэше начисто: перекачиваем /index.html и кладём поверх
+ * отравленной записи (C201). Без сети запись остаётся до следующего
+ * захода — навигации и так идут мимо кэша, пока она с пометкой redirected.
+ */
+async function refreshShell(): Promise<void> {
+	try {
+		const response = await fetchClean('/index.html');
+		if (!response.ok) return;
+		const cache = await caches.open(CACHE);
+		await cache.put('/index.html', response);
+	} catch {
+		// Сервер не ответил: поправится при следующем заходе.
+	}
+}
+
 sw.addEventListener('fetch', (event) => {
 	const fetchEvent = event as Extendable & {
 		request: Request;
@@ -107,7 +126,19 @@ sw.addEventListener('fetch', (event) => {
 		return;
 	}
 	if (request.mode === 'navigate') {
-		fetchEvent.respondWith((async () => (await caches.match('/index.html')) || fetch(request))());
+		fetchEvent.respondWith(
+			(async () => {
+				const cached = await caches.match('/index.html');
+				// Redirect-ответ оболочки навигации отдавать нельзя (C201): Safari
+				// и Chromium показывают страницу ошибки, приложение больше не
+				// открывается вовсе. Запись перекачиваем в фоне, навигация идёт
+				// за оболочкой в сеть — «/» сервер отдаёт без редиректа, как и
+				// любой маршрут клиента (SPA-фолбэк).
+				if (cached?.redirected) fetchEvent.waitUntil?.(refreshShell());
+				else if (cached) return cached;
+				return await fetch('/');
+			})()
+		);
 		return;
 	}
 	fetchEvent.respondWith((async () => (await caches.match(request)) || fetch(request))());

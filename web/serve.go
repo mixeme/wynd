@@ -27,16 +27,28 @@ func SPA(root fs.FS, loopback bool) http.Handler {
 			if info, err := fs.Stat(root, name); err == nil && info.IsDir() {
 				http.NotFound(w, r)
 				return
-			} else if err == nil {
-				// Go's MIME table has no .webmanifest, and the sniffed text/plain
-				// makes browsers ignore the manifest.
-				if strings.HasSuffix(name, ".webmanifest") {
-					w.Header().Set("Content-Type", "application/manifest+json")
-				}
-				setSPAAssetCachePolicy(w.Header(), name, loopback)
-				files.ServeHTTP(w, r)
+		} else if err == nil {
+			// Go's MIME table has no .webmanifest, and the sniffed text/plain
+			// makes browsers ignore the manifest.
+			if strings.HasSuffix(name, ".webmanifest") {
+				w.Header().Set("Content-Type", "application/manifest+json")
+			}
+			setSPAAssetCachePolicy(w.Header(), name, loopback)
+			if name == "index.html" {
+				// Прямой запрос к index-файлу FileServer отвечает 301
+				// «Location: ./» (перенаправление на каталог). Прекэш PWA качал
+				// оболочку по этому адресу и складывал в кэш redirect-ответ,
+				// а отдавать такой ответ навигации нельзя по стандарту Fetch:
+				// Safari и Chromium показывали страницу ошибки вместо
+				// приложения (C201). Отдаём файл как обычный 200.
+				r2 := r.Clone(r.Context())
+				r2.URL.Path = "/"
+				files.ServeHTTP(w, r2)
 				return
-			} else if name == "sw.js" {
+			}
+			files.ServeHTTP(w, r)
+			return
+		} else if name == "sw.js" {
 				// PWA до 0.60 (generateSW) регистрировала воркер как /sw.js.
 				// После перехода на buildSW файл называется service-worker.js,
 				// и установленное приложение не могло даже проверить обновление:

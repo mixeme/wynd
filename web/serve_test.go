@@ -77,6 +77,28 @@ func TestSPA_fallbackAndAssets(t *testing.T) {
 			t.Fatalf("cache-control: %q", got)
 		}
 	})
+	// Прямой запрос к оболочке — обычный 200 (C201): FileServer отвечал на
+	// /index.html редиректом «Location: ./», прекэш PWA складывал redirect-ответ
+	// в кэш, и навигации, отданные им, запрещены стандартом Fetch — Safari и
+	// Chromium показывали страницу ошибки вместо приложения.
+	t.Run("index.html serves directly without redirect", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodGet, "/index.html", nil)
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("status: %d", rec.Code)
+		}
+		if rec.Body.String() != "<html>app</html>" {
+			t.Fatalf("body: %q", rec.Body.String())
+		}
+		if loc := rec.Header().Get("Location"); loc != "" {
+			t.Fatalf("location: %q", loc)
+		}
+		if got := rec.Header().Get("Cache-Control"); got != "no-cache" {
+			t.Fatalf("cache-control: %q", got)
+		}
+	})
+
 	t.Run("webmanifest mime", func(t *testing.T) {
 		req := httptest.NewRequest(http.MethodGet, "/manifest.webmanifest", nil)
 		rec := httptest.NewRecorder()
