@@ -27,6 +27,7 @@ const state = {
   pub_path: "D:\\Local\\Git\\wynd\\cmd\\wynd-workshop\\signing-key.pub",
   key_store_path: "D:\\Local\\Git\\myenv\\wynd\\wynd-android.p12",
   key_store_exists: params.get("androidkey") !== "missing",
+  push_cert_path: params.get("pushcert") === "missing" ? "" : "D:\\Local\\Git\\myenv\\wynd\\wynd-push.cert.pem",
 };
 
 function release(product, name, exe, tag, version, draft, publishedAt, signed) {
@@ -305,7 +306,7 @@ const checks = {
 };
 
 const app = {
-  Version: async () => "0.6.1",
+  Version: async () => "0.6.2",
   State: async () => state,
   Releases: async () => ({ ok: true, releases }),
   CheckRelease: async (tag, requestId) => ({

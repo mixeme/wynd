@@ -33,7 +33,7 @@ var assets embed.FS
 // Version — версия «Подписи»; та же, что в build/windows/info.json и
 // wails.exe.manifest (равенство сверяет TestSignerBuildInfoVersion). Идёт
 // в заголовок окна как «Wynd Подпись [X.Y.Z]», как у остальных окон.
-const Version = "0.6.1"
+const Version = "0.6.2"
 
 // App — то, что окно может попросить (window.go.main.App.*). Пароль ключа
 // дальше signing.Unlock не уходит и нигде не сохраняется.
@@ -98,6 +98,9 @@ type settings struct {
 	KeyPath string `json:"key_path"`
 	// KeyStorePath — файл постоянного ключа Android (.p12).
 	KeyStorePath string `json:"key_store_path"`
+	// PushCertPath — куда «Подпись» выгрузила сертификат wynd-push.cert.pem;
+	// по нему строка «Ключ Wynd Push» показывает, что ключ уже создан.
+	PushCertPath string `json:"push_cert_path,omitempty"`
 	// AndroidEnv — среда Android; пусто — D:\android-env (план 50).
 	AndroidEnv string `json:"android_env,omitempty"`
 }
@@ -198,6 +201,9 @@ type State struct {
 	// KeyStorePath — файл ключа Android; KeyStoreExists — он выбран и найден.
 	KeyStorePath   string `json:"key_store_path"`
 	KeyStoreExists bool   `json:"key_store_exists"`
+	// PushCertPath — выгруженный сертификат Wynd Push; пусто — ключ ещё не
+	// создавали (или сертификат не сохраняли через окно).
+	PushCertPath string `json:"push_cert_path"`
 }
 
 func pubPath(keyPath string) string {
@@ -222,7 +228,26 @@ func (a *App) State() State {
 	return State{
 		KeyPath: s.KeyPath, KeyExists: err == nil, PubPath: pubPath(s.KeyPath),
 		KeyStorePath: s.KeyStorePath, KeyStoreExists: storeExists,
+		PushCertPath: pushCertPath(s),
 	}
+}
+
+// pushCertPath — выгруженный сертификат Wynd Push: сначала путь из настроек,
+// иначе файл рядом с ключом (туда «Подпись» кладёт его без выбора места).
+func pushCertPath(s settings) string {
+	if s.PushCertPath != "" {
+		if _, err := os.Stat(s.PushCertPath); err == nil {
+			return s.PushCertPath
+		}
+	}
+	if s.KeyStorePath == "" {
+		return ""
+	}
+	beside := filepath.Join(filepath.Dir(s.KeyStorePath), "wynd-push.cert.pem")
+	if _, err := os.Stat(beside); err == nil {
+		return beside
+	}
+	return ""
 }
 
 // Version — номер для заголовка окна (тот же, что в свойствах exe).
@@ -676,6 +701,7 @@ func (a *App) CreatePushKeystore(keyPath, pass string) Result {
 	note += fmt.Sprintf("Сертификат сохранён: %s — это файл android/wynd-push.cert.pem для репозитория wynd-push.", out)
 	s := loadSettings()
 	s.KeyStorePath = keyPath
+	s.PushCertPath = out
 	if err := saveSettings(s); err != nil {
 		return Result{OK: true, Path: keyPath,
 			Message: fmt.Sprintf("%s Путь не запомнился: %v. Выберите файл ключа вручную.", note, err)}

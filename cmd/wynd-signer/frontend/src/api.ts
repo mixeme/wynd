@@ -11,6 +11,8 @@ export interface State {
 	// key_store_path — файл ключа Android (.p12); key_store_exists — он найден.
 	key_store_path: string;
 	key_store_exists: boolean;
+	// push_cert_path — выгруженный сертификат Wynd Push; пусто — ключ ещё не создавали.
+	push_cert_path: string;
 }
 
 export interface Result {

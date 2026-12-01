@@ -698,9 +698,15 @@
 			</MarkRow>
 			<MarkRow mark="·">
 				Ключ Wynd Push
-				<span class="ins-dim">— alias wynd-push в файле ключа Android</span>
+				<span class="ins-dim"
+					>— {st?.push_cert_path
+						? st.push_cert_path
+						: 'alias wynd-push в файле ключа Android'}</span
+				>
 				{#snippet action()}
-					<TextButton class="link under" onclick={goPushCreate}>создать</TextButton>
+					<TextButton class="link under" onclick={goPushCreate}
+						>{st?.push_cert_path ? 'выгрузить' : 'создать'}</TextButton
+					>
 				{/snippet}
 			</MarkRow>
 			</MarkRows>
