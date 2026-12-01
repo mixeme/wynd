@@ -154,9 +154,7 @@ func splitKeyVal(line string) (key, val string, ok bool) {
 func normalizeTxtKey(key string) string {
 	k := strings.ToLower(strings.TrimSpace(key))
 	switch {
-	case k == "address", k == "host":
-		return "host"
-	case strings.Contains(k, "smtp") && strings.Contains(k, "server"):
+	case isTxtHostLabel(k):
 		return "host"
 	case k == "login", strings.Contains(k, "e-mail"):
 		return "username"
@@ -173,6 +171,23 @@ func normalizeTxtKey(key string) string {
 	default:
 		return k
 	}
+}
+
+// isTxtHostLabel reports whether a credential-file key names the relay host.
+// Besides "address"/"host" it accepts the SMTP/IMAP forms the owner's
+// myenv/wynd/credentials.txt uses: before 2026-12-01 the mailbox section said
+// "SMTP/IMAP server:", since then the shorter "SMTP/IMAP:". Keys that merely
+// mention SMTP without naming a host (e.g. "SMTP password") stay unmapped, so
+// they cannot silently turn a section into a fixture.
+func isTxtHostLabel(k string) bool {
+	switch k {
+	case "address", "host",
+		"smtp", "imap", "smtp/imap",
+		"smtp server", "imap server", "smtp/imap server":
+		return true
+	}
+	// Keep the earlier generic form ("… SMTP … server …") working for other users' files.
+	return strings.Contains(k, "smtp") && strings.Contains(k, "server")
 }
 
 func txtSectionFixture(sectionTitle string, fields map[string]string) (liveSMTPFixture, bool) {
@@ -385,7 +400,7 @@ func TestCredentialsTxtExampleParses(t *testing.T) {
 		t.Fatal(err)
 	}
 	fixtures := parseCredentialsTxt(t, raw)
-	if len(fixtures) != 2 {
+	if len(fixtures) != 3 {
 		t.Fatalf("fixtures: %d", len(fixtures))
 	}
 	if fixtures[0].Name != "relay-one" || fixtures[0].Config.Port != 587 {
@@ -393,5 +408,37 @@ func TestCredentialsTxtExampleParses(t *testing.T) {
 	}
 	if fixtures[1].Config.Host != "mail.example.com" || fixtures[1].SendTo != "user@example.com" {
 		t.Fatalf("mailbox: %+v", fixtures[1])
+	}
+	if fixtures[2].Config.Host != "short.mail.example.com" || fixtures[2].SendTo != "short@example.com" {
+		t.Fatalf("mailbox short: %+v", fixtures[2])
+	}
+}
+
+// TestCredentialsTxtHostLabels covers both wordings of the mailbox host key: the
+// long "SMTP/IMAP server:" form and the short "SMTP/IMAP:" form myenv uses since
+// 2026-12-01. Keys that only mention SMTP must not be taken for the host.
+func TestCredentialsTxtHostLabels(t *testing.T) {
+	hosts := []string{
+		"address", "host",
+		"SMTP server", "SMTP/IMAP server",
+		"SMTP/IMAP", "smtp/imap", "IMAP server",
+	}
+	for _, label := range hosts {
+		raw := []byte("# Section\n" + label + ": mail.example.com\nlogin: user@example.com\npassword: secret\n")
+		fixtures := parseCredentialsTxt(t, raw)
+		if len(fixtures) != 1 {
+			t.Fatalf("%q: fixtures: %d", label, len(fixtures))
+		}
+		if fixtures[0].Config.Host != "mail.example.com" || fixtures[0].Config.Username != "user@example.com" {
+			t.Fatalf("%q: %+v", label, fixtures[0])
+		}
+	}
+
+	notHosts := []string{"SMTP password", "SMTP port", "smtp login", "IMAP password"}
+	for _, label := range notHosts {
+		raw := []byte("# Section\n" + label + ": mail.example.com\n")
+		if fixtures := parseCredentialsTxt(t, raw); len(fixtures) != 0 {
+			t.Fatalf("%q must not become a host: %+v", label, fixtures)
+		}
 	}
 }
