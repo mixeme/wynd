@@ -18,7 +18,11 @@
 	import { stopSync } from '$lib/sync/sync';
 	import { savePendingEmailChange } from '$lib/auth/emailChange';
 	import { savePendingLeave } from '$lib/auth/leaveServer';
-	import { loadServerCard, loadServerCardCached, type ServerCardState } from '$lib/instance/serverCard';
+	import {
+		loadServerCard,
+		loadServerCardCached,
+		type ServerCardState
+	} from '$lib/instance/serverCard';
 	import { fetchCircles, loadCirclesSnapshot, type CirclesResponse } from '$lib/circles/circles';
 	import { desktopBridge } from '$lib/desktop/bridge';
 
