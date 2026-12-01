@@ -41,9 +41,9 @@
   параллельной сессии упал не по коду: не скачался runtime для AppImage
   (`Failed to download runtime: server returned status code 618`).
 
-## Черновик (ждёт подписи владельца)
+## Файлы выпуска
 
-Релиз «Wynd Мастерская 0.5.4», тег `workshop-v0.5.4`, **черновик** (без подписи):
+**01.12: владелец подписал и опубликовал выпуск — `workshop-v0.5.4` на GitHub в 05:17 UTC.** Релиз «Wynd Мастерская 0.5.4», тег `workshop-v0.5.4`:
 
 | Файл | Размер | sha256 |
 |---|---|---|
@@ -52,7 +52,7 @@
 | `Wynd-Workshop-0.5.4-x86_64.AppImage` | 7 858 680 | `04a0babe93ce532704ab9d756c533a90e18b7354905ae573eecc4aea41a8dd05` |
 | `SHA256SUMS`, `wynd-workshop.exe.sha256` | — | — |
 
-Подпись и публикация — за владельцем:
+Подпись и публикация — сделано владельцем 01.12:
 
 ```
 scripts\sign-workshop.bat workshop-v0.5.4
