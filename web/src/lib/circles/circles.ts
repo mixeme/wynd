@@ -160,6 +160,11 @@ export async function loadCirclesCached(origin: string): Promise<CircleListItem[
 	return cached?.circles ?? [];
 }
 
+/** Снимок списка кругов без сети (C100, «Серверы»): undefined — снимка нет. */
+export async function loadCirclesSnapshot(origin: string): Promise<CirclesResponse | undefined> {
+	return readCachedSnapshot<CirclesResponse>(origin, 'circles', '_list');
+}
+
 export async function createCircle(
 	origin: string,
 	input: CreateCircleInput

@@ -12,14 +12,14 @@
 	import Button from '$ui/forms/Button.svelte';
 	import { logoutSession } from '$lib/auth/auth';
 	import { displayHost } from '$lib/auth/origin';
-	import { fetchCircles } from '$lib/circles/circles';
 	import { loadSessions, removeSession } from '$lib/session/session.svelte';
 	import type { SessionRecord } from '$lib/idb/db';
 	import { formatSessionDay } from '$lib/format/time';
 	import { stopSync } from '$lib/sync/sync';
 	import { savePendingEmailChange } from '$lib/auth/emailChange';
 	import { savePendingLeave } from '$lib/auth/leaveServer';
-	import { loadServerCard, type ServerCardState } from '$lib/instance/serverCard';
+	import { loadServerCard, loadServerCardCached, type ServerCardState } from '$lib/instance/serverCard';
+	import { fetchCircles, loadCirclesSnapshot, type CirclesResponse } from '$lib/circles/circles';
 	import { desktopBridge } from '$lib/desktop/bridge';
 
 	interface ServerRowState {
@@ -53,25 +53,46 @@
 	async function refresh() {
 		const sessions = await loadSessions();
 		if (!sessions.length && desktop) {
-			const card = await loadServerCard(desktop.origin);
-			interfaceName = card.info?.name || displayHost(desktop.origin);
+			const cached = await loadServerCardCached(desktop.origin);
+			if (cached.info?.name) interfaceName = cached.info.name;
+			loading = false;
+			void loadServerCard(desktop.origin).then((card) => {
+				if (card.info?.name) interfaceName = card.info.name;
+			});
+			return;
 		}
+		// Первый кадр из локального (C100): сессии и снимки уже на устройстве,
+		// ждать сеть нечего — строки рисуются сразу, ответы сети уточняют их.
 		rows = await Promise.all(
 			sessions.map(async (session) => {
-				const [list, card] = await Promise.all([
-					fetchCircles(session.origin).catch(() => undefined),
-					loadServerCard(session.origin)
+				const [snapshot, cachedCard] = await Promise.all([
+					loadCirclesSnapshot(session.origin).catch(() => undefined),
+					loadServerCardCached(session.origin)
 				]);
 				return {
 					session,
 					host: displayHost(session.origin),
-					circles: list?.filter((c) => c.status === 'active').length,
-					gdpr: card.info?.allow_name_erasure,
-					card
+					circles: snapshot?.circles?.filter((c) => c.status === 'active').length,
+					gdpr: cachedCard.info?.allow_name_erasure,
+					card: cachedCard
 				};
 			})
 		);
 		loading = false;
+		await Promise.all(
+			sessions.map(async (session, index) => {
+				const [list, card] = await Promise.all([
+					fetchCircles(session.origin).catch(() => undefined),
+					loadServerCard(session.origin)
+				]);
+				const row = rows[index];
+				// Выход с сервера во время уточнения не рисует чужой ответ.
+				if (!row || row.session.origin !== session.origin) return;
+				if (list) row.circles = list.filter((c) => c.status === 'active').length;
+				row.card = card;
+				row.gdpr = card.info?.allow_name_erasure;
+			})
+		);
 	}
 
 	async function logout(origin: string) {

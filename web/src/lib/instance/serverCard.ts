@@ -1,5 +1,6 @@
 import { fetchInstance, type InstanceInfo } from '$lib/auth/auth';
-import { getSnapshot, putSnapshot, snapshotKey } from '$lib/idb/db';
+import { readCachedSnapshot } from '$lib/api/snapshots';
+import { putSnapshot, snapshotKey } from '$lib/idb/db';
 
 export type ServerConnection = 'checking' | 'unavailable' | 'outdated';
 export interface ServerCardState {
@@ -18,16 +19,18 @@ export function registrationCaption(mode: InstanceInfo['registration_mode']): st
 
 /** Сохранённые свойства остаются сведениями сервера; они не доказывают связь. */
 export async function loadServerCard(origin: string): Promise<ServerCardState> {
-	const key = snapshotKey(origin, 'instance', '');
 	let saved: InstanceInfo | undefined;
 	try {
-		saved = (await getSnapshot(key))?.data as InstanceInfo | undefined;
+		saved = await readCachedSnapshot<InstanceInfo>(origin, 'instance', '');
 	} catch {
 		// Отсутствие локального хранилища не мешает свежему запросу.
 	}
 	try {
 		const info = await fetchInstance(origin);
-		await putSnapshot(key, { data: info, fetched_at: Date.now() }).catch(() => {});
+		await putSnapshot(snapshotKey(origin, 'instance', ''), {
+			data: info,
+			fetched_at: Date.now()
+		}).catch(() => {});
 		return { info };
 	} catch (err) {
 		// Старый сервер без CORS (C123, шаг 5) отвечает сети, но не клиенту с
@@ -40,6 +43,18 @@ export async function loadServerCard(origin: string): Promise<ServerCardState> {
 		}
 		return { info: saved, connection: 'unavailable' };
 	}
+}
+
+/** Первый кадр строки «Серверов» из снимка (C100): сессии локальны, ждать
+ * сеть нечего; свежий ответ приносит loadServerCard следом. */
+export async function loadServerCardCached(origin: string): Promise<ServerCardState> {
+	try {
+		const saved = await readCachedSnapshot<InstanceInfo>(origin, 'instance', '');
+		if (saved) return { info: saved };
+	} catch {
+		// Отсутствие локального хранилища — как отсутствие снимка.
+	}
+	return {};
 }
 
 /** Сервер слышен без CORS? Оpaque-ответ значит «да», отказ — «нет». */

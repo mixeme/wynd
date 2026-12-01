@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { loadServerCard, registrationCaption } from './serverCard';
+import { loadServerCard, loadServerCardCached, registrationCaption } from './serverCard';
 import { fetchInstance } from '$lib/auth/auth';
 import { getSnapshot, putSnapshot } from '$lib/idb/db';
 
@@ -82,5 +82,22 @@ describe('server card information', () => {
 		vi.stubGlobal('fetch', probe);
 		expect(await loadServerCard('https://err.example')).toEqual({ connection: 'unavailable' });
 		expect(probe).not.toHaveBeenCalled();
+	});
+});
+
+// C100, «Серверы»: первый кадр строки рисует снимок, сеть не ждём.
+describe('cached server card first frame', () => {
+	it('отдаёт снимок, не обращаясь к сети', async () => {
+		vi.mocked(getSnapshot).mockResolvedValue({ data: known, fetched_at: 1 });
+		expect(await loadServerCardCached('https://one.example')).toEqual({ info: known });
+		expect(vi.mocked(fetchInstance)).not.toHaveBeenCalled();
+	});
+	it('без снимка строка пуста и без признака связи', async () => {
+		vi.mocked(getSnapshot).mockResolvedValue(undefined);
+		expect(await loadServerCardCached('https://one.example')).toEqual({});
+	});
+	it('сбой локального хранилища не ломает первый кадр', async () => {
+		vi.mocked(getSnapshot).mockRejectedValue(new Error('no storage'));
+		expect(await loadServerCardCached('https://one.example')).toEqual({});
 	});
 });
