@@ -21,7 +21,7 @@
   (`{"healthy":true,"role":"active"}`). Бэкапы:
   `pre-0.62.0-20261130-203401` (main), `pre-0.62.0-20261130-205413` (wynd2,
   через `docker compose exec --user root`). Подробно —
-  [протокол](release-0.62.0-2026-11-30.md).
+  [протокол](../testing/release-0.62.0-2026-11-30.md).
 - **Ворота:** `scripts\test.bat` — `[test] OK`, `[desktop] OK` (Vitest
   821+, 23 пакета Go, production-сборки трёх окон). CI GitHub после
   форматирования: Server, Desktop checks, Android — success; Image —
@@ -31,7 +31,7 @@
 
 ## Открыто и дальше
 
-1. **Живые проверки §45** ([реестр](pending-device-checks.md#45-выпуск-0620-старые-pwa-и-прогресс-обновления)) —
+1. **Живые проверки §45** ([реестр](../testing/pending-device-checks.md#45-выпуск-0620-старые-pwa-и-прогресс-обновления)) —
  нужен телефон: старая PWA ≤0.59.3 в Firefox и Chromium видит обновление и
  доходит до новой оболочки; проценты установки оболочки; прогресс APK.
  Обёртка 0.1.14 **уже содержит** `UpdateTransport.Progress` и отдаёт

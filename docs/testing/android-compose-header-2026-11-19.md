@@ -31,8 +31,8 @@ viewport 360 × 728 CSS px, DPR 2, светлая тема, одинаковые
 данные. Это мобильный viewport Edge. Снимки не включают системные
 полосы Android.
 
-- [Шапка 60 px](../../dev/screens/shots/android-compose-header-2026-11-19/before.png)
-- [Шапка 52 px](../../dev/screens/shots/android-compose-header-2026-11-19/compact.png)
+- Шапка 60 px (снимок рабочего каталога `dev/screens/shots/android-compose-header-2026-11-19/before.png`, в репозиторий не входит)
+- Шапка 52 px (снимок рабочего каталога `dev/screens/shots/android-compose-header-2026-11-19/compact.png`, в репозиторий не входит)
 
 Визуально проверены шапка, обе кнопки, заголовок, поле ввода, плитки,
 строка даты и панель вложений. Верх шапки и нижняя панель совпали

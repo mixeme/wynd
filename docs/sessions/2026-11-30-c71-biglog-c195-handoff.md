@@ -18,7 +18,7 @@
 2. **Живые проверки после подписи и публикации:** §43 (края мышью, «Назад» из смены почты, ввод в композиционном WebView2), §39 (строка «Сервер уведомлений» на 0.1.14), §40 («Проверить сборку» в 0.5.3), §33 (Android 0.1.14 поверх 0.1.12, офлайн, F-Droid-редакция).
 3. **Wynd Push, шаг 7:** открыт дефект включения после переустановки доставщика (`enabled=true`, но `registration:*` и серверная подписка не появились); разбирать `syncAndroidPush`/`ensure` по журналу `WyndPushBridge`. Остались сценарии «с существующей подпиской», «без `push_server`», ENSURE в UI, установка из строки.
 4. **Выпуск Wynd Push 0.1.0:** ключ, сертификат, `releaseReady=true`, тег `push-v0.1.0`, подпись и публикация — ждёт владельца.
-5. **Остальной техдолг** — [план 46](46-open-questions-and-debt.plan.md); продуктовые — [план 68](68-product-tasks-and-questions.plan.md); проверки — [реестр](../testing/pending-device-checks.md).
+5. **Остальной техдолг** — [план 46](../plans/46-open-questions-and-debt.plan.md); продуктовые — [план 68](../plans/68-product-tasks-and-questions.plan.md); проверки — [реестр](../testing/pending-device-checks.md).
 
 ## Решения
 

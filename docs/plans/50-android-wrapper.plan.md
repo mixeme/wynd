@@ -413,9 +413,7 @@ Android открыл выбор файлов, результаты действ�
 [Svelte-маршрут `/dev/smoke/android-photo-picker-choice`](../../web/src/routes/dev/smoke/android-photo-picker-choice/+page.svelte)
 в том же коммите, что и снимки. Рендер — Vite и Edge, светлая тема, окно
 360 × 728 CSS px, DPR 2 для всех состояний.
-[Редактор до выбора](../../dev/screens/shots/android-photo-picker-choice-2026-11-20/editor.png),
-[«Файлы»](../../dev/screens/shots/android-photo-picker-choice-2026-11-20/files.png),
-[«Галерея»](../../dev/screens/shots/android-photo-picker-choice-2026-11-20/gallery.png).
+Снимки состояний (редактор до выбора, «Файлы», «Галерея») хранились в рабочем каталоге `dev/screens/shots/android-photo-picker-choice-2026-11-20/` и в репозиторий не входят; геометрия и читаемость подтверждены в том же коммите.
 Проверены геометрия и читаемость диалога, переключение вариантов, отметка
 «Запомнить выбор» и закрытие при продолжении. Предпросмотр не открывает
 системный пикер. Сценарий задан владельцем. 20 ноября владелец принял вёрстку
@@ -425,12 +423,9 @@ Android открыл выбор файлов, результаты действ�
 `/circles/[id]` и `/circles/[id]/compose` на синтетической сессии. При
 360 × 728 CSS px размеры и положение диалога совпадают с принятым кадром,
 шапка редактора имеет высоту 48 CSS px. При 360 × 540 CSS px диалог
-поднимается, обе кнопки видны. Осмотрены
-[исходный редактор](../../dev/screens/shots/android-photo-picker-live-2026-11-20/editor.png),
-[«Файлы»](../../dev/screens/shots/android-photo-picker-live-2026-11-20/files.png),
-[«Галерея»](../../dev/screens/shots/android-photo-picker-live-2026-11-20/gallery.png),
-[диалог в ленте](../../dev/screens/shots/android-photo-picker-live-2026-11-20/feed.png)
-и [короткое окно](../../dev/screens/shots/android-photo-picker-live-2026-11-20/short.png).
+поднимается, обе кнопки видны. Осмотрены исходный редактор, «Файлы», «Галерея»,
+диалог в ленте и короткое окно — снимки рабочего каталога
+`dev/screens/shots/android-photo-picker-live-2026-11-20/` в репозиторий не входят.
 
 С тестовым мостом проверены отмена без сохранения, разовый и запомненный выбор,
 переход с «Галереей» из редактора в ленту, открытие обычного «Файла», выключенные

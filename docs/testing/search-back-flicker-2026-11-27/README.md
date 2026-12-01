@@ -5,7 +5,7 @@
 экрана не менялась — исправлен первый кадр возврата и фокус поля.
 
 - Основа: экран поиска в круге — кадр
-  [2.19](../visual/screens.html#e2-19) и `CircleBar`/`SearchField`;
+  [2.19](../../visual/screens.html#e2-19) и `CircleBar`/`SearchField`;
   реализация — `web/src/routes/circles/[id]/search/+page.svelte`,
   `web/src/lib/components/forms/SearchField.svelte`,
   `web/src/lib/journal/search-scope.ts`; коммит до правки — `2cda65e7`.
@@ -89,6 +89,6 @@ prettier/eslint по изменённым файлам — чисто; `npm run 
 
 ## Ответ владельца
 
-Не получен. Живая проверка — [реестр, §28](../testing/pending-device-checks.md#28-возврат-с-записи-в-поиск-c160);
+Не получен. Живая проверка — [реестр, §28](../pending-device-checks.md#28-возврат-с-записи-в-поиск-c160);
 выпуск — со следующим серверным (интерфейс отдаёт сервер; в 0.58.2 правки
 нет).

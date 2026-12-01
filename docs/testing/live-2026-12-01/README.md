@@ -143,7 +143,7 @@ Firefox прошёл в фоне; в Vivaldi установка не доход�
 | --- | --- |
 | [phone-c197-err-failed.png](phone-c197-err-failed.png) | Карточка недавних `mixeme.wynd` 0.1.14 с `net::ERR_FAILED` |
 
-Данные для [C197](../plans/46-open-questions-and-debt.plan.md): дефект
+Данные для [C197](../../plans/46-open-questions-and-debt.plan.md): дефект
 воспроизводится и на следующий день после выпуска; Wynd Push и
 отладочные APK не трогались.
 

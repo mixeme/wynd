@@ -25,8 +25,8 @@
 сценарии с фото и видео. Размер 720 × 1600, viewport 360 × 728 CSS px,
 DPR 2, светлая тема.
 
-- [Текущий кадр](../../dev/screens/shots/android-share-2026-11-19/choose-circle.png)
-- [Компактный вариант](../../dev/screens/shots/android-share-compact-2026-11-19/choose-circle.png)
+- Текущий кадр (снимок рабочего каталога `dev/screens/shots/android-share-2026-11-19/choose-circle.png`, в репозиторий не входит)
+- Компактный вариант (снимок рабочего каталога `dev/screens/shots/android-share-compact-2026-11-19/choose-circle.png`, в репозиторий не входит)
 
 Высота шапки уменьшилась на 2 CSS px за счёт нижнего отступа 12 → 10 px.
 Заголовок и стрелка совпали при сравнении пикселей. Разделитель и тело

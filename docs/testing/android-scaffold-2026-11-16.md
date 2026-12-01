@@ -84,9 +84,9 @@ SHA-256: `2f7b88994ba46c84faa7280bf16410d113647a86d68e0e73492f7989f74b13dd`.
 Svelte-компоненты, layouts и веб-стили не менялись.
 
 Снимок работающего приложения получен `adb exec-out screencap -p` после
-проверки, что Wynd — resumed Activity:
-[android-scaffold-login.png](../../dev/screens/shots/android-scaffold-login.png).
-Файл хранится локально вне Git по протоколу; SHA-256:
+проверки, что Wynd — resumed Activity.
+Файл `android-scaffold-login.png` хранится локально в рабочем каталоге
+`dev/screens/shots/` вне Git по протоколу; SHA-256:
 `0139d3c236ab141a5465c85c75f52157842e6ffde2e2b7f7c2444a58326f0f4d`.
 Размер снимка — 720 × 1600 px; viewport WebView — 360 × 728 CSS px,
 devicePixelRatio 2, масштаб страницы 100%, светлая тема.

@@ -2,7 +2,10 @@
 
 19 ноября 2026. Владелец принял высоты («Высоты принимаем»).
 Итог [ревизии](wynd-header-audit-2026-11-19.md).
-[Галерея из семи кадров](../../dev/screens/shots/wynd-header-scale-2026-11-19/index.html).
+Галерея из семи кадров и отдельные снимки «до/после» хранились в рабочем
+каталоге `dev/screens/shots/wynd-header-scale-2026-11-19/` и
+`dev/screens/shots/wynd-header-rollout-2026-11-20/`; в репозиторий они не
+входят, ниже оставлены только текстовые подписи состояний.
 
 ## Лесенка
 
@@ -25,13 +28,13 @@
 
 | Кадр | Основа в `docs/visual/screens.html` (`825921cc`) | До принятия лесенки, CSS px | Принято, CSS px |
 | --- | --- | ---: | ---: |
-| [Улочка](../../dev/screens/shots/wynd-header-scale-2026-11-19/ladder-street.png) | `e2-1` | 48 | 48 |
-| [Настройки](../../dev/screens/shots/wynd-header-scale-2026-11-19/ladder-settings.png) | `e7-46` | 45,64 | 48 |
-| [Новая запись](../../dev/screens/shots/wynd-header-scale-2026-11-19/ladder-compose.png) | `e4-2` | 52 | 48 |
-| [Общий поиск](../../dev/screens/shots/wynd-header-scale-2026-11-19/ladder-search.png) | `e2-19` | 60,19 | 60,19 |
-| [Обсуждение](../../dev/screens/shots/wynd-header-scale-2026-11-19/ladder-circle.png) | `e4-17` | 60 | 60 |
-| [Круг, вкладка «Дни»](../../dev/screens/shots/wynd-header-scale-2026-11-19/circle-84-compact.png) | `e5-1` | 84 | 84 |
-| [Альбом с датой](../../dev/screens/shots/wynd-header-scale-2026-11-19/album-72-compact.png) | `e4-29` | 72 | 72 |
+| Улочка | `e2-1` | 48 | 48 |
+| Настройки | `e7-46` | 45,64 | 48 |
+| Новая запись | `e4-2` | 52 | 48 |
+| Общий поиск | `e2-19` | 60,19 | 60,19 |
+| Обсуждение | `e4-17` | 60 | 60 |
+| Круг, вкладка «Дни» | `e5-1` | 84 | 84 |
+| Альбом с датой | `e4-29` | 72 | 72 |
 
 Настольная основа редактора — `docs/plans/55-desktop-frames.svelte.txt#pc6`
 из `54ecac07`. Круг с вкладками использует верхний блок 48 px
@@ -52,8 +55,8 @@ Viewport 360 × 728 CSS px, DPR 2, светлая тема, системные �
 Просмотрены все варианты. Для улочки, поиска и обсуждения исходные и
 новые кадры совпали попиксельно. Новый вариант круга описан ниже.
 
-- Настройки. [До](../../dev/screens/shots/wynd-header-scale-2026-11-19/current-settings.png) · [48 px](../../dev/screens/shots/wynd-header-scale-2026-11-19/ladder-settings.png).
-- Редактор. [До](../../dev/screens/shots/wynd-header-scale-2026-11-19/current-compose.png) · [48 px](../../dev/screens/shots/wynd-header-scale-2026-11-19/ladder-compose.png).
+- Настройки. До · 48 px.
+- Редактор. До · 48 px.
 
 Положение и размер кнопок редактора совпали, а тело поднялось на 4 CSS px.
 В настройках строка отцентрировалась в новой минимальной высоте.
@@ -78,8 +81,8 @@ Viewport 360 × 728 CSS px, DPR 2, светлая тема, системные �
 сохраняется естественный рост по содержимому. Владелец принял кадр
 19 ноября («Годится»). Проверенная правка включена в штатный компонент.
 
-[78,13 px](../../dev/screens/shots/wynd-header-scale-2026-11-19/album-72-before.png)
-· [72 px](../../dev/screens/shots/wynd-header-scale-2026-11-19/album-72-compact.png).
+78,13 px
+· 72 px.
 
 Шапка и подпись совпадают попиксельно вплоть до нового нижнего края.
 Плитки и подпись под ними поднялись на 12 физических пикселей.
@@ -95,8 +98,8 @@ Viewport 360 × 728 CSS px, DPR 2, светлая тема, системные �
 для `.tabs` верхний отступ сокращён с 12 до 3 px и задано
 `min-height: 36px`. Вкладки сохраняют возможность вырасти по содержимому.
 
-[92,56 px](../../dev/screens/shots/wynd-header-scale-2026-11-19/circle-84-before.png)
-· [84 px](../../dev/screens/shots/wynd-header-scale-2026-11-19/circle-84-compact.png).
+92,56 px
+· 84 px.
 
 Верхние 48 px совпали попиксельно. Все пять вкладок помещаются.
 Ширина целей нажатия совпала, высота осталась около 33 px.
@@ -127,11 +130,11 @@ Viewport 360 × 728 CSS px, DPR 2, светлая тема, системные �
 
 | Экран и основа | Высота, CSS px | Кадры |
 | --- | ---: | --- |
-| `/settings/app`, «Приложение», `docs/visual/screens.html#e7-6` (`825921cc`) | 45,64 → 48 | [До](../../dev/screens/shots/wynd-header-rollout-2026-11-20/before/application-360.png) · [После](../../dev/screens/shots/wynd-header-rollout-2026-11-20/after/application-360.png) |
-| `/circles/[id]/join`, вступление, `docs/visual/screens.html#e1-4` (`825921cc`) | 58 → 48 | [До](../../dev/screens/shots/wynd-header-rollout-2026-11-20/before/join-360.png) · [После](../../dev/screens/shots/wynd-header-rollout-2026-11-20/after/join-360.png) |
-| Тот же маршрут с `?members=1`, `docs/visual/screens.html#e1-5` (`825921cc`), цветная шапка рабочего `FormLayout` | 78,13 → 72 | [До](../../dev/screens/shots/wynd-header-rollout-2026-11-20/before/members-360.png) · [После](../../dev/screens/shots/wynd-header-rollout-2026-11-20/after/members-360.png) |
-| `/admin`, «Хранилище», `docs/visual/screens.html#e9-7` (`825921cc`) | 55 → 48 | [До](../../dev/screens/shots/wynd-header-rollout-2026-11-20/before/admin-1000.png) · [После](../../dev/screens/shots/wynd-header-rollout-2026-11-20/after/admin-1000.png) |
-| Настольный, сервер интерфейса и добавление, план 62, `flow-change-standard` (`55f1f9d2`) и `flow-add-interface`, `App.svelte` (`53a1e87e`) | 45,64 → 48 | Список [до](../../dev/screens/shots/wynd-header-rollout-2026-11-20/before/desktop-servers.png) и [после](../../dev/screens/shots/wynd-header-rollout-2026-11-20/after/desktop-servers.png), форма [до](../../dev/screens/shots/wynd-header-rollout-2026-11-20/before/desktop-add.png) и [после](../../dev/screens/shots/wynd-header-rollout-2026-11-20/after/desktop-add.png) |
+| `/settings/app`, «Приложение», `docs/visual/screens.html#e7-6` (`825921cc`) | 45,64 → 48 | До · После |
+| `/circles/[id]/join`, вступление, `docs/visual/screens.html#e1-4` (`825921cc`) | 58 → 48 | До · После |
+| Тот же маршрут с `?members=1`, `docs/visual/screens.html#e1-5` (`825921cc`), цветная шапка рабочего `FormLayout` | 78,13 → 72 | До · После |
+| `/admin`, «Хранилище», `docs/visual/screens.html#e9-7` (`825921cc`) | 55 → 48 | До · После |
+| Настольный, сервер интерфейса и добавление, план 62, `flow-change-standard` (`55f1f9d2`) и `flow-add-interface`, `App.svelte` (`53a1e87e`) | 45,64 → 48 | Список до и после, форма до и после |
 
 Осмотрены положение стрелки, заголовки и подзаголовок, вкладки панели и
 первые действия под шапками. Размеры элементов управления сохранились.

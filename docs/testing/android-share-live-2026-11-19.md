@@ -55,8 +55,8 @@ text. Вёрстка отдельного выбора круга остаётс
 моста и ответы локального API одинаковы. Условия — 360 × 728 CSS px, DPR 2,
 светлая тема. Системные полосы Android видны на снимке аппаратного прогона выше.
 
-- [Рендер версии аппаратного прогона `b5a90136`](../../dev/screens/shots/android-share-2026-11-20/choose-circle-previous.png).
-- [Актуальный рендер `b432e576`](../../dev/screens/shots/android-share-2026-11-20/choose-circle.png).
+- Рендер версии аппаратного прогона `b5a90136` (снимок `dev/screens/shots/android-share-2026-11-20/choose-circle-previous.png`, в репозиторий не входит).
+- Актуальный рендер `b432e576` (снимок `dev/screens/shots/android-share-2026-11-20/choose-circle.png`, в репозиторий не входит).
 
 Осмотрены заголовок и стрелка назад, перенос подсказки, имя круга и сервера,
 положение «Отмены». Оба PNG 720 × 1456 совпали пиксель в пиксель. Список
@@ -75,8 +75,8 @@ text. Вёрстка отдельного выбора круга остаётс
 `web/src/routes/settings/+page.svelte` из `82fdc63b`. В копии `c1df04f3`
 к `FormLayout` рабочего `/share` добавлен только `barMinHeight={48}`.
 
-[Кадр 45,64 px](../../dev/screens/shots/android-share-2026-11-20/choose-circle.png)
-· [Предпросмотр 48 px](../../dev/screens/shots/android-share-2026-11-20/choose-circle-48.png).
+Кадр 45,64 px (снимок `dev/screens/shots/android-share-2026-11-20/choose-circle.png`, в репозиторий не входит)
+· Предпросмотр 48 px (снимок `dev/screens/shots/android-share-2026-11-20/choose-circle-48.png`, в репозиторий не входит).
 
 Оба кадра сняты на `/share` в Edge через Vite dev и `Page.captureScreenshot`
 при 360 × 728 CSS px, DPR 2, светлой теме, с фото и видео и одним доступным
