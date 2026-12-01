@@ -32,13 +32,16 @@
 
 ## CI и черновик
 
-- Тег `android-v0.1.16` на `88093742` (коммит версии); отправлен в Gitea,
-  зеркало GitHub получило тег само (двойной прогон: запуск по зеркалу и по
-  прямому пушу тега).
+- Тег `android-v0.1.16` на `88093742` (коммит версии); отправлен только в
+  Gitea — зеркало GitHub доставило тег **дважды** (два push-события с
+  разницей в секунду; у 0.1.15 был один прогон, двойная доставка — впервые,
+  механизм доставки не разбирался). Каждый запуск workflow отработал
+  самостоятельным прогоном:
 - [Run 46642829718](https://github.com/mixeme/wynd/actions/runs/46642829718) —
   success: сборка и черновик. Парный run 46642830772 упал в шаге «Draft
-  release» защищённо: «Release already exists; refusing to replace
-  owner-signed assets» — релиз уже создан первым прогоном.
+  release» защитно: «Release already exists; refusing to replace
+  owner-signed assets» — релиз уже создан первым прогоном, затереть
+  подписанное он не имеет права; сборка в нём зелёная, падение — шум.
 - Черновик `android-v0.1.16`:
   <https://github.com/mixeme/wynd/releases/tag/untagged-bff01c80e072eefd2c50>.
   В черновике `wynd-android-unsigned.apk` и `.sha256`, как принято.
