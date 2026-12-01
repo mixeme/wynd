@@ -421,6 +421,9 @@ test('optional Push installation passes its checked choice to the selected profi
 	assert.equal(pushInput(), undefined);
 	await ui.click('Сервер уведомлений Wynd Push');
 	await ui.click('Дальше — план');
+	// Выбор режима (C70.1) открывается всегда, но без адреса сервера
+	// уведомлений план не составляется: «на этой машине» возвращает на осмотр.
+	await ui.click('Выбрать этот способ');
 	assert.ok(!ui.calls.some(([name]) => name.startsWith('MakePlan')));
 	await ui.set(pushInput(), 'example.net');
 	await ui.click('Сервер уведомлений Wynd Push');
@@ -644,6 +647,21 @@ test('C70: the external-proxy plan takes the Wynd machine address from the conne
 	const plan = app.elements('.ins-sec, strong').map((e) => e.textContent.trim());
 	assert.ok(plan.includes('Откроем Wynd только для вашего веб-сервера'), plan.join(' / '));
 	assert.ok(plan.includes('Веб-сервер сайта — на другой машине'), plan.join(' / '));
+});
+
+test('C70: the mode choice opens without a site domain — in this mode the domain points to the web-server machine', async (t) => {
+	const app = await open(t, [profile('pi', { name: 'Raspberry Pi', host: '192.168.1.20' })], {
+		Inspect: () => ({
+			ok: true,
+			report: { findings: [{ id: 'os', level: 'ok', text: 'Debian 13' }], addresses: ['192.168.1.20'], raw: '' }
+		})
+	});
+	await app.click('Подключиться');
+	await app.click('Установить Wynd');
+	// Домен сайта не введён: проверка адреса его бы отклонила, а в режиме
+	// C70 домен указывает на машину с веб-сервером.
+	await app.click('Дальше — план');
+	assert.equal(app.elements('h2')[0].textContent.trim(), 'Как сайт будет открываться');
 });
 
 test('all gallery scenarios use the current compiled window without remote servers', async (t) => {

@@ -942,9 +942,11 @@ export class Panel {
 	}
 
 	// «Дальше — план» на осмотре: сначала выбор, где будет веб-сервер (кадр
-	// C70.1); «на этой машине» — прежний путь toPlan.
+	// C70.1); «на этой машине» — прежний путь toPlan. Выбор режима доступен и
+	// без домена: в режиме C70 домен сайта указывает на машину с веб-сервером,
+	// а не на эту, и проверка адреса на осмотре его бы отклонила.
 	toPlanChoice = () => {
-		if (this.planning || !this.canPlan) return;
+		if (this.planning) return;
 		this.operationError = '';
 		this.xmode = false;
 		this.screen = 'xmode';
@@ -952,6 +954,12 @@ export class Panel {
 
 	chooseLocal = async () => {
 		this.xmode = false;
+		// Домен сайта для своей машины должен быть указан и проверен: без него
+		// план не составить. Возвращаемся на осмотр, где поле и подсказка.
+		if (!this.canPlan) {
+			this.screen = 'inspect';
+			return;
+		}
 		await this.attempt(() => this.api.ClearExternal());
 		await this.attempt(() => this.toPlan());
 	}
