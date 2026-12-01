@@ -63,7 +63,7 @@ go build -o dist/wynd ./cmd/wynd
 | `go build ./cmd/wynd` | Бинарник собирается с текущим `web/dist` |
 | `npm run check` | `svelte-check`: типы и разбор `.svelte`; предупреждение — тоже отказ |
 | `npm run check:ui` | Сторож библиотеки интерфейса (`web/scripts/ui-guard.mjs`) и храповик инлайн-стилей |
-| `npm run check:desktop-embed` | Сторож пересборки Настольного: отпечаток интерфейса в `cmd/wynd-desktop/embedded-interface.json` сверяется с текущим `web`. Маркер пишет `scripts\build-desktop.bat` после успешной сборки окна; правка клиента без пересборки exe — отказ с командой |
+| `npm run check:desktop-embed` | Сторож пересборки Настольного: отпечаток интерфейса в `cmd/wynd-desktop/embedded-interface.json` сверяется с текущим `web`. Маркер пишет `scripts\build-desktop.bat` после успешной сборки окна. **Жёсткий отказ — только в выпускных воротах** `scripts\test.bat`; в воротах окон и Windows-CI (`test-desktop.bat`) та же проверка идёт с `--warn` — рабочая правка web не требует пересборки exe на каждый прогон |
 | `npm run lint` | Prettier (`web/.prettierrc`: табы, одинарные кавычки, строка до 100) и ESLint (`web/eslint.config.js`); поправить вид — `npm run format` |
 | `npm run test` | Vitest: ядро клиента, компоненты, файл лицензий |
 | `npm run build` | Клиент собирается |

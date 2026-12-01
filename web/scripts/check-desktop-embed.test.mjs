@@ -107,3 +107,20 @@ test('отпечаток считается по содержимому, а не
 		f.dispose();
 	}
 });
+
+// git с core.autocrlf=true отдаёт один и тот же файл то с CRLF, то с LF:
+// отпечаток не должен от этого стареть (01.12 сторож покраснел на
+// неизменённом дереве после обычного git checkout).
+test('CRLF и LF одного текста дают одинаковый отпечаток', () => {
+	const f = fixture();
+	try {
+		const file = path.join(f.webRoot, 'src', 'ui', 'Screen.svelte');
+		fs.writeFileSync(file, '<p>экран</p>\n<span>строка</span>\n');
+		const lf = interfaceFingerprint(f.webRoot);
+		fs.writeFileSync(file, '<p>экран</p>\r\n<span>строка</span>\r\n');
+		const crlf = interfaceFingerprint(f.webRoot);
+		assert.equal(lf.sha256, crlf.sha256);
+	} finally {
+		f.dispose();
+	}
+});

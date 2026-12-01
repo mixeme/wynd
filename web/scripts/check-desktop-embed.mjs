@@ -53,9 +53,17 @@ const isCli = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath
 if (isCli) {
 	const webRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 	const repoRoot = path.resolve(webRoot, '..');
+	// --warn: рабочий прогон окон. Правка интерфейса — ещё не выпуск, и
+	// пересборка exe на каждую правку не нужна; ворота окон только
+	// предупреждают. Выпускные ворота (scripts\test.bat) вызывают без флага
+	// и останавливаются, пока окно не пересобрано.
+	const warnOnly = process.argv.includes('--warn');
 	const result = checkDesktopEmbed({ webRoot, repoRoot });
 	if (result.ok) {
 		console.log(result.message);
+	} else if (warnOnly) {
+		console.warn(result.message);
+		console.warn('desktop-embed-guard: это предупреждение, не отказ (рабочий прогон окон).');
 	} else {
 		console.error(result.message);
 		process.exit(1);

@@ -55,6 +55,21 @@ function walk(dir, relDir, out) {
 	}
 }
 
+/** Текстовые файлы интерфейса: переводы строк в них не значат ничего. */
+const TEXT_FILE = /\.(ts|js|mjs|cjs|svelte|css|json|md|txt|html|svg|ya?ml|map)$/i;
+
+/**
+ * Хеш содержимого. В тексте переводы строк нормализуются: git с
+ * `core.autocrlf=true` отдаёт один и тот же файл то с CRLF, то с LF, и
+ * отпечаток иначе ложно старел бы после обычного `git checkout` (проверено
+ * 01.12: сторож покраснел на неизменённом дереве).
+ */
+function contentHash(abs) {
+	const buf = fs.readFileSync(abs);
+	if (!TEXT_FILE.test(abs)) return sha256(buf);
+	return sha256(Buffer.from(buf.toString('utf8').replace(/\r\n/g, '\n'), 'utf8'));
+}
+
 /** Отпечаток: sha256 по строкам «путь + хеш содержимого», в порядке путей. */
 export function interfaceFingerprint(webRoot) {
 	const hash = createHash('sha256');
@@ -62,7 +77,7 @@ export function interfaceFingerprint(webRoot) {
 	for (const file of files) {
 		hash.update(file.rel);
 		hash.update('\0');
-		hash.update(sha256(fs.readFileSync(file.abs)));
+		hash.update(contentHash(file.abs));
 		hash.update('\n');
 	}
 	return { sha256: hash.digest('hex'), files: files.length };

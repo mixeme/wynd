@@ -12,6 +12,7 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
 		"check:ui": "node scripts/check-ui.mjs",
 		"check:desktop-embed": "node scripts/check-desktop-embed.mjs",
+		"check:desktop-embed:warn": "node scripts/check-desktop-embed.mjs --warn",
 		"embed:write": "node scripts/interface-fingerprint.mjs --write",
 		"licenses": "node scripts/third-party-licenses.mjs",
 		"test": "vitest run",
