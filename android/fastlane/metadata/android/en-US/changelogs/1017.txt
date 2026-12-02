@@ -1,0 +1,1 @@
+Returning from the server interface to the embedded one no longer shows an error page; the previous build's cache is cleared before the page loads, including on the first launch after an update.
