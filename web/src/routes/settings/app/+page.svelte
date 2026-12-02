@@ -17,6 +17,7 @@
 	import { type InstanceInfo } from '$lib/auth/auth';
 	import { androidSecretsAvailable } from '$lib/android/secrets';
 	import { PUSH_RELEASES_PAGE } from '$lib/push/install';
+	import { pushServerToActivate } from '$lib/push/select';
 	import { setAndroidPushEnabled } from '$lib/push/push';
 	import NumberField from '$ui/forms/NumberField.svelte';
 	import OverlayLayout from '$lib/layouts/OverlayLayout.svelte';
@@ -149,6 +150,13 @@
 		}
 	}
 
+	/** Перечитать состояние доставщика и заново собрать варианты адресов. */
+	async function refreshPushServers() {
+		if (!nativePush) return;
+		await loadPushServers();
+		await loadPushOptions();
+	}
+
 	/**
 	 * Адреса, которые предлагают серверы Wynd: у каждого входа свой
 	 * `push_server`. Текущий адрес доставщика добавляется отдельно.
@@ -234,12 +242,30 @@
 			} else if (status.reason === 'distributor') {
 				pushDistributorMissing = true;
 			}
+			if (pushEnabled) {
+				// Доставщик мог только что смениться: строка и варианты адресов
+				// должны отражать его текущее состояние, а не прочитанное при входе.
+				await refreshPushServers();
+				await activatePushServerIfNeeded();
+			}
 		} catch {
 			pushEnabled = !enabled;
 			pushError = 'Не удалось изменить уведомления. Попробуйте ещё раз.';
 		} finally {
 			pushBusy = false;
 		}
+	}
+
+	/**
+	 * Первое включение с Wynd Push: у доставщика ещё нет активного сервера, и
+	 * тему UnifiedPush создать нельзя. Активируем адрес сервера из push_server
+	 * через подтверждение доставщика — «умный выбор» плана 76. Чужой доставщик
+	 * (например, ntfy) не трогаем: его тема живёт на его сервере.
+	 */
+	async function activatePushServerIfNeeded() {
+		const address = pushServerToActivate(pushServer, pushServerState);
+		if (!address || pushServerBusy) return;
+		await switchPushServer(address);
 	}
 
 	async function toggleAutostart(next: boolean) {
@@ -364,7 +390,7 @@
 		ready = true;
 	});
 
-	const onPushChanged = () => void loadPushServers();
+	const onPushChanged = () => void refreshPushServers();
 	onDestroy(() => window.removeEventListener('wynd:android-push', onPushChanged));
 </script>
 

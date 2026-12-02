@@ -131,6 +131,30 @@ public final class PushRegistryTest {
         assertEquals(Collections.singletonList(a), connector.cancelled);
     }
 
+    @Test public void serverConfirmationRetriesRegistrationImmediately() throws Exception {
+        PushRegistry.retryRequested();
+        Memory store = new Memory();
+        FakeConnector connector = new FakeConnector();
+        PushRegistry registry = new PushRegistry(store, connector);
+        registry.selectInterface("https://a4.example/");
+        registry.setEnabled(true);
+
+        String instance = registry.instance("https://a4.example/", "account-a");
+        assertNotNull(registry.ensure(instance, "https://a4.example/", "account-a", VAPID));
+        assertEquals("первая синхронизация регистрирует подписку", 1, connector.registered.size());
+
+        assertNotNull(registry.ensure(instance, "https://a4.example/", "account-a", VAPID));
+        assertEquals("до истечения паузы повторный register не шлётся", 1, connector.registered.size());
+
+        // Экран подтверждения доставщика вернулся: сервер мог смениться,
+        // поэтому регистрация повторяется сразу, без 30-секундной паузы.
+        PushRegistry.retryRequested();
+        assertNotNull(registry.ensure(instance, "https://a4.example/", "account-a", VAPID));
+        assertEquals("после подтверждения сервера register повторяется сразу", 2,
+                connector.registered.size());
+        PushRegistry.retryRequested();
+    }
+
     @Test public void legacyRegistrationsAreReplacedOnceAndDeviceStaysOn() {
         Memory store = new Memory();
         FakeConnector connector = new FakeConnector();

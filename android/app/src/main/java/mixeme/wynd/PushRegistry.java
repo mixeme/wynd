@@ -33,6 +33,13 @@ final class PushRegistry {
     static final int VERSION_CURRENT = 2;
     private static final Map<String, Long> requestedAt = new ConcurrentHashMap<>();
 
+    /**
+     * Пауза между register не должна мешать после смены активного сервера
+     * доставщика: пользователь только что подтвердил адрес, и подписка нужна
+     * сразу, а не через 30 секунд.
+     */
+    static void retryRequested() { requestedAt.clear(); }
+
     /** Настройки устройства: без Android, чтобы поведение проверялось обычным тестом. */
     interface Store {
         String string(String key, String fallback);

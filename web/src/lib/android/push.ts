@@ -103,6 +103,8 @@ export interface AndroidPushServers {
 	package?: string;
 	servers: AndroidPushServer[];
 	active?: string;
+	/** Wynd Push выбран доставщиком UnifiedPush (а не другой доставщик). */
+	selected?: boolean;
 }
 
 /** Known push servers of the installed deliverer; empty when it is absent. */

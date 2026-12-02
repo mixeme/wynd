@@ -122,38 +122,50 @@ final class PushBridge {
      * confirmation screen.
      */
     private JSONObject servers() throws JSONException {
+        // Читаем провайдер только выбранного доставщика: при установленных
+        // release и debug первый найденный пакет — не обязательно тот, что
+        // доставляет уведомления (C203).
+        String saved = UnifiedPush.getSavedDistributor(activity);
+        String chosen = null;
+        for (String pkg : SERVER_PACKAGES) {
+            if (pkg.equals(saved)) chosen = pkg;
+        }
+        boolean installed = false;
+        for (String pkg : SERVER_PACKAGES) {
+            if (installedPackage(pkg)) installed = true;
+        }
+        boolean selected = chosen != null && installedPackage(chosen);
         JSONArray list = new JSONArray();
         String active = null;
-        boolean installed = false;
         String foundPackage = null;
-        for (String pkg : SERVER_PACKAGES) {
-            if (!installedPackage(pkg)) continue;
-            installed = true;
+        if (selected) {
             Cursor cursor = null;
             try {
                 cursor = activity.getContentResolver().query(
-                        Uri.parse("content://" + pkg + ".servers/servers"),
+                        Uri.parse("content://" + chosen + ".servers/servers"),
                         new String[]{"address", "active"}, null, null, null);
-                if (cursor == null) continue;
-                int addressIndex = cursor.getColumnIndex("address");
-                int activeIndex = cursor.getColumnIndex("active");
-                if (addressIndex < 0 || activeIndex < 0) continue;
-                while (cursor.moveToNext()) {
-                    String address = cursor.getString(addressIndex);
-                    if (address == null || address.isEmpty()) continue;
-                    boolean isActive = cursor.getInt(activeIndex) == 1;
-                    list.put(new JSONObject().put("address", address).put("active", isActive));
-                    if (isActive) active = address;
+                if (cursor != null) {
+                    int addressIndex = cursor.getColumnIndex("address");
+                    int activeIndex = cursor.getColumnIndex("active");
+                    if (addressIndex >= 0 && activeIndex >= 0) {
+                        while (cursor.moveToNext()) {
+                            String address = cursor.getString(addressIndex);
+                            if (address == null || address.isEmpty()) continue;
+                            boolean isActive = cursor.getInt(activeIndex) == 1;
+                            list.put(new JSONObject().put("address", address).put("active", isActive));
+                            if (isActive) active = address;
+                        }
+                        foundPackage = chosen;
+                    }
                 }
-                foundPackage = pkg;
-                break;
             } catch (RuntimeException ignored) {
                 // A broken provider must not break the settings screen.
             } finally {
                 if (cursor != null) cursor.close();
             }
         }
-        JSONObject result = new JSONObject().put("installed", installed).put("servers", list);
+        JSONObject result = new JSONObject().put("installed", installed)
+                .put("servers", list).put("selected", selected);
         if (foundPackage != null) result.put("package", foundPackage);
         if (active != null) result.put("active", active);
         return result;
@@ -163,15 +175,18 @@ final class PushBridge {
     private JSONObject startServerConfirmation(String action, JSONObject request) throws JSONException {
         String address = request.getString("address");
         if (address.isEmpty() || address.length() > 2048) throw new IllegalArgumentException("Invalid address");
+        // Подтверждение открывает только выбранный доставщик: иначе при
+        // установленных release и debug адрес уходил бы чужому пакету (C203).
+        String saved = UnifiedPush.getSavedDistributor(activity);
         for (String pkg : SERVER_PACKAGES) {
-            if (!installedPackage(pkg)) continue;
+            if (!pkg.equals(saved) || !installedPackage(pkg)) continue;
             try {
                 activity.startActivityForResult(new Intent(action)
                         .setClassName(pkg, SERVER_ACTIVITY)
                         .putExtra(EXTRA_SERVER_ADDRESS, address), SERVER_CONFIRM_REQUEST);
                 return new JSONObject().put("started", true);
             } catch (ActivityNotFoundException | SecurityException ignored) {
-                // Try the other package.
+                // Address is checked by the deliverer; report it as unavailable.
             }
         }
         return new JSONObject().put("started", false);
@@ -187,6 +202,9 @@ final class PushBridge {
     }
 
     void serverResult() {
+        // Доставщик сменил активный сервер: повторяем регистрацию сразу,
+        // не дожидаясь паузы между запросами.
+        PushRegistry.retryRequested();
         changed();
     }
 

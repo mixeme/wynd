@@ -1,0 +1,30 @@
+import { expect, it } from 'vitest';
+import { pushServerToActivate } from './select';
+import type { AndroidPushServers } from '$lib/android/push';
+
+const server = 'https://push.wynd.example';
+
+function state(over: Partial<AndroidPushServers> = {}): AndroidPushServers {
+	return { installed: true, servers: [], selected: true, ...over };
+}
+
+it('активирует адрес сервера, если Wynd Push выбран и активного сервера нет', () => {
+	expect(pushServerToActivate(server, state())).toBe(server);
+});
+
+it('не трогает доставщика, если Wynd Push не выбран (например, ntfy)', () => {
+	expect(pushServerToActivate(server, state({ selected: false }))).toBe('');
+});
+
+it('не активирует адрес, если Wynd Push не установлен', () => {
+	expect(pushServerToActivate(server, state({ installed: false }))).toBe('');
+	expect(pushServerToActivate(server, null)).toBe('');
+});
+
+it('не переключает уже активный сервер доставщика', () => {
+	expect(pushServerToActivate(server, state({ active: 'https://push.other.example' }))).toBe('');
+});
+
+it('без адреса сервера (нет push_server) ничего не делает', () => {
+	expect(pushServerToActivate('', state())).toBe('');
+});
