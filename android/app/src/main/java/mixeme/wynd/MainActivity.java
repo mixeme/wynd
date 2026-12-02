@@ -343,14 +343,11 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
                 }
                 if (mainFrame) Log.d(TAG, "main frame not intercepted url=" + request.getUrl());
                 // Включая POST-переходы: shouldOverrideUrlLoading их не перехватывает.
+                // C202: не-сетевые схемы (data: — внутренний документ сброса
+                // воркера) синтетическим 403 не трогаем, иначе WebView
+                // показывает на нём net::ERR_HTTP_RESPONSE_CODE_FAILURE.
                 String url = request.getUrl().toString();
-                // На API 21–23 networkSecurityConfig ещё не действует.
-                // Loopback — это само устройство: утечки в сеть нет, а без
-                // исключения межсерверные вызовы (синхронизация входов, шаг 7
-                // плана 76) на http-стендах молча получают 403.
-                boolean foreignCleartext = "http".equalsIgnoreCase(request.getUrl().getScheme())
-                        && !server.contains(url) && !isLoopbackHost(request.getUrl().getHost());
-                if (foreignCleartext || request.isForMainFrame() && !server.contains(url)) {
+                if (InterceptPolicy.blocked(server, url, request.isForMainFrame())) {
                     return new WebResourceResponse("text/plain", "UTF-8", 403, "Blocked",
                             Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
                 }
@@ -492,13 +489,7 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
         }
     }
 
-    /** Loopback — адреса самого устройства: их cleartext не утекает в сеть. */
-    private static boolean isLoopbackHost(String host) {
-        if (host == null) return false;
-        String h = host.startsWith("[") && host.endsWith("]") ? host.substring(1, host.length() - 1) : host;
-        return h.equalsIgnoreCase("localhost") || h.equals("::1") || h.startsWith("127.");
-    }
-
+    
     private boolean navigate(String url, boolean userGesture) {
         if (server.contains(url)) return false;
         if (userGesture) {
