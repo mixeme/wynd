@@ -45,7 +45,11 @@ export interface BatchRow {
 export function batchRow(item: BatchItem | undefined, step: string): BatchRow {
 	if (!item) {
 		return step
-			? { mark: '…', tone: 'note', dim: false, note: step }
+			? // Средние точки, а не обычное многоточие «…»: оно стоит на базовой
+				// линии и в строке читается ниже текста. Правка та же, что в
+				// StepList 25.11.2026, но здесь свой набор значков — общий
+				// компонент MarkRow подставляет только то, что ему передали.
+				{ mark: '···', tone: 'note', dim: false, note: step }
 			: { mark: '·', dim: true, note: 'ждёт' };
 	}
 	if (!item.ok) {
