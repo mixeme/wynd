@@ -16,6 +16,7 @@
 	} from '$lib/android/push';
 	import { type InstanceInfo } from '$lib/auth/auth';
 	import { androidSecretsAvailable } from '$lib/android/secrets';
+	import { PUSH_RELEASES_PAGE } from '$lib/push/install';
 	import { setAndroidPushEnabled } from '$lib/push/push';
 	import NumberField from '$ui/forms/NumberField.svelte';
 	import OverlayLayout from '$lib/layouts/OverlayLayout.svelte';
@@ -435,7 +436,8 @@
 		{#if pushDistributorMissing}
 			<Hint class="mt-8">
 				В этой версии приложения нет пуш-уведомлений через сервисы Google — их доставляет отдельная
-				программа. Подойдёт любое приложение из
+				программа. Подойдёт <a class="under" href={PUSH_RELEASES_PAGE}>Wynd Push</a> или любое
+				приложение из
 				<a class="under" href="https://unifiedpush.org/users/distributors/"
 					>списка доставщиков UnifiedPush</a
 				>: установите одно и включите переключатель ещё раз.
@@ -479,10 +481,12 @@
 				{/if}
 			{:else}
 				<Hint class="mt-8">
-					Приложение Wynd Push на телефоне не установлено. Подойдёт любой доставщик из <a
+					Приложение Wynd Push на телефоне не установлено. Его можно <a
 						class="under"
-						href="https://unifiedpush.org/users/distributors/">списка</a
-					>.
+						href={PUSH_RELEASES_PAGE}>скачать с GitHub</a
+					>
+					или выбрать другого доставщика из
+					<a class="under" href="https://unifiedpush.org/users/distributors/">списка</a>.
 				</Hint>
 			{/if}
 		{/if}
