@@ -440,7 +440,7 @@
 				приложение из
 				<a class="under" href="https://unifiedpush.org/users/distributors/"
 					>списка доставщиков UnifiedPush</a
-				>: установите одно и включите переключатель ещё раз.
+				>: установите и включите переключатель ещё раз.
 			</Hint>
 		{:else if pushError}<Hint class="mt-8">{pushError}</Hint>{/if}
 		{#if pushEnabled}
