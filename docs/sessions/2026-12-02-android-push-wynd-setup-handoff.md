@@ -90,14 +90,15 @@
   запись вручную.
 - `scripts/build-android.ps1 -Tasks a,b` не принимает список через запятую —
   вызывать дважды.
+- `git push origin main` в Gitea может ответить «Failed to authenticate user»
+  с первой попытки; повтор проходит (02.12: `d099761f..4dc60544`). SSH к
+  Gitea (порт 22) недоступен — только HTTPS.
 
 ## Состояние дерева
 
-HEAD — `e4441eb3`; main в Gitea. Изменены: `android/.../PushBridge.java`,
-`PushRegistry.java`, `PushRegistryTest.java`, `web/src/lib/android/push.ts`,
-`web/src/routes/settings/app/+page.svelte`, добавлены
-`web/src/lib/push/select.ts`, `select.test.ts`; документы — CHANGELOG,
-план 46, реестр §39, эта передача. Незакоммиченные чужие артефакты —
-`tmp-*`, `poll-test.png`, `.zcode/`, `tmp-diag/` (не в коммит). Стенд wynd2
-(`45.144.64.241`) — release 0.64.1, push-сервер `push.wynd2.mixfed.ru`;
-телефон OPPO CPH1931 подключён по adb.
+HEAD — `4dc60544`; main в Gitea и GitHub-зеркале. Наши правки закоммичены
+(`4dc60544`), незакоммиченных изменений по нашим путям нет. Незакоммиченные
+чужие артефакты — `tmp-*`, `poll-test.png`, `.zcode/` (не в коммит), `tmp-diag/`
+удалён. Стенд wynd2 (`45.144.64.241`) — release 0.64.1, push-сервер
+`push.wynd2.mixfed.ru`; телефон OPPO CPH1931 подключён по adb, release 0.1.17,
+доставщик `mixeme.wynd.push` активен на `push.wynd.mixfed.ru`.
