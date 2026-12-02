@@ -120,11 +120,11 @@
 
 - `wynd`: коммиты сессии — `3d9f0319` (ссылка установки), `01274f36` (без
   «одно»), `d725732f` (приёмка кадров), `133e1f8f` (карточка GitHub),
-  `496103e1` (CHANGELOG), `2a912f3d` (передача) и коммит этого обновления;
-  main = `origin/main`. Незакоммиченные чужие правки —
-  `docs/plans/46-open-questions-and-debt.plan.md`,
-  `docs/testing/pending-device-checks.md` (C202, параллельная сессия);
-  untracked — `.zcode/` и старые `tmp-*`.
+  `496103e1` (CHANGELOG), `2a912f3d` (передача), `f9df1b56` (протокол
+  доставки, C203, эта передача); параллельная сессия сверху — `e866a12e`
+  (Android 0.1.17 опубликована, C202 закрыт). main = `origin/main`,
+  HEAD `e866a12e`; незакоммиченных правок в `docs/` нет, untracked —
+  `.zcode/` и старые `tmp-*`.
 - `wynd-push`: HEAD `79ecbdec`, main = `origin/main` (Gitea), зеркало GitHub на
   той же голове.
 - Телефон: release `mixeme.wynd` 0.1.16 (вход на `wynd2`, уведомления
