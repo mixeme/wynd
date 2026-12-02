@@ -52,8 +52,14 @@ func androidAssetNote(p *product) string {
 	return fmt.Sprintf("\n\nУстанавливать нужно **`%s`**. Файл `%s` — тот же APK до подписи, для проверки удостоверения сборки; установить его нельзя.", p.Exe, p.Unsigned)
 }
 
-// androidReleaseBody — описание выпуска: «Что нового» и пояснение про файлы.
+// androidReleaseBody — описание выпуска: «Что нового» и, если нужно,
+// пояснение про файлы. У Wynd Push описание показывает экран самообновления,
+// поэтому там остаются только изменения: приложение само качает подписанный
+// APK и строку про unsigned не показывает.
 func androidReleaseBody(p *product, notes string) string {
+	if !p.InstallNote {
+		return strings.TrimRight(notes, "\n") + "\n"
+	}
 	return notes + androidAssetNote(p) + "\n"
 }
 

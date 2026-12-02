@@ -420,6 +420,22 @@ func TestAndroidReleaseBodyExplainsAssets(t *testing.T) {
 	}
 }
 
+// Wynd Push показывает описание выпуска на экране самообновления. Строка про
+// два файла там лишняя: приложение само качает подписанный APK, поэтому тело
+// выпуска — только «Что нового».
+func TestPushReleaseBodyIsOnlyNotes(t *testing.T) {
+	const notes = "- Новая иконка: лоток с двумя исписанными листами."
+	body := androidReleaseBody(productOf("push-v0.1.1"), notes)
+	if body != notes+"\n" {
+		t.Fatalf("тело выпуска Push должно быть только «Что нового»: %q", body)
+	}
+	for _, unwanted := range []string{"Устанавливать", "unsigned", "wynd-push.apk"} {
+		if strings.Contains(body, unwanted) {
+			t.Fatalf("в теле выпуска Push осталось %q: %q", unwanted, body)
+		}
+	}
+}
+
 // Заблокированная публикация: подпись и загрузка есть, публикации и этапа нет.
 func TestAndroidSignBlocked(t *testing.T) {
 	f, _, _ := androidFixture()

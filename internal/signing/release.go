@@ -53,6 +53,11 @@ type product struct {
 	Notes string
 	// Unsigned — имя файла черновика для скачивания (Android); пусто — Exe.
 	Unsigned string
+	// InstallNote — дописывать к «Что нового» пояснение, какой APK ставить.
+	// Это для страницы выпуска на GitHub. У Wynd Push то же описание читает
+	// экран самообновления, и строка про unsigned там лишняя: приложение само
+	// качает подписанный файл, выбирать ему нечего.
+	InstallNote bool
 	// SignedAsset — файл-признак «выпуск подписан» в списке; пусто — Exe+".sig".
 	SignedAsset string
 	// KeyAlias — alias в keystore Android; пусто — подпись exe-ключом из файла.
@@ -77,7 +82,7 @@ type product struct {
 var products = []product{
 	{ID: ProductWorkshop, Name: "Wynd Мастерская", Exe: "wynd-workshop.exe", Prefix: "workshop-v", Key: "signing-key.pub", Notes: "cmd/wynd-workshop/whatsnew.md", Extras: []string{"wynd-workshop_*_amd64.deb", "Wynd-Workshop-*-x86_64.AppImage"}},
 	{ID: ProductDesktop, Name: "Wynd Настольный", Exe: "wynd-desktop.exe", Prefix: "desktop-v", Key: "signing-key.pub", Notes: "cmd/wynd-desktop/whatsnew.md", Extras: []string{"wynd-desktop_*_amd64.deb", "Wynd-*-x86_64.AppImage"}},
-	{ID: ProductAndroid, Name: "Wynd Android", Exe: "wynd-android.apk", Unsigned: "wynd-android-unsigned.apk", SignedAsset: "wynd-android.apk", Prefix: "android-v", Notes: "android/whatsnew.md", KeyAlias: androidKeyAlias, APK: true, Package: androidAPKPackage, VersionProps: androidVersionProps, CertPath: androidCertPath, Workflow: ".github/workflows/android.yaml", Title: "Wynd Android "},
+	{ID: ProductAndroid, Name: "Wynd Android", Exe: "wynd-android.apk", Unsigned: "wynd-android-unsigned.apk", SignedAsset: "wynd-android.apk", Prefix: "android-v", Notes: "android/whatsnew.md", KeyAlias: androidKeyAlias, APK: true, Package: androidAPKPackage, VersionProps: androidVersionProps, CertPath: androidCertPath, Workflow: ".github/workflows/android.yaml", Title: "Wynd Android ", InstallNote: true},
 	{ID: ProductPush, Name: "Wynd Push", Exe: "wynd-push.apk", Unsigned: "wynd-push-unsigned.apk", SignedAsset: "wynd-push.apk", Prefix: "push-v", Repo: "mixeme/wynd-push", Notes: "whatsnew.md", KeyAlias: "wynd-push", APK: true, Package: "mixeme.wynd.push", VersionProps: "version.properties", CertPath: "android/wynd-push.cert.pem", Workflow: ".github/workflows/android.yml", Title: "Wynd Push "},
 }
 
