@@ -1,5 +1,10 @@
-import { afterEach, expect, it, vi } from 'vitest';
-import { androidPushHasRegistration, setAndroidPushEnabled, unsubscribePush } from './push';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import {
+	androidPushHasRegistration,
+	maybeAutoEnableAndroidPush,
+	setAndroidPushEnabled,
+	unsubscribePush
+} from './push';
 import type { SessionRecord } from '$lib/idb/db';
 
 const fixture = vi.hoisted(() => {
@@ -41,7 +46,18 @@ vi.mock('$lib/api/client', () => ({
 
 const endpoint = (account: string) => 'https://push.example.invalid/' + account;
 
-function bridge(options: { failEnsureFor?: string; noRegistration?: boolean } = {}) {
+function bridge(
+	options: {
+		failEnsureFor?: string;
+		noRegistration?: boolean;
+		/** Статус до включения: доставщик ещё выключен. */
+		enabled?: boolean;
+		/** Системное разрешение на уведомления отклонено. */
+		permission?: boolean;
+		/** Состояние доставщика для автовключения. */
+		servers?: { installed?: boolean; selected?: boolean; active?: string };
+	} = {}
+) {
 	const commands: Array<{
 		op: string;
 		account?: string;
@@ -67,19 +83,40 @@ function bridge(options: { failEnsureFor?: string; noRegistration?: boolean } = 
 			) {
 				throw new Error('bridge refused');
 			}
-			const result =
-				request.op === 'enable' || request.op === 'status'
-					? { enabled: true, allowed: true }
-					: request.op === 'registration' && options.noRegistration
-						? {}
-						: {
-								subscription: {
-									endpoint: endpoint(request.account),
-									p256dh: request.account,
-									auth: 'key'
-								},
-								published: request.account === 'first' ? endpoint('expired') : ''
-							};
+			let result: unknown;
+			if (request.op === 'servers') {
+				result = {
+					installed: options.servers?.installed ?? true,
+					selected: options.servers?.selected ?? true,
+					active: options.servers?.active ?? 'https://push.example.invalid',
+					servers: []
+				};
+			} else if (request.op === 'enable') {
+				if (options.permission) {
+					result = { enabled: false, allowed: false, reason: 'permission' };
+				} else {
+					// Мост запоминает включение: следующий status в
+					// syncAndroidPush должен увидеть уже включённого доставщика.
+					options.enabled = true;
+					result = { enabled: true, allowed: true };
+				}
+			} else if (request.op === 'disable') {
+				options.enabled = false;
+				result = { enabled: false, allowed: true };
+			} else if (request.op === 'status') {
+				result = { enabled: options.enabled ?? true, allowed: true };
+			} else if (request.op === 'registration' && options.noRegistration) {
+				result = {};
+			} else {
+				result = {
+					subscription: {
+						endpoint: endpoint(request.account),
+						p256dh: request.account,
+						auth: 'key'
+					},
+					published: request.account === 'first' ? endpoint('expired') : ''
+				};
+			}
 			target.onmessage?.({ data: JSON.stringify({ id: request.id, result }) });
 		}
 	};
@@ -108,6 +145,57 @@ afterEach(() => {
 	delete (window as typeof window & { __wyndPush?: unknown }).__wyndPush;
 	fixture.failInstanceFor = null;
 	vi.unstubAllGlobals();
+});
+
+beforeEach(() => {
+	// Решение об автовключении живёт в localStorage и не должно
+	// переходить из одного сценария в другой.
+	localStorage.clear();
+});
+
+it('автовключение включает уведомления при готовом доставщике и активном сервере', async () => {
+	const { commands } = bridge({ enabled: false });
+	expect(await maybeAutoEnableAndroidPush()).toBe(true);
+	expect(commands.some((command) => command.op === 'enable')).toBe(true);
+	expect(localStorage.getItem('wynd:android-push-auto')).toBe('done');
+});
+
+it('без активного push-сервера автовключение не включает доставщика', async () => {
+	// Тема не создастся: включать нечего, случай остаётся баннеру с
+	// подтверждением адреса в доставщике.
+	const { commands } = bridge({ enabled: false, servers: { active: '' } });
+	expect(await maybeAutoEnableAndroidPush()).toBe(false);
+	expect(commands.some((command) => command.op === 'enable')).toBe(false);
+});
+
+it('без установленного доставщика автовключение ничего не делает', async () => {
+	const { commands } = bridge({ enabled: false, servers: { installed: false } });
+	expect(await maybeAutoEnableAndroidPush()).toBe(false);
+	expect(commands.some((command) => command.op === 'enable')).toBe(false);
+});
+
+it('при чужом выбранном доставщике автовключение не подменяет его', async () => {
+	const { commands } = bridge({ enabled: false, servers: { selected: false } });
+	expect(await maybeAutoEnableAndroidPush()).toBe(false);
+	expect(commands.some((command) => command.op === 'enable')).toBe(false);
+});
+
+it('отказ в разрешении запоминается и повторно не спрашивается', async () => {
+	const { commands } = bridge({ enabled: false, permission: true });
+	expect(await maybeAutoEnableAndroidPush()).toBe(false);
+	expect(localStorage.getItem('wynd:android-push-auto')).toBe('declined');
+	commands.length = 0;
+	expect(await maybeAutoEnableAndroidPush()).toBe(false);
+	expect(commands.some((command) => command.op === 'enable')).toBe(false);
+});
+
+it('после ручного выключения автовключение не возвращает уведомления', async () => {
+	const { commands } = bridge();
+	await setAndroidPushEnabled(false);
+	expect(localStorage.getItem('wynd:android-push-auto')).toBe('declined');
+	commands.length = 0;
+	expect(await maybeAutoEnableAndroidPush()).toBe(false);
+	expect(commands.some((command) => command.op === 'enable')).toBe(false);
 });
 
 it('регистрирует два входа с ключами своих серверов и заменяет прежний адрес', async () => {

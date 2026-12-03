@@ -4,10 +4,12 @@ import { getSession, listSessions, type SessionRecord } from '$lib/idb/db';
 import {
 	androidPushAvailable,
 	androidPushRegistration,
+	androidPushServers,
 	androidPushStatus,
 	ensureAndroidPush,
 	markAndroidPushPublished,
 	removeAndroidPush,
+	type AndroidPushServers,
 	type AndroidPushStatus,
 	type AndroidPushSubscription
 } from '$lib/android/push';
@@ -15,6 +17,32 @@ import {
 let androidQueue = Promise.resolve();
 let androidListening = false;
 const signingOut = new Set<string>();
+
+/**
+ * Решение об автовключении запоминается на устройстве: после успеха или
+ * отказа больше не спрашиваем. Без этого каждый запуск снова включал бы
+ * доставщика или показывал системный запрос разрешения.
+ */
+const AUTO_KEY = 'wynd:android-push-auto';
+type AutoState = 'done' | 'declined' | '';
+
+function autoState(): AutoState {
+	try {
+		const value = localStorage.getItem(AUTO_KEY);
+		return value === 'done' || value === 'declined' ? value : '';
+	} catch {
+		return '';
+	}
+}
+
+function setAutoState(state: AutoState): void {
+	try {
+		if (state) localStorage.setItem(AUTO_KEY, state);
+		else localStorage.removeItem(AUTO_KEY);
+	} catch {
+		/* Без хранилища решение не запомнится — это не мешает включению. */
+	}
+}
 
 function androidUpdate<T>(fn: () => Promise<T>): Promise<T> {
 	const result = androidQueue.then(fn);
@@ -162,11 +190,16 @@ export function setAndroidPushEnabled(enabled: boolean) {
 		if (enabled) {
 			const status = await androidPushStatus('enable');
 			if (status.enabled && status.allowed) {
+				setAutoState('done');
 				const sync = await syncAndroidPush();
 				return { ...status, sync };
 			}
 			return status;
 		}
+		// Выключение запоминается: автовключение не должно возвращать
+		// уведомления против решения человека, даже если это был откат
+		// после неудавшейся регистрации.
+		setAutoState('declined');
 		const removals = await Promise.allSettled(
 			(await listSessions()).map(removeAndroidRegistration)
 		);
@@ -176,6 +209,52 @@ export function setAndroidPushEnabled(enabled: boolean) {
 		}
 		return status;
 	});
+}
+
+/**
+ * Первое включение без похода в настройки: если доставщик уже установлен,
+ * выбран и у него есть активный push-сервер, включаем уведомления сами.
+ *
+ * Без активного сервера не включаем: тема не создастся, и переключатель
+ * обещал бы работающие уведомления. Такой случай остаётся баннеру, который
+ * открывает подтверждение адреса в доставщике.
+ *
+ * Запрос разрешения Android 13+ выполняет мост при включении. Если человек
+ * отказал, это запоминается и повторно не спрашивается; если окно было
+ * не в фокусе, попытка повторится при следующем возврате в приложение.
+ */
+export async function maybeAutoEnableAndroidPush(): Promise<boolean> {
+	if (!androidPushAvailable() || autoState()) return false;
+	const sessions = await listSessions().catch(() => []);
+	if (!sessions.length) return false;
+	let status: AndroidPushStatus;
+	try {
+		status = await androidPushStatus();
+	} catch {
+		return false;
+	}
+	if (status.enabled) {
+		setAutoState('done');
+		return false;
+	}
+	let servers: AndroidPushServers;
+	try {
+		servers = await androidPushServers();
+	} catch {
+		return false;
+	}
+	if (!servers.installed || servers.selected !== true || !servers.active) return false;
+	try {
+		const result = await setAndroidPushEnabled(true);
+		if (result.enabled && result.sync?.anyRegistered) {
+			setAutoState('done');
+			return true;
+		}
+		if (result.reason === 'permission') setAutoState('declined');
+	} catch {
+		/* Окно не в фокусе или мост не ответил — повторим при возврате. */
+	}
+	return false;
 }
 
 /** Есть ли у доставщика хотя бы одна подписка нашего приложения (только чтение). */
@@ -306,12 +385,20 @@ export async function initPush(): Promise<void> {
 		if (!androidListening) {
 			androidListening = true;
 			window.addEventListener('wynd:android-push', refreshAndroidPush);
-			window.addEventListener('online', refreshAndroidPush);
+			window.addEventListener('online', () => {
+				refreshAndroidPush();
+				void maybeAutoEnableAndroidPush();
+			});
 			document.addEventListener('visibilitychange', () => {
-				if (document.visibilityState === 'visible') refreshAndroidPush();
+				if (document.visibilityState !== 'visible') return;
+				refreshAndroidPush();
+				// Первая попытка могла не попасть в фокус окна; после
+				// возврата в приложение она безопасна.
+				void maybeAutoEnableAndroidPush();
 			});
 		}
 		refreshAndroidPush();
+		void maybeAutoEnableAndroidPush();
 		return;
 	}
 	if (!pushAvailable()) return;

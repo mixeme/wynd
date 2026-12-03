@@ -1,7 +1,7 @@
 import { apiJson, ApiError, normalizeOrigin } from '$lib/api/client';
 import { getSession, putAdminSession, putSession, type SessionRecord } from '$lib/idb/db';
 import { startSync } from '$lib/sync/sync';
-import { refreshAndroidPush } from '$lib/push/push';
+import { maybeAutoEnableAndroidPush, refreshAndroidPush } from '$lib/push/push';
 import { rememberSourceUrl } from '$lib/instance/source.svelte';
 import { registerDesktopServer } from '$lib/desktop/servers';
 import type { PendingAuth, PendingAuthFlow } from './pending';
@@ -196,6 +196,10 @@ export async function persistSession(
 	await registerDesktopServer(session.origin, instanceName);
 	startSync(session.origin);
 	refreshAndroidPush();
+	// Первый вход — единственный момент, когда уведомления можно включить
+	// без похода в настройки: доставщик уже установлен и активен, а
+	// разрешение могло быть выдано раньше. Отказ запоминается внутри.
+	void maybeAutoEnableAndroidPush();
 	return session;
 }
 
