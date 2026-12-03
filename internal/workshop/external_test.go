@@ -382,3 +382,43 @@ func TestExternalPlanRefusals(t *testing.T) {
 		t.Fatalf("занятый порт: %+v", p)
 	}
 }
+
+// TestExternalSiteFileVariants закрепляет готовые файлы C70.4 для всех трёх
+// веб-серверов: upstream берётся с адреса машины с Wynd (bind), а не с
+// loopback, иначе внешний прокси ходил бы в никуда или в чужой сервис.
+// Имя файла тоже часть договора с экраном: nginx получает отдельный файл,
+// Apache — <домен>.conf, Caddy — Caddyfile.
+func TestExternalSiteFileVariants(t *testing.T) {
+	spec := Spec{
+		Mode:      ModeExternalProxy,
+		Domain:    "family.example.ru",
+		Bind:      "192.168.1.20",
+		ProxyAddr: "192.168.1.10",
+	}
+	cases := []struct {
+		kind     string
+		name     string
+		upstream string
+	}{
+		{ProxyNginx, "wynd-family.example.ru.conf", "proxy_pass http://192.168.1.20:7676;"},
+		{ProxyCaddy, "Caddyfile", "reverse_proxy http://192.168.1.20:7676 {"},
+		{ProxyApache, "family.example.ru.conf", "ProxyPass / http://192.168.1.20:7676/"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.kind, func(t *testing.T) {
+			name, content := ExternalSiteFile(tc.kind, spec)
+			if name != tc.name {
+				t.Fatalf("имя файла: %q, ждали %q", name, tc.name)
+			}
+			if !strings.Contains(content, tc.upstream) {
+				t.Fatalf("нет upstream %q в файле:\n%s", tc.upstream, content)
+			}
+			if strings.Contains(content, "127.0.0.1") {
+				t.Fatalf("внешний режим не должен обращаться к loopback:\n%s", content)
+			}
+			if !strings.Contains(content, spec.Domain) {
+				t.Fatalf("в файле нет домена %q:\n%s", spec.Domain, content)
+			}
+		})
+	}
+}
