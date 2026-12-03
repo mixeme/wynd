@@ -88,11 +88,22 @@ Enter», «Кнопка назад в правой панели возвраща
 
 ## Состояние дерева
 
-- `wynd-ctrl-back` (worktree): HEAD — `31d8c44a` (передача) на ветке
-  `desktop-ctrl-enter-right-back`; до неё `aa2a08e3` (тест), `c1f4b626`
-  (документация и маркер), `563e4005` (C208), `0c0cb157` (C207); `main` =
-  `2cb6dc00`. Ветка не слита, в Gitea отправлена.
+- `wynd-ctrl-back` (worktree): HEAD — `7de848d0` (уточнение передачи) на ветке
+  `desktop-ctrl-enter-right-back`; до неё `31d8c44a` (передача), `aa2a08e3`
+  (тест), `c1f4b626` (документация и маркер), `563e4005` (C208), `0c0cb157`
+  (C207); `main` = `2cb6dc00`. Ветка не слита, в Gitea отправлена.
 - `wynd-push-brand` (worktree): HEAD — `f6b6586a` на ветке `brand-strings-fix`,
   в Gitea отправлена.
 - Временные файлы сессии: `web-test-full*.log`, `build-desktop.log`,
   `web/node_modules`, `dist/` — в репозиторий не входят.
+
+## Продолжение в тот же день: C209
+
+После этой работы владелец сообщил о коллизии «Уведомления включены, но не
+настроены». Она исправлена в отдельном worktree `D:/Local/Git/wynd-notify-state`
+(ветка `notify-state-collision`, коммиты `7a5b035d`, `ffcea8d1`, `8f5091c6`,
+ветка в Gitea): подписка без активного сервера у выбранного Wynd Push больше
+не считается действующей, а строка «Сервер уведомлений» показывается только при
+выбранном Wynd Push. Подробности —
+`docs/sessions/2026-12-03-notify-state-collision-handoff.md` в той ветке;
+живая проверка — реестр §50.
