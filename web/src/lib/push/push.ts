@@ -92,9 +92,7 @@ function syncFail(kind: AndroidSyncFailure['kind'], host: string, cause: unknown
 async function syncAndroidPush(): Promise<AndroidSyncResult> {
 	const status = await androidPushStatus();
 	if (!status.enabled || !status.allowed) return { failures: [], anyRegistered: false };
-	const active = (await listSessions()).filter(
-		(session) => !signingOut.has(sessionID(session))
-	);
+	const active = (await listSessions()).filter((session) => !signingOut.has(sessionID(session)));
 	if (!active.length) return { failures: [], anyRegistered: false };
 	const results = await Promise.allSettled(
 		active.map(async (session) => {

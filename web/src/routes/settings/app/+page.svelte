@@ -18,7 +18,11 @@
 	import { androidSecretsAvailable } from '$lib/android/secrets';
 	import { PUSH_RELEASES_PAGE } from '$lib/push/install';
 	import { pushServerToActivate } from '$lib/push/select';
-	import { setAndroidPushEnabled, type AndroidSyncFailure } from '$lib/push/push';
+	import {
+		androidPushHasRegistration,
+		setAndroidPushEnabled,
+		type AndroidSyncFailure
+	} from '$lib/push/push';
 	import NumberField from '$ui/forms/NumberField.svelte';
 	import OverlayLayout from '$lib/layouts/OverlayLayout.svelte';
 	import { onDestroy, onMount } from 'svelte';
@@ -118,11 +122,14 @@
 	// Включение прошло, но регистрацию входов настроить не удалось: без этой
 	// подсказки провал синхронизации выглядит как успех (план 46).
 	let pushSync = $state<{ failures: AndroidSyncFailure[]; anyRegistered: boolean } | null>(null);
+	// Загрузка: доставщик включён, но подписки у него нет — переключатель
+	// выключен, объясняем (слово владельца 03.12).
+	let pushMissing = $state(false);
 	// При любом сбое строки «Сервер уведомлений» нет: уведомления приложения не
 	// настроены, а канал доставки не отвечает на вопрос «почему» (слово владельца).
 	const pushServerRowHidden = $derived(pushSync !== null && pushSync.failures.length > 0);
 	const pushSyncHint = $derived(
-		pushSync ? syncFailedHint(pushSync.failures, pushSync.anyRegistered) : ''
+		pushSync ? syncFailedHint(pushSync.failures, pushSync.anyRegistered, delivererName) : ''
 	);
 	// Сервер уведомлений установки (шаг 7 плана 76): адрес приходит с сервера,
 	// известные адреса и активный читаются у доставщика.
@@ -131,6 +138,8 @@
 	let pushServerBusy = $state(false);
 	let pushServerError = $state('');
 	const pushServerInstalled = $derived(pushServerState?.installed === true);
+	// Имя выбранного доставщика для подсказок: он может быть не Wynd Push.
+	const delivererName = $derived(pushServerState?.label || pushServerState?.package || 'доставщик');
 	// Текущий сервер уведомлений — активный у доставщика, а не адрес одного
 	// сервера Wynd: входов может быть несколько, у каждого свой push_server.
 	let pushOptions = $state<string[]>([]);
@@ -199,17 +208,20 @@
 		pushOptions = [...addresses];
 	}
 
-	async function switchPushServer(address: string) {
-		if (!address || pushServerBusy) return;
+	async function switchPushServer(address: string): Promise<boolean> {
+		if (!address || pushServerBusy) return false;
 		pushServerBusy = true;
 		pushServerError = '';
 		try {
 			const result = await activateAndroidPushServer(address);
 			if (!result.started) {
 				pushServerError = 'Wynd Push не открылся. Установите приложение и попробуйте снова.';
+				return false;
 			}
+			return true;
 		} catch {
 			pushServerError = 'Не удалось открыть подтверждение. Попробуйте ещё раз.';
+			return false;
 		} finally {
 			pushServerBusy = false;
 		}
@@ -244,6 +256,7 @@
 		pushError = '';
 		pushDistributorMissing = false;
 		pushSync = null;
+		pushMissing = false;
 		try {
 			const status = await setAndroidPushEnabled(enabled);
 			pushEnabled = status.enabled && status.allowed;
@@ -259,7 +272,14 @@
 				// Доставщик мог только что смениться: строка и варианты адресов
 				// должны отражать его текущее состояние, а не прочитанное при входе.
 				await refreshPushServers();
-				await activatePushServerIfNeeded();
+				const activation = await activatePushServerIfNeeded();
+				// Переключатель включён только при действующей подписке: если ни
+				// одной не создано и подтверждение в доставщике не открыто —
+				// выключаем доставщика обратно, чтобы не обещать ложь.
+				if (!activation && status.sync && !status.sync.anyRegistered) {
+					await setAndroidPushEnabled(false);
+					pushEnabled = false;
+				}
 			}
 		} catch {
 			pushEnabled = !enabled;
@@ -270,36 +290,51 @@
 	}
 
 	/**
-	 * Текст подсказки о неудавшейся регистрации — по тому, что не создано и
-	 * кто не ответил. Пользователя интересует подписка на уведомления, которые
-	 * он включает; при частичном сбое прямо говорим, что остальные настроены.
+	 * Текст подсказки о неудавшейся регистрации — по утверждённым владельцем
+	 * формулировкам 03.12. Полный сбой: переключатель выключен, просим включить.
+	 * Частичный: подписки есть, переключатель включён, просим выключить и
+	 * включить. Доставщик называется его собственным именем.
 	 */
-	function syncFailedHint(failures: AndroidSyncFailure[], anyRegistered: boolean): string {
+	function syncFailedHint(
+		failures: AndroidSyncFailure[],
+		anyRegistered: boolean,
+		deliverer: string
+	): string {
 		if (!failures.length) return '';
 		const server = failures.filter((failure) => failure.kind === 'server');
 		const bridge = failures.filter((failure) => failure.kind === 'bridge');
-		const hosts = server.map((failure) => failure.host).join(', ');
-		const retry = anyRegistered
-			? 'Остальные входы настроены; включите переключатель ещё раз, чтобы повторить.'
-			: 'Проверьте связь и включите переключатель ещё раз.';
-		if (server.length && !bridge.length) {
-			if (server.length === 1) {
-				return anyRegistered
-					? `Подписка на уведомления для сервера ${hosts} не создана: сервер не ответил. ${retry}`
-					: `Подписка на уведомления не создана: сервер ${hosts} не ответил. ${retry}`;
+		const serverHosts = server.map((failure) => failure.host).join(', ');
+		const bridgeHosts = bridge.map((failure) => failure.host).join(', ');
+		if (!anyRegistered) {
+			if (server.length && !bridge.length) {
+				const reason =
+					server.length === 1
+						? `сервер ${serverHosts} не ответил`
+						: `не ответили серверы ${serverHosts}`;
+				return `Не удалось настроить уведомления: ${reason}. Проверьте связь и включите переключатель ещё раз.`;
 			}
-			return anyRegistered
-				? `Подписки на уведомления для серверов ${hosts} не созданы: серверы не ответили. ${retry}`
-				: `Подписки на уведомления не созданы: серверы ${hosts} не ответили. ${retry}`;
+			if (bridge.length && !server.length) {
+				return `Не удалось настроить уведомления: ${deliverer} не смог создать подписку. Проверьте приложение и включите переключатель ещё раз.`;
+			}
+			return `Не удалось настроить уведомления. Проверьте связь и приложение ${deliverer}, затем включите переключатель ещё раз.`;
+		}
+		const retry =
+			'Остальные серверы настроены; чтобы повторить, выключите и включите переключатель ещё раз.';
+		if (server.length && !bridge.length) {
+			const reason =
+				server.length === 1
+					? `сервер ${serverHosts} не ответил`
+					: `не ответили серверы ${serverHosts}`;
+			return `Не удалось настроить уведомления: ${reason}. ${retry}`;
 		}
 		if (bridge.length && !server.length) {
-			return anyRegistered
-				? `Подписка на уведомления не создана: приложение Wynd Push не смогло её создать. ${retry}`
-				: 'Подписка на уведомления не создана: приложение Wynd Push не смогло её создать. Проверьте приложение и включите переключатель ещё раз.';
+			const reason =
+				bridge.length === 1
+					? `${deliverer} не смог создать подписку для сервера ${bridgeHosts}`
+					: `${deliverer} не смог создать подписки для серверов ${bridgeHosts}`;
+			return `Не удалось настроить уведомления: ${reason}. ${retry}`;
 		}
-		return anyRegistered
-			? 'Не все подписки на уведомления созданы. Проверьте связь и приложение Wynd Push, затем включите переключатель ещё раз.'
-			: 'Подписка на уведомления не создана. Проверьте связь и приложение Wynd Push, затем включите переключатель ещё раз.';
+		return `Не удалось настроить уведомления: не ответили серверы ${serverHosts}; ${deliverer} не смог создать подписку для сервера ${bridgeHosts}. ${retry}`;
 	}
 
 	/**
@@ -308,10 +343,10 @@
 	 * через подтверждение доставщика — «умный выбор» плана 76. Чужой доставщик
 	 * (например, ntfy) не трогаем: его тема живёт на его сервере.
 	 */
-	async function activatePushServerIfNeeded() {
+	async function activatePushServerIfNeeded(): Promise<boolean> {
 		const address = pushServerToActivate(pushServer, pushServerState);
-		if (!address || pushServerBusy) return;
-		await switchPushServer(address);
+		if (!address || pushServerBusy) return false;
+		return switchPushServer(address);
 	}
 
 	async function toggleAutostart(next: boolean) {
@@ -386,7 +421,14 @@
 	onMount(async () => {
 		if (nativePush) {
 			void androidPushStatus()
-				.then((status) => (pushEnabled = status.enabled && status.allowed))
+				.then(async (status) => {
+					if (!status.enabled || !status.allowed) return;
+					// Переключатель включён только при действующей подписке:
+					// доставщик мог её потерять — тогда не обещаем (слово владельца).
+					const hasRegistration = await androidPushHasRegistration();
+					pushEnabled = hasRegistration;
+					pushMissing = !hasRegistration;
+				})
 				.catch(() => (pushError = 'Не удалось прочитать настройку уведомлений.'))
 				.finally(() => (pushBusy = false));
 			void loadPushServers();
@@ -515,6 +557,12 @@
 				>: установите и включите переключатель ещё раз.
 			</Hint>
 		{:else if pushError}<Hint class="mt-8">{pushError}</Hint>{/if}
+		{#if pushMissing}
+			<Hint class="mt-8"
+				>В {delivererName} нет подписки на уведомления для этого телефона. Включите переключатель, чтобы
+				создать её.</Hint
+			>
+		{/if}
 		{#if pushSyncHint}<Hint class="mt-8">{pushSyncHint}</Hint>{/if}
 		{#if pushEnabled && !pushServerRowHidden}
 			{#if pushServerState === null}
