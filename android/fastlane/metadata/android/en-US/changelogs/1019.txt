@@ -1,0 +1,1 @@
+Editing or deleting a post while it is being sent no longer loses the change or brings the post back; notification hints in settings now show the real state of the subscription.
