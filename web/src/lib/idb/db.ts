@@ -209,10 +209,22 @@ export interface NotifyDefaults {
 
 export type AvatarShape = 'circle' | 'square';
 
+/**
+ * Ширина интерфейса в окне Настольного (C212).
+ *
+ * `stretch` — содержимое тянется на всю ширину окна (умолчание);
+ * `readable` — каркас занимает всё окно, но содержимое остаётся читаемой
+ * колонкой 720 px. Браузер, PWA и планшет настройку не читают: у них
+ * по-прежнему утверждённые 1060 px (план 76).
+ */
+export type DesktopWidth = 'stretch' | 'readable';
+
 export interface AppSettings {
 	theme: Theme;
 	/** Форма аватаров (A16); общая для всех устройств — сверяется с сервером. */
 	avatar_shape?: AvatarShape;
+	/** Ширина интерфейса в окне Настольного; нет — `stretch`. */
+	desktop_width?: DesktopWidth;
 	notify_defaults?: NotifyDefaults;
 	circle_meta?: Record<string, CircleMeta>;
 	day_prompt_seen?: Record<string, true>;

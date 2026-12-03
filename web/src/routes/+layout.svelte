@@ -9,6 +9,7 @@
 	import { initSyncResume, startSyncForAllSessions } from '$lib/sync/sync';
 	import { initViewportHeight } from '$lib/session/viewport';
 	import { initLayoutMode } from '$lib/session/layout.svelte';
+	import { desktopWidth, initDesktopWidth } from '$lib/session/desktopWidth.svelte';
 	import { clearWideSource } from '$lib/navigation/wideSource.svelte';
 	import { page } from '$app/state';
 	import { onMount, tick } from 'svelte';
@@ -139,10 +140,26 @@
 		postAndroidAppearance(statusColor, navigationColor);
 	});
 
+	// Ширина интерфейса в окне Настольного (C212): по умолчанию содержимое
+	// тянется на всё окно, в настройках — читаемая колонка 720. Классы
+	// действуют только вместе с `desktop-window`; в браузере, PWA и на
+	// планшете те же правила не включаются. app.html ставит класс сразу по
+	// мосту и зеркалу localStorage, поэтому первый кадр не мигает.
+	$effect(() => {
+		if (typeof document === 'undefined') return;
+		const readable = desktopWidth() === 'readable';
+		const root = document.documentElement;
+		root.classList.toggle('desktop-readable', readable);
+		root.classList.toggle('desktop-stretch', !readable);
+	});
+
 	onMount(() => {
 		window.__wyndBoot?.('mounted');
 		const stopAndroidUpdates = initAndroidUpdates();
 		const stopTheme = initTheme();
+		// Настройка ширины окна читается параллельно теме; до ответа
+		// работает умолчание `stretch`, уже стоящее в app.html.
+		void initDesktopWidth();
 		const stopQueue = initQueueDrain();
 		const stopLayout = initLayoutMode();
 		const stopViewport = initViewportHeight();
