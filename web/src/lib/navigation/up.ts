@@ -58,6 +58,36 @@ function key(url: ReadonlyURL): string {
 	return url.pathname + url.search;
 }
 
+/**
+ * Сколько записей было в окне при загрузке этого документа. Карта путей
+ * живёт в sessionStorage и переживает перезапуск или обновление PWA, а
+ * история браузера — нет: после обновления в окне может остаться одна
+ * запись, тогда как карта помнит прошлые экраны. Без сверки «Назад» звал
+ * history.back() в пустоту: ни стрелка в шапке, ни системная кнопка ничего
+ * не меняли (C212, 03.12).
+ *
+ * `history.length` при импорте уже включает текущую загрузку, поэтому
+ * записей до неё — `baseLength - 1`.
+ */
+const baseLength = typeof window === 'undefined' ? 0 : history.length;
+
+/** Индексы записей, созданных этим документом: они в истории точно есть. */
+const docEntries = new Set<number>();
+
+/**
+ * Существует ли запись истории с этим индексом на самом деле. Запись этого
+ * документа есть всегда (мы сами её добавили). Запись прошлого документа
+ * доступна, только если позади загрузки осталось достаточно записей:
+ * расстояние от текущей не больше `baseLength - 1`.
+ */
+function canGoBackTo(index: number | undefined): boolean {
+	if (index === undefined) return false;
+	if (docEntries.has(index)) return true;
+	const i = historyIndex();
+	if (i === undefined || index >= i) return false;
+	return baseLength - 1 >= i - index;
+}
+
 function hasPreviousDocument(index: number): boolean {
 	const entry = entries.get(index);
 	return typeof entry === 'object' && entry?.previousDocument === true;
@@ -76,6 +106,7 @@ export function recordEntry(url: ReadonlyURL, openingInvite = false): void {
 			?.type === 'navigate';
 	const path = key(url);
 	// claimInvite заменяет адрес на этой же записи истории.
+	docEntries.add(i);
 	entries.set(
 		i,
 		fromPreviousDocument || hasPreviousDocument(i) ? { path, previousDocument: true } : path
@@ -224,6 +255,11 @@ export function blockedHomeBack(from: URL, to?: URL | string): boolean {
  * Шаг назад по истории — когда позади запись другого адреса: тогда прокрутка и
  * фильтры источника на месте. Запись-копия (armEntryGuard) даёт позади тот же
  * адрес — её пропускаем и идём к родителю.
+ *
+ * Карта путей не доказывает, что запись есть в истории браузера (C212):
+ * sessionStorage переживает перезапуск и обновление PWA, а история — нет.
+ * Поэтому шаг делаем только к записи, которая точно существует
+ * (`canGoBackTo`), иначе идём к родителю с заменой записи.
  */
 export function navigateBack(): Promise<void> {
 	// Сверху что-то открыто — закрываем его, экран остаётся.
@@ -231,7 +267,10 @@ export function navigateBack(): Promise<void> {
 	const url = new URL(location.href);
 	const here = key(url);
 	const i = historyIndex();
+	const behind = i !== undefined ? i - 1 : undefined;
 	if (i !== undefined && hasPreviousDocument(i)) {
+		// Флаг ставится при загрузке только тогда, когда позади была история
+		// (`history.length > 1`) — запись заведомо есть.
 		history.back();
 		return Promise.resolve();
 	}
@@ -243,7 +282,12 @@ export function navigateBack(): Promise<void> {
 		// которая стоит перед списком: туда, откуда пришли в настройки.
 		if (settingsSectionInSplit(url) && barePath(prev) === '/settings') {
 			const before = entryAt(i !== undefined ? i - 2 : undefined);
-			if (before && barePath(before) !== '/settings' && !blockedHomeBack(url, before)) {
+			if (
+				before &&
+				barePath(before) !== '/settings' &&
+				!blockedHomeBack(url, before) &&
+				canGoBackTo(i !== undefined ? i - 2 : undefined)
+			) {
 				ownBack = true;
 				history.go(-2);
 				return Promise.resolve();
@@ -251,11 +295,15 @@ export function navigateBack(): Promise<void> {
 			// Записи перед списком нет — выходим из настроек на улицу.
 			return goto(upTarget(new URL('/settings', location.origin)), { replaceState: true });
 		}
-		if (!blockedHomeBack(url, prev)) {
-			ownBack = true;
-			history.back();
+		if (canGoBackTo(behind)) {
+			if (!blockedHomeBack(url, prev)) {
+				ownBack = true;
+				history.back();
+			}
+			return Promise.resolve();
 		}
-		return Promise.resolve();
+		// Запись в карте есть, а в истории её нет (C212): дальше — как при
+		// прямом заходе, к родителю ниже. Иначе «Назад» молчал бы.
 	}
 	const parent = upTarget(url);
 	if (key(new URL(parent, location.origin)) === here) return Promise.resolve();
@@ -271,7 +319,8 @@ export function navigateBack(): Promise<void> {
 
 export function goUp(parent: string): Promise<void> {
 	const target = key(new URL(parent, location.origin));
-	if (previousEntry() === target) {
+	const i = historyIndex();
+	if (previousEntry() === target && canGoBackTo(i !== undefined ? i - 1 : undefined)) {
 		ownBack = true;
 		history.back();
 		return Promise.resolve();
@@ -335,7 +384,12 @@ let guardIndex: number | undefined;
 
 export function armEntryGuard(url: ReadonlyURL): void {
 	const i = historyIndex();
-	if (i === undefined || entries.has(i - 1) || hasPreviousDocument(i)) return;
+	if (i === undefined) return;
+	// Карта путей могла сохраниться от прошлого документа, а записи в истории
+	// уже нет (C212). Тогда копия нужна: иначе системная «Назад» уйдёт в пустоту.
+	// Флаг previousDocument — исключение: он и значит «позади настоящий документ».
+	if (hasPreviousDocument(i)) return;
+	if (entries.has(i - 1) && canGoBackTo(i - 1)) return;
 	// У экрана входа копия мешала бы: вошедшего он сразу уводит на улицу с
 	// заменой записи (C157), а улица ставит свою копию. Иначе замена легла бы
 	// на копию входа, а сам вход остался бы позади улицы.
@@ -356,6 +410,9 @@ function streetStays(url: ReadonlyURL): boolean {
 	const here = key(url);
 	const prev = previousEntry();
 	if (!prev || prev === here) return true;
+	// Карта помнит прошлый экран, но записи в истории нет (C212): шаг назад
+	// ничего бы не сделал, поэтому улица остаётся на месте.
+	if (!canGoBackTo(i - 1)) return true;
 	return barePath(new URL(prev, location.origin)) === '/';
 }
 
