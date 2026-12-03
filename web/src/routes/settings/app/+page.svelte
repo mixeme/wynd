@@ -140,6 +140,12 @@
 	const pushServerInstalled = $derived(pushServerState?.installed === true);
 	// Имя выбранного доставщика для подсказок: он может быть не Wynd Push.
 	const delivererName = $derived(pushServerState?.label || pushServerState?.package || 'доставщик');
+	// Текст состояния «подписки нет»: имя доставщика, иначе общее слово.
+	const missingHint = $derived(
+		pushServerState?.label || pushServerState?.package
+			? `В ${pushServerState?.label || pushServerState?.package} нет подписки на уведомления для этого телефона. Включите переключатель, чтобы создать её.`
+			: 'У доставщика нет подписки на уведомления для этого телефона. Включите переключатель, чтобы создать её.'
+	);
 	// Текущий сервер уведомлений — активный у доставщика, а не адрес одного
 	// сервера Wynd: входов может быть несколько, у каждого свой push_server.
 	let pushOptions = $state<string[]>([]);
@@ -557,12 +563,7 @@
 				>: установите и включите переключатель ещё раз.
 			</Hint>
 		{:else if pushError}<Hint class="mt-8">{pushError}</Hint>{/if}
-		{#if pushMissing}
-			<Hint class="mt-8"
-				>В {delivererName} нет подписки на уведомления для этого телефона. Включите переключатель, чтобы
-				создать её.</Hint
-			>
-		{/if}
+		{#if pushMissing}<Hint class="mt-8">{missingHint}</Hint>{/if}
 		{#if pushSyncHint}<Hint class="mt-8">{pushSyncHint}</Hint>{/if}
 		{#if pushEnabled && !pushServerRowHidden}
 			{#if pushServerState === null}
