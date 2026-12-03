@@ -419,7 +419,7 @@ try {
                     ? "family-photos-and-stories.example.org:8443"
                     : "home.example.org",
               });
-              await click("Дальше");
+              await click("Проверить");
             }
           }
           if (baseline && scene === "error")
@@ -459,17 +459,14 @@ try {
       const buttons = (frame) =>
         frame.elements
           .filter((el) =>
-            ["Дальше", "Сканировать QR-код", "Фото с QR-кодом"].includes(
-              el.text,
-            ),
+            [
+              "Проверить",
+              "Дальше",
+              "Сканировать QR-код",
+              "Фото с QR-кодом",
+            ].includes(el.text),
           )
-          .map(({ text, x, y, width, height }) => ({
-            text,
-            x,
-            y,
-            width,
-            height,
-          }));
+          .map(({ x, y, width, height }) => ({ x, y, width, height }));
       const reference = buttons(
         captures.find((frame) => frame.name === `android-${width}-start`),
       );
@@ -487,14 +484,14 @@ try {
       }
       const readButtons = () =>
         evaluate(`Array.from(document.querySelectorAll('.welcome .btn')).map(el=>{
-        const r=el.getBoundingClientRect();return {text:el.textContent.trim(),x:r.x,y:r.y,width:r.width,height:r.height};
+        const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};
       })`);
       await navigate(`${clientBase}?scene=ready`);
       if (bundle) {
         await waitElement(".welcome input");
         await evaluate(`document.querySelector('input').focus()`);
         await send("Input.insertText", { text: "home.example.org" });
-        await click("Дальше");
+        await click("Проверить");
       }
       await until(
         () =>
@@ -521,7 +518,7 @@ try {
         live,
         "Buttons moved while clearing response",
       );
-      await click("Дальше");
+      await click("Проверить");
       assert.deepEqual(
         await readButtons(),
         live,
@@ -557,7 +554,7 @@ try {
         const target = "https://home.example.org/invite/AbC-7?join=Case";
         await evaluate(`document.querySelector('input').focus()`);
         await send("Input.insertText", { text: target });
-        await click("Дальше");
+        await click("Проверить");
         await until(
           () =>
             evaluate(
@@ -583,7 +580,7 @@ try {
         await waitElement(".welcome input");
         await evaluate(`document.querySelector('input').focus()`);
         await send("Input.insertText", { text: "home.example.org" });
-        await click("Дальше");
+        await click("Проверить");
         await evaluate(`document.querySelector('input').select()`);
         await send("Input.insertText", { text: "other.example.org" });
         await sleep(650);
