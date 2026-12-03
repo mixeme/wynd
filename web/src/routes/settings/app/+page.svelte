@@ -128,9 +128,6 @@
 	// При любом сбое строки «Сервер уведомлений» нет: уведомления приложения не
 	// настроены, а канал доставки не отвечает на вопрос «почему» (слово владельца).
 	const pushServerRowHidden = $derived(pushSync !== null && pushSync.failures.length > 0);
-	const pushSyncHint = $derived(
-		pushSync ? syncFailedHint(pushSync.failures, pushSync.anyRegistered, delivererName) : ''
-	);
 	// Сервер уведомлений установки (шаг 7 плана 76): адрес приходит с сервера,
 	// известные адреса и активный читаются у доставщика.
 	let pushServer = $state('');
@@ -145,6 +142,9 @@
 		pushServerState?.label || pushServerState?.package
 			? `В ${pushServerState?.label || pushServerState?.package} нет подписки на уведомления для этого телефона. Включите переключатель, чтобы создать её.`
 			: 'У доставщика нет подписки на уведомления для этого телефона. Включите переключатель, чтобы создать её.'
+	);
+	const pushSyncHint = $derived(
+		pushSync ? syncFailedHint(pushSync.failures, pushSync.anyRegistered, delivererName) : ''
 	);
 	// Текущий сервер уведомлений — активный у доставщика, а не адрес одного
 	// сервера Wynd: входов может быть несколько, у каждого свой push_server.
