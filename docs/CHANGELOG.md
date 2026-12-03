@@ -1,12 +1,14 @@
 # Изменения
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/).
-Версионирование — [SemVer](https://semver.org/lang/ru/). Текущая версия: **0.64.1**
+Версионирование — [SemVer](https://semver.org/lang/ru/). Текущая версия: **0.65.0**
 (файл `VERSION` в корне репозитория).
 
 Как вести записи — [DEVELOPMENT.md](DEVELOPMENT.md#changelog-и-version).
 
 ## [Unreleased]
+
+## [0.65.0] — 2026-12-03
 
 ### Добавлено
 

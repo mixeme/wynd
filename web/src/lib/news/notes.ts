@@ -23,6 +23,13 @@ export interface NewsEntry {
 
 export const NEWS: NewsEntry[] = [
 	{
+		version: '0.65',
+		date: '2026-12-03',
+		items: [
+			'В настройках приложения подсказка про уведомления теперь ведёт на выпуски Wynd Push: его можно скачать оттуда, если он ещё не установлен.'
+		]
+	},
+	{
 		version: '0.64',
 		date: '2026-12-01',
 		items: [
