@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { setAndroidPushEnabled, unsubscribePush } from './push';
+import { androidPushHasRegistration, setAndroidPushEnabled, unsubscribePush } from './push';
 import type { SessionRecord } from '$lib/idb/db';
 
 const fixture = vi.hoisted(() => {
@@ -41,7 +41,7 @@ vi.mock('$lib/api/client', () => ({
 
 const endpoint = (account: string) => 'https://push.example.invalid/' + account;
 
-function bridge(options: { failEnsureFor?: string } = {}) {
+function bridge(options: { failEnsureFor?: string; noRegistration?: boolean } = {}) {
 	const commands: Array<{
 		op: string;
 		account?: string;
@@ -70,14 +70,16 @@ function bridge(options: { failEnsureFor?: string } = {}) {
 			const result =
 				request.op === 'enable' || request.op === 'status'
 					? { enabled: true, allowed: true }
-					: {
-							subscription: {
-								endpoint: endpoint(request.account),
-								p256dh: request.account,
-								auth: 'key'
-							},
-							published: request.account === 'first' ? endpoint('expired') : ''
-						};
+					: request.op === 'registration' && options.noRegistration
+						? {}
+						: {
+								subscription: {
+									endpoint: endpoint(request.account),
+									p256dh: request.account,
+									auth: 'key'
+								},
+								published: request.account === 'first' ? endpoint('expired') : ''
+							};
 			target.onmessage?.({ data: JSON.stringify({ id: request.id, result }) });
 		}
 	};
@@ -169,9 +171,7 @@ it('отказ моста возвращает причина «bridge», вто
 	const { commands, exchanges } = bridge({ failEnsureFor: 'second' });
 	const status = await setAndroidPushEnabled(true);
 	expect(status.enabled).toBe(true);
-	expect(status.sync?.failures).toEqual([
-		{ host: 'second.example.invalid', kind: 'bridge' }
-	]);
+	expect(status.sync?.failures).toEqual([{ host: 'second.example.invalid', kind: 'bridge' }]);
 	expect(status.sync?.anyRegistered).toBe(true);
 	expect(commands.filter((command) => command.op === 'ensure')).toMatchObject([
 		{ account: 'first' },
@@ -191,9 +191,7 @@ it('недоступный сервер входа возвращает прич
 	const { commands } = bridge();
 	const status = await setAndroidPushEnabled(true);
 	expect(status.enabled).toBe(true);
-	expect(status.sync?.failures).toEqual([
-		{ host: 'second.example.invalid', kind: 'server' }
-	]);
+	expect(status.sync?.failures).toEqual([{ host: 'second.example.invalid', kind: 'server' }]);
 	expect(status.sync?.anyRegistered).toBe(true);
 	// Мост для второго входа не спрашивался: сервер не ответил раньше.
 	expect(commands.filter((command) => command.op === 'ensure')).toMatchObject([
@@ -212,4 +210,16 @@ it('когда не ответили все серверы, настроенны
 		{ host: 'second.example.invalid', kind: 'server' }
 	]);
 	expect(status.sync?.anyRegistered).toBe(false);
+});
+
+it('чтение подписки у доставщика не создаёт её', async () => {
+	const { commands } = bridge();
+	expect(await androidPushHasRegistration()).toBe(true);
+	expect(commands.filter((command) => command.op === 'ensure')).toEqual([]);
+});
+
+it('без подписки у доставщика чтение возвращает false', async () => {
+	const { commands } = bridge({ noRegistration: true });
+	expect(await androidPushHasRegistration()).toBe(false);
+	expect(commands.filter((command) => command.op === 'ensure')).toEqual([]);
 });
