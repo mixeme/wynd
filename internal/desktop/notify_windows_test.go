@@ -61,3 +61,19 @@ func TestDesktopIconHasPNGLayer(t *testing.T) {
 func bytesEqualPrefix(b, prefix []byte) bool {
 	return len(b) >= len(prefix) && string(b[:len(prefix)]) == string(prefix)
 }
+
+// Клик по уведомлению обязан открывать окно, а не просто убирать баннер:
+// без адреса схемы Windows ничего не запускает. Схема wynd: зарегистрирована
+// за этим exe (EnsureInviteScheme), второй запуск показывает окно первого.
+func TestToastOpensWindow(t *testing.T) {
+	n := toastNotification("Вышла версия 0.5.18", "Нажмите, чтобы открыть Wynd и обновиться.")
+	if n.AppID != ToastAppID {
+		t.Errorf("AppID = %q, ждём %q", n.AppID, ToastAppID)
+	}
+	if n.ActivationArguments != ToastShowArgument || ToastShowArgument != "wynd:show" {
+		t.Errorf("клик запускает %q, ждём wynd:show", n.ActivationArguments)
+	}
+	if n.Title != "Вышла версия 0.5.18" || n.Message == "" {
+		t.Errorf("заголовок/текст потеряны: %q / %q", n.Title, n.Message)
+	}
+}

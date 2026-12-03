@@ -277,11 +277,13 @@ func FreshlyReplaced(exe string) bool {
 }
 
 // NotifyUpdateText — текст уведомления о новой версии окна (план 66, «вышла
-// версия»); окно спрятано, и полосу человек не видит. ok=false — уведомление
-// об этой версии уже показывали или обновления нет: дедуп по версии.
+// версия»); окно спрятано, и полосу человек не видит. Клик по уведомлению
+// открывает окно с полосой (see ToastShowArgument), поэтому текст зовёт
+// нажать, а не искать программу самому. ok=false — уведомление об этой
+// версии уже показывали или обновления нет: дедуп по версии.
 func NotifyUpdateText(up Update, notified string) (title, body string, ok bool) {
 	if !up.Available || up.Version == "" || up.Version == notified {
 		return "", "", false
 	}
-	return "Вышла версия " + up.Version, "Откройте Wynd Настольный, чтобы обновиться.", true
+	return "Вышла версия " + up.Version, "Нажмите, чтобы открыть Wynd и обновиться.", true
 }

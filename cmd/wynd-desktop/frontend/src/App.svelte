@@ -35,6 +35,7 @@
 		getBackupConfig,
 		notifyWindow,
 		onInviteLink,
+		onUpdateAvailable,
 		openBackupFolder,
 		saveBackupConfig,
 		openingReleases,
@@ -56,6 +57,9 @@
 	let version = $state('');
 	let update = $state<Update | null>(null);
 	let updateHidden = $state(false);
+	// Версия, которую человек скрыл кнопкой «Позже»: ту же больше не навязываем,
+	// а следующий номер снова показывает полосу. Живёт до перезапуска окна.
+	let hiddenUpdateVersion = $state('');
 	let updateBusy = $state(false);
 	let updateBad = $state(false);
 	let updateError = $state('');
@@ -217,9 +221,26 @@
 			.then((v) => (version = v))
 			.catch(() => undefined);
 		void checkSelfUpdate()
-			.then((u) => (update = u?.available ? u : null))
+			.then((u) => {
+				if (u?.available) showUpdate(u);
+			})
 			.catch(() => undefined);
 	});
+
+	// Фоновая проверка Go (каждые 6 часов) сообщает о версии событием: без
+	// него полоса не появлялась до перезапуска окна — уведомление человек
+	// видел, а открытое окно показывало прежний интерфейс без полосы.
+	onMount(() => onUpdateAvailable(showUpdate));
+
+	// showUpdate — поставить найденную версию на полосу. Скрытую «Позже»
+	// версию повторно не показываем, новый номер — показываем.
+	function showUpdate(found: Update) {
+		if (!found.version || found.version === hiddenUpdateVersion) return;
+		update = found;
+		updateHidden = false;
+		updateBad = false;
+		updateError = '';
+	}
 
 	onMount(() => {
 		function openFromClient(event: MessageEvent) {
@@ -560,7 +581,10 @@
 				total={updateProgress.total}
 				attestation={!!update.attestation}
 				onapply={() => void applyUpdate()}
-				onhide={() => (updateHidden = true)}
+				onhide={() => {
+					updateHidden = true;
+					hiddenUpdateVersion = update?.version ?? '';
+				}}
 				onreleases={() => void openingReleases()}
 			/>
 		</div>

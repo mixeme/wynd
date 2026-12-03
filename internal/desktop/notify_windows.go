@@ -21,6 +21,12 @@ const ToastAppID = "com.wynd.desktop"
 
 const toastDisplayName = "Wynd Настольный"
 
+// ToastShowArgument — адрес схемы wynd:, который Windows запускает по клику
+// на уведомление. Схема уже зарегистрирована за этим exe (EnsureInviteScheme):
+// второй запуск показывает окно первого, а закрытое окно просто открывается.
+// Без аргумента клик только убирал бы баннер.
+const ToastShowArgument = "wynd:show"
+
 // EnsureToastIdentity регистрирует AUMID окна: имя «Wynd Настольный» и значок
 // (крупнейший PNG-слой icon.ico) рядом с данными окна. Права — только HKCU
 // текущего пользователя, как у записи автозапуска. Повторный запуск
@@ -54,13 +60,20 @@ func EnsureToastIdentity(dataDir string, iconICO []byte) error {
 // виду — молча» применяет мост (App.Notify через ShouldNotify), сам механизм
 // показывает всегда — им пользуется и живая проверка.
 func ShowToast(title, body string) error {
-	n := toast.Notification{
-		AppID:   ToastAppID,
-		Title:   sanitizeToastText(title),
-		Message: sanitizeToastText(body),
-		Icon:    toastIconPath(),
-	}
+	n := toastNotification(title, body)
 	return n.Push()
+}
+
+// toastNotification собирает уведомление Wynd. Клик открывает окно: адрес
+// схемы wynd:show ведёт к зарегистрированному обработчику этого exe.
+func toastNotification(title, body string) toast.Notification {
+	return toast.Notification{
+		AppID:               ToastAppID,
+		Title:               sanitizeToastText(title),
+		Message:             sanitizeToastText(body),
+		Icon:                toastIconPath(),
+		ActivationArguments: ToastShowArgument,
+	}
 }
 
 // toastIconPath — путь значка из записи AUMID; без записи значка у

@@ -205,3 +205,29 @@ func TestInterfaceSourceSwitch(t *testing.T) {
 		t.Fatalf("выбор не снят: %q", selected)
 	}
 }
+
+// Фоновая проверка обязана сообщать о найденной версии оболочке: без события
+// «wynd:update» полоса обновления не появлялась до перезапуска окна (живой
+// дефект 03.12: уведомление видели, полосы при открытии окна не было).
+func TestPublishUpdateEmitsOnlyAvailable(t *testing.T) {
+	var names []string
+	var payload any
+	a := &App{emitUpdate: func(name string, data any) {
+		names = append(names, name)
+		payload = data
+	}}
+	// Нет версии или нет обновления — оболочку не тревожим.
+	a.publishUpdate(desktop.Update{})
+	a.publishUpdate(desktop.Update{Available: true})
+	if len(names) != 0 {
+		t.Fatalf("событие без версии: %v", names)
+	}
+	a.publishUpdate(desktop.Update{Available: true, Version: "0.5.18"})
+	if len(names) != 1 || names[0] != "wynd:update" {
+		t.Fatalf("события: %v, ждём одно wynd:update", names)
+	}
+	up, ok := payload.(desktop.Update)
+	if !ok || up.Version != "0.5.18" {
+		t.Fatalf("в событии %#v, ждём версию 0.5.18", payload)
+	}
+}

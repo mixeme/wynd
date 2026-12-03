@@ -236,6 +236,21 @@ export async function takePendingInvite(): Promise<InviteLink | null> {
 	return arg ? parseInviteLink(arg) : null;
 }
 
+/**
+ * Новая версия, найденная фоновой проверкой Go (каждые 6 часов). Оболочка
+ * получает её событием и показывает полосу обновления, не дожидаясь
+ * перезапуска окна: одной проверки при загрузке страницы для этого мало.
+ */
+export function onUpdateAvailable(handler: (update: Update) => void): () => void {
+	const off = Events.On('wynd:update', (event: { data?: unknown }) => {
+		const update = event?.data as Update | null;
+		if (update && typeof update === 'object' && update.available && update.version) {
+			handler(update);
+		}
+	});
+	return off;
+}
+
 export async function openingReleases(): Promise<void> {
 	await bridge()?.ReleasesPage();
 }

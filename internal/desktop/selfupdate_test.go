@@ -37,10 +37,11 @@ func TestPickUpdate(t *testing.T) {
 }
 
 // Уведомление о новой версии: один раз на версию, без обновления — молча.
+// Текст зовёт нажать: клик по уведомлению открывает окно (ToastShowArgument).
 func TestNotifyUpdateText(t *testing.T) {
 	up := Update{Available: true, Version: "0.4.3"}
 	title, body, ok := NotifyUpdateText(up, "")
-	if !ok || title != "Вышла версия 0.4.3" || body == "" {
+	if !ok || title != "Вышла версия 0.4.3" || body != "Нажмите, чтобы открыть Wynd и обновиться." {
 		t.Fatalf("первое уведомление: %q, %q, %v", title, body, ok)
 	}
 	if _, _, ok := NotifyUpdateText(up, "0.4.3"); ok {

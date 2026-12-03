@@ -70,6 +70,10 @@ type App struct {
 	// страницы выбранного сервера. Настройка живёт в servers.json; флаг
 	// --server-ui задаёт серверный режим только на этот запуск.
 	source string
+	// emitUpdate — доставка события «wynd:update» оболочке. В окне это
+	// application.Get().Event.Emit; в тестах подменяется, чтобы фоновая
+	// проверка не зависела от запущенного Wails.
+	emitUpdate func(name string, data any)
 }
 
 // ServiceStartup — хук Wails v3: приложение передаёт контекст, который
@@ -300,12 +304,32 @@ func (a *App) runUpdateToasts() {
 	}
 }
 
+// publishUpdate — сказать оболочке о найденной версии. Фоновая проверка идёт
+// без участия фронтенда: без этого события полоса обновления узнавала бы
+// версию только при следующей загрузке окна, а человек, открывший окно из
+// трея после уведомления, видел бы интерфейс без полосы.
+func (a *App) publishUpdate(update desktop.Update) {
+	if !update.Available || update.Version == "" {
+		return
+	}
+	if a.emitUpdate != nil {
+		a.emitUpdate("wynd:update", update)
+		return
+	}
+	if app := application.Get(); app != nil {
+		app.Event.Emit("wynd:update", update)
+	}
+}
+
 // maybeNotifyUpdate — показать toast о найденной версии, если он ещё не
-// показывался и интерфейса не видно; на виду полоса обновления сама.
+// показывался и интерфейса не видно. Полосе обновления версия сообщается
+// всегда: и когда окно на виду (тогда toast молчит), и когда оно спрятано
+// (событие дойдёт до загруженной оболочки и полоса будет ждать показа окна).
 func (a *App) maybeNotifyUpdate() {
 	a.mu.Lock()
 	update, notified, win := a.update, a.updateNotified, a.window
 	a.mu.Unlock()
+	a.publishUpdate(update)
 	title, body, ok := desktop.NotifyUpdateText(update, notified)
 	if !ok {
 		return
