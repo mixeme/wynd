@@ -590,6 +590,28 @@ describe('native queue handoff', () => {
 		expect(item.state).toBe('pending');
 	});
 
+	// Ревью 02.12, № 2: удаление записи ждёт подтверждения native. Если отмена
+	// не записалась, запись страницы остаётся — иначе native отправит удалённое.
+	it('не удаляет запись страницы, пока native не подтвердила отмену', async () => {
+		native.available.mockReturnValue(true);
+		native.enqueue.mockResolvedValue('native-5');
+		await session();
+		const { enqueuePost, removeQueueItem, listQueueForCircle } = await import('./queue');
+		await enqueuePost('https://srv.test', 'c-cancel', {
+			body: 'удалить',
+			entry_date: '2026-11-24'
+		});
+		const [item] = await listQueueForCircle('https://srv.test', 'c-cancel');
+
+		native.cancel.mockRejectedValue(new Error('native cancel failed'));
+		await expect(removeQueueItem(item.id)).rejects.toThrow('native cancel failed');
+		expect(await listQueueForCircle('https://srv.test', 'c-cancel')).toHaveLength(1);
+
+		native.cancel.mockResolvedValue(undefined);
+		await removeQueueItem(item.id);
+		expect(await listQueueForCircle('https://srv.test', 'c-cancel')).toHaveLength(0);
+	});
+
 	// План 50, этап 5.2: файлы уходят в native порциями, запись помечена
 	// native_pending и не отправляется страницей.
 	it('передаёт файлы native порциями и запоминает native_id', async () => {
