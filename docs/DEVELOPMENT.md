@@ -246,11 +246,11 @@ Linux-сборка — `scripts/build-workshop-linux.sh`, пакеты — `scri
 
 Обычная работа идёт в отдельном `git worktree` со своей веткой; основная копия остаётся общим деревом и собирает выпуск. Правило и единственное исключение — в [AGENTS.md](../AGENTS.md), раздел «Рабочая копия: отдельный worktree».
 
-- **Место:** `D:\Local\Git\wynd-<тема>` рядом с основной копией — временных каталогов в `tmp/`, `%TEMP%` и внутри репозитория не создаётся.
-- **Создание:** `git worktree add D:\Local\Git\wynd-<тема> -b <ветка>` от `origin/main` или нужного коммита.
+- **Место:** `D:\Local\Git\wynd\dev\wynd-<тема>` внутри основной копии — `dev/` в `.gitignore`, вложенная копия не видна в `git status`; рядом с репозиторием и в `%TEMP%` копии не создаются.
+- **Создание:** `git worktree add D:\Local\Git\wynd\dev\wynd-<тема> -b <ветка>` от `origin/main` или нужного коммита.
 - Первый прогон в копии: `npm ci` в `web/`. Без своих `node_modules` не проходят сборка и `svelte-check`; junction на основную копию ломает `svelte-kit sync`.
 - Коммит — только свои пути (`git commit -- <paths>`): чужие незакоммиченные правки в общем дереве не включать.
-- **Завершение:** влить коммиты в `main` (`git push origin <ветка>:main`) и удалить копию — сначала junction (`rmdir`), затем `git worktree remove D:\Local\Git\wynd-<тема>` и `git branch -D <ветка>`. Забытые записи чистит `git worktree prune`.
+- **Завершение:** влить коммиты в `main` (`git push origin <ветка>:main`) и удалить копию — сначала junction (`rmdir`), затем `git worktree remove D:\Local\Git\wynd\dev\wynd-<тема>` и `git branch -D <ветка>`. Забытые записи чистит `git worktree prune`.
 
 ## Передача сессии
 
