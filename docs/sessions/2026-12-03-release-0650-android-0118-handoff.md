@@ -27,7 +27,12 @@
   [release-android-0.1.18](../testing/release-android-0.1.18-2026-12-03.md).
 - **Документы:** обновлены реестр §45 (сервер 0.65.0 — повтор процентов PWA
   возможен; 0.1.18 ждёт подписи), план 46 C203 (черновик 0.1.18 ждёт
-  подписи), CHANGELOG (0.65.0 и Android 0.1.18).
+  подписи), план 76, CHANGELOG (0.65.0 и Android 0.1.18). Протоколы и
+  передача — коммит `3a206dd8`; эта правка состояния дерева — отдельный
+  docs-коммит поверх него.
+- **CI после выпуска:** на `e76dfe9e` (main с Android-версией) Server
+  `47039169183` и Android `47039169039` — success; черновик
+  `android-v0.1.18` на месте (`isDraft: true`).
 
 ## Открыто и дальше
 
@@ -73,16 +78,18 @@
 
 ## Состояние дерева
 
-- `origin/main` = `e76dfe9e`; тег `v0.65.0` на `9beb34a9`, тег
-  `android-v0.1.18` на `e76dfe9e` (Gitea и GitHub).
+- `origin/main` — docs-коммит этой передачи поверх `3a206dd8` (см.
+  `git log -1`); тег `v0.65.0` на `9beb34a9`, тег `android-v0.1.18` на
+  `e76dfe9e` (Gitea и GitHub совпадают).
 - Основной каталог `D:\Local\Git\wynd` стоит на ветке `c203-sync-hint`
   (`6dc23248`) с незакоммиченными правками параллельной сессии:
   `web/src/lib/push/push.ts`, `web/src/lib/push/push.android.test.ts`,
   `web/src/routes/settings/app/+page.svelte`; их копии — `tmp-c203-wip/`.
-  Ветка `main` указывает на `e76dfe9e`, но не выгружена в основном каталоге.
-- Вспомогательная копия `D:\Local\Git\wynd-rel065` (ветка `main`,
-  `e76dfe9e`) с junction-ссылками на `node_modules` — для правок main;
-  после работы удалить `git worktree remove`.
+  Ветка `main` не выгружена в основном каталоге.
+- Вспомогательные копии для выпуска удалены: `wynd-rel065` (ворота main)
+  убрана после `git worktree remove`; `wynd-final` (этот docs-коммит)
+  удаляется сразу после отправки. Ссылки `node_modules` в них были
+  junction'ами — снимались `rmdir`, цель не тронута.
 - Untracked: много `tmp-*` файлов и каталогов, `.zcode/`,
   `docs/frames/2026-12-02-push-sync-hint/` (кадры параллельной сессии,
   не приняты).
