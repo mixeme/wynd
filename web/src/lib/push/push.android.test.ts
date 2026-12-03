@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
+	androidPushAttention,
 	androidPushHasRegistration,
 	maybeAutoEnableAndroidPush,
 	setAndroidPushEnabled,
@@ -104,7 +105,7 @@ function bridge(
 				options.enabled = false;
 				result = { enabled: false, allowed: true };
 			} else if (request.op === 'status') {
-				result = { enabled: options.enabled ?? true, allowed: true };
+				result = { enabled: options.enabled ?? true, allowed: !options.permission };
 			} else if (request.op === 'registration' && options.noRegistration) {
 				result = {};
 			} else {
@@ -310,4 +311,38 @@ it('без подписки у доставщика чтение возвращ�
 	const { commands } = bridge({ noRegistration: true });
 	expect(await androidPushHasRegistration()).toBe(false);
 	expect(commands.filter((command) => command.op === 'ensure')).toEqual([]);
+});
+
+it('androidPushAttention: всё настроено — баннер не нужен', async () => {
+	expect(await androidPushAttention()).toBeNull();
+});
+
+it('androidPushAttention: доставщик выключен', async () => {
+	const { commands } = bridge({ enabled: false });
+	expect(await androidPushAttention()).toBe('disabled');
+});
+
+it('androidPushAttention: нет системного разрешения', async () => {
+	const { commands } = bridge({ enabled: true, permission: true });
+	expect(await androidPushAttention()).toBe('permission');
+});
+
+it('androidPushAttention: доставщик не установлен', async () => {
+	const { commands } = bridge({ enabled: true, servers: { installed: false } });
+	expect(await androidPushAttention()).toBe('distributor');
+});
+
+it('androidPushAttention: выбран чужой доставщик', async () => {
+	const { commands } = bridge({ enabled: true, servers: { selected: false } });
+	expect(await androidPushAttention()).toBe('distributor');
+});
+
+it('androidPushAttention: нет активного push-сервера', async () => {
+	const { commands } = bridge({ enabled: true, servers: { active: '' } });
+	expect(await androidPushAttention()).toBe('server');
+});
+
+it('androidPushAttention: нет подписки у доставщика', async () => {
+	const { commands } = bridge({ enabled: true, noRegistration: true });
+	expect(await androidPushAttention()).toBe('disabled');
 });

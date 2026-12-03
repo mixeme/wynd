@@ -271,6 +271,38 @@ export async function androidPushHasRegistration(): Promise<boolean> {
 	return false;
 }
 
+/**
+ * Почему уведомления не работают — по этой причине баннер на улице выбирает
+ * действие. `null` — всё настроено, баннер не нужен.
+ *
+ * Порядок проверок повторяет путь включения: разрешение, доставщик,
+ * активный push-сервер, подписка. Так баннер не обещает «Включить», когда
+ * включать нечего, и не отправляет в настройки телефона без нужды.
+ */
+export type AndroidPushAttention = 'disabled' | 'permission' | 'distributor' | 'server' | null;
+
+export async function androidPushAttention(): Promise<AndroidPushAttention> {
+	if (!androidPushAvailable()) return null;
+	let status: AndroidPushStatus;
+	try {
+		status = await androidPushStatus();
+	} catch {
+		return 'disabled';
+	}
+	if (!status.allowed) return 'permission';
+	if (!status.enabled) return 'disabled';
+	let servers: AndroidPushServers;
+	try {
+		servers = await androidPushServers();
+	} catch {
+		/* Доставщик не ответил — для баннера это повод показать настройку. */
+		return 'distributor';
+	}
+	if (!servers.installed || servers.selected !== true) return 'distributor';
+	if (!servers.active) return 'server';
+	return (await androidPushHasRegistration()) ? null : 'disabled';
+}
+
 export function refreshAndroidPush(): void {
 	if (androidPushAvailable()) void androidUpdate(syncAndroidPush).catch(() => {});
 }
