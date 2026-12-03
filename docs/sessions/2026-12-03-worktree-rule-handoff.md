@@ -5,26 +5,28 @@
 ## Сделано
 
 - **Правило** (`3509d545`, main в Gitea): в `AGENTS.md` — раздел «Рабочая копия: отдельный worktree»; в `docs/DEVELOPMENT.md` — раздел «Рабочая копия и worktree» (создание, `npm ci`, коммит только своих путей, удаление); в `docs/sessions/README.md` шаблон передачи теперь требует назвать рабочую копию и ветку.
+- **Место и завершение** (`977d6a9f`, main в Gitea): закреплено место копий — `D:\Local\Git\wynd-<тема>` рядом с основной копией (временных каталогов в `tmp/`, `%TEMP%` и внутри репозитория нет); по итогам работы сессия вливает коммиты в `main` и удаляет свой worktree и ветку. Правка — `AGENTS.md` и `docs/DEVELOPMENT.md`.
 - **Суть:** работа сессии — в отдельном `git worktree` со своей веткой; основная копия `D:\Local\Git\wynd` — общее дерево; исключение — выпускная сессия, где сборка версии, ворота и тег идут из основной копии (артефакты и маркер вшитого интерфейса считаются от общего дерева).
 - **Проверка:** правка только документации, ворот не требует; ссылка `../AGENTS.md` из `docs/DEVELOPMENT.md` резолвится; в коммит вошли только три документальных файла.
 
 ## Открыто и дальше
 
-1. Следующая сессия создаёт копию `git worktree add D:\Local\Git\wynd-<тема> -b <ветка>` от `origin/main`; в основной копии работает только выпуск.
+1. Следующая сессия создаёт копию `git worktree add D:\Local\Git\wynd-<тема> -b <ветка>` от `origin/main`; в основной копии работает только выпуск. Завершив работу, сессия вливает коммиты в `main` и удаляет копию — сессионных worktree после передачи не остаётся.
 2. Записи `git worktree list` с меткой `prunable` (`wynd-0590`, `wynd-0591`, `wynd-0593`, `wynd-play`, `wynd-release-060`, `wynd-release-workshop-052`) — кандидаты на `git worktree prune`; чужие без решения владельца не трогать.
 3. В основном дереве `D:\Local\Git\wynd` остаются чужие незакоммиченные правки ветки `c203-sync-hint` — в коммит не включались.
 
 ## Решения
 
 - Принято: правило живёт в `AGENTS.md` (читается в каждой сессии), практическая часть — в `DEVELOPMENT.md`, шаблон передачи дополнен, чтобы состояние копии фиксировалось.
+- Принято: копии — рядом с основной в `D:\Local\Git\wynd-<тема>`; завершение — слияние в `main` (fast-forward-пуш ветки) и удаление копии с веткой.
 - Отклонено: дублировать правило в `.cursor/rules/*.mdc` — там правила только про интерфейс экранов.
 
 ## Грабли
 
 - `git worktree add` запускать из каталога репозитория (`git -C D:\Local\Git\wynd worktree add …`): из `D:\Local\Git` — `fatal: not a git repository`.
 - Свежая копия без `node_modules`, `web/.svelte-kit` и `web/dist`: перед проверками `npm ci` в `web/`; junction на `node_modules` основной копии ломает `svelte-kit sync`.
-- `main` занят worktree `D:\Local\Git\wynd-review` — переключить его в этой копии нельзя; правка ушла в main пушем `worktree-rule:main` (fast-forward).
+- `main` занят worktree `D:\Local\Git\wynd-review` — переключить его в этой копии нельзя; правки ушли в main пушем `<ветка>:main` (fast-forward).
 
 ## Состояние дерева
 
-HEAD — коммит этой передачи поверх `3509d545`; рабочая копия — `D:\Local\Git\wynd-worktree-rule` (ветка `worktree-rule`), основная копия — `D:\Local\Git\wynd` (ветка `c203-sync-hint`, чужие правки). Незакоммичено — нет. После передачи копию можно удалить: `git worktree remove D:\Local\Git\wynd-worktree-rule`, ветку `worktree-rule` — удалить (влита в main).
+HEAD — коммит этой передачи поверх `977d6a9f`; рабочая копия — `D:\Local\Git\wynd-worktree-place` (ветка `worktree-place`), основная копия — `D:\Local\Git\wynd` (ветка `c203-sync-hint`, чужие правки). Незакоммичено — нет. После отправки копия удалена по правилу: `git worktree remove D:\Local\Git\wynd-worktree-place`, `git branch -D worktree-place`; копия прошлого шага `wynd-worktree-rule` тоже удалена.
