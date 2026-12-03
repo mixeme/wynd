@@ -53,6 +53,7 @@
 	import { openDesktopBackups } from '$lib/desktop/servers';
 	import { desktopBridge } from '$lib/desktop/bridge';
 	import { openDesktopInterface } from '$lib/desktop/servers';
+	import { desktopWidth, setDesktopWidth } from '$lib/session/desktopWidth.svelte';
 	import { displayHost } from '$lib/auth/origin';
 	import { loadServerCard } from '$lib/instance/serverCard';
 	import {
@@ -97,6 +98,9 @@
 	let cleared = $state(false);
 	// Тот же принятый раздел интерфейса в обеих нативных оболочках (планы 62 и 50).
 	const desktop = desktopBridge();
+	// C213: ширина интерфейса в окне Настольного. Умолчание — растянуть на
+	// всё окно; выключенный переключатель оставляет читаемую колонку 720 px.
+	const stretch = $derived(desktopWidth() === 'stretch');
 	// Вшитый интерфейс окна (план 66, функция 9): страницы из exe, а выбранный
 	// сервер — источник данных. На страницах сервера признака нет.
 	// В Android (план 50, решение владельца 28.11) режим приходит из каталога
@@ -508,6 +512,20 @@
 				else void goto('/settings/app/interface');
 			}}
 		/>
+		{#if desktop}
+			<SettingsRow
+				title="Интерфейс на всю ширину"
+				subtitle="Выключите — содержимое встанет читаемой колонкой по центру."
+			>
+				{#snippet control()}
+					<Switch
+						checked={stretch}
+						label="Интерфейс на всю ширину"
+						onchange={(value) => void setDesktopWidth(value ? 'stretch' : 'readable')}
+					/>
+				{/snippet}
+			</SettingsRow>
+		{/if}
 	{/if}
 	{#if auto}
 		<SectionLabel>Запуск</SectionLabel>

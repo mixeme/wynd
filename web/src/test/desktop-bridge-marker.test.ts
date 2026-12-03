@@ -15,4 +15,13 @@ describe('мост окна в app.html', () => {
 		expect(appHtml).toContain("classList.add('desktop-window')");
 		expect(appHtml).not.toContain('__wyndDesktop');
 	});
+
+	// C213: до загрузки Svelte окно уже знает режим ширины. Умолчание —
+	// растянутый; выбранная читаемая колонка берётся из зеркала localStorage,
+	// чтобы первый кадр не мигал растянутой лентой.
+	it('ставит режим ширины до первого кадра', () => {
+		expect(appHtml).toContain('wynd:desktop-width');
+		expect(appHtml).toContain('desktop-readable');
+		expect(appHtml).toContain('desktop-stretch');
+	});
 });

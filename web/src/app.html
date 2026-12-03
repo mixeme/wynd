@@ -51,7 +51,22 @@
 			// Имя моста собрано из частей: сборки окна до 0.5.7 искали в HTML
 			// голое имя, чтобы решить, вставлять ли мост, и принимали эту
 			// проверку за готовый мост.
-			if (window['__wynd' + 'Desktop']) document.documentElement.classList.add('desktop-window');
+			if (window['__wynd' + 'Desktop']) {
+				var root = document.documentElement;
+				root.classList.add('desktop-window');
+				// C213: ширина интерфейса. Зеркало localStorage читается
+				// синхронно: у кого выбрана читаемая колонка, тот не увидит
+				// кадр растянутой ленты до чтения IndexedDB. Источник
+				// истины — настройки приложения; зеркало только для первого
+				// кадра и молча падает в приватном режиме.
+				var widthMode = 'stretch';
+				try {
+					if (localStorage.getItem('wynd:desktop-width') === 'readable') widthMode = 'readable';
+				} catch (e) {
+					/* нет доступа к localStorage — умолчание */
+				}
+				root.classList.add(widthMode === 'readable' ? 'desktop-readable' : 'desktop-stretch');
+			}
 		</script>
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>
