@@ -110,9 +110,8 @@ type Wizard struct {
 	gen       uint64
 	reportGen uint64
 	stateGen  uint64
-	moveGen   uint64
-	// state — страница сервера, где Wynd уже стоит (пульт).
-	state *ServerPage
+	moveGen   uint64 // state — страница сервера, где Wynd уже стоит (пульт).
+	state     *ServerPage
 	// external — режим C70 «веб-сервер на другой машине»: адреса кадра C70.2
 	// и исход проверки сайта; nil — прежнее поведение по осмотру.
 	external *externalState
@@ -125,6 +124,10 @@ type Wizard struct {
 	movePlan  *MovePlan
 	moveCheck chan struct{}
 	cancel    context.CancelFunc
+	// dialMu и dialCancel живут отдельно от w.mu: Close должен прервать
+	// рукопожатие, даже если оно идёт под общим mutex (ревью 02.12, № 5).
+	dialMu     sync.Mutex
+	dialCancel context.CancelFunc
 	// finished закрывается, когда прогон установки кончился.
 	finished chan struct{}
 }
@@ -175,10 +178,10 @@ func (w *Wizard) HasSavedPassword(host, user string) bool {
 }
 
 // Connect подключается к серверу. Незнакомый сервер — StatusUnknownHost с
-// отпечатком: входа ещё не было, ждём ConfirmHost.
+// отпечатком: входа ещё не было, ждём ConfirmHost. Сеть и рукопожатие идут без
+// общего mutex: Close и новая попытка входа не ждут до 120 секунд.
 func (w *Wizard) Connect(ctx context.Context, in ConnectInput) ConnectResult {
 	w.mu.Lock()
-	defer w.mu.Unlock()
 	w.closeLocked()
 	in.Host = strings.TrimSpace(in.Host)
 	in.User = strings.TrimSpace(in.User)
@@ -189,17 +192,20 @@ func (w *Wizard) Connect(ctx context.Context, in ConnectInput) ConnectResult {
 		}
 	}
 	w.input, w.access = in, access
-	return w.dialLocked(ctx)
+	attempt, dialCtx, cancel := w.beginDialLocked(ctx)
+	w.mu.Unlock()
+	return w.finishDial(dialCtx, cancel, attempt, access, in.MakeKey && !in.UseKeys, in.UseKeys, in.Remember)
 }
 
 // ConfirmHost — человек сверил отпечаток: запомнить сервер и войти.
 func (w *Wizard) ConfirmHost(ctx context.Context) ConnectResult {
 	w.mu.Lock()
-	defer w.mu.Unlock()
 	if w.pending == nil {
+		w.mu.Unlock()
 		return ConnectResult{Status: StatusError, Message: "Сначала подключитесь к серверу"}
 	}
 	if err := w.Dialer.Trust(w.pending); err != nil {
+		w.mu.Unlock()
 		return ConnectResult{
 			Status: StatusError, Host: w.access.Host,
 			Message: "Не удалось запомнить сервер на этом компьютере",
@@ -207,21 +213,113 @@ func (w *Wizard) ConfirmHost(ctx context.Context) ConnectResult {
 		}
 	}
 	w.pending = nil
-	return w.dialLocked(ctx)
+	access := w.access
+	attempt, dialCtx, cancel := w.beginDialLocked(ctx)
+	makeKey, useKeys, remember := w.input.MakeKey, w.input.UseKeys, w.input.Remember
+	w.mu.Unlock()
+	return w.finishDial(dialCtx, cancel, attempt, access, makeKey && !useKeys, useKeys, remember)
 }
 
 func (w *Wizard) ConfirmChangedHost(ctx context.Context) ConnectResult {
 	w.mu.Lock()
-	defer w.mu.Unlock()
 	if err := w.Dialer.ReplaceHost(w.changed); err != nil {
+		w.mu.Unlock()
 		return ConnectResult{Status: StatusError, Message: err.Error()}
 	}
 	w.changed = nil
-	return w.dialLocked(ctx)
+	access := w.access
+	attempt, dialCtx, cancel := w.beginDialLocked(ctx)
+	makeKey, useKeys, remember := w.input.MakeKey, w.input.UseKeys, w.input.Remember
+	w.mu.Unlock()
+	return w.finishDial(dialCtx, cancel, attempt, access, makeKey && !useKeys, useKeys, remember)
 }
 
+// beginDialLocked готовит попытку входа: прежнее рукопожатие отменяется, у
+// новой попытки свой отменщик. Возвращает поколение, по которому поздний
+// результат отличают от уже ненужного. Вызывать под w.mu, Dial — без него.
+func (w *Wizard) beginDialLocked(ctx context.Context) (uint64, context.Context, context.CancelFunc) {
+	w.dialMu.Lock()
+	if w.dialCancel != nil {
+		w.dialCancel()
+	}
+	dialCtx, cancel := context.WithCancel(ctx)
+	w.dialCancel = cancel
+	w.dialMu.Unlock()
+	return w.gen, dialCtx, cancel
+}
+
+// clearDial забывает отменщик текущей попытки. Отдельный mutex позволяет
+// Close отменить рукопожатие, не дожидаясь общего w.mu.
+func (w *Wizard) clearDial(cancel context.CancelFunc) {
+	w.dialMu.Lock()
+	w.dialCancel = nil
+	w.dialMu.Unlock()
+	cancel()
+}
+
+// cancelDial прерывает идущее рукопожатие из Close, не беря w.mu.
+func (w *Wizard) cancelDial() {
+	w.dialMu.Lock()
+	if w.dialCancel != nil {
+		w.dialCancel()
+		w.dialCancel = nil
+	}
+	w.dialMu.Unlock()
+}
+
+// finishDial проводит рукопожатие и установку ключа без общего mutex и
+// публикует сессию только если это всё ещё текущая попытка.
+func (w *Wizard) finishDial(dialCtx context.Context, cancel context.CancelFunc,
+	attempt uint64, access Access, makeKey, useKeys, remember bool) ConnectResult {
+	sess, err := w.Dialer.Dial(dialCtx, access)
+	keyNote := ""
+	if err == nil && makeKey {
+		line, keyErr := w.Dialer.EnsureWorkshopKey()
+		if keyErr == nil {
+			keyErr = sess.InstallKey(dialCtx, line)
+		}
+		if keyErr != nil {
+			keyNote = "Положить ключ на сервер не получилось — в следующий раз войдите паролем."
+		}
+	}
+
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	res := w.publishDialLocked(attempt, cancel, access, sess, err)
+	if res.Status != StatusConnected {
+		return res
+	}
+	w.rememberPasswordLocked(access, useKeys, remember)
+	res.KeyNote = keyNote
+	return res
+}
+
+// dialLocked — повторное подключение из уже открытого окна. Вызывающий держит
+// w.mu: состояние окна меняется только вместе с сессией, а Close прерывает
+// рукопожатие через отдельный dialMu, не дожидаясь этого mutex.
 func (w *Wizard) dialLocked(ctx context.Context) ConnectResult {
-	sess, err := w.Dialer.Dial(ctx, w.access)
+	access := w.access
+	attempt, dialCtx, cancel := w.beginDialLocked(ctx)
+	sess, err := w.Dialer.Dial(dialCtx, access)
+	res := w.publishDialLocked(attempt, cancel, access, sess, err)
+	if res.Status == StatusConnected {
+		w.rememberPasswordLocked(access, w.input.UseKeys, w.input.Remember)
+	}
+	return res
+}
+
+// publishDialLocked принимает результат попытки под w.mu. Поздний успех
+// старого dial закрывается, а не становится второй живой сессией.
+func (w *Wizard) publishDialLocked(attempt uint64, cancel context.CancelFunc,
+	access Access, sess *Session, err error) ConnectResult {
+	if attempt != w.gen {
+		cancel()
+		if sess != nil {
+			_ = sess.Close()
+		}
+		return ConnectResult{Status: StatusError, Host: access.Host, Message: "Подключение отменено"}
+	}
+	w.clearDial(cancel)
 	if err != nil {
 		var unknown *UnknownHostError
 		if errors.As(err, &unknown) {
@@ -233,30 +331,24 @@ func (w *Wizard) dialLocked(ctx context.Context) ConnectResult {
 			w.changed = changed
 			return ConnectResult{Status: StatusChangedHost, Host: changed.Host, Fingerprint: changed.Fingerprint, PreviousFingerprint: previousFingerprints(changed)}
 		}
-		return connectFailure(w.access, err)
+		return connectFailure(access, err)
 	}
 	w.session = sess
 	w.gen++
-	if w.Vault != nil && !w.input.UseKeys {
-		// Связка недоступна — не повод отказывать во входе: пароль просто
-		// спросят в следующий раз.
-		if w.input.Remember {
-			_ = w.Vault.Set(w.access.Host, w.access.User, w.access.Password)
-		} else {
-			_ = w.Vault.Delete(w.access.Host, w.access.User)
-		}
+	return ConnectResult{Status: StatusConnected, Host: access.Host}
+}
+
+func (w *Wizard) rememberPasswordLocked(access Access, useKeys, remember bool) {
+	if w.Vault == nil || useKeys {
+		return
 	}
-	res := ConnectResult{Status: StatusConnected, Host: w.access.Host}
-	if w.input.MakeKey && !w.input.UseKeys {
-		line, err := w.Dialer.EnsureWorkshopKey()
-		if err == nil {
-			err = sess.InstallKey(ctx, line)
-		}
-		if err != nil {
-			res.KeyNote = "Положить ключ на сервер не получилось — в следующий раз войдите паролем."
-		}
+	// Связка недоступна — не повод отказывать во входе: пароль просто
+	// спросят в следующий раз.
+	if remember {
+		_ = w.Vault.Set(access.Host, access.User, access.Password)
+	} else {
+		_ = w.Vault.Delete(access.Host, access.User)
 	}
-	return res
 }
 
 func connectFailure(a Access, err error) ConnectResult {
@@ -334,6 +426,9 @@ func (w *Wizard) CheckDomain(ctx context.Context, domain string) DomainCheck {
 
 // Close рвёт подключение и забывает пароль из памяти.
 func (w *Wizard) Close() {
+	// Сначала отменяем рукопожатие, не дожидаясь w.mu: dialLocked может
+	// держать его до ответа сервера.
+	w.cancelDial()
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	w.closeLocked()
@@ -342,6 +437,7 @@ func (w *Wizard) Close() {
 
 func (w *Wizard) closeLocked() {
 	w.gen++
+	w.cancelDial()
 	if w.session != nil {
 		_ = w.session.Close()
 	}

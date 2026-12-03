@@ -2,9 +2,11 @@ package workshop
 
 import (
 	"context"
+	"net"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 type memVault map[string]string
@@ -123,6 +125,55 @@ func TestWizardExplainsFailures(t *testing.T) {
 		if res.Status != StatusError || res.Message != c.want || res.Advice == "" {
 			t.Errorf("%+v: %+v", c.in, res)
 		}
+	}
+}
+
+// Ревью 02.12, № 5: Close не ждёт SSH-рукопожатие под общим mutex и не
+// публикует поздний успех старой попытки.
+func TestWizardCloseStopsHandshake(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	accepted := make(chan net.Conn, 1)
+	go func() {
+		if conn, err := ln.Accept(); err == nil {
+			accepted <- conn
+		}
+	}()
+
+	w, _ := newWizard(t)
+	done := make(chan ConnectResult, 1)
+	go func() {
+		done <- w.Connect(context.Background(), ConnectInput{
+			Host: "127.0.0.1", Port: ln.Addr().(*net.TCPAddr).Port, User: "root", Password: "pw",
+		})
+	}()
+	select {
+	case conn := <-accepted:
+		defer conn.Close()
+	case <-time.After(5 * time.Second):
+		t.Fatal("TCP не подключился")
+	}
+
+	start := time.Now()
+	w.Close()
+	select {
+	case res := <-done:
+		if res.Status == StatusConnected {
+			t.Fatalf("сессия без рукопожатия: %+v", res)
+		}
+		if elapsed := time.Since(start); elapsed > 3*time.Second {
+			t.Fatalf("Close ждал рукопожатие %s", elapsed)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("Connect не прервался после Close")
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.session != nil {
+		t.Fatal("поздняя сессия опубликована после Close")
 	}
 }
 

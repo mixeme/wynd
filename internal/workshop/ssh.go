@@ -180,9 +180,18 @@ func (d Dialer) Dial(ctx context.Context, access Access) (*Session, error) {
 	}
 	cfg.HostKeyAlgorithms = d.knownAlgorithms(address, conn.RemoteAddr())
 	// Рукопожатие тоже под сроком: сервер, принявший TCP и замолчавший,
-	// иначе держал бы окно на «Подключаемся…» без конца.
+	// иначе держал бы окно на «Подключаемся…» без конца. Отмена контекста
+	// закрывает соединение сразу, не дожидаясь срока (ревью 02.12, № 5).
 	_ = conn.SetDeadline(time.Now().Add(handshakeTimeout))
+	stopCancel := context.AfterFunc(ctx, func() { _ = conn.Close() })
 	sshConn, chans, reqs, err := ssh.NewClientConn(conn, address, cfg)
+	if !stopCancel() {
+		if sshConn != nil {
+			_ = sshConn.Close()
+		}
+		_ = conn.Close()
+		return nil, fmt.Errorf("%w: %v", ErrUnreachable, ctx.Err())
+	}
 	if err != nil {
 		_ = conn.Close()
 		var unknown *UnknownHostError

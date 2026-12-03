@@ -1,9 +1,60 @@
 package workshop
 
 import (
+	"context"
+	"net"
 	"strings"
 	"testing"
+	"time"
 )
+
+// Ревью 02.12, № 5: отмена контекста закрывает соединение во время
+// рукопожатия, а не ждёт SetDeadline до 120 секунд. Сервер принимает TCP и
+// молчит.
+func TestDialStopsHandshakeOnContextCancel(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	accepted := make(chan net.Conn, 1)
+	go func() {
+		if conn, err := ln.Accept(); err == nil {
+			accepted <- conn
+		}
+	}()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() {
+		d := Dialer{SSHDir: t.TempDir()}
+		_, err := d.Dial(ctx, Access{
+			Host: "127.0.0.1", Port: ln.Addr().(*net.TCPAddr).Port, User: "root", Password: "pw",
+		})
+		done <- err
+	}()
+	select {
+	case conn := <-accepted:
+		defer conn.Close()
+	case <-time.After(5 * time.Second):
+		t.Fatal("TCP не подключился")
+	}
+
+	start := time.Now()
+	cancel()
+	select {
+	case err := <-done:
+		if err == nil {
+			t.Fatal("рукопожатие не состоялось, а Dial вернул успех")
+		}
+		if elapsed := time.Since(start); elapsed > 3*time.Second {
+			t.Fatalf("отмена ждала рукопожатие %s", elapsed)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("Dial не прервался отменой контекста")
+	}
+}
 
 // C195: буфер команды хранит конец вывода, а не начало. Иначе после сборки
 // больше maxCommandOutput окно берёт «последние 256 КБ» из середины журнала:
