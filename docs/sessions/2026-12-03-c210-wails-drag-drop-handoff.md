@@ -90,9 +90,12 @@
 
 ## Состояние дерева
 
-HEAD ветки `c209-wails-pr-wait` — `92491176` (правка плана и реестра);
-передача добавляет отдельный коммит. Ветка влита в main (`push
-origin HEAD:main`), worktree `D:\Local\Git\wynd\dev\wynd-c209-wails` и ветка
-удалены после коммита передачи. В основном дереве — чужие worktree
-(`wynd-ctrl-back`, `wynd-notify-state`, `wynd-plan46-drift`, `wynd-review`) и
-untracked `tmp-*`; не трогались. Стенды и процессы не запускались.
+Финальный main в Gitea — `18a5193d`: правка плана и реестра `92491176` плюс
+коммит этой передачи. Worktree `D:\Local\Git\wynd\dev\wynd-c209-wails` и ветка
+`c209-wails-pr-wait` после вливания удалены. Завершающая правка — дата шапки
+плана 46 (`2026-12-03`) и это уточнение — сделана в отдельной копии
+`D:\Local\Git\wynd\dev\wynd-finish-c210` (ветка `finish-c210`) и влита тем же
+порядком; копия и ветка после push удалены. В основном дереве — чужие worktree
+(`wynd-ctrl-back`, `wynd-notify-state`, `wynd-plan46-drift`, `wynd-review`,
+`wynd-desktop-width`, `wynd-push-redesign`) и untracked `tmp-*`; не трогались.
+Стенды и процессы не запускались.
