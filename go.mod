@@ -5,6 +5,10 @@ go 1.27.4
 // В web/node_modules попадаются каталоги с .go-файлами (flatted), и ./... их
 // подхватывает. Директива убирает их из любых шаблонов пакетов (TST-6).
 ignore ./web/node_modules
+// dev и tmp — локальные данные запуска и временные профили проверок: они в
+// .gitignore, но go test ./... читает дерево, а не индекс (ревью 02.12, № 8).
+ignore ./dev
+ignore ./tmp
 
 require (
 	filippo.io/age v1.2.1
