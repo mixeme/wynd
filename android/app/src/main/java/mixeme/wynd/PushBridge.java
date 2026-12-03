@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
@@ -73,7 +74,7 @@ final class PushBridge {
                                 registry.setEnabled(false);
                                 yield status("");
                             }
-                            case "ensure", "published", "remove" -> registration(operation, request);
+                            case "ensure", "published", "remove", "registration" -> registration(operation, request);
                             case "servers" -> servers();
                             case "ensureServer" -> startServerConfirmation(ACTION_ENSURE_SERVER, request);
                             case "activateServer" -> startServerConfirmation(ACTION_ACTIVATE_SERVER, request);
@@ -100,13 +101,15 @@ final class PushBridge {
         } else {
             result = registry.get(instance);
             if (op.equals("remove")) registry.remove(instance);
-            else {
+            else if (op.equals("published")) {
                 String endpoint = request.getString("endpoint");
                 if (!endpoint.startsWith("https://") || endpoint.length() > 1000) {
                     throw new IllegalArgumentException("Invalid push endpoint");
                 }
                 registry.published(instance, endpoint);
             }
+            // "registration" — только чтение: экран проверяет, есть ли подписка,
+            // не создавая и не меняя её.
         }
         JSONObject reply = new JSONObject();
         if (result != null) {
@@ -166,9 +169,25 @@ final class PushBridge {
         }
         JSONObject result = new JSONObject().put("installed", installed)
                 .put("servers", list).put("selected", selected);
-        if (foundPackage != null) result.put("package", foundPackage);
+        if (foundPackage != null) {
+            result.put("package", foundPackage);
+            // Имя выбранного доставщика для подсказок экрана: доставщик может
+            // быть не Wynd Push, называть его нужно его собственным именем.
+            String label = appLabel(foundPackage);
+            if (label != null) result.put("label", label);
+        }
         if (active != null) result.put("active", active);
         return result;
+    }
+
+    /** Человекочитаемое имя пакета доставщика; null, если система его не дала. */
+    private String appLabel(String pkg) {
+        try {
+            PackageManager manager = activity.getPackageManager();
+            return manager.getApplicationLabel(manager.getPackageInfo(pkg, 0).applicationInfo).toString();
+        } catch (PackageManager.NameNotFoundException | RuntimeException ignored) {
+            return null;
+        }
     }
 
     /** Opens the deliverer's confirmation screen; the address is checked there. */

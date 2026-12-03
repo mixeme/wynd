@@ -101,6 +101,8 @@ export interface AndroidPushServer {
 export interface AndroidPushServers {
 	installed: boolean;
 	package?: string;
+	/** Человекочитаемое имя выбранного доставщика (доставщик может быть не Wynd Push). */
+	label?: string;
 	servers: AndroidPushServer[];
 	active?: string;
 	/** Wynd Push выбран доставщиком UnifiedPush (а не другой доставщик). */
@@ -136,4 +138,9 @@ export function markAndroidPushPublished(session: SessionRecord, endpoint: strin
 
 export function removeAndroidPush(session: SessionRecord) {
 	return request<Registration>('remove', identity(session));
+}
+
+/** Только чтение: есть ли у доставщика подписка для этого входа (без создания). */
+export function androidPushRegistration(session: SessionRecord) {
+	return request<Registration>('registration', identity(session));
 }
