@@ -3,6 +3,7 @@ import { displayHost } from '$lib/auth/origin';
 import { getSession, listSessions, type SessionRecord } from '$lib/idb/db';
 import {
 	androidPushAvailable,
+	androidPushRegistration,
 	androidPushStatus,
 	ensureAndroidPush,
 	markAndroidPushPublished,
@@ -177,6 +178,20 @@ export function setAndroidPushEnabled(enabled: boolean) {
 		}
 		return status;
 	});
+}
+
+/** Есть ли у доставщика хотя бы одна подписка нашего приложения (только чтение). */
+export async function androidPushHasRegistration(): Promise<boolean> {
+	if (!androidPushAvailable()) return false;
+	for (const session of await listSessions()) {
+		try {
+			const registration = await androidPushRegistration(session);
+			if (registration.subscription?.endpoint) return true;
+		} catch {
+			/* доставщик не ответил про этот вход — проверяем остальные */
+		}
+	}
+	return false;
 }
 
 export function refreshAndroidPush(): void {
