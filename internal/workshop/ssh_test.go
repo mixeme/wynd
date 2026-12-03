@@ -69,6 +69,58 @@ func TestLimitedBufferKeepsTail(t *testing.T) {
 	}
 }
 
+// Ревью 02.12, № 6: границы предела, chunk больше предела и пустые записи.
+func TestLimitedBufferBoundaries(t *testing.T) {
+	for _, c := range []struct {
+		name   string
+		max    int
+		writes []string
+		want   string
+	}{
+		{"ровно предел", 8, []string{"12345678"}, "12345678"},
+		{"chunk больше предела", 8, []string{"0123456789"}, "23456789"},
+		{"переход через край", 8, []string{"12345", "678", "9abc"}, "56789abc"},
+		{"пустые записи", 4, []string{"", "12", "", "345"}, "2345"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			b := &limitedBuffer{max: c.max}
+			for _, w := range c.writes {
+				n, err := b.Write([]byte(w))
+				if err != nil || n != len(w) {
+					t.Fatalf("Write(%q) = %d, %v", w, n, err)
+				}
+			}
+			if got := b.String(); got != c.want {
+				t.Fatalf("got %q, want %q", got, c.want)
+			}
+		})
+	}
+}
+
+// Стоимость записи не должна расти с размером уже накопленного вывода:
+// мелкие chunk и один большой — оба пишутся линейно.
+func BenchmarkLimitedBufferWrite(b *testing.B) {
+	for _, c := range []struct {
+		name  string
+		chunk []byte
+		count int
+	}{
+		{"small", []byte(strings.Repeat("x", 4<<10)), 300},
+		{"large", []byte(strings.Repeat("y", 1<<20)), 8},
+	} {
+		b.Run(c.name, func(b *testing.B) {
+			b.ReportAllocs()
+			b.SetBytes(int64(len(c.chunk) * c.count))
+			for i := 0; i < b.N; i++ {
+				buf := &limitedBuffer{max: maxCommandOutput}
+				for j := 0; j < c.count; j++ {
+					_, _ = buf.Write(c.chunk)
+				}
+			}
+		})
+	}
+}
+
 func TestLogTailIsEndOfHugeOutput(t *testing.T) {
 	const end = "THE-END-OF-BUILD"
 	b := &limitedBuffer{max: maxCommandOutput}

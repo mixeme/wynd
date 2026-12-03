@@ -4,7 +4,6 @@
 package workshop
 
 import (
-	"bytes"
 	"context"
 	"crypto/ed25519"
 	"crypto/rand"
@@ -455,30 +454,56 @@ func (s *Session) RemoteIP() string {
 // limitedBuffer держит последние max байт вывода: окно показывает хвост
 // сборки (C71), а объяснения ошибок ищут конец вывода. Чужой сервер не должен
 // заливать память приложения.
+//
+// Куски, а не один срез: после заполнения предела каждый новый chunk
+// дописывается один раз, а старые куски отбрасываются целиком (ревью 02.12,
+// № 6). Прежний bytes.Buffer при каждом chunk заново копировал почти весь
+// предел.
 type limitedBuffer struct {
 	// Exec пишет сюда и вывод, и ошибки — из двух горутин.
-	mu  sync.Mutex
-	buf bytes.Buffer
-	max int
+	mu     sync.Mutex
+	chunks [][]byte
+	size   int
+	max    int
 }
 
 func (b *limitedBuffer) Write(p []byte) (int, error) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	b.buf.Write(p)
-	if extra := b.buf.Len() - b.max; extra > 0 {
-		// bytes.Buffer не умеет отрезать начало дёшево: копируем хвост.
-		rest := append([]byte(nil), b.buf.Bytes()[extra:]...)
-		b.buf.Reset()
-		b.buf.Write(rest)
+	n := len(p)
+	if b.max <= 0 || n == 0 {
+		return n, nil
 	}
-	return len(p), nil
+	if n >= b.max {
+		// Один большой chunk вытесняет всё прежнее: нужен только его хвост.
+		b.chunks = [][]byte{append([]byte(nil), p[n-b.max:]...)}
+		b.size = b.max
+		return n, nil
+	}
+	b.chunks = append(b.chunks, append([]byte(nil), p...))
+	b.size += n
+	for b.size > b.max {
+		drop := b.size - b.max
+		first := b.chunks[0]
+		if drop >= len(first) {
+			b.size -= len(first)
+			b.chunks = b.chunks[1:]
+			continue
+		}
+		b.chunks[0] = first[drop:]
+		b.size -= drop
+	}
+	return n, nil
 }
 
 func (b *limitedBuffer) String() string {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	return b.buf.String()
+	out := make([]byte, 0, b.size)
+	for _, chunk := range b.chunks {
+		out = append(out, chunk...)
+	}
+	return string(out)
 }
 
 // Run выполняет команду на сервере и возвращает её вывод. Ненулевой код
