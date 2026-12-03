@@ -44,7 +44,8 @@ C26 закрыт: на iPhone видео и звук работают до ра�
 | Область | Где записано |
 |---|---|
 | A15, A17, A24 | [План 68](68-product-tasks-and-questions.plan.md) |
-| C46, C48; ARM C64, прокси C70 | [План 46](46-open-questions-and-debt.plan.md) |
+| C46 | [План 68](68-product-tasks-and-questions.plan.md) |
+| C48; ARM C64, прокси C70 | [План 46](46-open-questions-and-debt.plan.md) |
 | Установка одной командой и push со второго сервера | [План 43](43-docs-drift.plan.md) |
 | Мастерская, подпись, Linux, воспроизводимость и проверки установок | [План 45](45-workshop.plan.md) |
 | Android | [План 50](50-android-wrapper.plan.md) |
