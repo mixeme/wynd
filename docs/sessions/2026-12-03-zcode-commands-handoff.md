@@ -48,13 +48,15 @@
 - `dev/` целиком в `.gitignore`, поэтому сессионная копия не появляется в `git status` основной копии.
 - `.zcode/` в корне репозитория не в `.gitignore`; коммитится только `.zcode/commands/release.md`, служебная `.zcode/plans/` остаётся untracked и в коммит не входит.
 - `/release` доступна только в репозитории Wynd (workspace scope); в других проектах её нет — это ожидаемо.
+- **Push из worktree.** `git push` из `dev/wynd-…` падал на аутентификации Gitea («Failed to authenticate user»), хотя push из основной копии проходил. Повторять push из `D:\Local\Git\wynd` с указанием ветки и цели: `git push origin <ветка>:main`.
 
 ## Состояние дерева
 
-- Основная копия `D:\Local\Git\wynd`: HEAD `5efe4ccf`, ветка `desktop-update-bar-toast`, upstream нет; 11 чужих tracked-правок, 424 untracked.
+- Основная копия `D:\Local\Git\wynd`: HEAD `5efe4ccf` (detached, ветка не выбрана), upstream нет; 11 чужих tracked-правок, 424 untracked.
 - `origin/main` до первого push: `7fb24057`; передача влита fast-forward из ветки `zcode-profile-commands` (`544f9d02`), worktree `dev/wynd-zcode-commands` после push удалён.
 - Пока шла работа, владелец запушил в `origin/main` свои коммиты (верх — `46488689`, C209); ветка `release-command` перебазирована на актуальный `main`.
 - Команда выпуска и это дополнение влиты fast-forward из ветки `release-command`; worktree `dev/wynd-release-command` после push удалён.
-- Локальный `main` в `wynd-review` остался на `5efe4ccf` (behind 10); не трогался, следующей сессии обновить.
+- Локальный `main` в `wynd-review` остался на `5efe4ccf` (behind); не трогался, следующей сессии обновить.
 - Команды: три универсальные — в профиле `C:\Users\Микс\.zcode\commands\`; `/release` — в репозитории, `.zcode/commands/release.md`.
 - Репозиторий `wynd-push`: ветка `main`, последний тег `push-v0.1.3`, версия `0.1.3`/`1003`; при выпуске 0.67.0 проверить, есть ли коммиты после `push-v0.1.3`.
+- Завершение сессии: грабля push из worktree добавлена в эту передачу из ветки `finish-session`; worktree `dev/wynd-finish-session` после push удалён.
