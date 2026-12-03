@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { pushServerToActivate } from './select';
+import { isPushServerUnset, pushServerToActivate } from './select';
 import type { AndroidPushServers } from '$lib/android/push';
 
 const server = 'https://push.wynd.example';
@@ -27,4 +27,23 @@ it('не переключает уже активный сервер доста�
 
 it('без адреса сервера (нет push_server) ничего не делает', () => {
 	expect(pushServerToActivate('', state())).toBe('');
+});
+
+// Владелец 03.12: «Уведомления включены, но не настроены» — подписка в
+// предпочтениях есть, а сервер у выбранного Wynd Push не назначен.
+it('подписка без сервера у выбранного Wynd Push — настройка неполная', () => {
+	expect(isPushServerUnset(state())).toBe(true);
+});
+
+it('назначенный сервер — настройка полная', () => {
+	expect(isPushServerUnset(state({ active: 'https://push.wynd.example' }))).toBe(false);
+});
+
+it('чужой доставщик — не наша забота, даже без адреса', () => {
+	expect(isPushServerUnset(state({ selected: false }))).toBe(false);
+});
+
+it('Wynd Push не установлен — это не «сервер не выбран»', () => {
+	expect(isPushServerUnset(state({ installed: false }))).toBe(false);
+	expect(isPushServerUnset(null)).toBe(false);
 });

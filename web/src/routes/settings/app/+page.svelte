@@ -17,7 +17,7 @@
 	import { type InstanceInfo } from '$lib/auth/auth';
 	import { androidSecretsAvailable } from '$lib/android/secrets';
 	import { PUSH_RELEASES_PAGE } from '$lib/push/install';
-	import { pushServerToActivate } from '$lib/push/select';
+	import { isPushServerUnset, pushServerToActivate } from '$lib/push/select';
 	import {
 		androidPushHasRegistration,
 		setAndroidPushEnabled,
@@ -125,6 +125,10 @@
 	// Загрузка: доставщик включён, но подписки у него нет — переключатель
 	// выключен, объясняем (слово владельца 03.12).
 	let pushMissing = $state(false);
+	// Подписка есть, но сервер уведомлений не назначен: доставка не работает,
+	// переключатель выключен, строка «Не выбран» и объяснение остаются
+	// (слово владельца 03.12: «Уведомления включены, но не настроены»).
+	let pushServerUnsetNotice = $state(false);
 	// При любом сбое строки «Сервер уведомлений» нет: уведомления приложения не
 	// настроены, а канал доставки не отвечает на вопрос «почему» (слово владельца).
 	const pushServerRowHidden = $derived(pushSync !== null && pushSync.failures.length > 0);
@@ -179,6 +183,22 @@
 		if (!nativePush) return;
 		await loadPushServers();
 		await loadPushOptions();
+	}
+
+	/**
+	 * Перечитать доставщика и пересобрать состояние тумблера. Подписка без
+	 * назначенного сервера не действует: тумблер выключен, объяснение на месте
+	 * (слово владельца 03.12). Зовётся при загрузке экрана и при смене сервера
+	 * в доставщике (`wynd:android-push`).
+	 */
+	async function refreshPushState() {
+		await refreshPushServers();
+		if (pushBusy) return;
+		const hasRegistration = await androidPushHasRegistration();
+		const unset = isPushServerUnset(pushServerState);
+		pushEnabled = hasRegistration && !unset;
+		pushMissing = !hasRegistration;
+		pushServerUnsetNotice = unset && hasRegistration;
 	}
 
 	/**
@@ -430,14 +450,23 @@
 				.then(async (status) => {
 					if (!status.enabled || !status.allowed) return;
 					// Переключатель включён только при действующей подписке:
-					// доставщик мог её потерять — тогда не обещаем (слово владельца).
-					const hasRegistration = await androidPushHasRegistration();
-					pushEnabled = hasRegistration;
+					// доставщик мог её потерять — тогда не обещаем, а подписка без
+					// назначенного сервера доставку не наладит (слово владельца 03.12).
+					// Состояние доставщика и подписка читаются вместе: сервер
+					// уведомлений — часть ответа на вопрос «настроено ли».
+					const [hasRegistration] = await Promise.all([
+						androidPushHasRegistration(),
+						loadPushServers()
+					]);
+					const unset = isPushServerUnset(pushServerState);
+					pushEnabled = hasRegistration && !unset;
 					pushMissing = !hasRegistration;
+					// «Подписка есть, но сервер не назначен» — отдельная коллизия:
+					// без подписки достаточно одной подсказки «нет подписки».
+					pushServerUnsetNotice = unset && hasRegistration;
 				})
 				.catch(() => (pushError = 'Не удалось прочитать настройку уведомлений.'))
 				.finally(() => (pushBusy = false));
-			void loadPushServers();
 			window.addEventListener('wynd:android-push', onPushChanged);
 		}
 		if (interfaceOrigin) {
@@ -484,7 +513,7 @@
 		ready = true;
 	});
 
-	const onPushChanged = () => void refreshPushServers();
+	const onPushChanged = () => void refreshPushState();
 	onDestroy(() => window.removeEventListener('wynd:android-push', onPushChanged));
 </script>
 
@@ -565,10 +594,10 @@
 		{:else if pushError}<Hint class="mt-8">{pushError}</Hint>{/if}
 		{#if pushMissing}<Hint class="mt-8">{missingHint}</Hint>{/if}
 		{#if pushSyncHint}<Hint class="mt-8">{pushSyncHint}</Hint>{/if}
-		{#if pushEnabled && !pushServerRowHidden}
+		{#if (pushEnabled || pushServerUnsetNotice) && !pushServerRowHidden}
 			{#if pushServerState === null}
 				<Hint class="mt-8">Не удалось прочитать настройку доставщика.</Hint>
-			{:else if pushServerInstalled}
+			{:else if pushServerState.selected === true}
 				<SettingsRow
 					title="Сервер уведомлений"
 					subtitle={pushServerState.active ? displayHost(pushServerState.active) : 'Не выбран'}
@@ -585,6 +614,11 @@
 							>
 						</Hint>
 					{/if}
+				{:else if pushServerUnsetNotice}
+					<Hint class="mt-8">
+						Сервер уведомлений не выбран: уведомления не доставляются. Включите переключатель, чтобы
+						выбрать сервер.
+					</Hint>
 				{:else}
 					<Hint class="mt-8">
 						{#if pushOptions.length}
@@ -601,7 +635,7 @@
 						{/if}
 					</Hint>
 				{/if}
-			{:else}
+			{:else if !pushServerInstalled}
 				<Hint class="mt-8">
 					Приложение Wynd Push на телефоне не установлено. Его можно <a
 						class="under"

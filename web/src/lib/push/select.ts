@@ -16,3 +16,17 @@ export function pushServerToActivate(server: string, state: AndroidPushServers |
 	if (state.active) return '';
 	return server;
 }
+
+/**
+ * Настройка уведомлений неполная: выбран Wynd Push, но сервер уведомлений не
+ * назначен. Сохранённая подписка в предпочтениях Wynd может остаться с прошлого
+ * запуска (например, после переустановки доставщика), но без активного сервера
+ * доставщик ничего не отправит — переключатель не имеет права быть включённым
+ * (слово владельца 03.12: «Уведомления включены, но не настроены»).
+ *
+ * Чужого доставщика не трогаем: у него своя тема и свой сервер, и отсутствие
+ * активного адреса Wynd Push к его доставке не относится.
+ */
+export function isPushServerUnset(state: AndroidPushServers | null): boolean {
+	return state?.installed === true && state.selected === true && !state.active;
+}
