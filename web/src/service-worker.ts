@@ -13,6 +13,8 @@
 import './lib/pwa/push';
 import { fetchClean, precache } from './lib/pwa/precache';
 
+declare const __WYND_VERSION__: string;
+
 type Extendable = Event & { waitUntil(promise: Promise<unknown>): void };
 
 type ClientLike = { postMessage(message: unknown): void };
@@ -73,8 +75,21 @@ sw.addEventListener('message', (event) => {
 	// SKIP_WAITING ожидающему воркеру. generateSW знал его сам, свой воркер —
 	// нет: без этого ожидающий воркер не вставал, перезагрузка отдавала
 	// старую оболочку, и обновление выглядело сломанным (C176).
-	const data = (event as Event & { data?: { type?: string } }).data;
-	if (data?.type === 'SKIP_WAITING') void sw.skipWaiting();
+	const message = event as Event & {
+		data?: { type?: string };
+		ports?: Array<{ postMessage(message: unknown): void }>;
+	};
+	const data = message.data;
+	if (data?.type === 'SKIP_WAITING') {
+		void sw.skipWaiting();
+		return;
+	}
+	// Странице нужно отличить настоящую новую версию от застрявшего дубля
+	// уже запущенной сборки (C206, Vivaldi): она спрашивает версию по
+	// MessageChannel. Старые сборки молчат — страница решает по прекэшу.
+	if (data?.type === 'wynd:sw-version') {
+		message.ports?.[0]?.postMessage({ type: 'wynd:sw-version', version: __WYND_VERSION__ });
+	}
 });
 
 sw.addEventListener('activate', (event) => {

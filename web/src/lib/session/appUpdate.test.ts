@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { appVersion } from '$lib/appinfo';
 
 let options: {
 	onRegisteredSW?: (url: string, reg: ServiceWorkerRegistration | undefined) => void;
@@ -21,6 +22,25 @@ function fakeWorker(state: string) {
 	return {
 		state,
 		addEventListener: (_: string, fn: () => void) => listeners.push(fn),
+		set(next: string) {
+			this.state = next;
+			listeners.forEach((fn) => fn());
+		}
+	};
+}
+
+/**
+ * Ожидающий воркер, который отвечает на `wynd:sw-version` (C206). Старые
+ * сборки молчат — их изображает `fakeWorker` без `postMessage`.
+ */
+function versionedWorker(version: string, state = 'installed') {
+	const listeners: (() => void)[] = [];
+	return {
+		state,
+		addEventListener: (_: string, fn: () => void) => listeners.push(fn),
+		postMessage: (_message: unknown, ports?: MessagePort[]) => {
+			ports?.[0]?.postMessage({ type: 'wynd:sw-version', version });
+		},
 		set(next: string) {
 			this.state = next;
 			listeners.forEach((fn) => fn());
@@ -180,5 +200,106 @@ describe('appUpdate', () => {
 		expect(appUpdate.applying).toBe(false);
 		expect(appUpdate.pending).toBe(true);
 		expect(reload).not.toHaveBeenCalled();
+	});
+
+	it('ожидающий воркер той же сборки не предлагает переход (C206)', async () => {
+		const reg = fakeRegistration({ waiting: versionedWorker(appVersion) });
+		vi.stubGlobal('navigator', {
+			...navigator,
+			serviceWorker: { getRegistration: vi.fn().mockResolvedValue(reg) }
+		});
+		const { appUpdate, checkAppUpdate, initAppUpdate } = await import('./appUpdate.svelte');
+		initAppUpdate();
+		await vi.waitFor(() => expect(appUpdate.supported).toBe(true));
+		// Дубль запущенной сборки: версия не новая, строка не появляется.
+		await expect(checkAppUpdate()).resolves.toBe('latest');
+		expect(appUpdate.pending).toBe(false);
+	});
+
+	it('ожидающий воркер новее запущенной — строка есть', async () => {
+		const reg = fakeRegistration({ waiting: versionedWorker('9.9.9') });
+		vi.stubGlobal('navigator', {
+			...navigator,
+			serviceWorker: { getRegistration: vi.fn().mockResolvedValue(reg) }
+		});
+		const { appUpdate, checkAppUpdate, initAppUpdate } = await import('./appUpdate.svelte');
+		initAppUpdate();
+		await vi.waitFor(() => expect(appUpdate.supported).toBe(true));
+		await expect(checkAppUpdate()).resolves.toBe('available');
+		expect(appUpdate.pending).toBe(true);
+	});
+
+	it('ожидающий воркер старее запущенной — строки нет', async () => {
+		const reg = fakeRegistration({ waiting: versionedWorker('0.0.1') });
+		vi.stubGlobal('navigator', {
+			...navigator,
+			serviceWorker: { getRegistration: vi.fn().mockResolvedValue(reg) }
+		});
+		const { appUpdate, checkAppUpdate, initAppUpdate } = await import('./appUpdate.svelte');
+		initAppUpdate();
+		await vi.waitFor(() => expect(appUpdate.supported).toBe(true));
+		await expect(checkAppUpdate()).resolves.toBe('latest');
+		expect(appUpdate.pending).toBe(false);
+	});
+
+	it('воркер без рукопожатия: та же оболочка в прекэше — строки нет', async () => {
+		const script = document.createElement('script');
+		script.src = 'https://wynd.test/_app/immutable/entry/start.AbC123.js';
+		document.head.append(script);
+		vi.stubGlobal('caches', {
+			keys: vi.fn().mockResolvedValue(['wynd-precache-v3', 'wynd-precache-v4']),
+			open: vi.fn().mockResolvedValue({
+				match: vi.fn().mockResolvedValue({
+					text: vi
+						.fn()
+						.mockResolvedValue('<script src="/_app/immutable/entry/start.AbC123.js"></script>')
+				})
+			})
+		});
+		const reg = fakeRegistration({ waiting: fakeWorker('installed') });
+		vi.stubGlobal('navigator', {
+			...navigator,
+			serviceWorker: { getRegistration: vi.fn().mockResolvedValue(reg) }
+		});
+		try {
+			const { appUpdate, checkAppUpdate, initAppUpdate } = await import('./appUpdate.svelte');
+			initAppUpdate();
+			await vi.waitFor(() => expect(appUpdate.supported).toBe(true));
+			// Самый новый кэш содержит ровно ту сборку, которая запущена.
+			await expect(checkAppUpdate()).resolves.toBe('latest');
+			expect(appUpdate.pending).toBe(false);
+		} finally {
+			script.remove();
+		}
+	});
+
+	it('воркер без рукопожатия: в прекэше другая оболочка — строка есть', async () => {
+		const script = document.createElement('script');
+		script.src = 'https://wynd.test/_app/immutable/entry/start.Running.js';
+		document.head.append(script);
+		vi.stubGlobal('caches', {
+			keys: vi.fn().mockResolvedValue(['wynd-precache-v4']),
+			open: vi.fn().mockResolvedValue({
+				match: vi.fn().mockResolvedValue({
+					text: vi
+						.fn()
+						.mockResolvedValue('<script src="/_app/immutable/entry/start.Fresh99.js"></script>')
+				})
+			})
+		});
+		const reg = fakeRegistration({ waiting: fakeWorker('installed') });
+		vi.stubGlobal('navigator', {
+			...navigator,
+			serviceWorker: { getRegistration: vi.fn().mockResolvedValue(reg) }
+		});
+		try {
+			const { appUpdate, checkAppUpdate, initAppUpdate } = await import('./appUpdate.svelte');
+			initAppUpdate();
+			await vi.waitFor(() => expect(appUpdate.supported).toBe(true));
+			await expect(checkAppUpdate()).resolves.toBe('available');
+			expect(appUpdate.pending).toBe(true);
+		} finally {
+			script.remove();
+		}
 	});
 });
