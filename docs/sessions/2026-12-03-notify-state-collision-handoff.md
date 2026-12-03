@@ -58,8 +58,8 @@
 
 ## Состояние дерева
 
-- `wynd-notify-state` (worktree): HEAD — `ffcea8d1` на ветке
-  `notify-state-collision` (до неё `7a5b035d`); `main` = `5efe4ccf`. Ветка не
-  слита, в Gitea отправлена.
+- `wynd-notify-state` (worktree): HEAD — `8f5091c6` (передача) на ветке
+  `notify-state-collision`; до неё `ffcea8d1` (документация), `7a5b035d` (код);
+  `main` = `5efe4ccf`. Ветка не слита, в Gitea отправлена.
 - Временные файлы: `web-test.log`, `web/node_modules` — в репозиторий не
   входят.
