@@ -1,6 +1,5 @@
 import { ApiError, apiFetch, isPaymentRequired, normalizeOrigin } from '$lib/api/client';
 import { dropParticipantSession, isSessionRejected } from '$lib/session/session.svelte';
-import { type SnapshotKind } from '$lib/api/snapshots';
 import { getCursor, getSession, listSessions, putCursor, resetSyncState } from '$lib/idb/db';
 import { drainQueueFor } from '$lib/queue/queue';
 import { isTransportError } from '$lib/queue/transport';
@@ -25,7 +24,6 @@ export interface SyncEvent {
 export interface RefetchRegistration {
 	origin: string;
 	circleId?: string;
-	kinds?: SnapshotKind[];
 	refetch: () => void | Promise<void>;
 }
 

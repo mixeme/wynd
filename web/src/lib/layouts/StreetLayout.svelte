@@ -71,6 +71,7 @@
 	import { isServerClosed, serverParam } from '$lib/pay/closed.svelte';
 	import { deleteGroup, listGroups, putGroup } from '$lib/idb/db';
 	import { registerRefetch } from '$lib/sync/sync';
+	import { LiveRead } from '$lib/sync/live-read';
 	import { initSession, loadSessions } from '$lib/session/session.svelte';
 	import {
 		dismissPayBanner,
@@ -125,12 +126,18 @@
 		return (listEl?.closest('.shell-body') as HTMLElement | null)?.scrollTop ?? 0;
 	}
 
-	const ptr = new PullRefresh(listScrollTop, () => refresh());
-	onDestroy(() => ptr.destroy());
+	const ptr = new PullRefresh(listScrollTop, () => live.request());
+	onDestroy(() => {
+		ptr.destroy();
+		live.stop();
+	});
 
-	// Обновления идут вперемешку (жест, поток, действие на улочке); ответ
-	// молчащего сервера приходит через секунды и не должен перетирать более
-	// свежий — показывается только последнее.
+	// Обновления идут вперемешку (жест, поток, действие на улочке). LiveRead
+	// держит один запрос за раз: событие во время чтения даёт ровно один
+	// догоняющий, а параллельных чтений и поздних старых ответов нет.
+	const live = new LiveRead(refresh);
+	// Статус оплаты — фоном (C95-3): он может ответить после следующего
+	// обновления, поэтому показывается только ответ своего поколения.
 	let refreshSeq = 0;
 	// Свежий ответ уже на экране: снимок его не перетирает.
 	let freshApplied = false;
@@ -190,9 +197,9 @@
 				}
 				// Снимок — сразу (C97), сеть — следом.
 				void paintCachedStreet();
-				void refresh();
+				void live.request();
 				unsubs = loaded.map((session) =>
-					registerRefetch({ origin: session.origin, refetch: refresh })
+					registerRefetch({ origin: session.origin, refetch: () => live.request() })
 				);
 				// Решение по подписке (C165): полосы оплаты улицы перечитывают
 				// статус сами — только своей уличной сессии, как и refresh().
@@ -392,7 +399,7 @@
 			await queueStreetOp(op);
 			groups = applyStreetOpToView(groups, op);
 		}
-		void refresh();
+		void live.request();
 	}
 
 	async function confirmPin(circle: StreetCircle) {

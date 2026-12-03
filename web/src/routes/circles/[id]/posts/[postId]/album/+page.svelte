@@ -60,7 +60,6 @@
 		return registerRefetch({
 			origin: circle.origin,
 			circleId: circle.circleId,
-			kinds: ['feed'],
 			refetch: load
 		});
 	});

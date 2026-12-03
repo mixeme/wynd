@@ -248,7 +248,6 @@
 		const unsub = registerRefetch({
 			origin: circle.origin,
 			circleId: circle.circleId,
-			kinds: ['map', 'days'],
 			refetch: loadData
 		});
 		return unsub;

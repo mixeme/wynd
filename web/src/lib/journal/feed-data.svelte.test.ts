@@ -64,6 +64,34 @@ describe('FeedData', () => {
 		expect(dayMedia).toEqual([1]);
 	});
 
+	// Ревью 02.12, № 3: событие во время текущего чтения не теряется. После
+	// завершения идёт ровно один догоняющий запрос, и лента показывает его
+	// ответ, а не старый.
+	it('ставит догоняющий запрос, если событие пришло во время чтения', async () => {
+		const answers: Array<(snap: FeedSnapshot) => void> = [];
+		const load = vi.fn(
+			() =>
+				new Promise<FeedSnapshot>((resolve) => {
+					answers.push(resolve);
+				})
+		);
+		const feed = new FeedData(deps({ load }));
+
+		const first = feed.load();
+		void feed.load();
+		expect(load).toHaveBeenCalledTimes(1);
+
+		answers[0](snapshot([post('old', 1)]));
+		for (let i = 0; i < 50 && load.mock.calls.length < 2; i++) await Promise.resolve();
+		expect(load).toHaveBeenCalledTimes(2);
+
+		answers[1](snapshot([post('new', 2)]));
+		await first;
+
+		expect(feed.posts.map((p) => p.id)).toEqual(['new']);
+		expect(feed.loading).toBe(false);
+	});
+
 	it('на ошибке показывает доступ или общую строку и снимает загрузку', async () => {
 		const denied = new FeedData(
 			deps({
