@@ -1,4 +1,5 @@
 import { ApiError, apiJson, apiPath } from '$lib/api/client';
+import { displayHost } from '$lib/auth/origin';
 import { getSession, listSessions, type SessionRecord } from '$lib/idb/db';
 import {
 	androidPushAvailable,
@@ -6,6 +7,7 @@ import {
 	ensureAndroidPush,
 	markAndroidPushPublished,
 	removeAndroidPush,
+	type AndroidPushStatus,
 	type AndroidPushSubscription
 } from '$lib/android/push';
 
@@ -64,37 +66,106 @@ async function removeAndroidRegistration(session: SessionRecord): Promise<() => 
 	};
 }
 
-async function syncAndroidPush(): Promise<void> {
+/** Кто не ответил при регистрации входа: сервер входа или мост доставщика. */
+export interface AndroidSyncFailure {
+	host: string;
+	kind: 'server' | 'bridge';
+}
+
+export interface AndroidSyncResult {
+	failures: AndroidSyncFailure[];
+	/** Есть хотя бы один вход, чья регистрация дошла до конца. */
+	anyRegistered: boolean;
+}
+
+function syncFail(kind: AndroidSyncFailure['kind'], host: string, cause: unknown): Error {
+	return Object.assign(new Error('Android push sync failed', { cause }), { syncKind: kind, host });
+}
+
+/**
+ * Регистрация входов у доставщика. Возвращает, кто именно не ответил
+ * (сервер не ответил или мост доставщика отказал) и настроен ли хотя бы
+ * один вход, — молчаливый провал синхронизации больше не оставляет
+ * пользователя без обратной связи (план 46).
+ */
+async function syncAndroidPush(): Promise<AndroidSyncResult> {
 	const status = await androidPushStatus();
-	if (!status.enabled || !status.allowed) return;
-	await Promise.allSettled(
-		(await listSessions())
-			.filter((session) => !signingOut.has(sessionID(session)))
-			.map(async (session) => {
+	if (!status.enabled || !status.allowed) return { failures: [], anyRegistered: false };
+	const active = (await listSessions()).filter(
+		(session) => !signingOut.has(sessionID(session))
+	);
+	if (!active.length) return { failures: [], anyRegistered: false };
+	const results = await Promise.allSettled(
+		active.map(async (session) => {
+			const host = displayHost(session.origin);
+			let vapid: string | undefined;
+			try {
 				const controller = new AbortController();
 				const timer = setTimeout(() => controller.abort(), 10000);
-				const { vapid_public_key: vapid } = await apiJson<{ vapid_public_key?: string }>(
+				({ vapid_public_key: vapid } = await apiJson<{ vapid_public_key?: string }>(
 					session.origin,
 					'/instance',
 					{ signal: controller.signal }
-				).finally(() => clearTimeout(timer));
-				if (!vapid || signingOut.has(sessionID(session))) return;
+				).finally(() => clearTimeout(timer)));
+			} catch (error) {
+				throw syncFail('server', host, error);
+			}
+			if (!vapid || signingOut.has(sessionID(session))) return false;
+			try {
 				const { published, subscription } = await ensureAndroidPush(session, vapid);
-				if (!subscription || signingOut.has(sessionID(session))) return;
-				await androidSubscriptionRequest(session, 'POST', subscription);
-				if (published && published !== subscription.endpoint) {
-					await androidSubscriptionRequest(session, 'DELETE', { endpoint: published });
+				if (!subscription || signingOut.has(sessionID(session))) return false;
+				try {
+					await androidSubscriptionRequest(session, 'POST', subscription);
+				} catch (error) {
+					throw syncFail('server', host, error);
 				}
-				await markAndroidPushPublished(session, subscription.endpoint);
-			})
+				if (published && published !== subscription.endpoint) {
+					// Смена прежнего endpoint — чистка; срыв не делает регистрацию неудавшейся.
+					try {
+						await androidSubscriptionRequest(session, 'DELETE', { endpoint: published });
+					} catch {
+						/* прежний адрес снимут при следующем успешном проходе */
+					}
+				}
+				try {
+					await markAndroidPushPublished(session, subscription.endpoint);
+				} catch (error) {
+					throw syncFail('bridge', host, error);
+				}
+				return true;
+			} catch (error) {
+				if (error && typeof error === 'object' && 'syncKind' in error) throw error;
+				throw syncFail('bridge', host, error);
+			}
+		})
 	);
+	const failures: AndroidSyncFailure[] = [];
+	let anyRegistered = false;
+	for (const [index, result] of results.entries()) {
+		if (result.status === 'rejected') {
+			const reason = result.reason as { syncKind?: string; host?: string };
+			failures.push({
+				host: reason?.host ?? displayHost(active[index].origin),
+				kind: reason?.syncKind === 'server' ? 'server' : 'bridge'
+			});
+		} else if (result.value === true) {
+			anyRegistered = true;
+		}
+	}
+	return { failures, anyRegistered };
 }
 
+/** Результат включения: статус доставщика и итог регистрации входов. */
+export type AndroidPushEnableResult = AndroidPushStatus & { sync?: AndroidSyncResult };
+
 export function setAndroidPushEnabled(enabled: boolean) {
-	return androidUpdate(async () => {
+	return androidUpdate(async (): Promise<AndroidPushEnableResult> => {
 		if (enabled) {
 			const status = await androidPushStatus('enable');
-			if (status.enabled && status.allowed) await syncAndroidPush();
+			if (status.enabled && status.allowed) {
+				const sync = await syncAndroidPush();
+				return { ...status, sync };
+			}
 			return status;
 		}
 		const removals = await Promise.allSettled(

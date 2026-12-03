@@ -18,7 +18,7 @@
 	import { androidSecretsAvailable } from '$lib/android/secrets';
 	import { PUSH_RELEASES_PAGE } from '$lib/push/install';
 	import { pushServerToActivate } from '$lib/push/select';
-	import { setAndroidPushEnabled } from '$lib/push/push';
+	import { setAndroidPushEnabled, type AndroidSyncFailure } from '$lib/push/push';
 	import NumberField from '$ui/forms/NumberField.svelte';
 	import OverlayLayout from '$lib/layouts/OverlayLayout.svelte';
 	import { onDestroy, onMount } from 'svelte';
@@ -115,6 +115,15 @@
 	let pushBusy = $state(true);
 	let pushError = $state('');
 	let pushDistributorMissing = $state(false);
+	// Включение прошло, но регистрацию входов настроить не удалось: без этой
+	// подсказки провал синхронизации выглядит как успех (план 46).
+	let pushSync = $state<{ failures: AndroidSyncFailure[]; anyRegistered: boolean } | null>(null);
+	// При любом сбое строки «Сервер уведомлений» нет: уведомления приложения не
+	// настроены, а канал доставки не отвечает на вопрос «почему» (слово владельца).
+	const pushServerRowHidden = $derived(pushSync !== null && pushSync.failures.length > 0);
+	const pushSyncHint = $derived(
+		pushSync ? syncFailedHint(pushSync.failures, pushSync.anyRegistered) : ''
+	);
 	// Сервер уведомлений установки (шаг 7 плана 76): адрес приходит с сервера,
 	// известные адреса и активный читаются у доставщика.
 	let pushServer = $state('');
@@ -234,6 +243,7 @@
 		pushBusy = true;
 		pushError = '';
 		pushDistributorMissing = false;
+		pushSync = null;
 		try {
 			const status = await setAndroidPushEnabled(enabled);
 			pushEnabled = status.enabled && status.allowed;
@@ -243,6 +253,9 @@
 				pushDistributorMissing = true;
 			}
 			if (pushEnabled) {
+				if (status.sync) {
+					pushSync = { failures: status.sync.failures, anyRegistered: status.sync.anyRegistered };
+				}
 				// Доставщик мог только что смениться: строка и варианты адресов
 				// должны отражать его текущее состояние, а не прочитанное при входе.
 				await refreshPushServers();
@@ -254,6 +267,32 @@
 		} finally {
 			pushBusy = false;
 		}
+	}
+
+	/**
+	 * Текст подсказки о неудавшейся регистрации — по тому, кто не ответил.
+	 * Любой сбой означает «не настроено»: при частичном страдает настройка
+	 * одного из входов, поэтому дальше просим включить переключатель ещё раз.
+	 */
+	function syncFailedHint(failures: AndroidSyncFailure[], anyRegistered: boolean): string {
+		if (!failures.length) return '';
+		const server = failures.filter((failure) => failure.kind === 'server');
+		const bridge = failures.filter((failure) => failure.kind === 'bridge');
+		const hosts = server.map((failure) => failure.host).join(', ');
+		const begin = anyRegistered
+			? 'Не удалось настроить уведомления для одного из входов: '
+			: 'Не удалось настроить уведомления: ';
+		if (server.length && !bridge.length) {
+			const reason =
+				server.length === 1 ? `сервер ${hosts} не ответил` : `не ответили серверы ${hosts}`;
+			return `${begin}${reason}. Проверьте связь и включите переключатель ещё раз.`;
+		}
+		if (bridge.length && !server.length) {
+			return `${begin}Wynd Push не смог создать подписку. Проверьте приложение и включите переключатель ещё раз.`;
+		}
+		return anyRegistered
+			? 'Не удалось настроить уведомления для одного из входов. Проверьте связь и приложение Wynd Push, затем включите переключатель ещё раз.'
+			: 'Не удалось настроить уведомления. Проверьте связь и приложение Wynd Push, затем включите переключатель ещё раз.';
 	}
 
 	/**
@@ -469,7 +508,8 @@
 				>: установите и включите переключатель ещё раз.
 			</Hint>
 		{:else if pushError}<Hint class="mt-8">{pushError}</Hint>{/if}
-		{#if pushEnabled}
+		{#if pushSyncHint}<Hint class="mt-8">{pushSyncHint}</Hint>{/if}
+		{#if pushEnabled && !pushServerRowHidden}
 			{#if pushServerState === null}
 				<Hint class="mt-8">Не удалось прочитать настройку доставщика.</Hint>
 			{:else if pushServerInstalled}

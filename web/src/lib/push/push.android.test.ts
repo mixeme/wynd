@@ -9,17 +9,19 @@ const fixture = vi.hoisted(() => {
 			account_id: 'first',
 			token: 'first-test',
 			name: 'Первый',
-			email: 'first@example.invalid'
+			email: 'first@example.invalid',
+			signed_in_at: '2026-11-01T00:00:00Z'
 		},
 		{
 			origin: 'https://second.example.invalid',
 			account_id: 'second',
 			token: 'second-test',
 			name: 'Второй',
-			email: 'second@example.invalid'
+			email: 'second@example.invalid',
+			signed_in_at: '2026-11-01T00:00:00Z'
 		}
 	];
-	return { sessions };
+	return { sessions, failInstanceFor: null as string[] | null };
 });
 
 vi.mock('$lib/idb/db', () => ({
@@ -28,15 +30,18 @@ vi.mock('$lib/idb/db', () => ({
 		fixture.sessions.find((session) => session.origin === origin)
 }));
 vi.mock('$lib/api/client', () => ({
-	apiJson: async (origin: string) => ({
-		vapid_public_key: origin ? 'vapid-second' : 'vapid-first'
-	}),
+	apiJson: async (origin: string) => {
+		if (fixture.failInstanceFor?.includes(origin)) throw new Error('server down');
+		return {
+			vapid_public_key: origin ? 'vapid-second' : 'vapid-first'
+		};
+	},
 	apiPath: (origin: string, path: string) => origin + '/api/v1' + path
 }));
 
 const endpoint = (account: string) => 'https://push.example.invalid/' + account;
 
-function bridge() {
+function bridge(options: { failEnsureFor?: string } = {}) {
 	const commands: Array<{
 		op: string;
 		account?: string;
@@ -55,6 +60,13 @@ function bridge() {
 		postMessage(raw: string) {
 			const request = JSON.parse(raw);
 			commands.push(request);
+			if (
+				options.failEnsureFor &&
+				request.op === 'ensure' &&
+				request.account === options.failEnsureFor
+			) {
+				throw new Error('bridge refused');
+			}
 			const result =
 				request.op === 'enable' || request.op === 'status'
 					? { enabled: true, allowed: true }
@@ -92,6 +104,7 @@ function bridge() {
 
 afterEach(() => {
 	delete (window as typeof window & { __wyndPush?: unknown }).__wyndPush;
+	fixture.failInstanceFor = null;
 	vi.unstubAllGlobals();
 });
 
@@ -147,4 +160,56 @@ it('после выхода с одного сервера второй вход
 		token: 'Bearer first-test',
 		body: { endpoint: endpoint('first'), p256dh: 'first', auth: 'key' }
 	});
+});
+
+it('отказ моста возвращает причина «bridge», второй вход настраивается', async () => {
+	// Повторный вход создаёт новую запись с signed_in_at — прежняя остаётся в
+	// списке выходов (logout-guard) и синхронизацию не блокирует.
+	fixture.sessions[1] = { ...fixture.sessions[1], signed_in_at: '2026-12-02T00:00:00Z' };
+	const { commands, exchanges } = bridge({ failEnsureFor: 'second' });
+	const status = await setAndroidPushEnabled(true);
+	expect(status.enabled).toBe(true);
+	expect(status.sync?.failures).toEqual([
+		{ host: 'second.example.invalid', kind: 'bridge' }
+	]);
+	expect(status.sync?.anyRegistered).toBe(true);
+	expect(commands.filter((command) => command.op === 'ensure')).toMatchObject([
+		{ account: 'first' },
+		{ account: 'second' }
+	]);
+	expect(exchanges).toContainEqual({
+		path: '/api/v1/push/subscribe',
+		method: 'POST',
+		token: 'Bearer first-test',
+		body: { endpoint: endpoint('first'), p256dh: 'first', auth: 'key' }
+	});
+});
+
+it('недоступный сервер входа возвращает причина «server»', async () => {
+	fixture.sessions[1] = { ...fixture.sessions[1], signed_in_at: '2026-12-02T00:00:00Z' };
+	fixture.failInstanceFor = ['https://second.example.invalid'];
+	const { commands } = bridge();
+	const status = await setAndroidPushEnabled(true);
+	expect(status.enabled).toBe(true);
+	expect(status.sync?.failures).toEqual([
+		{ host: 'second.example.invalid', kind: 'server' }
+	]);
+	expect(status.sync?.anyRegistered).toBe(true);
+	// Мост для второго входа не спрашивался: сервер не ответил раньше.
+	expect(commands.filter((command) => command.op === 'ensure')).toMatchObject([
+		{ account: 'first' }
+	]);
+});
+
+it('когда не ответили все серверы, настроенных входов нет', async () => {
+	const { commands } = bridge();
+	fixture.failInstanceFor = ['', 'https://second.example.invalid'];
+	const status = await setAndroidPushEnabled(true);
+	// Мост не спрашивался ни для одного входа: серверы не ответили раньше.
+	expect(commands.filter((command) => command.op === 'ensure')).toEqual([]);
+	expect(status.sync?.failures).toEqual([
+		{ host: 'localhost:3000', kind: 'server' },
+		{ host: 'second.example.invalid', kind: 'server' }
+	]);
+	expect(status.sync?.anyRegistered).toBe(false);
 });
