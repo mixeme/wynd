@@ -1,0 +1,1 @@
+Push notifications now set up on the first try: the app reads the selected distributor and confirms the notification server address right away.
