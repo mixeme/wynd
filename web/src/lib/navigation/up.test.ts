@@ -19,6 +19,7 @@ import {
 	armEntryGuard,
 	armStreetGuard,
 	blockedHomeBack,
+	closeSettingsSection,
 	dismissOverlay,
 	interceptHistoryBack,
 	navigateBack,
@@ -337,6 +338,10 @@ describe('navigateBack', () => {
 // панель до «Выберите раздел». Список разделов и так стоит слева, поэтому шаг
 // должен вести туда, откуда пришли в настройки. На телефоне списка на экране
 // нет — там шаг к нему остаётся.
+//
+// Владелец 03.12 разделил стрелки: левая «Настройки» по-прежнему выходит из
+// настроек (этот блок — `navigateBack`), а стрелка в шапке раздела (правая
+// панель) закрывает панель до списка (`closeSettingsSection`, блок ниже).
 describe('широкое окно: «Назад» из раздела настроек', () => {
 	beforeEach(() => vi.mocked(splitLayout).mockReturnValue(true));
 	afterEach(() => vi.mocked(splitLayout).mockReturnValue(false));
@@ -401,6 +406,80 @@ describe('широкое окно: «Назад» из раздела настр
 		push('/settings');
 		push('/settings/app');
 		await navigateBack();
+		expect(back).toHaveBeenCalledTimes(1);
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		back.mockRestore();
+	});
+});
+
+// Владелец 03.12: стрелка в шапке раздела (правая панель) уводила в круги —
+// «вместо закрытия правой панели». Теперь она закрывает раздел: /settings с
+// пустой правой панелью, список разделов остаётся слева. Левая стрелка
+// «Настройки» — по-прежнему выход из настроек (`navigateBack`, блок выше).
+describe('широкое окно: «Назад» в правой панели раздела', () => {
+	beforeEach(() => vi.mocked(splitLayout).mockReturnValue(true));
+	afterEach(() => vi.mocked(splitLayout).mockReturnValue(false));
+
+	it('позади список разделов — шаг к нему, панель закрывается', async () => {
+		const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+		const go = vi.spyOn(window.history, 'go').mockImplementation(() => {});
+		push('/circles');
+		push('/settings');
+		push('/settings/servers');
+		await closeSettingsSection();
+		expect(back).toHaveBeenCalledTimes(1);
+		expect(go).not.toHaveBeenCalled();
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		go.mockRestore();
+		back.mockRestore();
+	});
+
+	it('смена раздела заменяет запись — шаг к списку прежний', async () => {
+		const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+		push('/settings');
+		push('/settings/app');
+		// Переключение раздела на широком окне заменяет запись, а не растит её.
+		window.history.replaceState(
+			{ 'sveltekit:metadata': { historyIndex: idx } },
+			'',
+			'/settings/news'
+		);
+		recordEntry(new URL('/settings/news', location.origin));
+		await closeSettingsSection();
+		expect(back).toHaveBeenCalledTimes(1);
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		back.mockRestore();
+	});
+
+	it('прямой заход в раздел — к списку с заменой записи', async () => {
+		const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+		push('/settings/app');
+		await closeSettingsSection();
+		expect(back).not.toHaveBeenCalled();
+		expect(vi.mocked(goto)).toHaveBeenCalledWith('/settings', { replaceState: true });
+		back.mockRestore();
+	});
+
+	it('сверху лист — сначала закрывает его, история не двигается', async () => {
+		const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+		push('/settings');
+		push('/settings/app');
+		const close = vi.fn();
+		setOverlayCloser(close);
+		await closeSettingsSection();
+		expect(close).toHaveBeenCalledTimes(1);
+		expect(back).not.toHaveBeenCalled();
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		back.mockRestore();
+	});
+
+	it('на телефоне — прежний шаг к списку разделов', async () => {
+		vi.mocked(splitLayout).mockReturnValue(false);
+		const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+		push('/circles');
+		push('/settings');
+		push('/settings/app');
+		await closeSettingsSection();
 		expect(back).toHaveBeenCalledTimes(1);
 		expect(vi.mocked(goto)).not.toHaveBeenCalled();
 		back.mockRestore();

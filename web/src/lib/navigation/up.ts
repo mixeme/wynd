@@ -104,10 +104,13 @@ function entryAt(index: number | undefined): string | undefined {
 const SETTINGS_SECTION = /^\/settings\/(?:servers|app|news)$/;
 
 /**
- * Широкое окно: список разделов — постоянная левая колонка. Шаг из раздела в
- * `/settings` здесь ничего не открывает, а гасит правую панель, поэтому
- * «Назад» идёт мимо списка — туда, откуда в настройки пришли. На телефоне
- * списка на экране нет, и шаг к нему остаётся верным.
+ * Широкое окно: список разделов — постоянная левая колонка. Стрелка «Настройки»
+ * в левой панели — выход из настроек: шаг в `/settings` ничего не открывает, а
+ * гасит правую панель, поэтому «Назад» идёт мимо списка — туда, откуда в
+ * настройки пришли (замечание владельца 01.12). Стрелка в шапке раздела
+ * (правая панель) — наоборот, закрывает панель до списка
+ * (`closeSettingsSection`, замечание владельца 03.12). На телефоне списка на
+ * экране нет, и шаг к нему остаётся верным для обеих стрелок.
  */
 function settingsSectionInSplit(url: URL): boolean {
 	return splitLayout() && SETTINGS_SECTION.test(barePath(url));
@@ -267,6 +270,31 @@ export function navigateBack(): Promise<void> {
 		return goto(upTarget(new URL('/settings', location.origin)), { replaceState: true });
 	}
 	return goto(parent, { replaceState: true });
+}
+
+/**
+ * «Назад» в шапке раздела настроек (правая панель широкого окна): закрывает
+ * раздел, правая панель возвращается к «Выберите раздел», список слева
+ * остаётся (владелец, 03.12: стрелка уводила в круги вместо закрытия панели).
+ * На телефоне это прежний шаг к списку разделов.
+ *
+ * Стрелка «Настройки» в левой панели по-прежнему выходит из настроек —
+ * `navigateBack` с пропуском списка (решение 01.12).
+ */
+export function closeSettingsSection(): Promise<void> {
+	if (!settingsSectionInSplit(new URL(location.href))) return navigateBack();
+	// Сверху что-то открыто — закрываем его, экран остаётся.
+	if (dismissOverlay()) return Promise.resolve();
+	const prev = previousEntry();
+	// Позади списка — обычный шаг: раздел закрывается до «Выберите раздел».
+	if (prev && barePath(prev) === '/settings') {
+		ownBack = true;
+		history.back();
+		return Promise.resolve();
+	}
+	// Прямой заход в раздел (позади списка нет) — тот же список с заменой
+	// записи, чтобы история не копила разделы.
+	return goto('/settings', { replaceState: true });
 }
 
 export function goUp(parent: string): Promise<void> {
