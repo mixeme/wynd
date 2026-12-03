@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"sort"
 	"time"
 )
 
@@ -214,8 +215,8 @@ func (c *Chronicle) MapSnapshot(ctx context.Context, circleID, accountID string)
 
 // DaySummary is a day projection row visible to the account.
 type DaySummary struct {
-	Day                Day
-	PostCount          int
+	Day       Day
+	PostCount int
 	// Запасная обложка, если обложку дня не выбирали, и число фото дня (C17).
 	FallbackCoverBlobID string
 	PhotoCount          int
@@ -516,11 +517,18 @@ func (c *Chronicle) FeedMetaForAccount(ctx context.Context, circleID, accountID 
 	if err := c.requireReader(ctx, circleID, accountID); err != nil {
 		return FeedMeta{}, err
 	}
-	events, err := c.feedServiceEvents(ctx, circleID, accountID)
+	// Одна загрузка отрезков видимости на весь снимок: раньше каждая строка
+	// служебной истории заново читала membership и membership_spans (ревью
+	// 02.12, № 4).
+	scope, err := c.newReadScope(ctx, circleID, accountID)
 	if err != nil {
 		return FeedMeta{}, err
 	}
-	visibleFrom, circleStartedAt, err := c.feedVisibilityBounds(ctx, circleID, accountID)
+	events, err := c.feedServiceEvents(ctx, circleID, accountID, scope)
+	if err != nil {
+		return FeedMeta{}, err
+	}
+	visibleFrom, circleStartedAt, err := c.feedVisibilityBounds(ctx, circleID, scope)
 	if err != nil {
 		return FeedMeta{}, err
 	}
@@ -531,20 +539,26 @@ func (c *Chronicle) FeedMetaForAccount(ctx context.Context, circleID, accountID 
 	}, nil
 }
 
-func (c *Chronicle) feedServiceEvents(ctx context.Context, circleID, accountID string) ([]FeedEventSummary, error) {
-	rows, err := c.db.QueryContext(ctx, `
-		SELECT seq, summary, created_at, event_type,
-		  COALESCE(actor_identity_id, ''), actor_name,
-		  COALESCE(json_extract(payload, '$.entry_date'), '')
-		FROM events
-		WHERE circle_id = ? AND summary != ''
-		  AND (is_service = 1 OR event_type IN ('day.titled', 'day.cover_set', 'day.title_cleared', 'day.cover_cleared'))
-		ORDER BY seq DESC
-	`, circleID)
+func (c *Chronicle) feedServiceEvents(ctx context.Context, circleID, accountID string,
+	scope *readScope) ([]FeedEventSummary, error) {
+	// Видимость — в SQL, а не проверкой каждой строки: стоимость растёт с
+	// числом видимых событий, а не со всей историей круга. Граница ended_at
+	// включительная, как у CanReadServiceEvent.
+	rows, err := c.db.QueryContext(ctx, fmt.Sprintf(`
+		SELECT e.seq, e.summary, e.created_at, e.event_type,
+		  COALESCE(e.actor_identity_id, ''), e.actor_name,
+		  COALESCE(json_extract(e.payload, '$.entry_date'), '')
+		FROM events e
+		WHERE e.circle_id = ? AND e.summary != ''
+		  AND (e.is_service = 1 OR e.event_type IN ('day.titled', 'day.cover_set', 'day.title_cleared', 'day.cover_cleared'))
+		  AND %s
+		ORDER BY e.seq DESC
+	`, sqlServiceVisibleAt("e.created_at")), circleID, circleID, accountID)
 	if err != nil {
 		return nil, err
 	}
-	var all []feedEventRow
+	var visible []feedEventRow
+	hasDay := false
 	for rows.Next() {
 		var ev feedEventRow
 		var created string
@@ -554,28 +568,16 @@ func (c *Chronicle) feedServiceEvents(ctx context.Context, circleID, accountID s
 			return nil, err
 		}
 		ev.CreatedAt, _ = parseTime(created)
-		all = append(all, ev)
+		hasDay = hasDay || ev.isDaySet()
+		visible = append(visible, ev)
 	}
 	rows.Close()
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
 
-	var visible []feedEventRow
-	hasDay := false
-	for _, ev := range all {
-		ok, err := c.CanReadServiceEvent(ctx, circleID, accountID, ev.CreatedAt)
-		if err != nil {
-			return nil, err
-		}
-		if !ok {
-			continue
-		}
-		hasDay = hasDay || ev.isDaySet()
-		visible = append(visible, ev)
-	}
 	if hasDay {
-		if visible, err = c.attachDayCards(ctx, circleID, accountID, visible); err != nil {
+		if visible, err = c.attachDayCards(ctx, circleID, accountID, scope, visible); err != nil {
 			return nil, err
 		}
 	}
@@ -614,17 +616,17 @@ type daySaidRow struct {
 
 // daySaidAsOf — последняя строка истории не позже seq (rows — по возрастанию seq).
 func daySaidAsOf(rows []daySaidRow, seq int64) (daySaidRow, bool) {
-	for i := len(rows) - 1; i >= 0; i-- {
-		if rows[i].seq <= seq {
-			return rows[i], true
-		}
+	i := sort.Search(len(rows), func(i int) bool { return rows[i].seq > seq })
+	if i == 0 {
+		return daySaidRow{}, false
 	}
-	return daySaidRow{}, false
+	return rows[i-1], true
 }
 
 // attachDayCards кладёт в записи «назвали день» и «выбрали обложку» открытку
 // дня и склеивает сделанное разом в одну (events — от новых к старым).
-func (c *Chronicle) attachDayCards(ctx context.Context, circleID, accountID string, events []feedEventRow) ([]feedEventRow, error) {
+func (c *Chronicle) attachDayCards(ctx context.Context, circleID, accountID string,
+	scope *readScope, events []feedEventRow) ([]feedEventRow, error) {
 	titles, err := c.daySaidHistory(ctx, `
 		SELECT entry_date, event_seq, title, created_at, created_at FROM day_titles
 		WHERE circle_id = ? ORDER BY event_seq
@@ -652,10 +654,9 @@ func (c *Chronicle) attachDayCards(ctx context.Context, circleID, accountID stri
 		return nil, err
 	}
 	// Название и обложка — сказанное в свой момент: данное до вступления
-	// новичку не показывается, как и в «Днях».
-	canRead := func(at time.Time) (bool, error) {
-		return c.CanReadEvent(ctx, circleID, accountID, at)
-	}
+	// новичку не показывается, как и в «Днях». Отрезки уже прочитаны один раз
+	// на снимок (ревью 02.12, № 4).
+	canRead := scope.canRead
 	genders := make(map[string]Gender)
 	gender := func(identityID string) Gender {
 		if identityID == "" {
@@ -670,13 +671,20 @@ func (c *Chronicle) attachDayCards(ctx context.Context, circleID, accountID stri
 	}
 
 	// Сосед по истории дня: следующая (более старая) запись о том же дне.
-	olderSaid := func(i int) int {
-		for j := i + 1; j < len(events); j++ {
-			if events[j].isDaySaid() && events[j].entryDate == events[i].entryDate {
-				return j
-			}
+	// Один проход по датам вместо поиска вперёд на каждую запись.
+	nextOlder := make([]int, len(events))
+	for i := range nextOlder {
+		nextOlder[i] = -1
+	}
+	nextForDate := make(map[string]int)
+	for i := len(events) - 1; i >= 0; i-- {
+		if !events[i].isDaySaid() || events[i].entryDate == "" {
+			continue
 		}
-		return -1
+		if next, ok := nextForDate[events[i].entryDate]; ok {
+			nextOlder[i] = next
+		}
+		nextForDate[events[i].entryDate] = i
 	}
 
 	merged := make(map[int]bool)
@@ -692,7 +700,7 @@ func (c *Chronicle) attachDayCards(ctx context.Context, circleID, accountID stri
 		titled := ev.eventType == "day.titled"
 		cover := !titled
 		// Цепочка: каждая более старая запись — не дальше окна от соседней.
-		for last, j := i, olderSaid(i); j >= 0 && !merged[j]; last, j = j, olderSaid(j) {
+		for last, j := i, nextOlder[i]; j >= 0 && !merged[j]; last, j = j, nextOlder[j] {
 			prev := events[j]
 			if !prev.isDaySet() || prev.actorID != ev.actorID ||
 				events[last].CreatedAt.Sub(prev.CreatedAt) > dayCardMergeWindow {
@@ -710,23 +718,12 @@ func (c *Chronicle) attachDayCards(ctx context.Context, circleID, accountID stri
 			Caption:   captionDayCard(gender(ev.actorID), ev.actorName, titled, cover),
 		}
 		if t, ok := daySaidAsOf(titles[ev.entryDate], ev.Seq); ok && t.value != "" {
-			seen, err := canRead(t.createdAt)
-			if err != nil {
-				return nil, err
-			}
-			if seen {
+			if canRead(t.createdAt) {
 				card.Title = t.value
 			}
 		}
 		if cv, ok := daySaidAsOf(covers[ev.entryDate], ev.Seq); ok && cv.value != "" {
-			seen, err := canRead(cv.createdAt)
-			if err == nil && seen {
-				seen, err = canRead(cv.postAt)
-			}
-			if err != nil {
-				return nil, err
-			}
-			if seen {
+			if canRead(cv.createdAt) && canRead(cv.postAt) {
 				card.CoverBlobID = cv.value
 				card.CoverImageBlobID, card.CoverIsVideo = posters[cv.value]
 			}
@@ -763,7 +760,7 @@ func (c *Chronicle) daySaidHistory(ctx context.Context, query, circleID string) 
 	return out, rows.Err()
 }
 
-func (c *Chronicle) feedVisibilityBounds(ctx context.Context, circleID, accountID string) (*time.Time, time.Time, error) {
+func (c *Chronicle) feedVisibilityBounds(ctx context.Context, circleID string, scope *readScope) (*time.Time, time.Time, error) {
 	var created string
 	err := c.db.QueryRowContext(ctx, `SELECT created_at FROM circles WHERE id = ?`, circleID).Scan(&created)
 	if err == sql.ErrNoRows {
@@ -774,12 +771,8 @@ func (c *Chronicle) feedVisibilityBounds(ctx context.Context, circleID, accountI
 	}
 	circleStartedAt, _ := parseTime(created)
 
-	spans, err := c.visibilitySpans(ctx, circleID, accountID)
-	if err != nil {
-		return nil, time.Time{}, err
-	}
 	var earliest *time.Time
-	for _, sp := range spans {
+	for _, sp := range scope.spans {
 		if !sp.CanRead {
 			continue
 		}
