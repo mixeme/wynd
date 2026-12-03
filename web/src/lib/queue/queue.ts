@@ -1048,7 +1048,9 @@ export async function updateQueuedPost(
 export async function removeQueueItem(id: number): Promise<void> {
 	const item = await getQueueItem(id);
 	if (!item || (item.state === 'uploading' && !item.native_id)) return;
-	if (item.native_id && item.client_id) void nativeCancel(item.client_id);
+	// Отмену native ждём: если она не записалась, запись страницы остаётся,
+	// иначе native отправила бы удалённое после перезапуска.
+	if (item.native_id && item.client_id) await nativeCancel(item.client_id);
 	await deleteQueueItem(id);
 	notify();
 }

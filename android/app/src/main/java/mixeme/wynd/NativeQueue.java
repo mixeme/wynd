@@ -187,47 +187,52 @@ final class NativeQueue {
      * поставить replacement с тем же client_id и новым native_id. Результат
      * старой отправки не должен трогать replacement. Ложь — записи этого
      * поколения уже нет; вызывающий ничего не меняет.
+     *
+     * Порядок persisted mutation общий для всех операций: меняем память,
+     * пишем индекс, и только после успешной записи удаляем каталог и шлём
+     * событие. При отказе записи память откатывается, а вызывающий получает
+     * IOException — иначе после перезапуска индекс и файлы расскажут разное.
      */
-    synchronized boolean markSent(Record record) {
-        if (!removeRecord(record.clientId, record.id)) return false;
-        addStatus(new Status(record.clientId, record.id, record.origin,
-                "sent", "", System.currentTimeMillis()));
-        deleteDir(record.id);
-        save();
-        notifyChanged();
-        return true;
+    synchronized boolean markSent(Record record) throws IOException {
+        return complete(record, "sent", "");
     }
 
-    synchronized boolean markFailed(Record record, String error) {
-        if (!removeRecord(record.clientId, record.id)) return false;
-        addStatus(new Status(record.clientId, record.id, record.origin,
-                "failed", error, System.currentTimeMillis()));
-        deleteDir(record.id);
-        save();
-        notifyChanged();
-        return true;
+    synchronized boolean markFailed(Record record, String error) throws IOException {
+        return complete(record, "failed", error);
     }
 
-    synchronized boolean markUnauthorized(Record record) {
-        if (!removeRecord(record.clientId, record.id)) return false;
-        addStatus(new Status(record.clientId, record.id, record.origin,
-                "unauthorized", "", System.currentTimeMillis()));
-        deleteDir(record.id);
-        save();
-        notifyChanged();
-        return true;
+    synchronized boolean markUnauthorized(Record record) throws IOException {
+        return complete(record, "unauthorized", "");
     }
 
-    synchronized boolean retry(Record record) {
-        for (Record existing : records) {
-            if (existing.clientId.equals(record.clientId) && existing.id.equals(record.id)) {
-                existing.attempts++;
-                save();
-                notifyChanged();
-                return true;
-            }
+    private boolean complete(Record record, String state, String error) throws IOException {
+        Record current = findRecord(record.clientId, record.id);
+        if (current == null) return false;
+        List<Record> beforeRecords = new ArrayList<>(records);
+        List<Status> beforeStatuses = new ArrayList<>(statuses);
+        records.remove(current);
+        addStatus(new Status(current.clientId, current.id, current.origin,
+                state, error, System.currentTimeMillis()));
+        if (!save()) {
+            rollback(beforeRecords, beforeStatuses);
+            throw new IOException("cannot save queue");
         }
-        return false;
+        deleteDir(current.id);
+        notifyChanged();
+        return true;
+    }
+
+    synchronized boolean retry(Record record) throws IOException {
+        Record current = findRecord(record.clientId, record.id);
+        if (current == null) return false;
+        int before = current.attempts;
+        current.attempts = before + 1;
+        if (!save()) {
+            current.attempts = before;
+            throw new IOException("cannot save queue");
+        }
+        notifyChanged();
+        return true;
     }
 
     /**
@@ -235,14 +240,20 @@ final class NativeQueue {
      * native_id записи: если пока шла отправка запись заменили, обновление
      * старого поколения ничего не меняет. Ложь — такой записи уже нет.
      */
-    synchronized boolean setPart(String recordId, Part part) {
+    synchronized boolean setPart(String recordId, Part part) throws IOException {
         for (Record record : records) {
             if (!record.id.equals(recordId)) continue;
             for (Part current : record.parts()) {
                 if (current.aux == part.aux && current.slot == part.slot) {
+                    String session = current.sessionId;
+                    String blob = current.blobId;
                     current.sessionId = part.sessionId;
                     current.blobId = part.blobId;
-                    save();
+                    if (!save()) {
+                        current.sessionId = session;
+                        current.blobId = blob;
+                        throw new IOException("cannot save queue");
+                    }
                     return true;
                 }
             }
@@ -253,6 +264,9 @@ final class NativeQueue {
     /**
      * Сжатие видео закончилось: подменяем файл в каталоге записи и не даём
      * отправить старые байты. Сессия и блоб сбрасываются — размер изменился.
+     * Backup оригинала живёт до успешной записи новых метаданных: при отказе
+     * индекса возвращаем прежние байты и поля, иначе после перезапуска
+     * метаданные описывали бы другие байты.
      */
     synchronized void markCompressed(Record record, Part part, File output,
                                      String name, String mime, long size) throws IOException {
@@ -272,22 +286,46 @@ final class NativeQueue {
             backup.renameTo(destination);
             throw new IOException("rename");
         }
-        backup.delete();
+        String oldName = current.name;
+        String oldMime = current.mime;
+        long oldSize = current.size;
+        String oldSession = current.sessionId;
+        String oldBlob = current.blobId;
+        boolean oldCompressed = current.compressed;
         current.name = name;
         current.mime = mime;
         current.size = size;
         current.compressed = true;
         current.sessionId = null;
         current.blobId = null;
-        save();
+        if (!save()) {
+            current.name = oldName;
+            current.mime = oldMime;
+            current.size = oldSize;
+            current.sessionId = oldSession;
+            current.blobId = oldBlob;
+            current.compressed = oldCompressed;
+            destination.delete();
+            if (backup.exists() && !backup.renameTo(destination)) {
+                warn("native queue: cannot restore original file", null);
+            }
+            throw new IOException("cannot save queue");
+        }
+        if (backup.exists() && !backup.delete()) {
+            warn("native queue: cannot remove compression backup", null);
+        }
     }
 
     /** Сжатие не удалось: отправляем оригинал, повторять перекодирование незачем. */
-    synchronized void markCompressionDone(Record record, Part part) {
+    synchronized void markCompressionDone(Record record, Part part) throws IOException {
         Part current = findPart(record.id, part);
         if (current == null) return;
+        boolean before = current.compressed;
         current.compressed = true;
-        save();
+        if (!save()) {
+            current.compressed = before;
+            throw new IOException("cannot save queue");
+        }
     }
 
     /** Добавляет снятый на телефоне кадр ролика отдельной частью (5.5). */
@@ -318,7 +356,11 @@ final class NativeQueue {
         if (destination.exists() && !destination.delete()) throw new IOException("old poster");
         if (!jpeg.renameTo(destination)) throw new IOException("poster rename");
         current.aux.add(part);
-        save();
+        if (!save()) {
+            current.aux.remove(part);
+            destination.delete();
+            throw new IOException("cannot save queue");
+        }
     }
 
     private Part findPart(String recordId, Part wanted) {
@@ -332,36 +374,45 @@ final class NativeQueue {
     }
 
     /** Правка/удаление записи на экране: нативная копия больше не нужна. */
-    synchronized void cancel(String clientId) {
+    synchronized void cancel(String clientId) throws IOException {
         if (clientId == null || !UUID_RE.matcher(clientId.toLowerCase(Locale.ROOT)).matches()) return;
-        String id = null;
+        String client = clientId.toLowerCase(Locale.ROOT);
+        List<Record> beforeRecords = new ArrayList<>(records);
+        List<Status> beforeStatuses = new ArrayList<>(statuses);
+        List<String> dirs = new ArrayList<>();
         for (Record record : records) {
-            if (record.clientId.equals(clientId.toLowerCase(Locale.ROOT))) id = record.id;
+            if (record.clientId.equals(client)) dirs.add(record.id);
         }
-        boolean changed = removeIf(records, r -> r.clientId.equals(clientId.toLowerCase(Locale.ROOT)));
-        changed |= removeIf(statuses, s -> s.clientId.equals(clientId.toLowerCase(Locale.ROOT)));
-        if (id != null) deleteDir(id);
-        if (changed) {
-            save();
-            notifyChanged();
+        boolean changed = removeIf(records, r -> r.clientId.equals(client));
+        changed |= removeIf(statuses, s -> s.clientId.equals(client));
+        if (!changed) return;
+        if (!save()) {
+            rollback(beforeRecords, beforeStatuses);
+            throw new IOException("cannot save queue");
         }
+        for (String id : dirs) deleteDir(id);
+        notifyChanged();
     }
 
     /** Выход из учётной записи: не отправлять её очередь после выхода. */
     synchronized void clear(String origin) throws Exception {
         String normalized = origin == null ? "" : origin.replaceAll("/+$", "");
         ServerOrigin.parse(normalized, debug);
+        List<Record> beforeRecords = new ArrayList<>(records);
+        List<Status> beforeStatuses = new ArrayList<>(statuses);
         List<String> dirs = new ArrayList<>();
         for (Record record : records) {
             if (record.origin.equals(normalized)) dirs.add(record.id);
         }
         boolean changed = removeIf(records, r -> r.origin.equals(normalized));
         changed |= removeIf(statuses, s -> s.origin.equals(normalized));
-        for (String id : dirs) deleteDir(id);
-        if (changed) {
-            save();
-            notifyChanged();
+        if (!changed) return;
+        if (!save()) {
+            rollback(beforeRecords, beforeStatuses);
+            throw new IOException("cannot save queue");
         }
+        for (String id : dirs) deleteDir(id);
+        notifyChanged();
     }
 
     File recordDir(String id) {
@@ -387,8 +438,19 @@ final class NativeQueue {
         if (count > MAX_FILES || total > MAX_FILE_BYTES) throw new IllegalArgumentException("files");
     }
 
-    private boolean removeRecord(String clientId, String nativeId) {
-        return removeIf(records, r -> r.clientId.equals(clientId) && r.id.equals(nativeId));
+    private Record findRecord(String clientId, String nativeId) {
+        for (Record record : records) {
+            if (record.clientId.equals(clientId) && record.id.equals(nativeId)) return record;
+        }
+        return null;
+    }
+
+    /** Откат памяти после неудачной записи индекса. Вызывается под synchronized. */
+    private void rollback(List<Record> beforeRecords, List<Status> beforeStatuses) {
+        records.clear();
+        records.addAll(beforeRecords);
+        statuses.clear();
+        statuses.addAll(beforeStatuses);
     }
 
     private void addStatus(Status status) {
