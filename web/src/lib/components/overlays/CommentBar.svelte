@@ -13,6 +13,7 @@
 	import VoiceWave from '$ui/data/VoiceWave.svelte';
 	import { VOICE_MAX_MS, canRecord, formatDuration } from '$lib/media/record';
 	import { VoiceRecorder, type VoiceTake } from '$lib/media/voiceRecorder.svelte';
+	import { ctrlEnterSubmit } from '$lib/a11y/enter';
 
 	let {
 		placeholder = 'Написать в журнал…',
@@ -251,6 +252,13 @@
 		e.stopPropagation();
 		if (canSend) onsend?.();
 	}
+
+	// Ctrl+Enter в поле — та же отправка, что кнопкой (владелец, 03.12:
+	// в окне Настольного отправки с клавиатуры не было). Обычный Enter
+	// остаётся переносом строки — правило в wynd.html.
+	const onFieldKeydown = ctrlEnterSubmit(() => {
+		if (canSend) onsend?.();
+	});
 </script>
 
 <div class="comp-wrap {className}" {style}>
@@ -365,6 +373,7 @@
 					bind:value
 					oninput={onInput}
 					onkeyup={syncMentionPicker}
+					onkeydown={onFieldKeydown}
 				/>
 				{#if onphotos}
 					<IconButton

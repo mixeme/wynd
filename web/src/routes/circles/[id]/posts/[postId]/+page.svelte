@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { spaceNotice } from '$lib/circles/space';
 	import { navigateBack } from '$lib/navigation/up';
+	import { ctrlEnterSubmit } from '$lib/a11y/enter';
 	import PostByline from '$ui/data/PostByline.svelte';
 	import PullRefreshBand from '$ui/data/PullRefresh.svelte';
 	import { PullRefresh } from '$lib/gestures/pullRefresh.svelte';
@@ -1035,7 +1036,15 @@
 						{#snippet time()}{formatClock(comment.created_at)}{/snippet}
 						{#snippet children()}
 							{#if editingCommentId === comment.id}
-								<TextArea variant="commentEdit" bind:value={editingCommentBody} />
+								<TextArea
+									variant="commentEdit"
+									bind:value={editingCommentBody}
+									onkeydown={ctrlEnterSubmit(() => {
+										// Ctrl+Enter — «Сохранить» с клавиатуры (владелец,
+										// 03.12): правка комментария тоже отправка.
+										if (!savingCommentEdit) void saveCommentEdit(comment.id);
+									})}
+								/>
 								<CommentMediaEdit
 									items={editingItems}
 									onremove={removeEditingItem}
@@ -1110,7 +1119,16 @@
 						{/snippet}
 						{#snippet children()}
 							{#if editingQueueId === item.id}
-								<TextArea variant="commentEdit" bind:value={editingCommentBody} />
+								<TextArea
+									variant="commentEdit"
+									bind:value={editingCommentBody}
+									onkeydown={ctrlEnterSubmit(() => {
+										// Ctrl+Enter — «Сохранить» и у реплики в очереди
+										// (владелец, 03.12): правка комментария — тоже
+										// отправка, привычка одна на все поля.
+										void saveQueuedEdit();
+									})}
+								/>
 								<CommentMediaEdit
 									items={editingItems}
 									onremove={removeEditingItem}
