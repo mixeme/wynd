@@ -523,6 +523,36 @@ describe('native queue handoff', () => {
 		expect(await listQueueForCircle('https://srv.test', 'c-sent')).toHaveLength(0);
 	});
 
+	// Ревью 02.12, № 1: снимок status мог быть прочитан до правки записи.
+	// Завершение старого поколения не должно удалять replacement с тем же
+	// client_id, но статус своего поколения применяется как прежде.
+	it('не применяет завершение старого поколения к replacement', async () => {
+		native.available.mockReturnValue(true);
+		native.enqueue.mockResolvedValue('native-new');
+		await session();
+		const { enqueuePost, reconcileNativeQueue, listQueueForCircle } = await import('./queue');
+		await enqueuePost('https://srv.test', 'c-generation', {
+			body: 'правка',
+			entry_date: '2026-11-24'
+		});
+		const [item] = await listQueueForCircle('https://srv.test', 'c-generation');
+		native.status.mockResolvedValue({
+			records: [{ client_id: item.client_id, native_id: 'native-new', state: 'pending' }],
+			statuses: [{ client_id: item.client_id, native_id: 'native-old', state: 'sent' }]
+		});
+		await reconcileNativeQueue();
+		const [kept] = await listQueueForCircle('https://srv.test', 'c-generation');
+		expect(kept).toBeDefined();
+		expect(kept.native_id).toBe('native-new');
+
+		native.status.mockResolvedValue({
+			records: [],
+			statuses: [{ client_id: item.client_id, native_id: 'native-new', state: 'sent' }]
+		});
+		await reconcileNativeQueue();
+		expect(await listQueueForCircle('https://srv.test', 'c-generation')).toHaveLength(0);
+	});
+
 	it('показывает отказ native как ошибку очереди', async () => {
 		native.available.mockReturnValue(true);
 		native.enqueue.mockResolvedValue('native-3');

@@ -695,22 +695,27 @@ export async function reconcileNativeQueue(): Promise<void> {
 				if (handingOff.has(item.id)) continue;
 				const client = item.client_id ?? '';
 				const done = doneByClient.get(client);
-				if (done?.state === 'sent') {
+				// Снимок status мог быть прочитан до правки записи: завершение
+				// старого поколения (другой native_id) не применяем к replacement
+				// с тем же client_id. Статус без native_id — старый формат.
+				const completed =
+					done && (!done.native_id || done.native_id === item.native_id) ? done : undefined;
+				if (completed?.state === 'sent') {
 					await invalidateCircleSnapshots(item.origin, item.circle_id);
 					if (item.type === 'post') await announcePostSent(item.origin, item.circle_id);
 					await deleteQueueItem(item.id);
 					setSendProgress(item.id, undefined);
 					changed = true;
-				} else if (done?.state === 'failed') {
+				} else if (completed?.state === 'failed') {
 					await putQueueItem(item.id, {
 						...item,
 						state: 'failed',
-						error: done.error || 'native_failed',
+						error: completed.error || 'native_failed',
 						native_id: undefined,
 						native_pending: undefined
 					});
 					changed = true;
-				} else if (done?.state === 'unauthorized') {
+				} else if (completed?.state === 'unauthorized') {
 					// После нового входа страница попробует снова; токен native
 					// больше не годится.
 					await putQueueItem(item.id, {

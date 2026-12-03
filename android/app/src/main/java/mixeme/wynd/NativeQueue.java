@@ -181,46 +181,61 @@ final class NativeQueue {
         return new JSONObject().put("records", pending).put("statuses", done);
     }
 
-    synchronized void markSent(Record record) {
-        if (!removeRecord(record.clientId)) return;
+    /**
+     * Завершение отправки адресует конкретную редакцию записи, а не только
+     * client_id: пока worker отправлял, страница могла отменить запись и
+     * поставить replacement с тем же client_id и новым native_id. Результат
+     * старой отправки не должен трогать replacement. Ложь — записи этого
+     * поколения уже нет; вызывающий ничего не меняет.
+     */
+    synchronized boolean markSent(Record record) {
+        if (!removeRecord(record.clientId, record.id)) return false;
         addStatus(new Status(record.clientId, record.id, record.origin,
                 "sent", "", System.currentTimeMillis()));
         deleteDir(record.id);
         save();
         notifyChanged();
+        return true;
     }
 
-    synchronized void markFailed(Record record, String error) {
-        if (!removeRecord(record.clientId)) return;
+    synchronized boolean markFailed(Record record, String error) {
+        if (!removeRecord(record.clientId, record.id)) return false;
         addStatus(new Status(record.clientId, record.id, record.origin,
                 "failed", error, System.currentTimeMillis()));
         deleteDir(record.id);
         save();
         notifyChanged();
+        return true;
     }
 
-    synchronized void markUnauthorized(Record record) {
-        if (!removeRecord(record.clientId)) return;
+    synchronized boolean markUnauthorized(Record record) {
+        if (!removeRecord(record.clientId, record.id)) return false;
         addStatus(new Status(record.clientId, record.id, record.origin,
                 "unauthorized", "", System.currentTimeMillis()));
         deleteDir(record.id);
         save();
         notifyChanged();
+        return true;
     }
 
-    synchronized void retry(Record record) {
+    synchronized boolean retry(Record record) {
         for (Record existing : records) {
-            if (existing.clientId.equals(record.clientId)) {
+            if (existing.clientId.equals(record.clientId) && existing.id.equals(record.id)) {
                 existing.attempts++;
                 save();
                 notifyChanged();
-                return;
+                return true;
             }
         }
+        return false;
     }
 
-    /** Состояние одного файла после чанка/полной загрузки. */
-    synchronized void setPart(String recordId, Part part) {
+    /**
+     * Состояние одного файла после чанка/полной загрузки. Адресация — по
+     * native_id записи: если пока шла отправка запись заменили, обновление
+     * старого поколения ничего не меняет. Ложь — такой записи уже нет.
+     */
+    synchronized boolean setPart(String recordId, Part part) {
         for (Record record : records) {
             if (!record.id.equals(recordId)) continue;
             for (Part current : record.parts()) {
@@ -228,10 +243,11 @@ final class NativeQueue {
                     current.sessionId = part.sessionId;
                     current.blobId = part.blobId;
                     save();
-                    return;
+                    return true;
                 }
             }
         }
+        return false;
     }
 
     /**
@@ -322,7 +338,7 @@ final class NativeQueue {
         for (Record record : records) {
             if (record.clientId.equals(clientId.toLowerCase(Locale.ROOT))) id = record.id;
         }
-        boolean changed = removeRecord(clientId.toLowerCase(Locale.ROOT));
+        boolean changed = removeIf(records, r -> r.clientId.equals(clientId.toLowerCase(Locale.ROOT)));
         changed |= removeIf(statuses, s -> s.clientId.equals(clientId.toLowerCase(Locale.ROOT)));
         if (id != null) deleteDir(id);
         if (changed) {
@@ -371,8 +387,8 @@ final class NativeQueue {
         if (count > MAX_FILES || total > MAX_FILE_BYTES) throw new IllegalArgumentException("files");
     }
 
-    private boolean removeRecord(String clientId) {
-        return removeIf(records, r -> r.clientId.equals(clientId));
+    private boolean removeRecord(String clientId, String nativeId) {
+        return removeIf(records, r -> r.clientId.equals(clientId) && r.id.equals(nativeId));
     }
 
     private void addStatus(Status status) {

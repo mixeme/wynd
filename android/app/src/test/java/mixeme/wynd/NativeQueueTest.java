@@ -10,6 +10,8 @@ import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -326,6 +328,72 @@ public class NativeQueueTest {
         Files.write(new java.io.File(orphan, "old.jpg").toPath(), new byte[]{1});
         new NativeQueue(new Memory(), base, true);
         assertFalse(orphan.exists());
+    }
+
+    // Ревью 02.12, № 1: worker удерживает Record старой редакции. После
+    // отмены и replacement с тем же client_id результат старой отправки не
+    // должен удалять новую запись или писать ей терминальный статус.
+    @Test
+    public void staleCompletionDoesNotTouchReplacement() throws Exception {
+        Memory storage = new Memory();
+        NativeQueue queue = new NativeQueue(storage, true);
+        JSONObject request = post(client());
+        queue.add(request);
+        NativeQueue.Record old = queue.records().get(0);
+        queue.cancel(old.clientId);
+        queue.add(request);
+        NativeQueue.Record replacement = queue.records().get(0);
+        assertNotEquals(old.id, replacement.id);
+
+        assertFalse(queue.markSent(old));
+        assertFalse(queue.markFailed(old, "invalid"));
+        assertFalse(queue.markUnauthorized(old));
+        assertFalse(queue.retry(old));
+
+        assertEquals(1, queue.records().size());
+        assertEquals(replacement.id, queue.records().get(0).id);
+        assertEquals(0, queue.records().get(0).attempts);
+        assertEquals(0, queue.status().getJSONArray("statuses").length());
+
+        // Своё поколение завершается как прежде.
+        assertTrue(queue.markSent(replacement));
+        assertFalse(queue.hasRecords());
+    }
+
+    // Тот же контракт для обновлений файлов: чанк/сжатие старого worker не
+    // меняют part и файлы replacement.
+    @Test
+    public void stalePartUpdatesDoNotTouchReplacement() throws Exception {
+        java.io.File base = Files.createTempDirectory("wynd-queue").toFile();
+        NativeQueue queue = new NativeQueue(new Memory(), base, true);
+        JSONObject request = post(client());
+        request.getJSONObject("payload").put("media_meta",
+                new JSONArray().put(new JSONObject().put("kind", "video")));
+        NativeQueue.Part file = NativeQueue.Part.main(
+                new JSONObject().put("name", "v.mp4").put("mime", "video/mp4").put("size", 4), 0);
+
+        String firstHandoff = queue.begin();
+        Files.write(queue.partFile(firstHandoff, file).toPath(), new byte[]{1, 2, 3, 4});
+        queue.commit(firstHandoff, request, List.of(file), List.of());
+        NativeQueue.Record old = queue.records().get(0);
+
+        queue.cancel(old.clientId);
+        String secondHandoff = queue.begin();
+        Files.write(queue.partFile(secondHandoff, file).toPath(), new byte[]{5, 6, 7, 8});
+        queue.commit(secondHandoff, request, List.of(file), List.of());
+        NativeQueue.Record replacement = queue.records().get(0);
+
+        NativeQueue.Part stale = new NativeQueue.Part("v.mp4", "video/mp4", 8, 0, 0,
+                null, false, "session-old", "blob-old", false);
+        assertFalse(queue.setPart(old.id, stale));
+        assertNull(replacement.files.get(0).sessionId);
+        assertNull(replacement.files.get(0).blobId);
+
+        java.io.File compressed = new java.io.File(queue.recordDir(old.id), "c0.mp4");
+        queue.markCompressed(old, file, compressed, "video.mp4", "video/mp4", 8);
+        assertEquals(4, replacement.files.get(0).size);
+        assertFalse(replacement.files.get(0).compressed);
+        assertFalse(compressed.exists());
     }
 
     private static void reject(NativeQueue queue, JSONObject request) throws Exception {
