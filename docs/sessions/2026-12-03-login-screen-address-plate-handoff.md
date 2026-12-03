@@ -30,4 +30,4 @@
 
 ## Состояние дерева
 
-HEAD — `2896ec9f` в worktree `D:\Local\Git\wynd\dev\wynd-login-address-swap` (ветка `login-address-swap`). Коммит уже отправлен в `main` (см. ниже). Рабочая копия после сессии удалена, ветка `login-address-swap` удалена. Запущенные Vite-серверы остановлены. Временные папки `dev/screens/shots` и `tmp-*` в worktree удалены перед удалением копии.
+HEAD — `162a5552` на `origin/main` (ветка `finish-login-address`, копия `D:\Local\Git\wynd\dev\wynd-finish-login-address`). Свои изменения: коммит `2896ec9f` (правка экрана, тест, рендер-скрипт, кадры, приёмка) + `2d37133b` (передача), влиты в `origin/main` слиянием `162a5552` и отправлены `git push origin login-address-swap:main`; `git rev-parse HEAD` совпадает с `origin/main`. Рабочая копия после сессии удалена, ветка `login-address-swap` удалена. Запущенные Vite-серверы остановлены. Временные папки `dev/screens/shots` и `tmp-*` в копии удалены. В текущем дереве своих незакоммиченных путей нет; чужие правки не троганы.
