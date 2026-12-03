@@ -72,6 +72,39 @@ func TestInvariantLeftWithAccessReadsUntilLeave(t *testing.T) {
 	}
 }
 
+// Ревью 02.12, № 4: снимок ленты фильтрует служебные строки тем же правилом,
+// что CanReadServiceEvent (конец отрезка включительный): строка о собственном
+// уходе видна, более поздние — нет. Фильтр теперь в SQL, а не после чтения.
+func TestFeedMetaKeepsLeaveBoundary(t *testing.T) {
+	e := newTestEnv(t)
+	circle := e.createCircle("owner", "Аня", chronicle.UnlimitedWindow())
+	e.join(circle.ID, "guest", "Боря", e.at(0))
+	e.post(circle.ID, "owner", "до ухода", "2026-08-01", e.at(1))
+	if err := e.ch.LeaveWithAccess(e.ctx, circle.ID, "guest", e.at(2)); err != nil {
+		t.Fatal(err)
+	}
+	e.post(circle.ID, "owner", "после ухода", "2026-08-03", e.at(3))
+
+	meta, err := e.ch.FeedMetaForAccount(e.ctx, circle.ID, "guest")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var leaveSeen, afterSeen bool
+	for _, ev := range meta.Events {
+		if ev.CreatedAt.Equal(e.at(2)) {
+			leaveSeen = true
+		} else if ev.CreatedAt.After(e.at(2)) {
+			afterSeen = true
+		}
+	}
+	if !leaveSeen {
+		t.Fatalf("строка об уходе пропала: %+v", meta.Events)
+	}
+	if afterSeen {
+		t.Fatalf("видны строки после ухода: %+v", meta.Events)
+	}
+}
+
 // Инвариант: ушедший совсем и исключённый не читают ничего; в хронике —
 // «покинул круг», одной строкой.
 func TestInvariantGoneAndExcludedCannotRead(t *testing.T) {

@@ -305,7 +305,6 @@
 		const unsubSync = registerRefetch({
 			origin: circle.origin,
 			circleId: circle.circleId,
-			kinds: ['feed'],
 			refetch: loadFeedData
 		});
 		// Ушедшая запись встаёт в ленту до того, как пропадёт из очереди.

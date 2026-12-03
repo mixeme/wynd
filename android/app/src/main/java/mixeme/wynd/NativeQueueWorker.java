@@ -45,31 +45,39 @@ public final class NativeQueueWorker extends Worker {
             }
 
             @Override
-            public void saved(NativeQueue.Record record, NativeQueue.Part part) {
+            public void saved(NativeQueue.Record record, NativeQueue.Part part) throws java.io.IOException {
                 queue.setPart(record.id, part);
             }
         };
         boolean retry = false;
         for (NativeQueue.Record record : queue.records()) {
             if (isStopped()) return Result.retry();
-            compressVideos(queue, record);
-            ensurePosters(queue, record);
-            NativeQueueSender.Outcome outcome =
-                    NativeQueueSender.send(record, NativeQueueSender.HttpTransport.INSTANCE, parts);
-            switch (outcome.state) {
-                case "sent":
-                    queue.markSent(record);
-                    break;
-                case "unauthorized":
-                    queue.markUnauthorized(record);
-                    break;
-                case "failed":
-                    queue.markFailed(record, outcome.error);
-                    break;
-                default:
-                    queue.retry(record);
-                    retry = true;
-                    break;
+            try {
+                compressVideos(queue, record);
+                ensurePosters(queue, record);
+                NativeQueueSender.Outcome outcome =
+                        NativeQueueSender.send(record, NativeQueueSender.HttpTransport.INSTANCE, parts);
+                switch (outcome.state) {
+                    case "sent":
+                        queue.markSent(record);
+                        break;
+                    case "unauthorized":
+                        queue.markUnauthorized(record);
+                        break;
+                    case "failed":
+                        queue.markFailed(record, outcome.error);
+                        break;
+                    default:
+                        queue.retry(record);
+                        retry = true;
+                        break;
+                }
+            } catch (java.io.IOException error) {
+                // Индекс не записался: память уже откатана, запись остаётся
+                // в очереди и уйдёт следующим прогоном.
+                Log.w(TAG, "native queue: cannot save, retry later", error);
+                retry = true;
+                break;
             }
         }
         return retry ? Result.retry() : Result.success();
@@ -77,7 +85,8 @@ public final class NativeQueueWorker extends Worker {
 
     /** 5.3: офлайн-видео сжимается здесь, до первой попытки загрузки. */
     @OptIn(markerClass = UnstableApi.class)
-    private void compressVideos(NativeQueue queue, NativeQueue.Record record) {
+    private void compressVideos(NativeQueue queue, NativeQueue.Record record)
+            throws java.io.IOException {
         if (!record.compress || record.files.isEmpty()) return;
         JSONArray media;
         try {

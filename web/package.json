@@ -16,7 +16,7 @@
 		"embed:write": "node scripts/interface-fingerprint.mjs --write",
 		"licenses": "node scripts/third-party-licenses.mjs",
 		"test": "vitest run",
-		"lint": "prettier --check . && eslint .",
+		"lint": "prettier --check . && eslint src scripts",
 		"format": "prettier --write ."
 	},
 	"devDependencies": {

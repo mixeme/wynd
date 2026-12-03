@@ -121,6 +121,21 @@ EXISTS (
 )`, atColumn, atColumn)
 }
 
+// sqlServiceVisibleAt — sqlVisibleAt для служебных строк хронологии: конец
+// отрезка включительно, как у CanReadServiceEvent. Без него фильтр в SQL
+// терял бы строку о самом уходе (владелец, 2026-10-15).
+func sqlServiceVisibleAt(atColumn string) string {
+	return fmt.Sprintf(`
+EXISTS (
+  SELECT 1 FROM memberships m
+  JOIN membership_spans ms ON ms.membership_id = m.id
+  WHERE m.circle_id = ? AND m.account_id = ?
+    AND ms.can_read = 1
+    AND %s >= ms.started_at
+    AND (ms.ended_at IS NULL OR %s <= ms.ended_at)
+)`, atColumn, atColumn)
+}
+
 // CanWrite reports whether account can publish content now.
 func (c *Chronicle) CanWrite(ctx context.Context, circleID, accountID string, now time.Time) (bool, error) {
 	mem, err := c.membership(ctx, c.db, circleID, accountID)

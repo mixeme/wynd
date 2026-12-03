@@ -528,18 +528,32 @@ export function classTokens(value) {
 	return tokens.filter((t) => /^[\w-]+$/.test(t));
 }
 
+/**
+ * Явные разрешения на route-specific interactive markup, которое пока нельзя
+ * собрать из $ui. Это долг библиотеки, а не образец: запись называет причину
+ * и допустимое число кнопок в файле. Любая новая <button> в бою без записи
+ * здесь — нарушение (ревью 02.12, № 7).
+ */
+export const RAW_ROUTE_BUTTON_ALLOW = new Map([
+	[
+		'src/routes/admin/pay/requests/[id]/+page.svelte',
+		{
+			buttons: 1,
+			reason:
+				'снимок заявки: нужен библиотечный media primitive; отдельный план «пробел Wynd UI» ещё не заведён'
+		}
+	]
+]);
+
 /** Сырые классы в экранах: тег (или `*` — любой), классы, только боевые экраны. */
 export const RAW_CLASS_RULES = [
 	{ key: 'rawBtn', tag: '*', classes: ['btn'], prodOnly: false },
 	{ key: 'rawFldInput', tag: 'input', classes: ['fld'], prodOnly: false },
 	{ key: 'rawTextarea', tag: 'textarea', classes: ['fld', 'ta'], prodOnly: false },
 	{ key: 'rawLab', tag: '*', classes: ['lab'], prodOnly: false },
-	{
-		key: 'rawRouteButtons',
-		tag: 'button',
-		classes: ['row2', 'rcho', 'one', 'add', 'cm', 'att', 'act', 'compose-text'],
-		prodOnly: true
-	},
+	// Пустой список классов — любая <button>: обход ищется по структуре, а не
+	// по пополняемому списку имён классов.
+	{ key: 'rawRouteButtons', tag: 'button', classes: [], prodOnly: true },
 	{ key: 'rawRouteDivRow2', tag: 'div', classes: ['row2'], prodOnly: true },
 	{ key: 'rawRouteComposeText', tag: '*', classes: ['compose-text'], prodOnly: true }
 ];
@@ -559,11 +573,15 @@ export function rawClassHits(rel, source) {
 		for (const rule of RAW_CLASS_RULES) {
 			if (rule.prodOnly && !prod) continue;
 			if (rule.tag !== '*' && rule.tag !== el.tag) continue;
-			if (!rule.classes.some((c) => el.classes.has(c))) continue;
+			if (rule.classes.length && !rule.classes.some((c) => el.classes.has(c))) continue;
 			const line = lineAt(markup, el.index);
 			out[rule.key].push(hit(rel, line, lines[line - 1] ?? ''));
 		}
 	}
+	// Разрешённый долг: пока кнопок не больше записанного, не шумим; выросло —
+	// нарушение видно целиком.
+	const allow = RAW_ROUTE_BUTTON_ALLOW.get(rel);
+	if (allow && out.rawRouteButtons.length <= allow.buttons) out.rawRouteButtons = [];
 	return out;
 }
 
@@ -1040,7 +1058,7 @@ export function checkProject(webRoot) {
 		},
 		{
 			message:
-				'check-ui: raw semantic <button class="row2|act|…"> in prod routes — use $ui row/button components.',
+				'check-ui: raw <button> in prod routes — use $ui components; обход только записью в RAW_ROUTE_BUTTON_ALLOW с причиной.',
 			hits: rawRouteButtons
 		},
 		{

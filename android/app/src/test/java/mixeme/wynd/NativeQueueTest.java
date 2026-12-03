@@ -8,8 +8,11 @@ import java.nio.file.Files;
 import java.util.List;
 import java.util.UUID;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -284,6 +287,249 @@ public class NativeQueueTest {
         assertEquals(1, queue.records().size());
     }
 
+    // Ревью 02.12, № 2: отказ записи индекса не оставляет память, индекс и
+    // файлы в разных состояниях. Отмена при отказе не убирает запись из
+    // памяти и её каталог: после перезапуска запись всё ещё в очереди.
+    @Test
+    public void failedSaveRollsBackCancel() throws Exception {
+        java.io.File base = Files.createTempDirectory("wynd-queue").toFile();
+        FailingStorage storage = new FailingStorage();
+        NativeQueue queue = new NativeQueue(storage, base, true);
+        JSONObject request = post(client());
+        String id = queue.add(request);
+        java.io.File dir = queue.recordDir(id);
+        assertTrue(dir.mkdirs());
+        Files.write(new java.io.File(dir, "keep.bin").toPath(), new byte[]{1});
+
+        storage.failWrites = true;
+        try {
+            queue.cancel(request.getString("client_id"));
+            fail("отмена без записи индекса не должна подтверждаться");
+        } catch (java.io.IOException expected) {
+            // Ожидаемо.
+        }
+        assertEquals(1, queue.records().size());
+        assertEquals(id, queue.records().get(0).id);
+        assertTrue(new java.io.File(dir, "keep.bin").exists());
+
+        NativeQueue restored = new NativeQueue(storage, base, true);
+        assertEquals(1, restored.records().size());
+        assertEquals(id, restored.records().get(0).id);
+
+        storage.failWrites = false;
+        queue.cancel(request.getString("client_id"));
+        assertFalse(queue.hasRecords());
+        assertFalse(dir.exists());
+        NativeQueue clean = new NativeQueue(storage, base, true);
+        assertFalse(clean.hasRecords());
+    }
+
+    // Терминальный статус тоже публикуется только после записи индекса:
+    // при отказе запись остаётся pending, статуса нет ни в памяти, ни на диске.
+    @Test
+    public void failedSaveRollsBackTerminalStatus() throws Exception {
+        java.io.File base = Files.createTempDirectory("wynd-queue").toFile();
+        FailingStorage storage = new FailingStorage();
+        NativeQueue queue = new NativeQueue(storage, base, true);
+        String id = queue.add(post(client()));
+        NativeQueue.Record record = queue.records().get(0);
+        java.io.File dir = queue.recordDir(id);
+        assertTrue(dir.mkdirs());
+        Files.write(new java.io.File(dir, "keep.bin").toPath(), new byte[]{1});
+
+        storage.failWrites = true;
+        try {
+            queue.markFailed(record, "invalid");
+            fail("статус без записи индекса не должен подтверждаться");
+        } catch (java.io.IOException expected) {
+            // Ожидаемо.
+        }
+        assertEquals(1, queue.records().size());
+        assertEquals(0, queue.status().getJSONArray("statuses").length());
+        assertTrue(new java.io.File(dir, "keep.bin").exists());
+
+        NativeQueue restored = new NativeQueue(storage, base, true);
+        assertEquals(1, restored.records().size());
+        assertEquals(0, restored.status().getJSONArray("statuses").length());
+
+        storage.failWrites = false;
+        assertTrue(queue.markFailed(record, "invalid"));
+        assertFalse(queue.hasRecords());
+        assertFalse(dir.exists());
+        NativeQueue done = new NativeQueue(storage, base, true);
+        assertEquals(0, done.records().size());
+        JSONObject status = done.status().getJSONArray("statuses").getJSONObject(0);
+        assertEquals("failed", status.getString("state"));
+        assertEquals("invalid", status.getString("error"));
+    }
+
+    // Попытка и состояние файла: при отказе записи возвращаются прежние
+    // значения, повтор после восстановления хранилища сохраняется как обычно.
+    @Test
+    public void failedSaveRollsBackRetryAndPartState() throws Exception {
+        java.io.File base = Files.createTempDirectory("wynd-queue").toFile();
+        FailingStorage storage = new FailingStorage();
+        NativeQueue queue = new NativeQueue(storage, base, true);
+        JSONObject request = post(client());
+        request.getJSONObject("payload").put("media_meta",
+                new JSONArray().put(new JSONObject().put("kind", "video")));
+        NativeQueue.Part file = NativeQueue.Part.main(
+                new JSONObject().put("name", "v.mp4").put("mime", "video/mp4").put("size", 4), 0);
+        String id = queue.begin();
+        Files.write(queue.partFile(id, file).toPath(), new byte[]{1, 2, 3, 4});
+        queue.commit(id, request, List.of(file), List.of());
+        NativeQueue.Record record = queue.records().get(0);
+        NativeQueue.Part part = record.files.get(0);
+
+        storage.failWrites = true;
+        try {
+            queue.retry(record);
+            fail("попытка без записи индекса не должна подтверждаться");
+        } catch (java.io.IOException expected) {
+            // Ожидаемо.
+        }
+        assertEquals(0, record.attempts);
+
+        NativeQueue.Part updated = new NativeQueue.Part("v.mp4", "video/mp4", 4, 0, 0,
+                null, false, "session-1", "blob-1", false);
+        try {
+            queue.setPart(record.id, updated);
+            fail("состояние файла без записи индекса не должно подтверждаться");
+        } catch (java.io.IOException expected) {
+            // Ожидаемо.
+        }
+        assertNull(part.sessionId);
+        assertNull(part.blobId);
+
+        NativeQueue restored = new NativeQueue(storage, base, true);
+        assertEquals(0, restored.records().get(0).attempts);
+        String session = restored.records().get(0).files.get(0).sessionId;
+        assertTrue(session == null || session.isEmpty());
+
+        storage.failWrites = false;
+        assertTrue(queue.retry(record));
+        assertTrue(queue.setPart(record.id, updated));
+        NativeQueue saved = new NativeQueue(storage, base, true);
+        assertEquals(1, saved.records().get(0).attempts);
+        assertEquals("session-1", saved.records().get(0).files.get(0).sessionId);
+    }
+
+    // Сжатие: backup оригинала живёт до записи новых метаданных. При отказе
+    // возвращаются и байты, и поля part, а неописанный backup не остаётся.
+    @Test
+    public void failedSaveRestoresOriginalFileAfterCompression() throws Exception {
+        java.io.File base = Files.createTempDirectory("wynd-queue").toFile();
+        FailingStorage storage = new FailingStorage();
+        NativeQueue queue = new NativeQueue(storage, base, true);
+        JSONObject request = post(client());
+        request.getJSONObject("payload").put("media_meta",
+                new JSONArray().put(new JSONObject().put("kind", "video")));
+        NativeQueue.Part file = NativeQueue.Part.main(
+                new JSONObject().put("name", "v.mp4").put("mime", "video/mp4").put("size", 4), 0);
+        String id = queue.begin();
+        Files.write(queue.partFile(id, file).toPath(), new byte[]{1, 2, 3, 4});
+        queue.commit(id, request, List.of(file), List.of());
+        NativeQueue.Record record = queue.records().get(0);
+        NativeQueue.Part part = record.files.get(0);
+        java.io.File compressed = new java.io.File(queue.recordDir(record.id), "c0.mp4");
+        Files.write(compressed.toPath(), new byte[]{9, 8, 7, 6, 5, 4, 3, 2});
+
+        storage.failWrites = true;
+        try {
+            queue.markCompressed(record, part, compressed, "video.mp4", "video/mp4", 8);
+            fail("сжатие без записи индекса не должно подтверждаться");
+        } catch (java.io.IOException expected) {
+            // Ожидаемо.
+        }
+        assertEquals("v.mp4", part.name);
+        assertEquals("video/mp4", part.mime);
+        assertEquals(4, part.size);
+        assertFalse(part.compressed);
+        assertArrayEquals(new byte[]{1, 2, 3, 4},
+                Files.readAllBytes(queue.partFile(record.id, part).toPath()));
+        assertFalse(new java.io.File(queue.recordDir(record.id),
+                part.fileName() + ".orig").exists());
+
+        NativeQueue restored = new NativeQueue(storage, base, true);
+        assertEquals(4, restored.records().get(0).files.get(0).size);
+
+        storage.failWrites = false;
+        Files.write(compressed.toPath(), new byte[]{9, 8, 7, 6, 5, 4, 3, 2});
+        queue.markCompressed(record, part, compressed, "video.mp4", "video/mp4", 8);
+        assertEquals(8, part.size);
+        assertTrue(part.compressed);
+        NativeQueue compacted = new NativeQueue(storage, base, true);
+        assertEquals(8, compacted.records().get(0).files.get(0).size);
+        assertFalse(new java.io.File(queue.recordDir(record.id),
+                part.fileName() + ".orig").exists());
+    }
+
+    // Постер: при отказе записи part не остаётся в памяти, файл не висит
+    // в каталоге записи; повтор после восстановления хранилища работает.
+    @Test
+    public void failedSaveRemovesUnkeptPoster() throws Exception {
+        java.io.File base = Files.createTempDirectory("wynd-queue").toFile();
+        FailingStorage storage = new FailingStorage();
+        NativeQueue queue = new NativeQueue(storage, base, true);
+        JSONObject request = post(client());
+        request.getJSONObject("payload").put("media_meta",
+                new JSONArray().put(new JSONObject().put("kind", "video")));
+        NativeQueue.Part video = NativeQueue.Part.main(
+                new JSONObject().put("name", "v.mp4").put("mime", "video/mp4").put("size", 4), 0);
+        String id = queue.begin();
+        Files.write(queue.partFile(id, video).toPath(), new byte[]{1, 2, 3, 4});
+        queue.commit(id, request, List.of(video), List.of());
+        NativeQueue.Record record = queue.records().get(0);
+        java.io.File jpeg = new java.io.File(queue.recordDir(record.id), "p0.jpg");
+        Files.write(jpeg.toPath(), new byte[]{(byte) 0xFF, (byte) 0xD8, 1, 2, 3});
+        NativeQueue.Part poster = new NativeQueue.Part("poster.jpg", "image/jpeg", 5, 0, 0,
+                "video_poster", true, null, null, false);
+
+        storage.failWrites = true;
+        try {
+            queue.addAuxPoster(record, 0, jpeg);
+            fail("постер без записи индекса не должен подтверждаться");
+        } catch (java.io.IOException expected) {
+            // Ожидаемо.
+        }
+        assertEquals(0, record.aux.size());
+        assertFalse(queue.partFile(record.id, poster).exists());
+        NativeQueue restored = new NativeQueue(storage, base, true);
+        assertEquals(0, restored.records().get(0).aux.size());
+
+        storage.failWrites = false;
+        Files.write(jpeg.toPath(), new byte[]{(byte) 0xFF, (byte) 0xD8, 1, 2, 3});
+        queue.addAuxPoster(record, 0, jpeg);
+        assertEquals(1, record.aux.size());
+        assertTrue(queue.partFile(record.id, poster).exists());
+    }
+
+    // Выход из учётной записи — та же persisted mutation: при отказе записи
+    // очередь учётной записи остаётся и в памяти, и на диске.
+    @Test
+    public void failedSaveRollsBackClear() throws Exception {
+        java.io.File base = Files.createTempDirectory("wynd-queue").toFile();
+        FailingStorage storage = new FailingStorage();
+        NativeQueue queue = new NativeQueue(storage, base, true);
+        String id = queue.add(post(client()));
+
+        storage.failWrites = true;
+        try {
+            queue.clear("https://srv.test");
+            fail("очистка без записи индекса не должна подтверждаться");
+        } catch (java.io.IOException expected) {
+            // Ожидаемо.
+        }
+        assertEquals(1, queue.records().size());
+        assertEquals(id, queue.records().get(0).id);
+        NativeQueue restored = new NativeQueue(storage, base, true);
+        assertEquals(1, restored.records().size());
+
+        storage.failWrites = false;
+        queue.clear("https://srv.test");
+        assertFalse(queue.hasRecords());
+    }
+
     // Инвариант (аудит 2026-11-29, № 3): нечитаемый или слишком большой
     // индекс не даёт считать каталоги записей осиротевшими — иначе файлы
     // удаляются до восстановления.
@@ -326,6 +572,72 @@ public class NativeQueueTest {
         Files.write(new java.io.File(orphan, "old.jpg").toPath(), new byte[]{1});
         new NativeQueue(new Memory(), base, true);
         assertFalse(orphan.exists());
+    }
+
+    // Ревью 02.12, № 1: worker удерживает Record старой редакции. После
+    // отмены и replacement с тем же client_id результат старой отправки не
+    // должен удалять новую запись или писать ей терминальный статус.
+    @Test
+    public void staleCompletionDoesNotTouchReplacement() throws Exception {
+        Memory storage = new Memory();
+        NativeQueue queue = new NativeQueue(storage, true);
+        JSONObject request = post(client());
+        queue.add(request);
+        NativeQueue.Record old = queue.records().get(0);
+        queue.cancel(old.clientId);
+        queue.add(request);
+        NativeQueue.Record replacement = queue.records().get(0);
+        assertNotEquals(old.id, replacement.id);
+
+        assertFalse(queue.markSent(old));
+        assertFalse(queue.markFailed(old, "invalid"));
+        assertFalse(queue.markUnauthorized(old));
+        assertFalse(queue.retry(old));
+
+        assertEquals(1, queue.records().size());
+        assertEquals(replacement.id, queue.records().get(0).id);
+        assertEquals(0, queue.records().get(0).attempts);
+        assertEquals(0, queue.status().getJSONArray("statuses").length());
+
+        // Своё поколение завершается как прежде.
+        assertTrue(queue.markSent(replacement));
+        assertFalse(queue.hasRecords());
+    }
+
+    // Тот же контракт для обновлений файлов: чанк/сжатие старого worker не
+    // меняют part и файлы replacement.
+    @Test
+    public void stalePartUpdatesDoNotTouchReplacement() throws Exception {
+        java.io.File base = Files.createTempDirectory("wynd-queue").toFile();
+        NativeQueue queue = new NativeQueue(new Memory(), base, true);
+        JSONObject request = post(client());
+        request.getJSONObject("payload").put("media_meta",
+                new JSONArray().put(new JSONObject().put("kind", "video")));
+        NativeQueue.Part file = NativeQueue.Part.main(
+                new JSONObject().put("name", "v.mp4").put("mime", "video/mp4").put("size", 4), 0);
+
+        String firstHandoff = queue.begin();
+        Files.write(queue.partFile(firstHandoff, file).toPath(), new byte[]{1, 2, 3, 4});
+        queue.commit(firstHandoff, request, List.of(file), List.of());
+        NativeQueue.Record old = queue.records().get(0);
+
+        queue.cancel(old.clientId);
+        String secondHandoff = queue.begin();
+        Files.write(queue.partFile(secondHandoff, file).toPath(), new byte[]{5, 6, 7, 8});
+        queue.commit(secondHandoff, request, List.of(file), List.of());
+        NativeQueue.Record replacement = queue.records().get(0);
+
+        NativeQueue.Part stale = new NativeQueue.Part("v.mp4", "video/mp4", 8, 0, 0,
+                null, false, "session-old", "blob-old", false);
+        assertFalse(queue.setPart(old.id, stale));
+        assertNull(replacement.files.get(0).sessionId);
+        assertNull(replacement.files.get(0).blobId);
+
+        java.io.File compressed = new java.io.File(queue.recordDir(old.id), "c0.mp4");
+        queue.markCompressed(old, file, compressed, "video.mp4", "video/mp4", 8);
+        assertEquals(4, replacement.files.get(0).size);
+        assertFalse(replacement.files.get(0).compressed);
+        assertFalse(compressed.exists());
     }
 
     private static void reject(NativeQueue queue, JSONObject request) throws Exception {

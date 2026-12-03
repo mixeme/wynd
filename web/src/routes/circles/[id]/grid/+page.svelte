@@ -22,6 +22,7 @@
 	import { groupByMonth } from '$lib/journal/group';
 	import { resolveMediaUrls } from '$lib/media/batch';
 	import { registerRefetch } from '$lib/sync/sync';
+	import { LiveRead } from '$lib/sync/live-read';
 
 	const circle = getContext<CircleContext>(CIRCLE_CTX);
 
@@ -148,24 +149,30 @@
 
 	const monthGroups = $derived(groupByMonth(tiles));
 
+	// Событие во время чтения даёт догоняющий запрос, а не второй параллельный:
+	// поздний старый ответ не перезапишет новый (ревью 02.12, № 3).
+	const live = new LiveRead(loadData);
+
 	// Обновление жестом (3.5), как в ленте: тянешь экран от верха.
 	let listEl: HTMLDivElement | undefined = $state();
 	const ptr = new PullRefresh(
 		() => listEl?.scrollTop ?? 0,
-		() => loadData()
+		() => live.request()
 	);
-	onDestroy(() => ptr.destroy());
+	onDestroy(() => {
+		ptr.destroy();
+		live.stop();
+	});
 
 	onMount(() => {
 		void (async () => {
 			await loadCached();
-			await loadData();
+			await live.request();
 		})();
 		const unsub = registerRefetch({
 			origin: circle.origin,
 			circleId: circle.circleId,
-			kinds: ['grid', 'days'],
-			refetch: loadData
+			refetch: () => live.request()
 		});
 		return unsub;
 	});

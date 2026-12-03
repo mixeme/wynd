@@ -3,6 +3,7 @@ import { mergePages, refetchOlder } from '$lib/journal/pages';
 import { unreadDividerIndex } from '$lib/journal/present';
 import { applyOwnReaction, type ReactionActor } from '$lib/journal/reactions';
 import type { FeedEvent, FeedPost, FeedSnapshot } from '$lib/journal/types';
+import { LiveRead } from '$lib/sync/live-read';
 
 /**
  * Данные ленты круга: первая порция, догрузка старших, граница непрочитанного
@@ -36,7 +37,11 @@ export class FeedData {
 	error = $state('');
 
 	private deps: FeedDataDeps;
-	private inFlight: Promise<void> | undefined;
+	/**
+	 * Один запрос ленты за раз: событие во время чтения даёт догоняющий, а не
+	 * второй параллельный запрос (ревью 02.12, № 3).
+	 */
+	private live = new LiveRead(() => this.doLoad());
 	private cachedFlight: Promise<void> | undefined;
 	private cachedApplied = false;
 	private freshApplied = false;
@@ -53,12 +58,8 @@ export class FeedData {
 	/** Первая порция; догруженные старшие перечитываются от новой границы. */
 	async load(): Promise<void> {
 		// Первый запрос уже идёт (стартовал при проверке доступа, C95-2) —
-		// параллельный вызов ждёт его, а не качает вторую порцию.
-		if (this.inFlight) return this.inFlight;
-		this.inFlight = this.doLoad().finally(() => {
-			this.inFlight = undefined;
-		});
-		return this.inFlight;
+		// параллельный вызов ставит догоняющий и ждёт его завершения.
+		return this.live.request();
 	}
 
 	/**

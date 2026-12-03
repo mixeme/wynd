@@ -47,7 +47,8 @@ final class NativeQueueSender {
     interface Parts {
         File file(NativeQueue.Record record, NativeQueue.Part part);
 
-        void saved(NativeQueue.Record record, NativeQueue.Part part);
+        /** Ошибка записи очереди — отправитель повторит отправку позже. */
+        void saved(NativeQueue.Record record, NativeQueue.Part part) throws IOException;
     }
 
     static final class Outcome {
