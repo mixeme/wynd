@@ -58,6 +58,15 @@ function typeInto(input: HTMLInputElement, value: string) {
 	input.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
+function pressCheck(): HTMLButtonElement {
+	const check = [...root.querySelectorAll('button')].find(
+		(b) => b.textContent?.trim() === 'Проверить'
+	);
+	if (!(check instanceof HTMLButtonElement)) throw new Error('кнопка «Проверить» не найдена');
+	check.click();
+	return check;
+}
+
 function pressNext(): HTMLButtonElement {
 	const next = [...root.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Дальше');
 	if (!(next instanceof HTMLButtonElement)) throw new Error('кнопка «Дальше» не найдена');
@@ -105,7 +114,7 @@ describe('черновик адреса стартовой страницы', ()
 		await tick();
 		await tick();
 		typeInto(input(), 'other.example.org');
-		pressNext();
+		pressCheck();
 		await tick();
 		replyLatest('check', { preview: { name: 'Дом Ани', origin: 'https://other.example.org' } });
 		await tick();

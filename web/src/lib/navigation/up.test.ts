@@ -177,6 +177,9 @@ describe('navigateBack', () => {
 		const navigation = vi
 			.spyOn(performance, 'getEntriesByType')
 			.mockReturnValue([{ type: 'navigate' } as PerformanceNavigationTiming]);
+		// Внешняя страница в истории действительно есть: без этого новая
+		// проверка C212 справедливо сочла бы шаг назад пустым.
+		const historyLength = vi.spyOn(history, 'length', 'get').mockReturnValue(2);
 		const back = vi.spyOn(history, 'back').mockImplementation(() => {});
 		vi.mocked(pushState).mockClear();
 		try {
@@ -192,6 +195,7 @@ describe('navigateBack', () => {
 			expect(goto).not.toHaveBeenCalled();
 		} finally {
 			back.mockRestore();
+			historyLength.mockRestore();
 			navigation.mockRestore();
 		}
 	});

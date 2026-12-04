@@ -483,6 +483,19 @@ func main() {
 		Services:    []application.Service{application.NewService(app)},
 		Assets:      application.AssetOptions{Handler: application.AssetFileServerFS(assets)},
 	})
+
+	// Самообновление запускает новый файл, пока прежний процесс ещё выходит.
+	// У Мастерской нет своего замка одного экземпляра, но при обновлении AppImage
+	// старый образ остаётся смонтированным, а на Windows новый exe может стартовать
+	// раньше выхода прежнего. Ждём выхода прежнего процесса, если был pid из
+	// окружения, и пауза при свежей подмене (.old рядом с exe) — как у Настольного.
+	if pid := workshop.UpdateFromPID(); pid > 0 {
+		workshop.WaitForProcessExit(pid, 15*time.Second)
+	}
+	if workshop.FreshlyReplaced(workshop.SelfPath()) {
+		time.Sleep(2 * time.Second)
+	}
+
 	program.Window.NewWithOptions(application.WebviewWindowOptions{
 		// Своя версия Мастерской, не Wynd (план 45, 2026-10-24).
 		Title:     "Wynd Мастерская [" + workshop.WorkshopVersion + "]",

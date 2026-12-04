@@ -276,6 +276,11 @@
 						<ScreenTitle centered style="font-size:22px;line-height:1.3;margin:0 16px 30px"
 							>Войти в Wynd</ScreenTitle
 						>
+						<!-- Плашка ответа стоит над полем адреса (слово владельца
+						     03.12): проверенное имя и адрес сервера видны первыми.
+						     Место под плашку зарезервировано и здесь: поле и кнопки
+						     не прыгают, когда сервер отвечает. -->
+						{@render response()}
 						<Label>Адрес сервера или приглашение</Label>
 						<Input
 							bind:value={address}
@@ -290,13 +295,15 @@
 								if (event.key === 'Enter') submit();
 							}}
 						/>
-						{@render response()}
+						<!-- Подпись кнопки зависит от плашки (слово владельца
+						     03.12): без ответа сервера — «Проверить», после
+						     ответа (плашка уже стоит) — «Дальше». -->
 						<Button
 							style="margin-top:16px"
 							stableHeight
 							disabled={!address.trim()}
 							loading={checking}
-							onclick={submit}>Дальше</Button
+							onclick={submit}>{serverState === 'empty' ? 'Проверить' : 'Дальше'}</Button
 						>
 						<Button
 							style="margin-top:16px"
