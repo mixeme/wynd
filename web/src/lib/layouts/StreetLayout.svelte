@@ -788,31 +788,31 @@
 					ondismiss={hidePwaHint}
 				/>
 			{/if}
-				{#if appHint && !empty}
-					<NewsBanner
-						title="Приложение Wynd для Android"
-						text="Умеет больше и работает стабильнее."
-						onclick={() => goto('/app')}
-						ondismiss={hideAppHint}
-					/>
-				{/if}
-				{#if pushAttention}
-					<PushBanner
-						reason={pushAttention}
-						onAction={() => void handlePushAction()}
-						onLater={() => {
-							dismissAndroidPushBanner();
-							pushAttention = null;
-						}}
-					/>
-				{/if}
-				{#if newsUnseen && !empty}
-					<NewsBanner
-						version={latestNewsVersion()}
-						onclick={() => goto('/settings/news?from=circles')}
-						ondismiss={hideNews}
-					/>
-				{/if}
+			{#if appHint && !empty}
+				<NewsBanner
+					title="Приложение Wynd для Android"
+					text="Умеет больше и работает стабильнее."
+					onclick={() => goto('/app')}
+					ondismiss={hideAppHint}
+				/>
+			{/if}
+			{#if pushAttention}
+				<PushBanner
+					reason={pushAttention}
+					onAction={() => void handlePushAction()}
+					onLater={() => {
+						dismissAndroidPushBanner();
+						pushAttention = null;
+					}}
+				/>
+			{/if}
+			{#if newsUnseen && !empty}
+				<NewsBanner
+					version={latestNewsVersion()}
+					onclick={() => goto('/settings/news?from=circles')}
+					ondismiss={hideNews}
+				/>
+			{/if}
 			{#if empty}
 				<EmptyState title="Ни одного круга" place="list">
 					Круг — это место, куда сворачивают. Заведите свой или откройте присланную ссылку.
