@@ -1,6 +1,7 @@
 package mixeme.wynd;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
@@ -297,6 +298,9 @@ final class PushBridge {
         if (current.get() == this) current.clear();
     }
 
+    // Константы поля вшиваются в код при компиляции и безопасны на любом API;
+    // на прошивках без настроек уведомлений startActivity ловит RuntimeException ниже.
+    @SuppressLint("InlinedApi")
     private void openNotificationSettings() {
         try {
             Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
