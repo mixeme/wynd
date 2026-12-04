@@ -322,32 +322,32 @@ it('androidPushAttention: всё настроено — баннер не нуж
 });
 
 it('androidPushAttention: доставщик выключен', async () => {
-	const { commands } = bridge({ enabled: false });
+	bridge({ enabled: false });
 	expect(await androidPushAttention()).toBe('disabled');
 });
 
 it('androidPushAttention: нет системного разрешения', async () => {
-	const { commands } = bridge({ enabled: true, permission: true });
+	bridge({ enabled: true, permission: true });
 	expect(await androidPushAttention()).toBe('permission');
 });
 
 it('androidPushAttention: доставщик не установлен', async () => {
-	const { commands } = bridge({ enabled: true, servers: { installed: false } });
+	bridge({ enabled: true, servers: { installed: false } });
 	expect(await androidPushAttention()).toBe('distributor');
 });
 
 it('androidPushAttention: выбран чужой доставщик', async () => {
-	const { commands } = bridge({ enabled: true, servers: { selected: false } });
+	bridge({ enabled: true, servers: { selected: false } });
 	expect(await androidPushAttention()).toBe('distributor');
 });
 
 it('androidPushAttention: нет активного push-сервера', async () => {
-	const { commands } = bridge({ enabled: true, servers: { active: '' } });
+	bridge({ enabled: true, servers: { active: '' } });
 	expect(await androidPushAttention()).toBe('server');
 });
 
 it('androidPushAttention: нет подписки у доставщика', async () => {
-	const { commands } = bridge({ enabled: true, noRegistration: true });
+	bridge({ enabled: true, noRegistration: true });
 	expect(await androidPushAttention()).toBe('disabled');
 });
 
