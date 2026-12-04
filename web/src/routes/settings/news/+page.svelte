@@ -3,7 +3,7 @@
 	import NewsBlock from '$ui/data/NewsBlock.svelte';
 	import FormLayout from '$lib/layouts/FormLayout.svelte';
 	import { formatSessionDay } from '$lib/format/time';
-	import { navigateBack } from '$lib/navigation/up';
+	import { closePanel } from '$lib/navigation/up';
 	import { NEWS } from '$lib/news/notes';
 	import { markNewsSeen } from '$lib/news/seen';
 
@@ -13,7 +13,7 @@
 	onMount(() => markNewsSeen());
 </script>
 
-<FormLayout shell app title="Что нового" onback={navigateBack}>
+<FormLayout shell app title="Что нового" onback={closePanel}>
 	{#each NEWS as entry (entry.version)}
 		<NewsBlock version={entry.version} day={formatSessionDay(entry.date)} items={entry.items} />
 	{/each}

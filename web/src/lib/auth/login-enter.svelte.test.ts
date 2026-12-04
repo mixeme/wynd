@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import LoginPage from '../../routes/+page.svelte';
 
 vi.mock('$app/navigation', () => ({ goto: vi.fn(async () => {}) }));
-vi.mock('$lib/navigation/up', () => ({ navigateBack: vi.fn() }));
+vi.mock('$lib/navigation/up', () => ({ navigateBack: vi.fn(), closePanel: vi.fn() }));
 vi.mock('$lib/session/session.svelte', async (importOriginal) => {
 	const real = await importOriginal<typeof import('$lib/session/session.svelte')>();
 	return {

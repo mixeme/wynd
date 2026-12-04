@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { navigateBack } from '$lib/navigation/up';
+	import { closePanel } from '$lib/navigation/up';
 	import { getContext, onMount } from 'svelte';
 	import Chip from '$ui/forms/Chip.svelte';
 	import ChipGroup from '$ui/forms/ChipGroup.svelte';
@@ -113,7 +113,7 @@
 	});
 </script>
 
-<FormLayout app color={circle.color} title="Уведомления круга" onback={navigateBack}>
+<FormLayout app color={circle.color} title="Уведомления круга" onback={closePanel}>
 	{#if !ready}
 		<Loading />
 	{:else}

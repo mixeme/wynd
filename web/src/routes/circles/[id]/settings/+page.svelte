@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { navigateBack } from '$lib/navigation/up';
+	import { closePanel } from '$lib/navigation/up';
 	import EditWindowPicker from '$ui/forms/EditWindowPicker.svelte';
 	import ConfirmDialog from '$ui/overlays/ConfirmDialog.svelte';
 	import { goto } from '$app/navigation';
@@ -384,7 +384,7 @@
 	}
 
 	function goBack() {
-		void navigateBack();
+		void closePanel();
 	}
 
 	async function onLeave() {

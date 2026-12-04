@@ -2,7 +2,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { beforeNavigate, goto } from '$app/navigation';
-	import { navigateBack } from '$lib/navigation/up';
+	import { closePanel } from '$lib/navigation/up';
 	import { displayHost } from '$lib/auth/origin';
 	import {
 		androidInterfacesAvailable,
@@ -88,7 +88,7 @@
 	function back() {
 		if (busy) return;
 		if (adding) closeAdd();
-		else void navigateBack();
+		else void closePanel();
 	}
 	async function checkAddress() {
 		const value = address.trim(),

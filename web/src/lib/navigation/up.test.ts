@@ -19,6 +19,7 @@ import {
 	armEntryGuard,
 	armStreetGuard,
 	blockedHomeBack,
+	closePanel,
 	dismissOverlay,
 	interceptHistoryBack,
 	navigateBack,
@@ -407,6 +408,108 @@ describe('широкое окно: «Назад» из раздела настр
 		await navigateBack();
 		expect(back).toHaveBeenCalledTimes(1);
 		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		back.mockRestore();
+	});
+});
+
+// Владелец 04.12: правая кнопка «Назад» в широком окне должна закрывать
+// панель, а не уходить на экран с кругами и не возвращать ранее открытый
+// пункт меню. Одно правило для всех панелей с меню слева.
+describe('closePanel — правая панель закрывается на уровень вверх', () => {
+	beforeEach(() => vi.mocked(splitLayout).mockReturnValue(true));
+	afterEach(() => vi.mocked(splitLayout).mockReturnValue(false));
+
+	it('из раздела настроек — к списку разделов, а не на улицу', async () => {
+		const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+		push('/circles');
+		push('/settings');
+		push('/settings/servers');
+		await closePanel();
+		expect(back).toHaveBeenCalledTimes(1);
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		back.mockRestore();
+	});
+
+	it('смена раздела не уводит панель к прошлому пункту — к списку', async () => {
+		const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+		push('/circles');
+		push('/settings');
+		push('/settings/servers');
+		// Переключение раздела заменяет запись: позади остался список.
+		window.history.replaceState(
+			{ 'sveltekit:metadata': { historyIndex: idx } },
+			'',
+			'/settings/app'
+		);
+		recordEntry(new URL('/settings/app', location.origin));
+		await closePanel();
+		expect(back).toHaveBeenCalledTimes(1);
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		back.mockRestore();
+	});
+
+	it('позади чужой пункт — переход к родителю с заменой, не по истории', async () => {
+		const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+		push('/settings/news');
+		push('/settings/app');
+		await closePanel();
+		expect(back).not.toHaveBeenCalled();
+		expect(vi.mocked(goto)).toHaveBeenCalledWith('/settings', { replaceState: true });
+		back.mockRestore();
+	});
+
+	it('корень настроек круга закрывает панель — к самому кругу', async () => {
+		const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+		push('/circles/c1');
+		push('/circles/c1/settings');
+		await closePanel();
+		expect(back).toHaveBeenCalledTimes(1);
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		back.mockRestore();
+	});
+
+	it('раздел настроек круга — к самому корню настроек', async () => {
+		const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+		push('/circles/c1/settings');
+		push('/circles/c1/settings/notify');
+		await closePanel();
+		expect(back).toHaveBeenCalledTimes(1);
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		back.mockRestore();
+	});
+
+	it('вложенный экран «Серверов» — к «Серверам», а не к «Настройкам»', async () => {
+		const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+		push('/settings/servers');
+		push('/settings/servers/email');
+		await closePanel();
+		expect(back).toHaveBeenCalledTimes(1);
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		back.mockRestore();
+	});
+
+	it('на телефоне — прежний navigateBack', async () => {
+		vi.mocked(splitLayout).mockReturnValue(false);
+		const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+		push('/settings');
+		push('/settings/servers');
+		await closePanel();
+		expect(back).toHaveBeenCalledTimes(1);
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		back.mockRestore();
+	});
+
+	it('сверху лист — закрывает его, панель не двигается', async () => {
+		const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+		const close = vi.fn();
+		const drop = setOverlayCloser(close);
+		push('/settings');
+		push('/settings/servers');
+		await closePanel();
+		expect(close).toHaveBeenCalledTimes(1);
+		expect(back).not.toHaveBeenCalled();
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		drop();
 		back.mockRestore();
 	});
 });

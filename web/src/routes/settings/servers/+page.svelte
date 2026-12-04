@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { ADD_SERVER_IN_APP } from '$lib/session/addServer';
-	import { navigateBack } from '$lib/navigation/up';
+	import { closePanel } from '$lib/navigation/up';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { WORD, plural } from '$lib/format/plural';
@@ -143,7 +143,7 @@
 	});
 </script>
 
-<FormLayout shell app title="Серверы" onback={navigateBack}>
+<FormLayout shell app title="Серверы" onback={closePanel}>
 	{#if loading}
 		<Loading />
 	{:else if rows.length === 0}

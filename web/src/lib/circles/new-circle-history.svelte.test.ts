@@ -21,6 +21,7 @@ vi.mock('$app/state', async () => {
 vi.mock('$lib/navigation/up', () => ({
 	goUp: vi.fn(),
 	navigateBack: vi.fn(),
+	closePanel: vi.fn(),
 	setBackHandler: () => () => {},
 	setOverlayCloser: () => () => {}
 }));

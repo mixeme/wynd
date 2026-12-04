@@ -317,6 +317,34 @@ export function navigateBack(): Promise<void> {
 	return goto(parent, { replaceState: true });
 }
 
+/**
+ * «Назад» в шапке правой панели широкого окна: закрыть панель — шаг на
+ * уровень вверх по адресу, а не по истории.
+ *
+ * Слева постоянный список (разделы настроек, пункты настроек круга), и история
+ * помнит ранее открытые пункты: шаг назад по ней возвращал панель к прошлому
+ * пункту вместо закрытия (замечание владельца 04.12). Правило одно на все
+ * панели с меню слева: `/settings/servers` → `/settings` (пустая панель
+ * «Выберите раздел»), `/circles/x/settings/notify` → `/circles/x/settings`,
+ * корень настроек круга → сам круг.
+ *
+ * На телефоне списка рядом нет: там остаётся `navigateBack` — «туда, откуда
+ * пришли».
+ */
+export function closePanel(): Promise<void> {
+	// Сверху что-то открыто — закрываем его, панель остаётся.
+	if (dismissOverlay()) return Promise.resolve();
+	const url = new URL(location.href);
+	if (!splitLayout()) return navigateBack();
+	const parent = upTarget(url);
+	if (key(new URL(parent, location.origin)) === key(url)) return Promise.resolve();
+	if (blockedHomeBack(url, parent)) return Promise.resolve();
+	// Позади ровно родитель — шаг по истории: прокрутка списка остаётся.
+	// Иначе (прямая ссылка, пуш, смена пункта с заменой записи) — переход с
+	// заменой, чтобы история не копила пункты меню.
+	return goUp(parent);
+}
+
 export function goUp(parent: string): Promise<void> {
 	const target = key(new URL(parent, location.origin));
 	const i = historyIndex();

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { navigateBack } from '$lib/navigation/up';
+	import { closePanel } from '$lib/navigation/up';
 	import { copyText } from '$lib/clipboard';
 	import { androidShare, androidShareAvailable } from '$lib/android/share';
 	import { goto } from '$app/navigation';
@@ -66,7 +66,7 @@
 	const hasLiveMulti = $derived(liveInvites.some((inv) => inv.kind === 'multi'));
 
 	function goBack() {
-		void navigateBack();
+		void closePanel();
 	}
 
 	function goInvite() {

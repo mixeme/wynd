@@ -26,7 +26,8 @@ vi.mock('$app/state', async () => {
 });
 vi.mock('$lib/navigation/up', () => ({
 	navigateBack: vi.fn(),
-	goUp: vi.fn()
+	goUp: vi.fn(),
+	closePanel: vi.fn()
 }));
 vi.mock('$lib/auth/auth', () => ({ authErrorHint: () => 'Не получилось' }));
 vi.mock('$lib/clipboard', () => ({ copyText: vi.fn(async () => {}) }));

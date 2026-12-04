@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { navigateBack } from '$lib/navigation/up';
+	import { closePanel } from '$lib/navigation/up';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { getContext } from 'svelte';
@@ -115,7 +115,7 @@
 	}
 
 	function goBack() {
-		void navigateBack();
+		void closePanel();
 	}
 
 	$effect(() => {
