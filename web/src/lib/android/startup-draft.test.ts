@@ -68,9 +68,7 @@ function pressCheck(): HTMLButtonElement {
 }
 
 function pressNext(): HTMLButtonElement {
-	const next = [...root.querySelectorAll('button')].find(
-		(b) => b.textContent?.trim() === 'Дальше'
-	);
+	const next = [...root.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Дальше');
 	if (!(next instanceof HTMLButtonElement)) throw new Error('кнопка «Дальше» не найдена');
 	next.click();
 	return next;
