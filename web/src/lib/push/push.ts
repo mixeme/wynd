@@ -113,6 +113,39 @@ function syncFail(kind: AndroidSyncFailure['kind'], host: string, cause: unknown
 }
 
 /**
+ * Сколько ждём адрес темы после запроса регистрации (C215): доставщик
+ * присылает его отдельным событием `NEW_ENDPOINT`, а `ensure` возвращает
+ * запись сразу. Десять секунд — с запасом на медленный запуск доставщика;
+ * дольше держать переключатель занятым нельзя.
+ */
+const SUBSCRIPTION_WAIT_MS = 10_000;
+
+/** Как часто перечитываем регистрацию, пока ждём адрес темы. */
+const SUBSCRIPTION_POLL_MS = 400;
+
+/**
+ * Ждём адрес темы у доставщика, не меняя его состояние: `registration` —
+ * только чтение. Процесс включения показывает ход, пока подписка не
+ * появится или не истечёт срок (C215).
+ */
+async function waitForAndroidSubscription(
+	session: SessionRecord
+): Promise<AndroidPushSubscription | undefined> {
+	const deadline = Date.now() + SUBSCRIPTION_WAIT_MS;
+	while (Date.now() < deadline) {
+		await new Promise((resolve) => setTimeout(resolve, SUBSCRIPTION_POLL_MS));
+		if (signingOut.has(sessionID(session))) return undefined;
+		try {
+			const registration = await androidPushRegistration(session);
+			if (registration.subscription) return registration.subscription;
+		} catch {
+			/* Доставщик не ответил на чтение — повторим до срока. */
+		}
+	}
+	return undefined;
+}
+
+/**
  * Регистрация входов у доставщика. Возвращает, кто именно не ответил
  * (сервер не ответил или мост доставщика отказал) и настроен ли хотя бы
  * один вход, — молчаливый провал синхронизации больше не оставляет
@@ -123,6 +156,12 @@ async function syncAndroidPush(): Promise<AndroidSyncResult> {
 	if (!status.enabled || !status.allowed) return { failures: [], anyRegistered: false };
 	const active = (await listSessions()).filter((session) => !signingOut.has(sessionID(session)));
 	if (!active.length) return { failures: [], anyRegistered: false };
+	// Первое включение Wynd Push без активного сервера: адрес темы создаст
+	// подтверждение в доставщике, и ждать здесь нечего — экран откроет его
+	// сам (C203). В остальных случаях адрес уже в пути, и «подписки нет»
+	// до её появления было бы молчаливым откатом (C215).
+	const servers = await androidPushServers().catch(() => undefined);
+	const confirmationExpected = servers !== undefined && servers.installed && !servers.active;
 	const results = await Promise.allSettled(
 		active.map(async (session) => {
 			const host = displayHost(session.origin);
@@ -140,17 +179,30 @@ async function syncAndroidPush(): Promise<AndroidSyncResult> {
 			}
 			if (!vapid || signingOut.has(sessionID(session))) return false;
 			try {
-				const { published, subscription } = await ensureAndroidPush(session, vapid);
-				if (!subscription || signingOut.has(sessionID(session))) return false;
+				const ensured = await ensureAndroidPush(session, vapid);
+				// Адрес темы приходит событием NEW_ENDPOINT уже после ответа
+				// `ensure`; без подтверждения адреса ждём его до срока (C215).
+				const subscription =
+					ensured.subscription ??
+					(confirmationExpected ? undefined : await waitForAndroidSubscription(session));
+				if (!subscription) {
+					// Подтверждение адреса откроет экран; всё остальное — сбой
+					// моста, а не тихий откат включения (C215).
+					if (!confirmationExpected && !signingOut.has(sessionID(session))) {
+						throw syncFail('bridge', host, new Error('subscription timeout'));
+					}
+					return false;
+				}
+				if (signingOut.has(sessionID(session))) return false;
 				try {
 					await androidSubscriptionRequest(session, 'POST', subscription);
 				} catch (error) {
 					throw syncFail('server', host, error);
 				}
-				if (published && published !== subscription.endpoint) {
+				if (ensured.published && ensured.published !== subscription.endpoint) {
 					// Смена прежнего endpoint — чистка; срыв не делает регистрацию неудавшейся.
 					try {
-						await androidSubscriptionRequest(session, 'DELETE', { endpoint: published });
+						await androidSubscriptionRequest(session, 'DELETE', { endpoint: ensured.published });
 					} catch {
 						/* прежний адрес снимут при следующем успешном проходе */
 					}

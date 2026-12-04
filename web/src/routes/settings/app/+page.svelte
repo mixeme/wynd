@@ -129,6 +129,12 @@
 	// Загрузка: доставщик включён, но подписки у него нет — переключатель
 	// выключен, объясняем (слово владельца 03.12).
 	let pushMissing = $state(false);
+	// Переключатель нажат, процесс включения идёт: ожидаем адрес темы у
+	// доставщика. Сам переключатель остаётся выключенным до результата (C215).
+	let pushRunning = $state(false);
+	// При первом включении без активного сервера открыто подтверждение
+	// адреса в доставщике; переключатель стоит включённым до возврата (C203).
+	let pushAwaitingAddress = $state(false);
 	// При любом сбое строки «Сервер уведомлений» нет: уведомления приложения не
 	// настроены, а канал доставки не отвечает на вопрос «почему» (слово владельца).
 	const pushServerRowHidden = $derived(pushSync !== null && pushSync.failures.length > 0);
@@ -149,6 +155,15 @@
 	);
 	const pushSyncHint = $derived(
 		pushSync ? syncFailedHint(pushSync.failures, pushSync.anyRegistered, delivererName) : ''
+	);
+	// Процесс включения: переключатель ещё выключен, подписка создаётся (C215).
+	const pushRunningHint = $derived(
+		'Создаём подписку на уведомления···'
+	);
+	// Первое включение без активного сервера: ждём подтверждение адреса в
+	// доставщике (C203).
+	const pushAwaitingAddressHint = $derived(
+		`Подтвердите адрес сервера в ${delivererName}. После подтверждения уведомления включатся сами.`
 	);
 	// Текущий сервер уведомлений — активный у доставщика, а не адрес одного
 	// сервера Wynd: входов может быть несколько, у каждого свой push_server.
@@ -263,10 +278,16 @@
 	async function togglePush(enabled: boolean) {
 		if (pushBusy) return;
 		pushBusy = true;
+		// Включение — процесс (слово владельца 04.12): переключатель остаётся
+		// выключенным до результата, ход показывает подсказка ниже. Выключение
+		// доводится до конца без хода — оно короткое и не обещает подписку.
+		pushRunning = enabled;
+		pushAwaitingAddress = false;
 		pushError = '';
 		pushDistributorMissing = false;
 		pushSync = null;
 		pushMissing = false;
+		pushEnabled = false;
 		try {
 			const status = await setAndroidPushEnabled(enabled);
 			pushEnabled = status.enabled && status.allowed;
@@ -283,19 +304,23 @@
 				// должны отражать его текущее состояние, а не прочитанное при входе.
 				await refreshPushServers();
 				const activation = await activatePushServerIfNeeded();
-				// Переключатель включён только при действующей подписке: если ни
-				// одной не создано и подтверждение в доставщике не открыто —
-				// выключаем доставщика обратно, чтобы не обещать ложь.
+				// Подтверждение адреса открыто в доставщике (C203): переключатель
+				// стоит включённым, а подписку доведём по возвращении.
+				pushAwaitingAddress = activation;
 				if (!activation && status.sync && !status.sync.anyRegistered) {
+					// Итог процесса — не включено. Причину объясняет подсказка
+					// сбоя или состояние «подписки нет» (оба текста утверждены 03.12).
 					await setAndroidPushEnabled(false);
 					pushEnabled = false;
+					pushMissing = !status.sync.failures.length;
 				}
 			}
 		} catch {
-			pushEnabled = !enabled;
+			pushEnabled = false;
 			pushError = 'Не удалось изменить уведомления. Попробуйте ещё раз.';
 		} finally {
 			pushBusy = false;
+			pushRunning = false;
 		}
 	}
 
@@ -488,7 +513,51 @@
 		ready = true;
 	});
 
-	const onPushChanged = () => void refreshPushServers();
+	/**
+	 * Возврат из подтверждения адреса (C203): если подписка появилась —
+	 * доводим регистрацию на серверах и включаем; если подтверждение
+	 * отменили — не повторяем регистрацию (иначе доставщик открыл бы
+	 * подтверждение снова), а показываем утверждённое состояние «подписки нет».
+	 */
+	async function resumePushEnable() {
+		if (pushBusy) return;
+		pushBusy = true;
+		try {
+			const registered = await androidPushHasRegistration();
+			if (!registered) {
+				await setAndroidPushEnabled(false);
+				pushEnabled = false;
+				pushAwaitingAddress = false;
+				pushMissing = true;
+				return;
+			}
+			const status = await setAndroidPushEnabled(true);
+			pushEnabled = status.enabled && status.allowed;
+			if (!pushEnabled) return;
+			if (status.sync) {
+				pushSync = { failures: status.sync.failures, anyRegistered: status.sync.anyRegistered };
+			}
+			await refreshPushServers();
+			pushAwaitingAddress = false;
+			if (status.sync && !status.sync.anyRegistered) {
+				await setAndroidPushEnabled(false);
+				pushEnabled = false;
+				pushMissing = !status.sync.failures.length;
+			}
+		} catch {
+			pushEnabled = false;
+			pushAwaitingAddress = false;
+			pushError = 'Не удалось изменить уведомления. Попробуйте ещё раз.';
+		} finally {
+			pushBusy = false;
+		}
+	}
+
+	const onPushChanged = () => {
+		void refreshPushServers();
+		// Вернулись из подтверждения адреса — доводим включение до исхода (C215).
+		if (pushAwaitingAddress) void resumePushEnable();
+	};
 	onDestroy(() => window.removeEventListener('wynd:android-push', onPushChanged));
 </script>
 
@@ -582,6 +651,8 @@
 			</Hint>
 		{:else if pushError}<Hint class="mt-8">{pushError}</Hint>{/if}
 		{#if pushMissing}<Hint class="mt-8">{missingHint}</Hint>{/if}
+		{#if pushRunning}<Hint class="mt-8">{pushRunningHint}</Hint>{/if}
+		{#if pushAwaitingAddress}<Hint class="mt-8">{pushAwaitingAddressHint}</Hint>{/if}
 		{#if pushSyncHint}<Hint class="mt-8">{pushSyncHint}</Hint>{/if}
 		{#if pushEnabled && !pushServerRowHidden}
 			{#if pushServerState === null}
