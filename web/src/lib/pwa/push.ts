@@ -62,8 +62,9 @@ sw.addEventListener('push', (event) => {
 	const body =
 		typeof signal.body === 'string' ? signal.body : WYND_SIGNAL_TEXT[type] || 'Новое в Wynd';
 	// Комментарий и реакция ведут в саму запись: к старой из ленты не долистать.
+// Пуш ведет в ленту, а обсуждение доступно кнопкой "Обсудить".
 	const circleUrl = circleId ? `/circles/${encodeURIComponent(circleId)}` : '/';
-	const url = circleId && postId ? `${circleUrl}/posts/${encodeURIComponent(postId)}` : circleUrl;
+	const url = circleId ? `${circleUrl}?post=${encodeURIComponent(postId)}` : circleUrl;
 	// Один тег на круг и тип: пять записей подряд — одно уведомление, не пять.
 	const tag = circleId ? `${circleId}:${type}` : `wynd:${type || 'signal'}`;
 	push.waitUntil(

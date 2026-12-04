@@ -12,7 +12,8 @@
 		queued = false,
 		onclick,
 		class: className = '',
-		style = ''
+		style = '',
+		...rest
 	}: {
 		author?: Snippet;
 		text?: Snippet;
@@ -24,6 +25,7 @@
 		onclick?: () => void;
 		class?: string;
 		style?: string;
+		[key: string]: unknown;
 	} = $props();
 
 	const bindOpen: Action<HTMLElement, (() => void) | undefined> = (node, fn) => {

@@ -119,8 +119,8 @@ export function searchHref(path: string, state: SearchChipState): string {
 /** Найденное слово в кавычках-ёлочках: «как найдено» — без разметки, текстом. */
 /**
  * Куда ведёт находка: день — в день, комментарий и файл из комментария — к
- * реплике в обсуждение, файл или звук записи — к его строке, запись — в запись. Экран записи встаёт на
- * найденное и на миг подсвечивает, как отклик из «Откликов».
+ * реплике в обсуждение, файл или звук записи — к его строке, запись — в ленту с фокусом.
+ * Экран ленты встаёт на найденную запись и на миг подсвечивает её.
  */
 export function searchHitHref(
 	circleId: string,
@@ -134,6 +134,7 @@ export function searchHitHref(
 ): string {
 	const base = `/circles/${circleId}`;
 	if (hit.kind === 'day') return `${base}/days/${hit.entry_date}`;
+	// Поиск ведет в ленту с фокусом на найденную запись.
 	const post = `${base}/posts/${hit.post_id}`;
 	// Файл из комментария приходит с его id — ведём к реплике.
 	if (hit.comment_id && (hit.kind === 'comment' || hit.kind === 'file' || hit.kind === 'audio')) {
@@ -142,7 +143,7 @@ export function searchHitHref(
 	if ((hit.kind === 'file' || hit.kind === 'audio') && hit.media_blob_id) {
 		return `${post}?media=${hit.media_blob_id}`;
 	}
-	return `${post}?found=1`;
+	return `${base}?post=${hit.post_id}&found=1`;
 }
 
 /** Кусок текста результата: найденное слово — жирным (замечание владельца 27.11). */
