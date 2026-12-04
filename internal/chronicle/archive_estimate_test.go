@@ -31,7 +31,7 @@ func TestEstimateArchivePersonalMatchesSnapshot(t *testing.T) {
 	old := e.post(circle.ID, "owner", "до Боба", "2026-08-01", e.at(0))
 	e.attachPhoto(old.ID, "photo-old")
 	avatar := "avatar-owner"
-	if err := e.ch.UpdateIdentity(e.ctx, circle.ID, "owner", chronicle.UpdateIdentityInput{
+	if _, err := e.ch.UpdateIdentity(e.ctx, circle.ID, "owner", chronicle.UpdateIdentityInput{
 		AvatarBlobID: &avatar,
 	}, e.at(0)); err != nil {
 		t.Fatal(err)
@@ -47,7 +47,7 @@ func TestEstimateArchivePersonalMatchesSnapshot(t *testing.T) {
 	e.attachPhoto(fresh.ID, "photo-a")
 	e.attachPhoto(fresh.ID, "photo-b")
 	bobAvatar := "avatar-bob"
-	if err := e.ch.UpdateIdentity(e.ctx, circle.ID, "bob", chronicle.UpdateIdentityInput{
+	if _, err := e.ch.UpdateIdentity(e.ctx, circle.ID, "bob", chronicle.UpdateIdentityInput{
 		AvatarBlobID: &bobAvatar,
 	}, e.at(3)); err != nil {
 		t.Fatal(err)

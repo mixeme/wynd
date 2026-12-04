@@ -26,7 +26,7 @@ func TestGenderFlowsIntoNewSummaries(t *testing.T) {
 	e.post(circle.ID, "owner", "первая", "2026-08-01", e.at(2))
 
 	male := chronicle.GenderMale
-	if err := e.ch.UpdateIdentity(e.ctx, circle.ID, "owner", chronicle.UpdateIdentityInput{Gender: &male}, e.at(3)); err != nil {
+	if _, err := e.ch.UpdateIdentity(e.ctx, circle.ID, "owner", chronicle.UpdateIdentityInput{Gender: &male}, e.at(3)); err != nil {
 		t.Fatal(err)
 	}
 	e.post(circle.ID, "owner", "вторая", "2026-08-01", e.at(4))

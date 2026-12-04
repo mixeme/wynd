@@ -542,7 +542,7 @@ func TestIdentityAvatarAccessAfterLeaveWithAccess(t *testing.T) {
 		t.Fatal(err)
 	}
 	face := uploadComplete(t, s, "owner", "image/jpeg", []byte("owner-face"))
-	if err := ch.UpdateIdentity(ctx, circle.ID, "owner", chronicle.UpdateIdentityInput{
+	if _, err := ch.UpdateIdentity(ctx, circle.ID, "owner", chronicle.UpdateIdentityInput{
 		AvatarBlobID: &face.ID,
 	}, t0); err != nil {
 		t.Fatal(err)
@@ -571,7 +571,7 @@ func TestIdentityAvatarAccessAfterLeaveWithAccess(t *testing.T) {
 		t.Fatal(err)
 	}
 	later := uploadComplete(t, s, "carol", "image/jpeg", []byte("carol-face"))
-	if err := ch.UpdateIdentity(ctx, circle.ID, "carol", chronicle.UpdateIdentityInput{
+	if _, err := ch.UpdateIdentity(ctx, circle.ID, "carol", chronicle.UpdateIdentityInput{
 		AvatarBlobID: &later.ID,
 	}, t0.Add(2*time.Hour)); err != nil {
 		t.Fatal(err)

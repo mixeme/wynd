@@ -195,10 +195,15 @@ func (s *Server) handleUpdateIdentity(w http.ResponseWriter, r *http.Request) {
 		}
 		in.Gender = &g
 	}
-	err := s.Chronicle.UpdateIdentity(r.Context(), circleID, sess.AccountID, in, time.Now().UTC())
+	announced, err := s.Chronicle.UpdateIdentity(r.Context(), circleID, sess.AccountID, in, time.Now().UTC())
 	if err != nil {
 		writeDomainError(w, err)
 		return
+	}
+	// Новое фото — событие круга: уведомляем, если строка в ленту записана
+	// (имя и пол строки не дают). Право на уведомление решает «События круга».
+	if announced {
+		s.notifyCircle(circleID, sess.AccountID, "event")
 	}
 	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 }
