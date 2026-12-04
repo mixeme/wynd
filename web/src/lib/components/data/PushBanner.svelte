@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Button from '$ui/forms/Button.svelte';
-	import Icon from '$ui/Icon.svelte';
+	import TextButton from '$ui/forms/TextButton.svelte';
 
 	// Баннер уведомлений на улице (шаг 9 плана 76). Показывается, когда
 	// уведомления не настроены; текст и действие выбираются по причине.
@@ -43,13 +43,29 @@
 	const t = $derived(texts[reason] ?? texts.disabled);
 </script>
 
-<div class="pay-banner">
-	<button type="button" class="pay-banner-main" onclick={() => onAction()}>
-		<div class="pay-banner-copy">
-			<div class="pay-banner-strong">{t.title}</div>
-			<div class="pay-banner-muted">{t.line}</div>
-		</div>
-		<Icon name="chevr" size="sm" class="pay-banner-chev" />
-	</button>
-	<Button variant="ghost" onclick={() => onLater()}>Позже</Button>
+<div class="pay-banner push-banner">
+	<div class="pay-banner-copy">
+		<div class="pay-banner-strong">{t.title}</div>
+		<div class="pay-banner-muted">{t.line}</div>
+	</div>
+	<div class="push-banner-actions">
+		<Button onclick={() => onAction()}>{t.action}</Button>
+		<TextButton variant="link" onclick={() => onLater()}>Позже</TextButton>
+	</div>
 </div>
+
+<style>
+	/* На телефоне текст сверху, действия снизу: длинная подпись вроде
+	   «Открыть настройки» не помещается справа от текста и обрезалась. */
+	.push-banner {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.push-banner-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		align-items: center;
+		justify-content: flex-end;
+	}
+</style>
