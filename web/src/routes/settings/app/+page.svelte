@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { closePanel } from '$lib/navigation/up';
+	import { closeSettingsSection } from '$lib/navigation/up';
 	import { goto } from '$app/navigation';
 	import {
 		androidInterfacesAvailable,
@@ -561,7 +562,7 @@
 	onDestroy(() => window.removeEventListener('wynd:android-push', onPushChanged));
 </script>
 
-<FormLayout shell app title="Приложение" onback={closePanel}>
+<FormLayout shell app title="Приложение" onback={closeSettingsSection}>
 	{#if interfaceOrigin}
 		<SectionLabel>Интерфейс</SectionLabel>
 		<ServerRow

@@ -2,6 +2,7 @@
 	import { spaceNotice } from '$lib/circles/space';
 	import SpaceNote from '$ui/chrome/SpaceNote.svelte';
 	import { navigateBack } from '$lib/navigation/up';
+	import { ctrlEnterSubmit } from '$lib/a11y/enter';
 	import FilePicker from '$ui/forms/FilePicker.svelte';
 	import DateRow from '$ui/forms/DateRow.svelte';
 	import ComposeToolbar from '$ui/chrome/ComposeToolbar.svelte';
@@ -976,6 +977,11 @@
 		oninput={onBodyInput}
 		onclick={syncMentionPicker}
 		onkeyup={syncMentionPicker}
+		onkeydown={ctrlEnterSubmit(() => {
+			// Ctrl+Enter — «Опубликовать»/«Сохранить» с клавиатуры (владелец,
+			// 03.12). Замороженная правка и отправка в полёте не срабатывают.
+			if (!frozen && canPublish && !loading) void publish();
+		})}
 	/>
 
 	{#if showMentionPicker}

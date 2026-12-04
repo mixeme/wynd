@@ -19,7 +19,12 @@ vi.mock('$app/navigation', () => ({
 vi.mock('$app/state', async () => {
 	return { page: { url: new URL('http://localhost/settings/servers') } };
 });
-vi.mock('$lib/navigation/up', () => ({ navigateBack: vi.fn(), closePanel: vi.fn() }));
+// «Назад» раздела на широком окне закрывает правую панель (C208); в тесте
+// достаточно заглушки — стрелка не нажимается.
+vi.mock('$lib/navigation/up', () => ({
+	navigateBack: vi.fn(),
+	closeSettingsSection: vi.fn()
+}));
 vi.mock('$lib/desktop/bridge', () => ({ desktopBridge: () => undefined }));
 vi.mock('$lib/android/bridge', () => ({ androidPort: () => undefined }));
 vi.mock('$lib/auth/auth', () => ({

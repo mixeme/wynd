@@ -58,36 +58,6 @@ function key(url: ReadonlyURL): string {
 	return url.pathname + url.search;
 }
 
-/**
- * Сколько записей было в окне при загрузке этого документа. Карта путей
- * живёт в sessionStorage и переживает перезапуск или обновление PWA, а
- * история браузера — нет: после обновления в окне может остаться одна
- * запись, тогда как карта помнит прошлые экраны. Без сверки «Назад» звал
- * history.back() в пустоту: ни стрелка в шапке, ни системная кнопка ничего
- * не меняли (C212, 03.12).
- *
- * `history.length` при импорте уже включает текущую загрузку, поэтому
- * записей до неё — `baseLength - 1`.
- */
-const baseLength = typeof window === 'undefined' ? 0 : history.length;
-
-/** Индексы записей, созданных этим документом: они в истории точно есть. */
-const docEntries = new Set<number>();
-
-/**
- * Существует ли запись истории с этим индексом на самом деле. Запись этого
- * документа есть всегда (мы сами её добавили). Запись прошлого документа
- * доступна, только если позади загрузки осталось достаточно записей:
- * расстояние от текущей не больше `baseLength - 1`.
- */
-function canGoBackTo(index: number | undefined): boolean {
-	if (index === undefined) return false;
-	if (docEntries.has(index)) return true;
-	const i = historyIndex();
-	if (i === undefined || index >= i) return false;
-	return baseLength - 1 >= i - index;
-}
-
 function hasPreviousDocument(index: number): boolean {
 	const entry = entries.get(index);
 	return typeof entry === 'object' && entry?.previousDocument === true;
@@ -106,7 +76,6 @@ export function recordEntry(url: ReadonlyURL, openingInvite = false): void {
 			?.type === 'navigate';
 	const path = key(url);
 	// claimInvite заменяет адрес на этой же записи истории.
-	docEntries.add(i);
 	entries.set(
 		i,
 		fromPreviousDocument || hasPreviousDocument(i) ? { path, previousDocument: true } : path
@@ -135,10 +104,13 @@ function entryAt(index: number | undefined): string | undefined {
 const SETTINGS_SECTION = /^\/settings\/(?:servers|app|news)$/;
 
 /**
- * Широкое окно: список разделов — постоянная левая колонка. Шаг из раздела в
- * `/settings` здесь ничего не открывает, а гасит правую панель, поэтому
- * «Назад» идёт мимо списка — туда, откуда в настройки пришли. На телефоне
- * списка на экране нет, и шаг к нему остаётся верным.
+ * Широкое окно: список разделов — постоянная левая колонка. Стрелка «Настройки»
+ * в левой панели — выход из настроек: шаг в `/settings` ничего не открывает, а
+ * гасит правую панель, поэтому «Назад» идёт мимо списка — туда, откуда в
+ * настройки пришли (замечание владельца 01.12). Стрелка в шапке раздела
+ * (правая панель) — наоборот, закрывает панель до списка
+ * (`closeSettingsSection`, замечание владельца 03.12). На телефоне списка на
+ * экране нет, и шаг к нему остаётся верным для обеих стрелок.
  */
 function settingsSectionInSplit(url: URL): boolean {
 	return splitLayout() && SETTINGS_SECTION.test(barePath(url));
@@ -255,11 +227,6 @@ export function blockedHomeBack(from: URL, to?: URL | string): boolean {
  * Шаг назад по истории — когда позади запись другого адреса: тогда прокрутка и
  * фильтры источника на месте. Запись-копия (armEntryGuard) даёт позади тот же
  * адрес — её пропускаем и идём к родителю.
- *
- * Карта путей не доказывает, что запись есть в истории браузера (C212):
- * sessionStorage переживает перезапуск и обновление PWA, а история — нет.
- * Поэтому шаг делаем только к записи, которая точно существует
- * (`canGoBackTo`), иначе идём к родителю с заменой записи.
  */
 export function navigateBack(): Promise<void> {
 	// Сверху что-то открыто — закрываем его, экран остаётся.
@@ -267,10 +234,7 @@ export function navigateBack(): Promise<void> {
 	const url = new URL(location.href);
 	const here = key(url);
 	const i = historyIndex();
-	const behind = i !== undefined ? i - 1 : undefined;
 	if (i !== undefined && hasPreviousDocument(i)) {
-		// Флаг ставится при загрузке только тогда, когда позади была история
-		// (`history.length > 1`) — запись заведомо есть.
 		history.back();
 		return Promise.resolve();
 	}
@@ -282,12 +246,7 @@ export function navigateBack(): Promise<void> {
 		// которая стоит перед списком: туда, откуда пришли в настройки.
 		if (settingsSectionInSplit(url) && barePath(prev) === '/settings') {
 			const before = entryAt(i !== undefined ? i - 2 : undefined);
-			if (
-				before &&
-				barePath(before) !== '/settings' &&
-				!blockedHomeBack(url, before) &&
-				canGoBackTo(i !== undefined ? i - 2 : undefined)
-			) {
+			if (before && barePath(before) !== '/settings' && !blockedHomeBack(url, before)) {
 				ownBack = true;
 				history.go(-2);
 				return Promise.resolve();
@@ -295,15 +254,11 @@ export function navigateBack(): Promise<void> {
 			// Записи перед списком нет — выходим из настроек на улицу.
 			return goto(upTarget(new URL('/settings', location.origin)), { replaceState: true });
 		}
-		if (canGoBackTo(behind)) {
-			if (!blockedHomeBack(url, prev)) {
-				ownBack = true;
-				history.back();
-			}
-			return Promise.resolve();
+		if (!blockedHomeBack(url, prev)) {
+			ownBack = true;
+			history.back();
 		}
-		// Запись в карте есть, а в истории её нет (C212): дальше — как при
-		// прямом заходе, к родителю ниже. Иначе «Назад» молчал бы.
+		return Promise.resolve();
 	}
 	const parent = upTarget(url);
 	if (key(new URL(parent, location.origin)) === here) return Promise.resolve();
@@ -318,37 +273,33 @@ export function navigateBack(): Promise<void> {
 }
 
 /**
- * «Назад» в шапке правой панели широкого окна: закрыть панель — шаг на
- * уровень вверх по адресу, а не по истории.
+ * «Назад» в шапке раздела настроек (правая панель широкого окна): закрывает
+ * раздел, правая панель возвращается к «Выберите раздел», список слева
+ * остаётся (владелец, 03.12: стрелка уводила в круги вместо закрытия панели).
+ * На телефоне это прежний шаг к списку разделов.
  *
- * Слева постоянный список (разделы настроек, пункты настроек круга), и история
- * помнит ранее открытые пункты: шаг назад по ней возвращал панель к прошлому
- * пункту вместо закрытия (замечание владельца 04.12). Правило одно на все
- * панели с меню слева: `/settings/servers` → `/settings` (пустая панель
- * «Выберите раздел»), `/circles/x/settings/notify` → `/circles/x/settings`,
- * корень настроек круга → сам круг.
- *
- * На телефоне списка рядом нет: там остаётся `navigateBack` — «туда, откуда
- * пришли».
+ * Стрелка «Настройки» в левой панели по-прежнему выходит из настроек —
+ * `navigateBack` с пропуском списка (решение 01.12).
  */
-export function closePanel(): Promise<void> {
-	// Сверху что-то открыто — закрываем его, панель остаётся.
+export function closeSettingsSection(): Promise<void> {
+	if (!settingsSectionInSplit(new URL(location.href))) return navigateBack();
+	// Сверху что-то открыто — закрываем его, экран остаётся.
 	if (dismissOverlay()) return Promise.resolve();
-	const url = new URL(location.href);
-	if (!splitLayout()) return navigateBack();
-	const parent = upTarget(url);
-	if (key(new URL(parent, location.origin)) === key(url)) return Promise.resolve();
-	if (blockedHomeBack(url, parent)) return Promise.resolve();
-	// Позади ровно родитель — шаг по истории: прокрутка списка остаётся.
-	// Иначе (прямая ссылка, пуш, смена пункта с заменой записи) — переход с
-	// заменой, чтобы история не копила пункты меню.
-	return goUp(parent);
+	const prev = previousEntry();
+	// Позади списка — обычный шаг: раздел закрывается до «Выберите раздел».
+	if (prev && barePath(prev) === '/settings') {
+		ownBack = true;
+		history.back();
+		return Promise.resolve();
+	}
+	// Прямой заход в раздел (позади списка нет) — тот же список с заменой
+	// записи, чтобы история не копила разделы.
+	return goto('/settings', { replaceState: true });
 }
 
 export function goUp(parent: string): Promise<void> {
 	const target = key(new URL(parent, location.origin));
-	const i = historyIndex();
-	if (previousEntry() === target && canGoBackTo(i !== undefined ? i - 1 : undefined)) {
+	if (previousEntry() === target) {
 		ownBack = true;
 		history.back();
 		return Promise.resolve();
@@ -412,12 +363,7 @@ let guardIndex: number | undefined;
 
 export function armEntryGuard(url: ReadonlyURL): void {
 	const i = historyIndex();
-	if (i === undefined) return;
-	// Карта путей могла сохраниться от прошлого документа, а записи в истории
-	// уже нет (C212). Тогда копия нужна: иначе системная «Назад» уйдёт в пустоту.
-	// Флаг previousDocument — исключение: он и значит «позади настоящий документ».
-	if (hasPreviousDocument(i)) return;
-	if (entries.has(i - 1) && canGoBackTo(i - 1)) return;
+	if (i === undefined || entries.has(i - 1) || hasPreviousDocument(i)) return;
 	// У экрана входа копия мешала бы: вошедшего он сразу уводит на улицу с
 	// заменой записи (C157), а улица ставит свою копию. Иначе замена легла бы
 	// на копию входа, а сам вход остался бы позади улицы.
@@ -438,9 +384,6 @@ function streetStays(url: ReadonlyURL): boolean {
 	const here = key(url);
 	const prev = previousEntry();
 	if (!prev || prev === here) return true;
-	// Карта помнит прошлый экран, но записи в истории нет (C212): шаг назад
-	// ничего бы не сделал, поэтому улица остаётся на месте.
-	if (!canGoBackTo(i - 1)) return true;
 	return barePath(new URL(prev, location.origin)) === '/';
 }
 

@@ -14,3 +14,21 @@ export function enterSubmit(fn: () => void) {
 		fn();
 	};
 }
+
+/**
+ * Ctrl+Enter (на Mac — Cmd+Enter) отправляет из многострочного поля: в полосе
+ * ленты, в комментарии, в новой записи и в правке. Обычный Enter там переносит
+ * строку, и отправка была только кнопкой — в окне Настольного с клавиатуры
+ * приходилось целиться мышью (владелец, 03.12: «нет отправки по Ctrl+Enter»).
+ *
+ * Барьеры IME те же, что у `enterSubmit`: сочетание во время набора иероглифа
+ * не отправляет. `metaKey` — та же привычка на Mac, где Ctrl заменяет Cmd.
+ */
+export function ctrlEnterSubmit(fn: () => void) {
+	return (event: KeyboardEvent) => {
+		if (event.key !== 'Enter' || (!event.ctrlKey && !event.metaKey)) return;
+		if (event.isComposing || event.keyCode === 229) return;
+		event.preventDefault();
+		fn();
+	};
+}
