@@ -8,6 +8,7 @@ import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
+import android.provider.Settings;
 import android.webkit.WebView;
 
 import androidx.webkit.JavaScriptReplyProxy;
@@ -78,6 +79,10 @@ final class PushBridge {
                             case "servers" -> servers();
                             case "ensureServer" -> startServerConfirmation(ACTION_ENSURE_SERVER, request);
                             case "activateServer" -> startServerConfirmation(ACTION_ACTIVATE_SERVER, request);
+                            case "openSettings" -> {
+                                openNotificationSettings();
+                                yield new JSONObject().put("started", true);
+                            }
                             default -> throw new IllegalArgumentException("Unknown push operation");
                         };
                         respond(id, reply, result);
@@ -290,6 +295,16 @@ final class PushBridge {
         destroyed = true;
         afterPermission = null;
         if (current.get() == this) current.clear();
+    }
+
+    private void openNotificationSettings() {
+        try {
+            Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, activity.getPackageName());
+            activity.startActivity(intent);
+        } catch (RuntimeException ignored) {
+            /* На некоторых прошивках/версиях Android Activity может не найтись. */
+        }
     }
 
     static void changed() {

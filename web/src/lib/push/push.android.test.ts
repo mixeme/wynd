@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
 	androidPushAttention,
+	androidPushBannerDismissed,
 	androidPushHasRegistration,
+	dismissAndroidPushBanner,
 	maybeAutoEnableAndroidPush,
 	setAndroidPushEnabled,
 	unsubscribePush
@@ -152,6 +154,8 @@ beforeEach(() => {
 	// Решение об автовключении живёт в localStorage и не должно
 	// переходить из одного сценария в другой.
 	localStorage.clear();
+	// «Позже» первого раза живёт в sessionStorage — тоже очищаем.
+	sessionStorage.clear();
 });
 
 it('автовключение включает уведомления при готовом доставщике и активном сервере', async () => {
@@ -345,4 +349,34 @@ it('androidPushAttention: нет активного push-сервера', async 
 it('androidPushAttention: нет подписки у доставщика', async () => {
 	const { commands } = bridge({ enabled: true, noRegistration: true });
 	expect(await androidPushAttention()).toBe('disabled');
+});
+
+it('androidPushBannerDismissed: сначала false', () => {
+	expect(androidPushBannerDismissed()).toBe(false);
+});
+
+it('androidPushBannerDismissed: первый «Позже» — sessionStorage, true', () => {
+	dismissAndroidPushBanner();
+	expect(androidPushBannerDismissed()).toBe(true);
+});
+
+it('androidPushBannerDismissed: sessionStorage сбрасывается при новой сессии', () => {
+	dismissAndroidPushBanner();
+	sessionStorage.clear();
+	expect(androidPushBannerDismissed()).toBe(false);
+});
+
+it('androidPushBannerDismissed: второй «Позже» — навсегда (localStorage)', () => {
+	dismissAndroidPushBanner();
+	dismissAndroidPushBanner();
+	expect(androidPushBannerDismissed()).toBe(true);
+	sessionStorage.clear();
+	expect(androidPushBannerDismissed()).toBe(true);
+});
+
+it('dismissAndroidPushBanner: идемпотентен для «навсегда»', () => {
+	dismissAndroidPushBanner();
+	dismissAndroidPushBanner();
+	dismissAndroidPushBanner();
+	expect(androidPushBannerDismissed()).toBe(true);
 });

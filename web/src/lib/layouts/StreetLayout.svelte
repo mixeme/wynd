@@ -27,6 +27,17 @@
 	import Loading from '$ui/Loading.svelte';
 	import PayStreetBanner from '$ui/data/PayStreetBanner.svelte';
 	import NewsBanner from '$ui/data/NewsBanner.svelte';
+	import PushBanner from '$ui/data/PushBanner.svelte';
+	import { androidPushAvailable } from '$lib/android/push';
+	import {
+		androidPushAttention,
+		androidPushBannerDismissed,
+		dismissAndroidPushBanner,
+		openAndroidPushSettings,
+		setAndroidPushEnabled,
+		type AndroidPushAttention
+	} from '$lib/push/push';
+	import { PUSH_RELEASES_PAGE } from '$lib/push/install';
 	import { androidUpdate } from '$lib/android/update.svelte';
 	import HintBanner from '$ui/data/HintBanner.svelte';
 	import Dialog from '$ui/overlays/Dialog.svelte';
@@ -100,6 +111,8 @@
 	let appHint = $state(showAndroidAppHint());
 	// Баннер про веб-приложение на главный экран (план 74) — в браузере.
 	let pwaHint = $state(showPwaHint());
+	// Причина, по которой уведомления не работают (шаг 9 плана 76).
+	let pushAttention = $state<AndroidPushAttention>(null);
 	// Системного окна установки нет (Firefox, Safari) — показываем шаги меню.
 	let installHelp = $state(false);
 	// Отметка последнего длинного нажатия: клик в её хвосте — часть того же
@@ -185,6 +198,47 @@
 		}
 	}
 
+	/** Перечитать состояние уведомлений Android для баннера на улице. */
+	async function refreshPushBanner() {
+		if (!androidPushAvailable() || androidPushBannerDismissed()) {
+			pushAttention = null;
+			return;
+		}
+		try {
+			pushAttention = await androidPushAttention();
+		} catch {
+			pushAttention = null;
+		}
+	}
+
+	/** Действие кнопки баннера: ведёт к включению или настройке. */
+	async function handlePushAction() {
+		const reason = pushAttention;
+		if (!reason) return;
+		if (reason === 'disabled') {
+			try {
+				const result = await setAndroidPushEnabled(true);
+				if (result.enabled && result.sync?.anyRegistered) {
+					pushAttention = null;
+					return;
+				}
+			} catch {
+				/* Ниже перечитаем состояние — баннер объяснит, что осталось. */
+			}
+			await refreshPushBanner();
+			return;
+		}
+		if (reason === 'permission') {
+			await openAndroidPushSettings();
+			return;
+		}
+		if (reason === 'distributor') {
+			location.href = PUSH_RELEASES_PAGE;
+			return;
+		}
+		if (reason === 'server') goto('/settings/app');
+	}
+
 	onMount(() => {
 		let unsubs: Array<() => void> = [];
 		void initSession()
@@ -195,6 +249,9 @@
 					goto('/');
 					return;
 				}
+				// Состояние уведомлений — после входов: без них баннеру нечего
+				// включать, а доставщик ещё может быть не установлен.
+				void refreshPushBanner();
 				// Снимок — сразу (C97), сеть — следом.
 				void paintCachedStreet();
 				void live.request();
@@ -220,6 +277,16 @@
 				}
 			});
 		return () => unsubs.forEach((u) => u());
+	});
+
+	// Возврат в приложение — доставщик мог появиться или разрешение выдали
+	// в системных настройках. Перечитываем, чтобы баннер не устарел.
+	onMount(() => {
+		const visible = () => {
+			if (document.visibilityState === 'visible') void refreshPushBanner();
+		};
+		document.addEventListener('visibilitychange', visible);
+		return () => document.removeEventListener('visibilitychange', visible);
 	});
 
 	// Молчит один сервер из нескольких — общей полосы нет, сказано у его кругов (7.40).
@@ -721,21 +788,31 @@
 					ondismiss={hidePwaHint}
 				/>
 			{/if}
-			{#if appHint && !empty}
-				<NewsBanner
-					title="Приложение Wynd для Android"
-					text="Умеет больше и работает стабильнее."
-					onclick={() => goto('/app')}
-					ondismiss={hideAppHint}
-				/>
-			{/if}
-			{#if newsUnseen && !empty}
-				<NewsBanner
-					version={latestNewsVersion()}
-					onclick={() => goto('/settings/news?from=circles')}
-					ondismiss={hideNews}
-				/>
-			{/if}
+				{#if appHint && !empty}
+					<NewsBanner
+						title="Приложение Wynd для Android"
+						text="Умеет больше и работает стабильнее."
+						onclick={() => goto('/app')}
+						ondismiss={hideAppHint}
+					/>
+				{/if}
+				{#if pushAttention}
+					<PushBanner
+						reason={pushAttention}
+						onAction={() => void handlePushAction()}
+						onLater={() => {
+							dismissAndroidPushBanner();
+							pushAttention = null;
+						}}
+					/>
+				{/if}
+				{#if newsUnseen && !empty}
+					<NewsBanner
+						version={latestNewsVersion()}
+						onclick={() => goto('/settings/news?from=circles')}
+						ondismiss={hideNews}
+					/>
+				{/if}
 			{#if empty}
 				<EmptyState title="Ни одного круга" place="list">
 					Круг — это место, куда сворачивают. Заведите свой или откройте присланную ссылку.

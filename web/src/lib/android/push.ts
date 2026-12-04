@@ -124,6 +124,11 @@ export function activateAndroidPushServer(address: string) {
 	return request<{ started: boolean }>('activateServer', { address });
 }
 
+/** Ask the deliverer to open Android notification settings for itself. */
+export function androidPushSettings() {
+	return request<{ started: boolean }>('openSettings');
+}
+
 function identity(session: SessionRecord) {
 	return { account: session.account_id, origin: session.origin || window.location.origin };
 }

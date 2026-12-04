@@ -5,6 +5,7 @@ import {
 	androidPushAvailable,
 	androidPushRegistration,
 	androidPushServers,
+	androidPushSettings,
 	androidPushStatus,
 	ensureAndroidPush,
 	markAndroidPushPublished,
@@ -301,6 +302,47 @@ export async function androidPushAttention(): Promise<AndroidPushAttention> {
 	if (!servers.installed || servers.selected !== true) return 'distributor';
 	if (!servers.active) return 'server';
 	return (await androidPushHasRegistration()) ? null : 'disabled';
+}
+
+/**
+ * «Позже» на баннере уведомлений. Первое нажатие прячет баннер до
+ * следующего запуска приложения (sessionStorage), второе — навсегда
+ * (localStorage). Состояние доставщика не меняется.
+ */
+const PUSH_BANNER_KEY = 'wynd:push-banner-dismiss';
+const PUSH_BANNER_SESSION_KEY = 'wynd:push-banner-dismiss-once';
+
+export function androidPushBannerDismissed(): boolean {
+	try {
+		if (localStorage.getItem(PUSH_BANNER_KEY) === 'forever') return true;
+		return sessionStorage.getItem(PUSH_BANNER_SESSION_KEY) === 'once';
+	} catch {
+		return false;
+	}
+}
+
+export function dismissAndroidPushBanner(): void {
+	try {
+		if (localStorage.getItem(PUSH_BANNER_KEY) === 'forever') return;
+		if (sessionStorage.getItem(PUSH_BANNER_SESSION_KEY) === 'once') {
+			localStorage.setItem(PUSH_BANNER_KEY, 'forever');
+			sessionStorage.removeItem(PUSH_BANNER_SESSION_KEY);
+			return;
+		}
+		sessionStorage.setItem(PUSH_BANNER_SESSION_KEY, 'once');
+	} catch {
+		/* Без хранилища баннер просто вернётся при следующем показе. */
+	}
+}
+
+/** Открыть системные настройки уведомлений приложения (Android 13+). */
+export async function openAndroidPushSettings(): Promise<boolean> {
+	if (!androidPushAvailable()) return false;
+	try {
+		return (await androidPushSettings()).started;
+	} catch {
+		return false;
+	}
 }
 
 export function refreshAndroidPush(): void {
