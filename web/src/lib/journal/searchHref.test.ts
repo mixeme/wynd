@@ -14,7 +14,7 @@ describe('searchHitHref', () => {
 		expect(searchHitHref('c', { ...base, kind: 'file', media_blob_id: 'b' })).toBe(
 			'/circles/c/posts/p?media=b'
 		);
-		expect(searchHitHref('c', { ...base, kind: 'post' })).toBe('/circles/c/posts/p?found=1');
+		expect(searchHitHref('c', { ...base, kind: 'post' })).toBe('/circles/c?post=p&found=1');
 	});
 
 	it('ведёт файл из комментария к реплике', () => {

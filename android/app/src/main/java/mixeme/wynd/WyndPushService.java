@@ -92,15 +92,17 @@ public final class WyndPushService extends PushService {
 
     static boolean isOpen(Intent intent) { return intent != null && OPEN.equals(intent.getAction()); }
 
-    static String route(Context context, Intent intent, String origin) {
-        if (!isOpen(intent)) return null;
-        PushRegistry registry = new PushRegistry(context);
-        String instance = id(intent.getStringExtra("instance"));
-        if (instance.isEmpty() || !registry.source().equals(origin) || registry.get(instance) == null) return null;
-        String circle = id(intent.getStringExtra("circle"));
-        String post = id(intent.getStringExtra("post"));
-        return circle.isEmpty() ? "" : "circles/" + circle + (post.isEmpty() ? "" : "/posts/" + post);
-    }
+	static String route(Context context, Intent intent, String origin) {
+		if (!isOpen(intent)) return null;
+		PushRegistry registry = new PushRegistry(context);
+		String instance = id(intent.getStringExtra("instance"));
+		if (instance.isEmpty() || !registry.source().equals(origin) || registry.get(instance) == null) return null;
+		String circle = id(intent.getStringExtra("circle"));
+		String post = id(intent.getStringExtra("post"));
+		// Теперь пуш ведет в ленту круга (circles/{id}), а не в обсуждение.
+		// Кнопка «Обсудить» в ленте переведёт в /posts/{postId}.
+		return circle.isEmpty() ? "" : "circles/" + circle;
+	}
 
     static void cancel(Context context, String instance) {
         if (Build.VERSION.SDK_INT < 23) return;

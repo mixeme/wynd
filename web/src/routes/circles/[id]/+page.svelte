@@ -151,6 +151,7 @@
 	let pickerPostId = $state('');
 
 	const reactionsPostId = $derived(page.url.searchParams.get('reactions'));
+	const focusPostId = $derived(page.url.searchParams.get('post'));
 	const reactionsPost = $derived(
 		reactionsPostId ? posts.find((p) => p.id === reactionsPostId) : undefined
 	);
@@ -166,9 +167,10 @@
 		identityName: circle.identityName
 	});
 	const showVisibilityCutoff = $derived(Boolean(visibleFrom));
+	const dayPromptParam = page.url.searchParams.get('dayPrompt');
 
-	// Вернулись с записи или альбома — лента встаёт туда, откуда ушли.
-	// Ждём и переход (откуда пришли), и первую загрузку: порядок у них любой.
+// Вернулись с записи или альбома — лента встаёт туда, откуда ушли.
+	// Ждем и переход (откуда пришли), и первую загрузку: порядок у них любой.
 	let cameFromPost: boolean | undefined;
 	let feedLoaded = false;
 	let spotDone = false;
@@ -197,6 +199,21 @@
 			);
 	}
 
+	/** Реveal (scroll + highlight) the post specified in ?post= param. Called after feed is loaded. */
+	async function revealFocusPost() {
+		if (!focusPostId) return;
+		const post = posts.find((p) => p.id === focusPostId);
+		if (!post || !feedEl) return;
+		// Scroll the post into view.
+		const card = feedEl.querySelector<HTMLElement>(`.post[data-post-id="${focusPostId}"]`);
+		if (card) {
+			card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+		}
+		// Brief highlight (like linked shown).
+		if (card) card.classList.add('linked');
+		setTimeout(() => card?.classList?.remove?.('linked'), 1600);
+	}
+
 	function leaveToPost(path: string) {
 		saveFeedSpot(
 			feedSpotKey(circle.origin, circle.circleId),
@@ -210,6 +227,11 @@
 		await feed.load();
 		feedLoaded = true;
 		await restoreSpot();
+		void revealFocusPost();
+		await tick();
+		if (!dayPromptParam || !/^\d{4}-\d{2}-\d{2}$/.test(dayPromptParam)) return;
+		void dropSearchParam('dayPrompt');
+		void checkDayPrompt(dayPromptParam);
 	}
 
 	// До конца ленты — полтора экрана: догружаем заранее, чтобы не упираться.
@@ -270,21 +292,22 @@
 		void (async () => {
 			// Снимок ленты на устройстве — первый кадр (C97): экран не ждёт
 			// сети, свежесть приходит следом.
-			await feed.loadCached();
-			reading.redrawDivider();
-			if (feed.posts.length || feed.error) {
-				// Возврат из записи, снимок или лента, догрузившаяся параллельно с
-				// проверкой доступа (C95-1, C95-2): карточки на экране сразу,
-				// перечитывать не нужно. Свежесть приносит поток синхронизации и
-				// фоновые обновления.
-				feedLoaded = true;
-				void restoreSpot();
-				return;
-			}
-			await loadFeedData();
-			if (!dayPromptParam || !/^\d{4}-\d{2}-\d{2}$/.test(dayPromptParam)) return;
-			void dropSearchParam('dayPrompt');
-			void checkDayPrompt(dayPromptParam);
+		await feed.loadCached();
+		reading.redrawDivider();
+		if (feed.posts.length || feed.error) {
+			// Возврат из записи, снимок или лента, догрузившаяся параллельно с
+			// проверкой доступа (C95-1, C95-2): карточки на экране сразу,
+			// перечитывать не нужно. Свежесть приносит поток синхронизации и
+			// фоновые обновления.
+			feedLoaded = true;
+			void restoreSpot();
+			void revealFocusPost();
+			return;
+		}
+		await loadFeedData();
+		if (!dayPromptParam || !/^\d{4}-\d{2}-\d{2}$/.test(dayPromptParam)) return;
+		void dropSearchParam('dayPrompt');
+		void checkDayPrompt(dayPromptParam);
 		})();
 		void fetchMembers(circle.origin, circle.circleId)
 			.then((list) => {
@@ -957,6 +980,7 @@
 					media={coverMedia(post.media) || attachmentMedia(post.media).length
 						? postMedia
 						: undefined}
+					data-post-id={post.id}
 				>
 					{#snippet author()}
 						<PostByline
