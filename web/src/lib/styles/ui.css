@@ -183,9 +183,16 @@
 html.desktop-window .ph.app.split {
 	max-width: none;
 }
+/* C214: в readable у колонки видна граница. Шапка круга идёт на всю ширину
+   колонки, а карточки — с отступом 14 px; без линии край колонки на бумаге
+   не читался (слово владельца 04.12: «шапка шире поста, левой границы
+   колонки нет»). Линия рисуется самой колонке: боковые 1 px `--line`
+   сужают содержимое на пиксель с каждой стороны, но шапка остаётся на всю
+   ширину колонки. Вариант «ужать шапку до ширины карточки» отклонён. */
 html.desktop-window.desktop-readable .ph.app.split .split-main > .ph {
 	max-width: 720px;
 	margin-inline: auto;
+	border-inline: 1px solid var(--line);
 }
 .ph.app.split .split-empty {
 	flex: 1;
