@@ -13,33 +13,77 @@ import { splitLayout } from '$lib/session/layout.svelte';
  * Системная «Назад» (жест Android, кнопка браузера) идёт по истории — на
  * прошлый экран, а не на родителя. Поэтому её шаг назад перехватываем и
  * зовём тот же обработчик, что у стрелки в шапке (`setBackHandler`).
+ *
+ * Одно правило цели (владелец, 05.12 — системная переделка вместо точечных
+ * C216/C217): «Назад» ведёт на **источник** текущего экрана или на живого
+ * предка, а не на любую запись позади. Экран, пройденный «вперёд» и
+ * оставленный позади подъёмом с заменой записи (форма после «Сохранить»,
+ * открытый раздел), не переоткрывается никогда: записи-потомки помечаются
+ * мёртвыми, и системный шаг на них перехватывается. Разные пути попадания на
+ * экран (поиск, лента, пуш) дают разный источник — его помнит сама запись.
  */
 
 // Индекс записи истории у SvelteKit → путь с запросом. Живёт в sessionStorage:
 // после перезагрузки вкладки история браузера та же.
 const STORE = 'wynd:history';
 // Для приглашения с другой страницы у предыдущей записи нет пути Wynd.
-type HistoryEntry = string | { path: string; previousDocument: true };
+interface HistoryEntry {
+	path: string;
+	/** Позади настоящий прошлый документ (вход по внешней ссылке). */
+	previousDocument?: true;
+	/** Запись истории, с которой этот экран открыт («откуда пришли»). */
+	from?: number;
+	/** Съеденный след: экран, пройденный «вперёд» и оставленный подъёмом вверх. */
+	dead?: true;
+}
 let entries = new Map<number, HistoryEntry>();
 try {
-	entries = new Map(JSON.parse(sessionStorage.getItem(STORE) ?? '[]'));
+	// Старые значения были строкой или объектом с одним флагом — нормализуем
+	// на чтении, на записи всегда полный объект.
+	for (const [index, value] of new Map<number, unknown>(
+		JSON.parse(sessionStorage.getItem(STORE) ?? '[]')
+	)) {
+		if (typeof value === 'string') entries.set(index, { path: value });
+		else if (
+			value &&
+			typeof value === 'object' &&
+			typeof (value as { path?: unknown }).path === 'string'
+		)
+			entries.set(index, value as HistoryEntry);
+	}
 } catch {
 	/* нет хранилища — живём в памяти */
 }
 
 function save() {
+	// Память держит столько же записей, сколько хранилище: долгая сессия не
+	// копит карту без предела, а поиск цели «Назад» смотрит только недавнее.
+	// Режем по индексам, не по порядку вставки: возврат по popstate
+	// пере-вставляет старую запись в конец.
+	if (entries.size > 100) {
+		const keys = [...entries.keys()].sort((a, b) => a - b).slice(-100);
+		entries = new Map(keys.map((k) => [k, entries.get(k) as HistoryEntry]));
+	}
 	try {
-		sessionStorage.setItem(STORE, JSON.stringify([...entries].slice(-100)));
+		sessionStorage.setItem(STORE, JSON.stringify([...entries]));
 	} catch {
 		/* не страшно */
 	}
+}
+
+/** Сброс карты истории — для тестов: витест держит модуль на весь файл. */
+export function resetHistoryMapForTests(): void {
+	entries.clear();
+	docEntries.clear();
+	lastSeenIndex = undefined;
+	guardIndex = undefined;
 }
 
 // SvelteKit 3 (C176, 29.11) переложил все служебные поля записи истории в
 // объект `sveltekit:metadata`: historyIndex, navigationIndex, resetIndex,
 // state, pageUrl. Прежние версии держали индекс верхним ключом
 // `sveltekit:history`. Читаем новый формат первым: после перехода на
-// SvelteKit 3 старый ключ не пишется, история переставала запоминаться,
+// SvelteKit 3 старый ключ не пишется, история перестала запоминаться,
 // «Назад» всегда шёл по таблице `upTarget` — из формы смены почты это
 // закрывало правую панель до «Выберите раздел» вместо «Серверов» (C193).
 // Старый ключ оставлен для страниц, открытых до обновления, и старых
@@ -56,6 +100,11 @@ function historyIndex(): number | undefined {
 
 function key(url: ReadonlyURL): string {
 	return url.pathname + url.search;
+}
+
+function entryRecord(index: number | undefined): HistoryEntry | undefined {
+	if (index === undefined) return undefined;
+	return entries.get(index);
 }
 
 /**
@@ -89,43 +138,99 @@ function canGoBackTo(index: number | undefined): boolean {
 }
 
 function hasPreviousDocument(index: number): boolean {
-	const entry = entries.get(index);
-	return typeof entry === 'object' && entry?.previousDocument === true;
+	return entryRecord(index)?.previousDocument === true;
+}
+
+/** Настоящая запись прошлого документа позади этой загрузки (C110). */
+function fromPreviousDocument(openingInvite: boolean): boolean {
+	return (
+		openingInvite &&
+		history.length > 1 &&
+		(performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)
+			?.type === 'navigate'
+	);
+}
+
+/** Строгий предок на границе сегмента: `/circles/x` — предок `/circles/x/days`. */
+function isStrictAncestorPath(ancestor: string, path: string): boolean {
+	const a = barePath(ancestor);
+	const p = barePath(path);
+	if (a === p) return false;
+	if (a === '/') return true;
+	return p.startsWith(`${a}/`);
 }
 
 /** Корневой макет зовёт после каждого перехода, включая вход по ссылке. */
 export function recordEntry(url: ReadonlyURL, openingInvite = false): void {
 	const i = historyIndex();
 	if (i === undefined) return;
-	// Новая загрузка дописывается в конец истории. При перезагрузке или
-	// переходе по истории length может включать записи впереди.
-	const fromPreviousDocument =
-		openingInvite &&
-		history.length > 1 &&
-		(performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)
-			?.type === 'navigate';
-	const path = key(url);
-	// claimInvite заменяет адрес на этой же записи истории.
+	const existing = entryRecord(i);
 	docEntries.add(i);
-	entries.set(
-		i,
-		fromPreviousDocument || hasPreviousDocument(i) ? { path, previousDocument: true } : path
-	);
+	entries.set(i, {
+		path: key(url),
+		...(fromPreviousDocument(openingInvite) || existing?.previousDocument
+			? { previousDocument: true }
+			: {}),
+		...(existing?.from !== undefined ? { from: existing.from } : {})
+	});
+	save();
+}
+
+// Индекс записи, с которой ушёл последний переход; обновляет recordArrival.
+let lastSeenIndex: number | undefined;
+
+/**
+ * Прибытие на экран после перехода корневого макета. От `recordEntry`
+ * отличается тем, что помнит, **откуда** экран открыт: новая запись получает
+ * `from` — индекс экрана, с которого ушли. Подъём с заменой записи
+ * (сохранение формы, закрытие панели) источник сбрасывает: путь стал выше
+ * прежнего, и «Назад» с него не вернётся на пройденную форму (C217).
+ */
+export function recordArrival(
+	url: ReadonlyURL,
+	type: 'enter' | 'link' | 'goto' | 'form' | 'popstate',
+	opts: { openingInvite?: boolean; previousPath?: string } = {}
+): void {
+	const i = historyIndex();
+	if (i === undefined) return;
+	const prevIndex = lastSeenIndex;
+	lastSeenIndex = i;
+	const existing = entryRecord(i);
+	let from = existing?.from;
+	if ((type === 'link' || type === 'goto' || type === 'form') && prevIndex !== undefined) {
+		if (i > prevIndex) {
+			// Новая запись: экран открыт с того, что было текущим. Разные пути
+			// попадания (поиск, лента, меню) дают разный источник.
+			from = prevIndex;
+		} else if (
+			i === prevIndex &&
+			opts.previousPath &&
+			isStrictAncestorPath(url.pathname, opts.previousPath)
+		) {
+			from = undefined;
+		}
+	}
+	docEntries.add(i);
+	entries.set(i, {
+		path: key(url),
+		...(fromPreviousDocument(opts.openingInvite === true) || existing?.previousDocument
+			? { previousDocument: true }
+			: {}),
+		...(from !== undefined ? { from } : {})
+	});
 	save();
 }
 
 /** Экран, откуда пришли на текущую запись истории (приём записи, план 46, C13). */
 export function previousEntry(): string | undefined {
 	const i = historyIndex();
-	const entry = i !== undefined ? entries.get(i - 1) : undefined;
-	return typeof entry === 'string' ? entry : entry?.path;
+	const entry = entryRecord(i !== undefined ? i - 1 : undefined);
+	return entry?.path;
 }
 
 /** Запись истории по индексу — нужна, чтобы перескочить список разделов. */
 function entryAt(index: number | undefined): string | undefined {
-	if (index === undefined) return undefined;
-	const entry = entries.get(index);
-	return typeof entry === 'string' ? entry : entry?.path;
+	return entryRecord(index)?.path;
 }
 
 /**
@@ -247,19 +352,84 @@ export function blockedHomeBack(from: URL, to?: URL | string): boolean {
 }
 
 /**
- * «Назад» — одно правило на всё приложение (C89): туда, откуда пришли; если
- * позади нет записи (вход по ссылке, пуш, переход вверх с заменой) — на
- * родителя из таблицы. Так «Назад» не зависит от того, помнит ли экран свой
- * источник, и не уводит в список кругов из альбома, открытого в ленте.
- *
- * Шаг назад по истории — когда позади запись другого адреса: тогда прокрутка и
- * фильтры источника на месте. Запись-копия (armEntryGuard) даёт позади тот же
- * адрес — её пропускаем и идём к родителю.
- *
- * Карта путей не доказывает, что запись есть в истории браузера (C212):
- * sessionStorage переживает перезапуск и обновление PWA, а история — нет.
- * Поэтому шаг делаем только к записи, которая точно существует
- * (`canGoBackTo`), иначе идём к родителю с заменой записи.
+ * Годится ли запись `j` позади как цель «Назад» с текущего экрана: не копия
+ * текущего адреса, не мёртвый след, не потомок текущего пути (экран,
+ * пройденный «вперёд» и оставленный подъёмом вверх), не шаг к входу с улочки
+ * — и запись есть в самой истории, а не только в карте (C212).
+ */
+function stepAllowed(j: number, url: URL, here: string): boolean {
+	const entry = entryRecord(j);
+	if (!entry) return false;
+	if (entry.path === here) return false;
+	if (entry.dead) return false;
+	// Потомок текущего пути: мы уже выше него — «Назад» туда не возвращается.
+	if (isStrictAncestorPath(here, entry.path)) return false;
+	if (blockedHomeBack(url, entry.path)) return false;
+	return canGoBackTo(j);
+}
+
+// Глубина поиска ограничена картой: она хранит последние сто записей.
+const SEARCH_DEPTH = 200;
+
+/**
+ * Цель «Назад» — живая запись позади: сначала источник текущего экрана
+ * (`from`, помнит путь попадания — поиск, лента, пуш), затем ближайшая
+ * запись позади (прошлый экран или предок). Потомки текущего пути и
+ * съеденный след пропускаются: переоткрыть пройденное «Назад» не может.
+ */
+function behindTarget(i: number | undefined, url: URL, here: string): number | undefined {
+	if (i === undefined) return undefined;
+	const from = entryRecord(i)?.from;
+	if (from !== undefined && from < i && stepAllowed(from, url, here)) return from;
+	for (let j = i - 1; j >= 0 && j >= i - SEARCH_DEPTH; j--) {
+		if (stepAllowed(j, url, here)) return j;
+	}
+	return undefined;
+}
+
+/**
+ * Шаг по истории к записи позади: на соседнюю — `history.back()`, через
+ * след — `history.go(-n)`, он заодно оставляет пройденное впереди, где
+ * «Назад» его больше не достанет.
+ */
+function stepBack(i: number, target: number): Promise<void> {
+	const dist = i - target;
+	if (dist <= 0) return Promise.resolve();
+	ownBack = true;
+	if (dist === 1) history.back();
+	else history.go(-dist);
+	return Promise.resolve();
+}
+
+/**
+ * Подняться с заменой записи: пометить позади записи-потомки нового пути
+ * мёртвыми. После подъёма они остаются в истории браузера, но шаг «Назад» на
+ * них перехватывается (`interceptHistoryBack`) и поднимает дальше, — форма,
+ * закрытая «Сохранить», не переоткрывается.
+ */
+async function gotoUp(parent: string): Promise<void> {
+	const i = historyIndex();
+	if (i !== undefined) {
+		let changed = false;
+		for (const [j, entry] of entries) {
+			if (j >= i || entry.dead || entry.previousDocument) continue;
+			if (isStrictAncestorPath(parent, entry.path)) {
+				entries.set(j, { ...entry, dead: true });
+				changed = true;
+			}
+		}
+		if (changed) save();
+	}
+	return goto(parent, { replaceState: true });
+}
+
+/**
+ * «Назад» — одно правило на всё приложение (C89; переделка 05.12): на экран-
+ * источник текущего экрана или на ближайшего живого предка; если позади
+ * ничего живого нет — на родителя из таблицы с заменой записи. Шаг по
+ * истории делается только к записи, которая в ней существует (`canGoBackTo`,
+ * C212), и никогда — на потомка текущего пути: экраны, пройденные «вперёд»,
+ * «Назад» не переоткрывает (C216, C217).
  */
 export function navigateBack(): Promise<void> {
 	// Сверху что-то открыто — закрываем его, экран остаётся.
@@ -267,43 +437,34 @@ export function navigateBack(): Promise<void> {
 	const url = new URL(location.href);
 	const here = key(url);
 	const i = historyIndex();
-	const behind = i !== undefined ? i - 1 : undefined;
 	if (i !== undefined && hasPreviousDocument(i)) {
 		// Флаг ставится при загрузке только тогда, когда позади была история
 		// (`history.length > 1`) — запись заведомо есть.
 		history.back();
 		return Promise.resolve();
 	}
+	// Широкое окно: `/settings` — это постоянный список разделов слева, и
+	// шаг в пустую правую панель человек читает как «закрылось, а не
+	// назад» (замечание владельца 01.12). Из раздела идём на запись,
+	// которая стоит перед списком: туда, откуда пришли в настройки.
 	const prev = previousEntry();
-	if (prev && prev !== here) {
-		// Широкое окно: `/settings` — это постоянный список разделов слева, и
-		// шаг в пустую правую панель человек читает как «закрылось, а не
-		// назад» (замечание владельца 01.12). Из раздела идём на запись,
-		// которая стоит перед списком: туда, откуда пришли в настройки.
-		if (settingsSectionInSplit(url) && barePath(prev) === '/settings') {
-			const before = entryAt(i !== undefined ? i - 2 : undefined);
-			if (
-				before &&
-				barePath(before) !== '/settings' &&
-				!blockedHomeBack(url, before) &&
-				canGoBackTo(i !== undefined ? i - 2 : undefined)
-			) {
-				ownBack = true;
-				history.go(-2);
-				return Promise.resolve();
-			}
-			// Записи перед списком нет — выходим из настроек на улицу.
-			return goto(upTarget(new URL('/settings', location.origin)), { replaceState: true });
+	if (settingsSectionInSplit(url) && prev && barePath(prev) === '/settings') {
+		const before = entryAt(i !== undefined ? i - 2 : undefined);
+		if (
+			i !== undefined &&
+			before &&
+			barePath(before) !== '/settings' &&
+			!blockedHomeBack(url, before) &&
+			canGoBackTo(i - 2)
+		) {
+			return stepBack(i, i - 2);
 		}
-		if (canGoBackTo(behind)) {
-			if (!blockedHomeBack(url, prev)) {
-				ownBack = true;
-				history.back();
-			}
-			return Promise.resolve();
-		}
-		// Запись в карте есть, а в истории её нет (C212): дальше — как при
-		// прямом заходе, к родителю ниже. Иначе «Назад» молчал бы.
+		// Записи перед списком нет — выходим из настроек на улицу.
+		return goto(upTarget(new URL('/settings', location.origin)), { replaceState: true });
+	}
+	if (i !== undefined) {
+		const target = behindTarget(i, url, here);
+		if (target !== undefined) return stepBack(i, target);
 	}
 	const parent = upTarget(url);
 	if (key(new URL(parent, location.origin)) === here) return Promise.resolve();
@@ -314,7 +475,7 @@ export function navigateBack(): Promise<void> {
 	if (settingsSectionInSplit(url) && barePath(parent) === '/settings') {
 		return goto(upTarget(new URL('/settings', location.origin)), { replaceState: true });
 	}
-	return goto(parent, { replaceState: true });
+	return gotoUp(parent);
 }
 
 /**
@@ -353,7 +514,7 @@ export function goUp(parent: string): Promise<void> {
 		history.back();
 		return Promise.resolve();
 	}
-	return goto(parent, { replaceState: true });
+	return gotoUp(parent);
 }
 
 // Оверлеи поверх экрана (листы, диалоги, просмотр фото): «Назад» — и стрелка
@@ -385,10 +546,12 @@ function topOverlay(): (() => void) | undefined {
 }
 
 /**
- * Перед переходом по истории (корневой макет, beforeNavigate). Шаг отменяем
- * только когда сверху открыт оверлей: его и закрываем, — или когда он ведёт
- * с улочки на экран входа (C154). В остальных случаях шаг идёт своим ходом —
- * «назад туда, откуда пришли» и есть правило (navigateBack). Отменять шаг ради
+ * Перед переходом по истории (корневой макет, beforeNavigate). Шаг отменяем,
+ * когда сверху открыт оверлей (его и закрываем), когда он ведёт с улочки на
+ * экран входа (C154) или когда цель шага — мёртвая запись следа: экран,
+ * пройденный «вперёд» и оставленный подъёмом вверх; вместо него поднимаемся
+ * сами (`navigateBack`). В остальных случаях шаг идёт своим ходом — «назад
+ * туда, откуда пришли» и есть правило (navigateBack). Отменять шаг ради
  * обработчика экрана — гонка с откатом истории: системная «Назад» уезжала на
  * запись дальше (C89).
  */
@@ -399,7 +562,16 @@ export function interceptHistoryBack(delta: number | undefined, from?: URL, to?:
 	}
 	if ((delta ?? 0) >= 0) return false;
 	const closer = topOverlay();
-	if (!closer) return Boolean(from && to && blockedHomeBack(from, to));
+	if (!closer) {
+		// Во время popstate история уже стоит на записи-цели: если она
+		// помечена мёртвой, шаг отменяем и поднимаемся сами.
+		const target = entryRecord(historyIndex());
+		if (target?.dead) {
+			addEventListener('popstate', () => setTimeout(() => void navigateBack()), { once: true });
+			return true;
+		}
+		return Boolean(from && to && blockedHomeBack(from, to));
+	}
 	addEventListener('popstate', () => setTimeout(closer), { once: true });
 	return true;
 }

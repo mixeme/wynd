@@ -21,10 +21,13 @@ import {
 	blockedHomeBack,
 	closePanel,
 	dismissOverlay,
+	goUp,
 	interceptHistoryBack,
 	navigateBack,
 	previousEntry,
+	recordArrival,
 	recordEntry,
+	resetHistoryMapForTests,
 	setOverlayCloser,
 	upTarget
 } from './up';
@@ -51,6 +54,9 @@ const pushLegacy = (path: string): void => {
 
 beforeEach(() => {
 	sessionStorage.clear();
+	// Карта путей — состояние модуля: без сброса поиск цели «Назад» находил
+	// бы записи прошлых тестов (05.12).
+	resetHistoryMapForTests();
 	vi.mocked(goto).mockClear();
 	vi.mocked(pushState).mockClear();
 	// По умолчанию телефон: тесты широкого окна включают раскладку сами.
@@ -699,6 +705,142 @@ describe('C158 — «Назад» с улочки закрывает прило�
 		expect(androidBackClosesApp()).toBe(false);
 		push('/');
 		expect(androidBackClosesApp()).toBe(false);
+	});
+});
+
+// Владелец, 05.12 — системная переделка «Назад» (C216, C217). Экран помнит,
+// откуда открыт (from); «Назад» ведёт на источник или живого предка, а не на
+// любую запись позади; подъём с заменой записи помечает пройденные экраны
+// мёртвыми, и системная «Назад» их не переоткрывает.
+describe('«Назад» с памятью источника (C216, C217)', () => {
+	/** Переход вперёд, как его записывает корневой макет (recordArrival). */
+	const arrive = (path: string, type: 'enter' | 'link' | 'goto' | 'popstate' = 'link'): void => {
+		window.history.pushState({ 'sveltekit:metadata': { historyIndex: ++idx } }, '', path);
+		recordArrival(new URL(path, location.origin), type);
+	};
+
+	it('C216: «Назад» с «Что нового» ведёт в настройки списком-источником', async () => {
+		const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+		arrive('/settings', 'enter');
+		arrive('/settings/news');
+		await navigateBack();
+		expect(back).toHaveBeenCalledTimes(1);
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		back.mockRestore();
+	});
+
+	it('C217: после «Сохранить» «Назад» ведёт в круг, а не на пройденные формы', async () => {
+		const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+		const go = vi.spyOn(history, 'go').mockImplementation(() => {});
+		arrive('/circles/c1', 'enter');
+		arrive('/circles/c1/settings');
+		arrive('/circles/c1/settings/members');
+		arrive('/circles/c1/settings/photo');
+		// Сохранение поднимает на настройки круга с заменой записи: источник
+		// сбрасывается, формы позади — потомки текущего пути.
+		window.history.replaceState(
+			{ 'sveltekit:metadata': { historyIndex: idx } },
+			'',
+			'/circles/c1/settings'
+		);
+		recordArrival(new URL('/circles/c1/settings', location.origin), 'goto', {
+			previousPath: '/circles/c1/settings/photo'
+		});
+		await navigateBack();
+		// Цель — сам круг (три записи позади): шаг через след, go(-3).
+		expect(go).toHaveBeenCalledWith(-3);
+		expect(back).not.toHaveBeenCalled();
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		go.mockRestore();
+		back.mockRestore();
+	});
+
+	it('поиск → запись → «Назад» в тот же поиск с запросом (C160, через источник)', async () => {
+		const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+		const go = vi.spyOn(history, 'go').mockImplementation(() => {});
+		arrive('/search?q=dom', 'enter');
+		arrive('/circles/c6');
+		arrive('/circles/c6/posts/p6');
+		// Возврат на поиск и новая запись из него: источник — поиск, не круг.
+		window.history.replaceState(
+			{ 'sveltekit:metadata': { historyIndex: idx - 2 } },
+			'',
+			'/search?q=dom'
+		);
+		recordArrival(new URL('/search?q=dom', location.origin), 'popstate');
+		arrive('/circles/c6/posts/p9');
+		await navigateBack();
+		// Сосед позади — круг, но источник дальше — поиск: ведёт туда шагом
+		// через след (go), а не соседним back().
+		expect(go).toHaveBeenCalledTimes(1);
+		expect(go.mock.calls[0][0]).toBeLessThan(-1);
+		expect(back).not.toHaveBeenCalled();
+		go.mockRestore();
+		back.mockRestore();
+	});
+
+	it('подъём с заменой по родителю помечает пройденное мёртвым — системный шаг перехватывается', async () => {
+		const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+		// Прямой заход: кто я и форма фото, позади круга нет.
+		push('/circles/c1/settings/members');
+		push('/circles/c1/settings/photo');
+		// «Сохранить» заменяет запись формы настройками круга…
+		window.history.replaceState(
+			{ 'sveltekit:metadata': { historyIndex: idx } },
+			'',
+			'/circles/c1/settings'
+		);
+		recordEntry(new URL('/circles/c1/settings', location.origin));
+		// …стрелка «Назад» поднимается в круг с заменой записи.
+		await goUp('/circles/c1');
+		expect(vi.mocked(goto)).toHaveBeenCalledWith('/circles/c1', { replaceState: true });
+		// «Кто я» остался позади записи круга — помечен мёртвым: системный
+		// шаг на него отменяем (true), обработчик после popstate поднимается сам.
+		window.history.replaceState(
+			{ 'sveltekit:metadata': { historyIndex: idx - 1 } },
+			'',
+			'/circles/c1/settings/members'
+		);
+		expect(
+			interceptHistoryBack(
+				-1,
+				new URL('https://w/circles/c1'),
+				new URL('https://w/circles/c1/settings/members')
+			)
+		).toBe(true);
+		// Живой шаг не трогаем: на записи без метки перехвата нет.
+		window.history.replaceState(
+			{ 'sveltekit:metadata': { historyIndex: idx } },
+			'',
+			'/circles/c1/settings'
+		);
+		expect(
+			interceptHistoryBack(
+				-1,
+				new URL('https://w/circles/c1'),
+				new URL('https://w/circles/c1/settings')
+			)
+		).toBe(false);
+		back.mockRestore();
+	});
+
+	it('goUp: родитель ровно позади — шаг истории без замены', async () => {
+		const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+		push('/circles/c1');
+		push('/circles/c1/settings');
+		await goUp('/circles/c1');
+		expect(back).toHaveBeenCalledTimes(1);
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		back.mockRestore();
+	});
+
+	it('без живых записей позади «Назад» не молчит: родитель с заменой', async () => {
+		const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+		push('/settings/news');
+		await navigateBack();
+		expect(back).not.toHaveBeenCalled();
+		expect(vi.mocked(goto)).toHaveBeenCalledWith('/settings', { replaceState: true });
+		back.mockRestore();
 	});
 });
 

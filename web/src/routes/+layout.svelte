@@ -21,7 +21,7 @@
 		armBackGuard,
 		dismissOverlay,
 		interceptHistoryBack,
-		recordEntry
+		recordArrival
 	} from '$lib/navigation/up';
 	import AudioBar from '$ui/chrome/AudioBar.svelte';
 	import Icon from '$ui/Icon.svelte';
@@ -107,7 +107,12 @@
 	});
 	afterNavigate((nav) => {
 		if (!nav.to) return;
-		recordEntry(nav.to.url, nav.type === 'enter' && nav.to.route.id === '/invite/[token]');
+		// Прибытие с памятью источника: новая запись помнит, с какого экрана
+		// открыта, — «Назад» ведёт туда, а не на любую запись истории (05.12).
+		recordArrival(nav.to.url, nav.type, {
+			openingInvite: nav.type === 'enter' && nav.to.route.id === '/invite/[token]',
+			previousPath: nav.from?.url.pathname
+		});
 		const url = nav.to.url;
 		setTimeout(() => armBackGuard(url));
 	});
