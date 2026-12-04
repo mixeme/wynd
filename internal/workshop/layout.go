@@ -170,6 +170,7 @@ echo "@stopped $(cat ` + ShellPath(l.StoppedMark()) + ` 2>/dev/null)"
 echo "@update $(cat ` + ShellPath(l.UpdateMark()) + ` 2>/dev/null)"
 echo "@move $(cat ` + ShellPath(l.MoveMark()) + ` 2>/dev/null)"
 if [ -e push.json ] || [ -L push.json ]; then echo '@push'; fi
+echo "@pushserver $(sed -n 's/^[[:space:]]*WYND_PUSH_SERVER:[[:space:]]*//p' push.yaml 2>/dev/null | head -n 1)"
 echo "@free $(df -Pk ` + l.shellRoot() + ` | tail -n 1)"`
 }
 

@@ -151,6 +151,8 @@ export interface ServerState {
 	update?: UpdateMark;
 	/** Переезд с этого сервера начат и не закончен (кадр 9в2). */
 	move?: MoveMark;
+	/** Адрес сервера уведомлений из push.yaml — даже если push поставлен вне Мастерской. */
+	push_server?: string;
 }
 
 export interface MoveMark {

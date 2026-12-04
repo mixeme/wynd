@@ -48,7 +48,10 @@ type ServerState struct {
 	Move *MoveMark `json:"move,omitempty"`
 	// Root — каталог, в котором нашлась установка (план «другой каталог»);
 	// пусто — установки нет.
-	Root        string `json:"root,omitempty"`
+	Root string `json:"root,omitempty"`
+	// PushServer — адрес сервера уведомлений из push.yaml: так его знает сам
+	// Wynd. Мастерская показывает его, даже когда push поставлен вне её.
+	PushServer  string `json:"push_server,omitempty"`
 	pushPresent bool
 }
 
@@ -132,6 +135,9 @@ func parseServerState(out string) ServerState {
 			st.FreeBytes, _ = freeBytes(val)
 		case "@push":
 			st.pushPresent = true
+		case "@pushserver":
+			// Значение берём из push.yaml как есть; кавычки YAML снимаем.
+			st.PushServer = strings.Trim(strings.TrimSpace(val), `"'`)
 		}
 	}
 	if !st.Installed {
