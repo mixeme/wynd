@@ -128,6 +128,17 @@ if !BUILD_EXIT! neq 0 (
   exit /b !BUILD_EXIT!
 )
 
+rem Отпечаток вшитого интерфейса (сторож check:workshop-embed): exe замораживает
+rem frontend\dist, и без маркера ворота не отличили бы свежее окно от забытого.
+rem Пишется только после успешной сборки.
+echo Recording embedded interface fingerprint...
+node "%WYND_ROOT%\web\scripts\workshop-embed.mjs" --write
+set "BUILD_EXIT=!ERRORLEVEL!"
+if !BUILD_EXIT! neq 0 (
+  echo Fingerprint failed.
+  exit /b !BUILD_EXIT!
+)
+
 echo.
 echo Build complete: %BIN_DIR%\wynd-workshop.exe
 exit /b 0

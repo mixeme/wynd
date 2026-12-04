@@ -16,6 +16,7 @@ rem выпускных воротах scripts\test.bat — там правка �
 rem останавливает выпуск.
 echo [desktop] Embedded interface fingerprint (warning only)
 call npm run check:desktop-embed:warn
+call npm run check:workshop-embed:warn
 
 cd /d "%WYND_DESKTOP_ROOT%\cmd\wynd-workshop\frontend"
 echo [desktop] Workshop frontend check and build

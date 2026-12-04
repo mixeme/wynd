@@ -19,6 +19,11 @@ rem сервера (так «Что нового» застряло на 0.59). 
 rem scripts\build-desktop.bat после успешной сборки окна.
 call npm run check:desktop-embed
 if errorlevel 1 exit /b 1
+rem Сторож пересборки Мастерской: её exe вшивает свой frontend/dist, и правка
+rem общих компонентов/стилей без пересборки окна оставляла старые экраны.
+rem Маркер пишут scripts\build-workshop.bat и build-workshop-linux.sh.
+call npm run check:workshop-embed
+if errorlevel 1 exit /b 1
 call npm run lint
 if errorlevel 1 exit /b 1
 call npm run test
