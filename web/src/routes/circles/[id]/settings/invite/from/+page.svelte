@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { navigateBack } from '$lib/navigation/up';
+	import { closePanel } from '$lib/navigation/up';
 	import { goto } from '$app/navigation';
 	import { getContext, onMount } from 'svelte';
 	import Hint from '$ui/forms/Hint.svelte';
@@ -25,7 +25,7 @@
 	let inviting = $state<string | null>(null);
 
 	function goBack() {
-		void navigateBack();
+		void closePanel();
 	}
 
 	function candidateSubtitle(member: InviteCandidate, group: InviteCandidateGroup): string {

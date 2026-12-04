@@ -19,7 +19,7 @@ vi.mock('$app/navigation', () => ({
 vi.mock('$app/state', async () => {
 	return { page: { url: new URL('http://localhost/settings/servers') } };
 });
-vi.mock('$lib/navigation/up', () => ({ navigateBack: vi.fn() }));
+vi.mock('$lib/navigation/up', () => ({ navigateBack: vi.fn(), closePanel: vi.fn() }));
 vi.mock('$lib/desktop/bridge', () => ({ desktopBridge: () => undefined }));
 vi.mock('$lib/android/bridge', () => ({ androidPort: () => undefined }));
 vi.mock('$lib/auth/auth', () => ({

@@ -13,7 +13,7 @@ vi.mock('$app/state', () => ({
 	page: { url: new URL('http://localhost/circles'), state: {} }
 }));
 vi.mock('$lib/navigation/afterLogin', () => ({ goToLogin: vi.fn() }));
-vi.mock('$lib/navigation/up', () => ({ navigateBack: vi.fn(), goUp: vi.fn() }));
+vi.mock('$lib/navigation/up', () => ({ navigateBack: vi.fn(), goUp: vi.fn(), closePanel: vi.fn() }));
 
 const SESSION = {
 	origin: 'https://dacha.example.ru',

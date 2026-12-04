@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { navigateBack } from '$lib/navigation/up';
+	import { closePanel } from '$lib/navigation/up';
 	import ConfirmDialog from '$ui/overlays/ConfirmDialog.svelte';
 	import Switch from '$ui/forms/Switch.svelte';
 	import { goto } from '$app/navigation';
@@ -209,7 +209,7 @@
 	color={circle.color}
 	title={transferMode ? 'Передать владение' : 'Участники'}
 	right={String(active.length)}
-	onback={navigateBack}
+	onback={closePanel}
 >
 	{#if error}
 		<Hint class="gutter">{error}</Hint>

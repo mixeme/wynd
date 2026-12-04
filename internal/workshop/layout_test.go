@@ -52,6 +52,7 @@ echo "@stopped $(cat ` + stoppedMark + ` 2>/dev/null)"
 echo "@update $(cat ` + updateMark + ` 2>/dev/null)"
 echo "@move $(cat ` + moveMark + ` 2>/dev/null)"
 if [ -e push.json ] || [ -L push.json ]; then echo '@push'; fi
+echo "@pushserver $(sed -n 's/^[[:space:]]*WYND_PUSH_SERVER:[[:space:]]*//p' push.yaml 2>/dev/null | head -n 1)"
 echo "@free $(df -Pk ` + installDir + ` | tail -n 1)"`
 	if got := DefaultLayout().StateScript(); got != wantState {
 		t.Fatalf("скрипт состояния изменился:\n%s", got)

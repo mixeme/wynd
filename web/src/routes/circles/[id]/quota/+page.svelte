@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { navigateBack } from '$lib/navigation/up';
+	import { closePanel } from '$lib/navigation/up';
 	import { goto } from '$app/navigation';
 	import { getContext, onMount } from 'svelte';
 	import Button from '$ui/forms/Button.svelte';
@@ -55,7 +55,7 @@
 	onMount(() => void load());
 </script>
 
-<FormLayout app color={circle.color} title="Архив и очистка" onback={navigateBack}>
+<FormLayout app color={circle.color} title="Архив и очистка" onback={closePanel}>
 	{#if loading}
 		<Loading />
 	{:else if error}

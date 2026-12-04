@@ -16,7 +16,7 @@ func TestRenameIdentityKeepsAvatar(t *testing.T) {
 	}
 	e.seedBlob("face-blob", "owner")
 	blob := "face-blob"
-	if err := e.ch.UpdateIdentity(e.ctx, circle.ID, "owner", chronicle.UpdateIdentityInput{
+	if _, err := e.ch.UpdateIdentity(e.ctx, circle.ID, "owner", chronicle.UpdateIdentityInput{
 		AvatarBlobID: &blob,
 	}, e.at(0)); err != nil {
 		t.Fatalf("UpdateIdentity avatar: %v", err)

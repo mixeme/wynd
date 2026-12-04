@@ -164,7 +164,7 @@ func TestAvatarChangeGoesToFeed(t *testing.T) {
 	e.seedBlob("ava2", "kot")
 	set := func(blob string, when time.Time) {
 		t.Helper()
-		if err := e.ch.UpdateIdentity(e.ctx, circle.ID, "kot", chronicle.UpdateIdentityInput{AvatarBlobID: &blob}, when); err != nil {
+		if _, err := e.ch.UpdateIdentity(e.ctx, circle.ID, "kot", chronicle.UpdateIdentityInput{AvatarBlobID: &blob}, when); err != nil {
 			t.Fatal(err)
 		}
 	}

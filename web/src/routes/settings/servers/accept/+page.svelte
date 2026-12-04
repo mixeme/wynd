@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { loadServerCard, type ServerCardState } from '$lib/instance/serverCard';
 	let serverCard = $state<ServerCardState>({ connection: 'checking' });
-	import { navigateBack } from '$lib/navigation/up';
+	import { closePanel } from '$lib/navigation/up';
 	import { goto, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
@@ -423,7 +423,7 @@
 			// Явный уход — отказ от выбранного файла; native не должен
 			// открывать его при следующем заходе.
 			if (step === 'password' || step === 'review') void androidArchiveForget();
-			void navigateBack();
+			void closePanel();
 		}}
 	>
 		<FilePicker bind:this={picker} accept=".wynd" onfiles={(files) => void pick(files)} />

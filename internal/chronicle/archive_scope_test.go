@@ -179,7 +179,7 @@ func TestArchiveReadableUsesFrozenSnapshot(t *testing.T) {
 	e.seedBlob("avatar-snapshot", "a")
 	e.seedBlob("avatar-changed", "a")
 	avatar := "avatar-snapshot"
-	if err := e.ch.UpdateIdentity(e.ctx, circle.ID, "a", chronicle.UpdateIdentityInput{AvatarBlobID: &avatar}, e.at(2)); err != nil {
+	if _, err := e.ch.UpdateIdentity(e.ctx, circle.ID, "a", chronicle.UpdateIdentityInput{AvatarBlobID: &avatar}, e.at(2)); err != nil {
 		t.Fatal(err)
 	}
 	data, err := e.ch.OwnerArchiveData(e.ctx, circle.ID)
@@ -187,7 +187,7 @@ func TestArchiveReadableUsesFrozenSnapshot(t *testing.T) {
 		t.Fatal(err)
 	}
 	avatar = "avatar-changed"
-	if err := e.ch.UpdateIdentity(e.ctx, circle.ID, "a", chronicle.UpdateIdentityInput{AvatarBlobID: &avatar}, e.at(3)); err != nil {
+	if _, err := e.ch.UpdateIdentity(e.ctx, circle.ID, "a", chronicle.UpdateIdentityInput{AvatarBlobID: &avatar}, e.at(3)); err != nil {
 		t.Fatal(err)
 	}
 	m, err := e.ch.MembershipForAccount(e.ctx, circle.ID, "a")

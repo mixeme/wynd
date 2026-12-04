@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
-	import { navigateBack } from '$lib/navigation/up';
+	import { closePanel } from '$lib/navigation/up';
 	import { displayHost } from '$lib/auth/origin';
 	import { formatSessionDay, formatSessionSeen } from '$lib/format/time';
 	import { fetchSessions, revokeSession, type SessionItem } from '$lib/auth/sessions';
@@ -77,7 +77,7 @@
 	});
 </script>
 
-<FormLayout shell app title="Сессии" onback={navigateBack}>
+<FormLayout shell app title="Сессии" onback={closePanel}>
 	{#if loading}
 		<Loading />
 	{:else if error && !sessions.length}

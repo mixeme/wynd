@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { navigateBack } from '$lib/navigation/up';
+	import { closePanel } from '$lib/navigation/up';
 	import NumberField from '$ui/forms/NumberField.svelte';
 	import { copyText } from '$lib/clipboard';
 	import { androidShare, androidShareAvailable } from '$lib/android/share';
@@ -46,7 +46,7 @@
 	// или на улочку оставлял гадать, создан ли круг.
 	function goBack() {
 		if (fromCreate) goCircle();
-		else void navigateBack();
+		else void closePanel();
 	}
 
 	// Опции те же, что у админа на 9.2, без «Без ограничений» и «Без срока»:

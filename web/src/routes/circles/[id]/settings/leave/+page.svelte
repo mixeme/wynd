@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { navigateBack } from '$lib/navigation/up';
+	import { closePanel } from '$lib/navigation/up';
 	import ConfirmDialog from '$ui/overlays/ConfirmDialog.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -53,7 +53,7 @@
 	});
 </script>
 
-<FormLayout app color={circle.color} title="Покинуть круг" onback={navigateBack}>
+<FormLayout app color={circle.color} title="Покинуть круг" onback={closePanel}>
 	{#if pageLoading}
 		<Loading />
 	{:else if isOwner}

@@ -11,7 +11,7 @@ vi.mock('$app/navigation', () => ({
 vi.mock('$app/state', () => ({
 	page: { url: new URL('http://localhost/pay?server=dacha') }
 }));
-vi.mock('$lib/navigation/up', () => ({ navigateBack: vi.fn() }));
+vi.mock('$lib/navigation/up', () => ({ navigateBack: vi.fn(), closePanel: vi.fn() }));
 vi.mock('$lib/navigation/afterLogin', () => ({ goToLogin: vi.fn() }));
 vi.mock('$lib/auth/auth', () => ({ authErrorHint: (err: unknown) => String(err) }));
 

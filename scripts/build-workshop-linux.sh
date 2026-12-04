@@ -62,3 +62,8 @@ CGO_ENABLED=1 GOOS=linux GOARCH=amd64 \
 	-o dist/wynd-workshop ./cmd/wynd-workshop
 
 ls -lh dist/wynd-workshop
+
+# Отпечаток вшитого интерфейса (сторож check:workshop-embed): exe замораживает
+# frontend/dist, маркер не даёт воротам пропустить окно со старым интерфейсом.
+echo "Записываю отпечаток вшитого интерфейса..."
+node "$ROOT/web/scripts/workshop-embed.mjs" --write

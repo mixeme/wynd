@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
-	import { navigateBack } from '$lib/navigation/up';
+	import { closePanel } from '$lib/navigation/up';
 	import { displayHost } from '$lib/auth/origin';
 	import { pageOrigin } from '$lib/desktop/bridge';
 	import { loadSessions } from '$lib/session/session.svelte';
@@ -51,7 +51,7 @@
 	});
 </script>
 
-<FormLayout shell app title="Подключить устройство" onback={navigateBack}>
+<FormLayout shell app title="Подключить устройство" onback={closePanel}>
 	{#if loading}
 		<Loading />
 	{:else}

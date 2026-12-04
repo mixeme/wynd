@@ -661,6 +661,18 @@
 							<TextButton class="link under" disabled={p.occupied} onclick={p.toPushAdd}>Добавить</TextButton>
 						{/snippet}
 					</MarkRow>
+				{:else if p.st?.push_server}
+					<!-- Сервер уведомлений поставлен вне Мастерской (например, за
+					     чужим веб-сервером): адрес знает сам Wynd из push.yaml.
+					     Мастерская его называет, но не управляет им. -->
+					<MarkRow mark="" style="border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: var(--line)">
+						Сервер уведомлений <span class="ins-dim">· {p.st.push_server.replace(/^https?:\/\//, '')} — поставлен вне Мастерской</span>
+						{#snippet action()}
+							<TextButton class="link under" disabled={p.occupied} onclick={() => void p.attempt(p.refreshPage)}>
+								Проверить
+							</TextButton>
+						{/snippet}
+					</MarkRow>
 				{/if}
 			</MarkRows>
 		{/if}
