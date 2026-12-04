@@ -1,6 +1,7 @@
 # Выпуск 0.67.0 (2026-12-04)
 
 Владелец: «Микс» (сессия release 04.12). Состав — сервер 0.67.0, Настольный 0.5.19, Wynd Push 0.1.4.
+Адреса стендов и способ входа — в `myenv/wynd/env.txt`; здесь не дублируются.
 
 ## Что вошло
 
@@ -26,12 +27,13 @@
 ## Ворота
 
 - `scripts\test.bat` на дереве выпуска (`0286365c`) — пройден: web check/check:ui/lint/Vitest/build, `check:desktop-embed` OK (0.5.19, 480 файлов), Go vet/test, production-сборки трёх окон. Вылет 1 unhandled rejection в `circles/move.test.ts` — воспроизводится только в полной параллельной гонке, пройден изолированно (не блокер выпуска).
-- `scripts\test-desktop.bat` — Windows-ворота Настольного, запуск после fix-коммита.
-- CI GitHub (коммит `0286365c`):
-  - **Server** 47272202518 — success;
-  - **Android** 47272202459 — success;
+- `scripts\test-desktop.bat` — Windows-ворота Настольного: EXIT=0, production-сборки трёх окон OK.
+- CI GitHub:
+  - **Server** 47272202518 (`0286365c`) — success;
+  - **Android** 47272202459 (`0286365c`) — success;
   - **Desktop checks** 47272202427 — success;
-  - **Image** 47273677056 (workflow_dispatch, publish=true) — в прогоне к моменту передачи.
+  - **Desktop client** 47273677056 (`0286365c`) — success, собрал черновик `desktop-v0.5.19`;
+  - **Image**: автоматический прогон по `f0be0e30` (47271456794) упал на линте; fix-коммит не тронул `VERSION`, воркфлоу сам не запустился — повтор вручную `workflow_dispatch` с `publish=true` (47279860695, `0286365c`) — success.
 
 ## Коммиты и теги
 
@@ -39,19 +41,23 @@
 - `0286365c` — chore: fix prettier formatting (запушен, CI зелёный).
 - Тег **`v0.67.0`** на `0286365c`; отправлен в Gitea, зеркало перенесло на GitHub.
 - Тег **`desktop-v0.5.19`** на `0286365c`; отправлен в Gitea.
-- Тег **`push-v0.1.4`** на `0286365c` в репозитории `wynd-push`; отправлен в Gitea.
+- Тег **`push-v0.1.4`** на `f6b6586a` в репозитории `wynd-push` (ветка `brand-strings-fix` влита в его `main` fast-forward); отправлен в Gitea.
 
 ## Образ и развёртывание
 
-- Образ: ручной `workflow_dispatch` с `publish=true` (регистрация 47279860695), jobs `gates` и `publish` — success, образ `ghcr.io/mixeme/wynd:0.67.0` опубликован (метки `0.67.0-amd64`, `0.67.0-arm64`, `0.67.0`, `latest`).
-- **main (`wynd.mixfed.ru`, root по ключу, HostKeyAlias=carrel.mixfed.ru)**: бэкап `data/backups/pre-0.67.0-2026-12-04.db` + полный комплект `config.json`, wynd.db, -wal, -shm в `data/backups/pre-0.67.0-20261204-0614/`; `compose.yaml` → `ghcr.io/mixeme/wynd:0.67.0` → `up -d`; контейнер healthy; `GET /api/v1/instance` — **0.67.0**; `/sw.js` — 200 (24987 байт); журнал: `schema version: 3`; пуш `push.wynd.mixfed.ru/v1/health` — 200.
-- **второй стенд (`45.144.64.241`, root по ключу)**: бэкап `backups/pre-0.67.0-20261204-0624/` (config.json, wynd.db, -wal, -shm); `compose.yaml` → `ghcr.io/mixeme/wynd:0.67.0` → `up -d`; контейнер healthy; `GET https://wynd2.mixfed.ru/api/v1/instance` — **0.67.0**; `/sw.js` — 200; пуш `push.wynd2.mixfed.ru/v1/health` — 200.
+- Образ: ручной `workflow_dispatch` с `publish=true`, jobs `gates` и `publish` — success, образ `ghcr.io/mixeme/wynd:0.67.0` опубликован (метки `0.67.0-amd64`, `0.67.0-arm64`, `0.67.0`, `latest`).
+- **Основной стенд** (адрес и вход — `myenv/wynd/env.txt`): бэкап `data/backups/pre-0.67.0-2026-12-04.db` и полный комплект `config.json`, `wynd.db`, `-wal`, `-shm` в `data/backups/pre-0.67.0-20261204-0614/`; `compose.yaml` → `ghcr.io/mixeme/wynd:0.67.0` → `up -d`; контейнер healthy; `GET /api/v1/instance` — **0.67.0**; `/sw.js` — 200 (24987 байт); журнал: `schema version: 3`; пуш-сервер стенда — `/v1/health` 200.
+- **Второй стенд (wynd2)** (адрес и вход — там же): бэкап `backups/pre-0.67.0-20261204-0624/` (`config.json`, `wynd.db`, `-wal`, `-shm`); `compose.yaml` → `ghcr.io/mixeme/wynd:0.67.0` → `up -d`; контейнер healthy; `GET /api/v1/instance` по публичному адресу — **0.67.0**; `/sw.js` — 200; пуш-сервер стенда — `/v1/health` 200.
 - Откат — образом 0.66.0; миграций нет.
 
-## Черновики, ждущие подписи владельца
+## Подписание и публикация
 
-- **Настольный 0.5.19** — релиз **Draft** (`desktop-v0.5.19`), артефакты: exe, .deb, AppImage, `SHA256SUMS`, `.sha256` (собирает CI). Подпись и публикация — владелец («Wynd Подпись», продукт «Настольный»).
-- **Wynd Push 0.1.4** — релиз **Draft** (`push-v0.1.4`), артефакты: `wynd-push-unsigned.apk` + `.sha256` (CI `android.yml` по тегу). Подпись и публикация — владелец («Wynd Подпись», продукт «Push»).
+Владелец подписал и опубликовал оба черновика 04.12:
+
+- **Настольный 0.5.19** (06:35 UTC): `wynd-desktop.exe`, `wynd-desktop_0.5.19_amd64.deb`, `Wynd-0.5.19-x86_64.AppImage`, `SHA256SUMS`, `.sha256` и `.sig` на exe, .deb и AppImage.
+- **Wynd Push 0.1.4** (06:35 UTC): `wynd-push.apk` и `wynd-push-unsigned.apk` с `.sha256` — подписанный и копия для проверки удостоверения сборки.
+
+Примечание к тексту выпуска: в теге `desktop-v0.5.19` раздел «Что нового» содержит «(C213)» в строке про PWA; в `main` уже «(C212)» (`6eb9f6f4`). Тег не переставлялся.
 
 ## Решения
 
@@ -64,11 +70,14 @@
 - `tmp-*` мусор (422 файла) и корневой `node_modules` удалены перед релизом.
 - `push-v0.1.4` тег не создавать в репозитории `wynd` — Push-теги живут только в `wynd-push`.
 - Образ собирается только по `paths:[VERSION]` — фикс prettier не перезапустил Image workflow; запускать `workflow_dispatch publish=true` вручную.
+- Ветка `main` была занята worktree `wynd-review`; в основной копии использован `git checkout --ignore-other-worktrees main`. Чужой worktree не удалялся.
 
-## Что проверить после подписи и публикации
+## Живые проверки после публикации
 
-1. §51 — интерфейс на всю ширину на выпущенном клиенте (кадры до/после).
-2. §53 — «Назад» после обновления PWA на выпущенной PWA (карта `wynd:history`).
-3. §48 — подсказки о состоянии уведомлений на устройстве.
-4. §49 — реестр бренда Wynd Push (иконка, имя в настройках).
-5. Живой прогон самообновления Настольного 0.5.18 → 0.5.19.
+Прогон 04.12 на OPPO CPH1931 — [протокол](live-2026-12-04/README.md), состояние реестра — [pending-device-checks](pending-device-checks.md):
+
+1. §53 — ПРОЙДЕНО по всем трём пунктам (C212 закрыт).
+2. §48 — полный сбой ПРОЙДЕНО; найден **C215** (переключатель уведомлений не включается после выключения) — [план 46](../plans/46-open-questions-and-debt.plan.md).
+3. Wynd Push 0.1.1 → 0.1.4 — ПРОЙДЕНО, C204 закрыт; заметки без разметки (C205) ждут перехода с 0.1.4.
+4. APK Wynd 0.1.17 → 0.1.19 — установлен; проценты скачивания (§45 п.3) опять не пойманы.
+5. §50 и §51 — не выполнялись: окно Настольного 0.5.19 в прогоне не запускалось.
