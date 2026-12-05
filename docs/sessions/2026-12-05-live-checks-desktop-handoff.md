@@ -110,11 +110,12 @@
 
 ## Состояние дерева
 
-- HEAD `main` — `3f996026`; рабочая копия сессии —
-  `D:\Local\Git\wynd\dev\wynd-live-1205` (ветка `live-checks-1205`),
-  после коммита влита в `main` и отправлена в `origin`; worktree и ветка
-  удалены. Отдельный worktree тега `dev/wynd-desk0520` (detached на
-  `desktop-v0.5.20`, временная правка порта и сборка) удалён.
+- HEAD `main` — `aa8fe06e` (после коммитов этой сессии); рабочая копия
+  сессии — `D:\Local\Git\wynd\dev\wynd-live-1205` (ветка
+  `live-checks-1205`), после коммита влита в `main` и отправлена в
+  `origin`; worktree и ветка удалены. Отдельный worktree тега
+  `dev/wynd-desk0520` (detached на `desktop-v0.5.20`, временная правка
+  порта и сборка) удалён.
 - Временный каталог `%TEMP%\wynd-live-1205` (exe, копия `dev/data`,
   профили, кадры, логи) удалён; нужные кадры лежат в
   `docs/testing/live-2026-12-05-desktop/`.
