@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Системная тёмная тема (C219): тёмный родитель делает Activity тёмной
+         в режиме «Как в системе», и WebView отдаёт prefers-color-scheme: dark.
+         Цвета — тёмные токены web/src/lib/styles/tokens.css (.ph.dark), чтобы
+         первый кадр до загрузки Svelte не вспыхивал светлым. -->
+    <style name="WyndTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">#211E1C</item>
+        <item name="android:colorAccent">#EFE9E0</item>
+    </style>
+</resources>
