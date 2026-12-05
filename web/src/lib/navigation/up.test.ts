@@ -779,6 +779,57 @@ describe('«Назад» с памятью источника (C216, C217)', () 
 		back.mockRestore();
 	});
 
+	// «В ленте» в шапке обсуждения (слово владельца 05.12): лента выше
+	// обсуждения и открывается с заменой записи — как подъём. «Назад» из ленты
+	// идёт к источнику обсуждения, а не в само обсуждение.
+	it('«В ленте»: «Назад» из ленты ведёт к источнику обсуждения, не в обсуждение', async () => {
+		const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+		const go = vi.spyOn(history, 'go').mockImplementation(() => {});
+		arrive('/search?q=dom', 'enter');
+		arrive('/circles/c6/posts/p6');
+		window.history.replaceState(
+			{ 'sveltekit:metadata': { historyIndex: idx } },
+			'',
+			'/circles/c6?post=p6'
+		);
+		recordArrival(new URL('/circles/c6?post=p6', location.origin), 'goto', {
+			previousPath: '/circles/c6/posts/p6'
+		});
+		await navigateBack();
+		expect(back).toHaveBeenCalledTimes(1);
+		expect(go).not.toHaveBeenCalled();
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		go.mockRestore();
+		back.mockRestore();
+	});
+
+	it('«В ленте» при прямом заходе в обсуждение: «Назад» из ленты — на улочку', async () => {
+		const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+		arrive('/circles/c1/posts/p1', 'enter');
+		window.history.replaceState(
+			{ 'sveltekit:metadata': { historyIndex: idx } },
+			'',
+			'/circles/c1?post=p1'
+		);
+		recordArrival(new URL('/circles/c1?post=p1', location.origin), 'goto', {
+			previousPath: '/circles/c1/posts/p1'
+		});
+		await navigateBack();
+		expect(back).not.toHaveBeenCalled();
+		expect(vi.mocked(goto)).toHaveBeenCalledWith('/circles', { replaceState: true });
+		back.mockRestore();
+	});
+
+	it('кнопка «В ленте» открывает ленту с заменой записи — сторож решения', () => {
+		const page = readFileSync(
+			join(process.cwd(), 'src/routes/circles/[id]/posts/[postId]/+page.svelte'),
+			'utf8'
+		);
+		expect(page).toMatch(
+			/function openInFeed\(\) \{\s*goto\([^\n]*\?post=\$\{encodeURIComponent\(postId\)\}`, \{ replaceState: true \}\)/
+		);
+	});
+
 	it('подъём с заменой по родителю помечает пройденное мёртвым — системный шаг перехватывается', async () => {
 		const back = vi.spyOn(history, 'back').mockImplementation(() => {});
 		// Прямой заход: кто я и форма фото, позади круга нет.

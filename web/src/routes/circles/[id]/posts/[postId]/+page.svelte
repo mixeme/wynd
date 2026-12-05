@@ -564,10 +564,14 @@
 		goto(albumHref(circle.circleId, postId, photoMedia(post?.media).length));
 	}
 
-	// «В ленте»: показать запись в ленте круга — тот же переход, что из
-	// уведомления и поиска, лента прокручивает к записи и подсвечивает её.
+	// «В ленте»: показать запись в ленте круга — тот же адрес, что из уведомления
+	// и поиска, лента прокручивает к записи и подсвечивает её.
+	//
+	// С заменой записи (слово владельца 05.12): лента выше обсуждения, и
+	// «Назад» из неё идёт дальше — туда, откуда открыли обсуждение, а при заходе
+	// по уведомлению — на улочку. Обсуждение снова открывается тапом по карточке.
 	function openInFeed() {
-		goto(`/circles/${circle.circleId}?post=${encodeURIComponent(postId)}`);
+		goto(`/circles/${circle.circleId}?post=${encodeURIComponent(postId)}`, { replaceState: true });
 	}
 
 	function canEditComment(comment: Comment): boolean {
