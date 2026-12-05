@@ -133,6 +133,15 @@ func (w *Wizard) ServerPage(ctx context.Context) ServerPage {
 		return ServerPage{Message: "Связь с сервером оборвалась", Advice: "Подключитесь ещё раз."}
 	}
 	page := ServerPage{OK: true, State: st, Host: sess.RemoteIP(), CanBuild: w.Source != nil, LiveCopy: CanCopyLive(st.Version), Built: builtOnServer(st.Image)}
+	// Маркер режима C70 (C211): подключение к существующей установке —
+	// RememberCheck заберёт его в профиль. Снятый маркер сбрасывает
+	// запомненное, чтобы удалённый режим не прилипал к профилю.
+	var seen *externalMark
+	if st.Installed {
+		if mark, ok := readExternalMark(ctx, sess, w.layout()); ok {
+			seen = mark
+		}
+	}
 	if st.pushPresent {
 		page.Push, err = readPushState(ctx, &Run{sess: sess, layout: w.layout(), spec: Spec{Probe: w.Probe, TestCert: w.TestCert}})
 		if err != nil {
@@ -171,6 +180,7 @@ func (w *Wizard) ServerPage(ctx context.Context) ServerPage {
 	w.mu.Lock()
 	w.state = &page
 	w.stateGen = gen
+	w.externalSeen = seen
 	w.mu.Unlock()
 	return page
 }

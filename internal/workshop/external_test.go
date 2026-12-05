@@ -185,6 +185,80 @@ func TestExternalMarkParsing(t *testing.T) {
 	}
 }
 
+// C211: профиль, созданный подключением к существующей установке C70, узнаёт
+// режим с маркера на сервере — как это сделала бы установка из этого окна
+// (SetExternalProxy). Без этого окно показывает обычный диалог удаления вместо
+// C70.8 и не открывает путь C70. Вид веб-сервера маркер не называет — профиль
+// его не выдумывает.
+func TestServerPageAdoptsExternalModeIntoProfile(t *testing.T) {
+	w, _ := testWorkshop(t)
+	p := addProfile(t, w, "one.example.org")
+
+	spec := Spec{Mode: ModeExternalProxy, Domain: "family.example.ru", Bind: "192.168.1.20", ProxyAddr: "192.168.1.10", Version: "0.68.0"}
+	l := DefaultLayout()
+	sess := dialTestHost(t, func(command string, _ []byte) (string, int) {
+		switch {
+		case command == "true":
+			return "", 0
+		case command == l.StateScript():
+			return "@image ghcr.io/mixeme/wynd:0.68.0\n@url https://family.example.ru\n@running abc\n@container wynd\n", 0
+		case command == "cat "+ShellPath(l.Root()+"/"+externalProxyFile):
+			return externalProxyMark(spec), 0
+		}
+		return "unexpected: " + command, 127
+	})
+	w.mu.Lock()
+	s := w.find(p.ID)
+	s.wizard.mu.Lock()
+	s.wizard.session = sess
+	s.wizard.mu.Unlock()
+	w.mu.Unlock()
+
+	// Как делает окно: страница сервера через WithProfile, затем RememberCheck
+	// с результатом (cmd/wynd-workshop/profiles.go, profileCallWith).
+	var page ServerPage
+	if err := w.WithProfile(p.ID, false, func(wiz *Wizard, _ ServerProfile) {
+		page = wiz.ServerPage(context.Background())
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if !page.OK || !page.State.Installed {
+		t.Fatalf("страница сервера: %+v", page)
+	}
+	check := ServerCheck{At: time.Now().UTC(), Domain: page.State.Domain, Version: page.State.Version,
+		Installed: page.State.Installed, Running: page.State.Running, FreeBytes: page.State.FreeBytes, Root: page.State.Root}
+	if err := w.RememberCheck(p.ID, check); err != nil {
+		t.Fatal(err)
+	}
+
+	got := w.Profiles()[0]
+	if got.Mode != ModeExternalProxy || got.Bind != "192.168.1.20" ||
+		got.ProxyAddr != "192.168.1.10" || got.SiteURL != "https://family.example.ru" {
+		t.Fatalf("режим C70 не попал в профиль: %+v", got.ServerProfile)
+	}
+	if got.SiteKind != "" {
+		t.Fatalf("вид веб-сервера выдуман: %+v", got.ServerProfile)
+	}
+
+	// Подтверждённый маркер не сбрасывает отметку «сайт проверен»: адреса не
+	// менялись (тот же проход SetExternalProxy без смены адресов).
+	if err := w.SetSiteChecked(p.ID, true); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.WithProfile(p.ID, false, func(wiz *Wizard, _ ServerProfile) {
+		page = wiz.ServerPage(context.Background())
+	}); err != nil {
+		t.Fatal(err)
+	}
+	check.At = time.Now().UTC()
+	if err := w.RememberCheck(p.ID, check); err != nil {
+		t.Fatal(err)
+	}
+	if got := w.Profiles()[0]; !got.SiteChecked || got.Mode != ModeExternalProxy {
+		t.Fatalf("повторное подтверждение сбросило состояние: %+v", got.ServerProfile)
+	}
+}
+
 // Обновление меняет только образ: порт на адресе машины и доверенный прокси
 // режима C70 остаются, ограничение источника не переписывается.
 func TestSetImageKeepsExternalProxy(t *testing.T) {

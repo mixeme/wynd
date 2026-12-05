@@ -616,6 +616,7 @@ func (w *Workshop) RememberCheck(id string, check ServerCheck) error {
 	check.Version = serverVersion(check.Version)
 	old := s.profile.LastCheck
 	oldRoot := s.profile.Root
+	oldMode, oldBind, oldProxy, oldSite := s.profile.Mode, s.profile.Bind, s.profile.ProxyAddr, s.profile.SiteURL
 	s.profile.LastCheck = &check
 	// Фактический каталог установки подтверждается осмотром: если в профиле
 	// его ещё нет — запоминаем (план «другой каталог установки Docker»).
@@ -623,9 +624,25 @@ func (w *Workshop) RememberCheck(id string, check ServerCheck) error {
 		s.profile.Root = check.Root
 		s.wizard.Root = check.Root
 	}
+	// Режим C70 подтверждается маркером на сервере (C211): профиль, созданный
+	// подключением к существующей установке, получает режим и адреса, как их
+	// запомнила бы установка из этого окна, — иначе окно показывает обычный
+	// диалог удаления вместо C70.8 и не предлагает путь C70. Маркер вида
+	// веб-сервера не называет — SiteKind профиль не выдумывает. Смена адресов
+	// сбрасывает отметку «сайт проверен», как в SetExternalProxy.
+	s.wizard.mu.Lock()
+	seen := s.wizard.externalSeen
+	s.wizard.mu.Unlock()
+	if seen != nil && (s.profile.Mode != ModeExternalProxy ||
+		s.profile.Bind != seen.Bind || s.profile.ProxyAddr != seen.ProxyAddr || s.profile.SiteURL != seen.SiteURL) {
+		s.profile.Mode = ModeExternalProxy
+		s.profile.Bind, s.profile.ProxyAddr, s.profile.SiteURL = seen.Bind, seen.ProxyAddr, seen.SiteURL
+		s.profile.SiteChecked = false
+	}
 	if err := w.saveLocked(); err != nil {
 		s.profile.LastCheck = old
 		s.profile.Root = oldRoot
+		s.profile.Mode, s.profile.Bind, s.profile.ProxyAddr, s.profile.SiteURL = oldMode, oldBind, oldProxy, oldSite
 		return err
 	}
 	return nil
