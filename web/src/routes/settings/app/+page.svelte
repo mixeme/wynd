@@ -157,9 +157,7 @@
 		pushSync ? syncFailedHint(pushSync.failures, pushSync.anyRegistered, delivererName) : ''
 	);
 	// Процесс включения: переключатель ещё выключен, подписка создаётся (C215).
-	const pushRunningHint = $derived(
-		'Создаём подписку на уведомления···'
-	);
+	const pushRunningHint = $derived('Создаём подписку на уведомления···');
 	// Первое включение без активного сервера: ждём подтверждение адреса в
 	// доставщике (C203).
 	const pushAwaitingAddressHint = $derived(

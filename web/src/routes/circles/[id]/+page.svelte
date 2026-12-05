@@ -169,7 +169,7 @@
 	const showVisibilityCutoff = $derived(Boolean(visibleFrom));
 	const dayPromptParam = page.url.searchParams.get('dayPrompt');
 
-// Вернулись с записи или альбома — лента встаёт туда, откуда ушли.
+	// Вернулись с записи или альбома — лента встаёт туда, откуда ушли.
 	// Ждем и переход (откуда пришли), и первую загрузку: порядок у них любой.
 	let cameFromPost: boolean | undefined;
 	let feedLoaded = false;
@@ -292,22 +292,22 @@
 		void (async () => {
 			// Снимок ленты на устройстве — первый кадр (C97): экран не ждёт
 			// сети, свежесть приходит следом.
-		await feed.loadCached();
-		reading.redrawDivider();
-		if (feed.posts.length || feed.error) {
-			// Возврат из записи, снимок или лента, догрузившаяся параллельно с
-			// проверкой доступа (C95-1, C95-2): карточки на экране сразу,
-			// перечитывать не нужно. Свежесть приносит поток синхронизации и
-			// фоновые обновления.
-			feedLoaded = true;
-			void restoreSpot();
-			void revealFocusPost();
-			return;
-		}
-		await loadFeedData();
-		if (!dayPromptParam || !/^\d{4}-\d{2}-\d{2}$/.test(dayPromptParam)) return;
-		void dropSearchParam('dayPrompt');
-		void checkDayPrompt(dayPromptParam);
+			await feed.loadCached();
+			reading.redrawDivider();
+			if (feed.posts.length || feed.error) {
+				// Возврат из записи, снимок или лента, догрузившаяся параллельно с
+				// проверкой доступа (C95-1, C95-2): карточки на экране сразу,
+				// перечитывать не нужно. Свежесть приносит поток синхронизации и
+				// фоновые обновления.
+				feedLoaded = true;
+				void restoreSpot();
+				void revealFocusPost();
+				return;
+			}
+			await loadFeedData();
+			if (!dayPromptParam || !/^\d{4}-\d{2}-\d{2}$/.test(dayPromptParam)) return;
+			void dropSearchParam('dayPrompt');
+			void checkDayPrompt(dayPromptParam);
 		})();
 		void fetchMembers(circle.origin, circle.circleId)
 			.then((list) => {
