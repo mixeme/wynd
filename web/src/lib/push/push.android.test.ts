@@ -355,21 +355,35 @@ it('androidPushBannerDismissed: сначала false', () => {
 	expect(androidPushBannerDismissed()).toBe(false);
 });
 
-it('androidPushBannerDismissed: первый «Позже» — sessionStorage, true', () => {
+it('androidPushBannerDismissed: первый «Позже» — до перезапуска, true', () => {
 	dismissAndroidPushBanner();
 	expect(androidPushBannerDismissed()).toBe(true);
 });
 
-it('androidPushBannerDismissed: sessionStorage сбрасывается при новой сессии', () => {
+it('androidPushBannerDismissed: после первого «Позже» новый запуск показывает баннер снова', () => {
 	dismissAndroidPushBanner();
 	sessionStorage.clear();
 	expect(androidPushBannerDismissed()).toBe(false);
 });
 
-it('androidPushBannerDismissed: второй «Позже» — навсегда (localStorage)', () => {
+it('androidPushBannerDismissed: два «Позже» подряд — навсегда (localStorage)', () => {
 	dismissAndroidPushBanner();
 	dismissAndroidPushBanner();
 	expect(androidPushBannerDismissed()).toBe(true);
+	sessionStorage.clear();
+	expect(androidPushBannerDismissed()).toBe(true);
+});
+
+it('C218: «Позже» в разных запусках становится постоянным', () => {
+	// Первый запуск: нажали «Позже» — баннер скрыт до перезапуска.
+	dismissAndroidPushBanner();
+	expect(androidPushBannerDismissed()).toBe(true);
+	// Перезапуск: sessionStorage пуст, баннер снова на месте.
+	sessionStorage.clear();
+	expect(androidPushBannerDismissed()).toBe(false);
+	// Второй запуск: нажали «Позже» ещё раз — теперь навсегда.
+	dismissAndroidPushBanner();
+	// Третий запуск: баннер не возвращается.
 	sessionStorage.clear();
 	expect(androidPushBannerDismissed()).toBe(true);
 });

@@ -357,11 +357,13 @@ export async function androidPushAttention(): Promise<AndroidPushAttention> {
 }
 
 /**
- * «Позже» на баннере уведомлений. Первое нажатие прячет баннер до
- * следующего запуска приложения (sessionStorage), второе — навсегда
- * (localStorage). Состояние доставщика не меняется.
+ * «Позже» на баннере уведомлений. Счётчик нажатий живёт в localStorage и
+ * переживает запуск: первое нажатие прячет баннер до следующего запуска
+ * (sessionStorage), второе — уже навсегда (localStorage). Состояние
+ * доставщика не меняется.
  */
 const PUSH_BANNER_KEY = 'wynd:push-banner-dismiss';
+const PUSH_BANNER_LATER_KEY = 'wynd:push-banner-later-count';
 const PUSH_BANNER_SESSION_KEY = 'wynd:push-banner-dismiss-once';
 
 export function androidPushBannerDismissed(): boolean {
@@ -376,11 +378,15 @@ export function androidPushBannerDismissed(): boolean {
 export function dismissAndroidPushBanner(): void {
 	try {
 		if (localStorage.getItem(PUSH_BANNER_KEY) === 'forever') return;
-		if (sessionStorage.getItem(PUSH_BANNER_SESSION_KEY) === 'once') {
+		// Второе «Позже» — возможно, в другом запуске: sessionStorage между
+		// запусками пуст, поэтому считаем нажатия в localStorage (C218).
+		const count = (Number.parseInt(localStorage.getItem(PUSH_BANNER_LATER_KEY) ?? '', 10) || 0) + 1;
+		if (count >= 2) {
 			localStorage.setItem(PUSH_BANNER_KEY, 'forever');
-			sessionStorage.removeItem(PUSH_BANNER_SESSION_KEY);
+			localStorage.removeItem(PUSH_BANNER_LATER_KEY);
 			return;
 		}
+		localStorage.setItem(PUSH_BANNER_LATER_KEY, String(count));
 		sessionStorage.setItem(PUSH_BANNER_SESSION_KEY, 'once');
 	} catch {
 		/* Без хранилища баннер просто вернётся при следующем показе. */
