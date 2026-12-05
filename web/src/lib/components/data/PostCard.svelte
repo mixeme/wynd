@@ -48,7 +48,7 @@
 	};
 </script>
 
-<div class="post {queued ? 'q' : ''} {className}" {style} use:bindOpen={onclick}>
+<div class="post {queued ? 'q' : ''} {className}" {...rest} {style} use:bindOpen={onclick}>
 	{#if author || headerRight}
 		<div class="pa">
 			{@render author?.()}
