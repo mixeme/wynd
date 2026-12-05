@@ -103,6 +103,11 @@ final class PushBridge {
         if (op.equals("ensure")) {
             String key = request.getString("vapid");
             if (!key.matches("[A-Za-z0-9_-]{87}=?")) throw new IllegalArgumentException("Invalid VAPID key");
+            // Сервер входа приходит от его /instance. Доставщик привяжет его
+            // к instance до регистрации, чтобы у каждого входа был свой
+            // push-сервер (многосерверность, 05.12.2026).
+            String server = request.optString("server", "");
+            if (!server.isEmpty()) bindServer(instance, server);
             result = registry.ensure(instance, accountOrigin, account, key);
         } else {
             result = registry.get(instance);
@@ -123,6 +128,29 @@ final class PushBridge {
             reply.put("published", result.optString("published", ""));
         }
         return reply;
+    }
+
+    /**
+     * Stores the per-instance push server in the selected deliverer before
+     * registration. The provider call binds only the caller's own token; the
+     * deliverer validates the address and does not change its global default.
+     * A deliverer without the method keeps using the default server.
+     */
+    private void bindServer(String instance, String server) {
+        if (!server.startsWith("https://") || server.length() > 2048) return;
+        String saved = UnifiedPush.getSavedDistributor(activity);
+        for (String pkg : SERVER_PACKAGES) {
+            if (!pkg.equals(saved) || !installedPackage(pkg)) continue;
+            android.os.Bundle extras = new android.os.Bundle();
+            extras.putString("instance", instance);
+            extras.putString("address", server);
+            try {
+                activity.getContentResolver().call(
+                        Uri.parse("content://" + pkg + ".servers/servers"), "bind", null, extras);
+            } catch (RuntimeException ignored) {
+                // Older deliverer: the default server is used, as before.
+            }
+        }
     }
 
     /**

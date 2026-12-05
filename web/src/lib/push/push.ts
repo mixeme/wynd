@@ -166,20 +166,22 @@ async function syncAndroidPush(): Promise<AndroidSyncResult> {
 		active.map(async (session) => {
 			const host = displayHost(session.origin);
 			let vapid: string | undefined;
+			let pushServer: string | undefined;
 			try {
 				const controller = new AbortController();
 				const timer = setTimeout(() => controller.abort(), 10000);
-				({ vapid_public_key: vapid } = await apiJson<{ vapid_public_key?: string }>(
-					session.origin,
-					'/instance',
-					{ signal: controller.signal }
-				).finally(() => clearTimeout(timer)));
+				({ vapid_public_key: vapid, push_server: pushServer } = await apiJson<{
+					vapid_public_key?: string;
+					push_server?: string;
+				}>(session.origin, '/instance', { signal: controller.signal }).finally(() =>
+					clearTimeout(timer)
+				));
 			} catch (error) {
 				throw syncFail('server', host, error);
 			}
 			if (!vapid || signingOut.has(sessionID(session))) return false;
 			try {
-				const ensured = await ensureAndroidPush(session, vapid);
+				const ensured = await ensureAndroidPush(session, vapid, pushServer);
 				// Адрес темы приходит событием NEW_ENDPOINT уже после ответа
 				// `ensure`; без подтверждения адреса ждём его до срока (C215).
 				const subscription =
@@ -344,11 +346,12 @@ export function endpointServer(endpoint: string | null | undefined): string | nu
  *
  * В многосерверной модели адрес доставщика по умолчанию — только для новых
  * подключений; строка «Сервер уведомлений» и список «Сменить сервер» должны
- * показывать, куда идут уведомления именно этого приложения. Сервер берём
- * из endpoint, выданного доставщиком: подписка у приложения одна, поэтому
- * годится любой вход с подпиской. Без подписки — null.
+ * показывать, куда идут уведомления именно этого приложения. У каждого входа
+ * своя подписка (instance), поэтому сервер берём из endpoint входа текущего
+ * интерфейса; если его подписки ещё нет — из любого другого. Без подписки —
+ * null.
  */
-export async function androidPushCurrentServer(): Promise<string | null> {
+export async function androidPushCurrentServer(origin?: string): Promise<string | null> {
 	if (!androidPushAvailable()) return null;
 	let sessions: SessionRecord[];
 	try {
@@ -356,7 +359,12 @@ export async function androidPushCurrentServer(): Promise<string | null> {
 	} catch {
 		return null;
 	}
-	for (const session of sessions) {
+	// Вход текущего интерфейса первым: у разных входов могут быть разные
+	// push-серверы, а строка относится к открытому интерфейсу.
+	const ordered = origin
+		? [...sessions].sort((a, b) => (a.origin === origin ? -1 : b.origin === origin ? 1 : 0))
+		: sessions;
+	for (const session of ordered) {
 		try {
 			const registration = await androidPushRegistration(session);
 			const server = endpointServer(registration.subscription?.endpoint);
