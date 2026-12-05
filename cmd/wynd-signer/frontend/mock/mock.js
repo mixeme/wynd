@@ -17,9 +17,13 @@ const androidReady = params.get("ready") !== "0";
 const androidSigned = params.get("signed") === "1";
 // bfail — кадр «Подписать всё» с отказом по одному выпуску.
 const batchFail = params.get("bfail") === "1";
+// bslow — растянутый проход: кадр середины «Подписать всё».
+const batchSlow = params.get("bslow") === "1";
 // progressListeners — окно подписывается на ход работы через runtime.EventsOn;
 // стенд отдаёт те же снимки этапов, что и настоящее окно.
 const progressListeners = [];
+// itemListeners — итоги выпусков «Подписать всё» («signer:batch-item»).
+const itemListeners = [];
 
 const state = {
   key_path: "C:\\Users\\Mix\\.wynd\\workshop-signing.key",
@@ -306,7 +310,8 @@ const checks = {
 };
 
 const app = {
-  Version: async () => "0.6.2",
+  // Номер — из const Version (cmd/wynd-signer/main.go), тот же коммит.
+  Version: async () => "0.6.5",
   State: async () => state,
   Releases: async () => ({ ok: true, releases }),
   CheckRelease: async (tag, requestId) => ({
@@ -346,7 +351,11 @@ const app = {
   SignFile: async (path) => ({ ok: true, path: path + ".sig" }),
   // «Подписать всё»: те же этапы, что у настоящего прохода, и та же форма
   // итога. ?bfail=1 — отказ по Android-выпуску, чтобы был кадр с «!».
+  // Итог каждого выпуска уходит отдельным событием «signer:batch-item», как
+  // у настоящего прохода: строка экрана получает галочку сразу после своего
+  // выпуска. ?bslow=1 растягивает проход — кадр середины прохода.
   SignAll: async (tags, pass, requestId) => {
+    const pause = batchSlow ? 1600 : 320;
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const emit = (tag, titles, finished) =>
       progressListeners.forEach((cb) =>
@@ -379,33 +388,41 @@ const app = {
     const items = [];
     let signed = 0;
     let published = 0;
+    // Итог выпуска уходит окну сразу после выпуска (main.go, reportItem):
+    // строка экрана получает свой значок, не дожидаясь остальных.
+    const emitItem = (item) =>
+      itemListeners.forEach((cb) => cb({ request_id: requestId, item }));
     for (const tag of tags) {
       const titles = steps(tag);
       const rel = releases.find((r) => r.tag === tag);
       emit(tag, titles);
-      await wait(320);
+      await wait(pause);
       if (batchFail && tag.startsWith("android")) {
         const failed = titles.map((_, i) => i === 0);
         emit(tag, titles, failed);
-        items.push({
+        const item = {
           tag,
           ok: false,
           url: rel?.url,
           message:
             "Сертификат подписи не совпал с эталонным из тега — подписывать этим ключом нельзя",
-        });
+        };
+        emitItem(item);
+        items.push(item);
         continue;
       }
       emit(tag, titles, titles.map(() => false));
       const publishes = !tag.startsWith("android") || androidReady;
-      items.push({
+      const item = {
         tag,
         ok: true,
         signed: true,
         published: publishes,
         url: rel?.url,
         ...(publishes ? {} : { message: androidBlocked }),
-      });
+      };
+      emitItem(item);
+      items.push(item);
       signed++;
       if (publishes) published++;
     }
@@ -431,10 +448,12 @@ const app = {
 
 window.go = { main: { App: app } };
 window.runtime = {
-  // Окно подписывается на «signer:progress»: стенд запоминает обработчики,
-  // чтобы SignAll мог отдать ему те же снимки этапов.
+  // Окно подписывается на «signer:progress» и «signer:batch-item»: стенд
+  // запоминает обработчики, чтобы SignAll мог отдать ему те же снимки
+  // этапов и итоги выпусков, что и настоящее окно.
   EventsOn: (name, cb) => {
     if (name === "signer:progress") progressListeners.push(cb);
+    if (name === "signer:batch-item") itemListeners.push(cb);
     return () => {};
   },
   WindowMinimise() {},

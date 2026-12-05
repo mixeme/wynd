@@ -145,6 +145,22 @@ export function watchProgress(callback: (progress: Progress) => void): () => voi
 	return Events.On('signer:progress', (event) => callback(event.data as Progress));
 }
 
+// BatchProgress — итог одного выпуска, который приходит во время прохода,
+// сразу после своего выпуска (main.go, BatchProgress): строка экрана
+// получает свой значок, не дожидаясь остальных.
+export interface BatchProgress {
+	request_id: string;
+	item: BatchItem;
+}
+
+export function watchBatchItem(callback: (progress: BatchProgress) => void): () => void {
+	const rt = (window as unknown as {
+		runtime?: { EventsOn(name: string, callback: (progress: BatchProgress) => void): () => void };
+	}).runtime;
+	if (rt?.EventsOn) return rt.EventsOn('signer:batch-item', callback);
+	return Events.On('signer:batch-item', (event) => callback(event.data as BatchProgress));
+}
+
 interface Backend {
 	// Version — номер «Подписи» для заголовка окна.
 	Version(): Promise<string>;

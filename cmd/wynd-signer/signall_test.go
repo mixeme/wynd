@@ -205,3 +205,47 @@ func TestSignAllProgressCarriesRequest(t *testing.T) {
 		}
 	}
 }
+
+// Итог по выпуску уходит окну во время прохода, а не после него: строка
+// экрана получает галочку сразу после своего выпуска, пока подписывается
+// следующий (замечание владельца 05.12.2026).
+func TestSignAllReportsEachItemDuringPass(t *testing.T) {
+	f := &fakeReleaseBackend{
+		checks: map[string]*signing.Check{
+			"desktop-v1.0.0":  check("desktop-v1.0.0", signing.ProductDesktop, true, false),
+			"workshop-v1.0.0": check("workshop-v1.0.0", signing.ProductWorkshop, true, false),
+		},
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var seen []BatchProgress
+	app := &App{
+		ctx: ctx, cancel: cancel, gh: f,
+		emit:     func(signing.Progress) {},
+		emitItem: func(p BatchProgress) { seen = append(seen, p) },
+	}
+	// Пока подписывается второй выпуск, итог первого уже у окна.
+	f.sign = func(tag, keyPath, pass string) (bool, string, error) {
+		if tag == "workshop-v1.0.0" && len(seen) != 1 {
+			t.Errorf("итогов у окна %d на подписи второго выпуска, ожидался 1", len(seen))
+		}
+		return true, "", nil
+	}
+	res := app.SignAll([]string{"desktop-v1.0.0", "workshop-v1.0.0"}, "pass", "req-7")
+
+	if len(seen) != 2 {
+		t.Fatalf("итогов у окна %d, ожидалось 2", len(seen))
+	}
+	for i, want := range []string{"desktop-v1.0.0", "workshop-v1.0.0"} {
+		if seen[i].RequestID != "req-7" {
+			t.Fatalf("итог %d: заявка %q, ожидалась req-7", i, seen[i].RequestID)
+		}
+		if seen[i].Item.Tag != want || !seen[i].Item.OK {
+			t.Fatalf("итог %d: %+v, ожидался успешный %s", i, seen[i].Item, want)
+		}
+		got, final := seen[i].Item, res.Items[i]
+		if got.Tag != final.Tag || got.OK != final.OK || got.Signed != final.Signed || got.Published != final.Published || got.Message != final.Message {
+			t.Fatalf("итог %d расходится с итогом ответа: %+v против %+v", i, got, final)
+		}
+	}
+}

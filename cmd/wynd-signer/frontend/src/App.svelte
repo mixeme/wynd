@@ -10,8 +10,8 @@
 	import MarkRows from '$ui/workshop/MarkRows.svelte';
 	import Notice from '$ui/workshop/Notice.svelte';
 	import StepList from '$ui/workshop/StepList.svelte';
-	import { backend, watchProgress, type BatchItem, type BatchResult, type Check, type Release, type State, type Step } from './api';
-	import { batchRow, batchSummary, batchTargets, canStart, currentStep, needsPassword } from './batch';
+	import { backend, watchBatchItem, watchProgress, type BatchItem, type BatchResult, type Check, type Release, type State, type Step } from './api';
+	import { batchRow, batchSummary, batchTargets, canStart, currentStep, mergeBatchItem, needsPassword } from './batch';
 	import { ReleaseRequests } from './release-requests';
 	import { rememberedPassword, rememberPassword } from './session-password';
 	import { readReleaseScroll, releaseScrollTarget, type ReleaseScroll } from './release-scroll';
@@ -131,6 +131,15 @@
 			rememberReleaseScroll();
 			signSteps = p.steps;
 			anchorRelease();
+		}
+	}));
+
+	onMount(() => watchBatchItem((p) => {
+		// Итог выпуска приходит, как только выпуск обработан (замечание
+		// владельца 05.12.2026): строка сразу получает свой значок, пока
+		// остальные ещё идут. Полный итог в конце несёт те же строки.
+		if (screen === 'batch' && batchRequest && p.request_id === batchRequest) {
+			batchItems = mergeBatchItem(batchItems, p.item);
 		}
 	}));
 

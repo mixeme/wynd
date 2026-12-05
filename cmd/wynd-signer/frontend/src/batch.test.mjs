@@ -6,6 +6,7 @@ import {
 	batchTargets,
 	canStart,
 	currentStep,
+	mergeBatchItem,
 	needsPassword
 } from './batch.ts';
 
@@ -120,6 +121,18 @@ test('строка выпуска: ждёт, идёт, готово, отказ,
 		dim: false,
 		note: 'подпись проверена и опубликована'
 	});
+});
+
+// Итог выпуска доходит во время прохода: строка тега встраивается в собранные
+// итоги сразу после своего выпуска (замечание владельца 05.12.2026), а не
+// после всех. Повторный итог того же тега заменяет прежний.
+test('дошедший итог встраивается по тегу, остальные строки не трогаются', () => {
+	const first = { tag: 'a', ok: true, signed: true, published: true };
+	assert.deepEqual(mergeBatchItem([], first), [first]);
+	const second = { tag: 'b', ok: false, message: 'Сумма не сходится' };
+	assert.deepEqual(mergeBatchItem([first], second), [first, second]);
+	const verified = { tag: 'a', ok: true, verified: true, published: true };
+	assert.deepEqual(mergeBatchItem([first, second], verified), [second, verified]);
 });
 
 test('сводка считает готовые, опубликованные, отказы и пропуски', () => {

@@ -76,6 +76,16 @@ export function batchRow(item: BatchItem | undefined, step: string): BatchRow {
 	};
 }
 
+/**
+ * mergeBatchItem встраивает итог выпуска, дошедший во время прохода:
+ * строка тега заменяется, остальные не трогаются. Порядок не важен —
+ * экран ищет строку по тегу (batchRow), а полный итог в конце прохода
+ * заменяет набор целиком теми же данными.
+ */
+export function mergeBatchItem(items: BatchItem[], item: BatchItem): BatchItem[] {
+	return [...items.filter((i) => i.tag !== item.tag), item];
+}
+
 /** Сводка прохода словами для плашки итога. */
 export function batchSummary(targets: Release[], result: BatchResult | undefined): string {
 	if (!result) return '';

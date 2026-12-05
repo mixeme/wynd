@@ -33,7 +33,7 @@ var assets embed.FS
 // Version — версия «Подписи»; та же, что в build/windows/info.json и
 // wails.exe.manifest (равенство сверяет TestSignerBuildInfoVersion). Идёт
 // в заголовок окна как «Wynd Подпись [X.Y.Z]», как у остальных окон.
-const Version = "0.6.4"
+const Version = "0.6.5"
 
 // App — то, что окно может попросить (window.go.main.App.*). Пароль ключа
 // дальше signing.Unlock не уходит и нигде не сохраняется.
@@ -47,9 +47,10 @@ type releaseBackend interface {
 }
 
 type App struct {
-	ctx  context.Context
-	gh   releaseBackend
-	emit func(signing.Progress)
+	ctx      context.Context
+	gh       releaseBackend
+	emit     func(signing.Progress)
+	emitItem func(BatchProgress)
 
 	cancel        context.CancelFunc
 	operationOnce sync.Once
@@ -405,6 +406,32 @@ func (a *App) reportProgress(p signing.Progress) {
 	runtime.Event.Emit("signer:progress", p)
 }
 
+// BatchProgress — итог одного выпуска прохода «Подписать всё», который окно
+// получает не после всего прохода, а сразу после своего выпуска (замечание
+// владельца 05.12.2026): строка экрана перестаёт показывать этап и получает
+// свой значок, пока остальные ещё подписываются.
+type BatchProgress struct {
+	RequestID string    `json:"request_id"`
+	Item      BatchItem `json:"item"`
+}
+
+// reportItem отдаёт окну итог по одному выпуску — тем же правилами, что и
+// reportProgress: проба без окна и отсеивание чужих событий по заявке.
+func (a *App) reportItem(p BatchProgress) {
+	if a.ctx.Err() != nil {
+		return
+	}
+	if a.emitItem != nil {
+		a.emitItem(p)
+		return
+	}
+	runtime := application.Get()
+	if runtime == nil {
+		return
+	}
+	runtime.Event.Emit("signer:batch-item", p)
+}
+
 // SignRelease — «Подписать и опубликовать» (12в → 12г).
 func (a *App) SignRelease(checkID, tag, requestID, pass string) Result {
 	if err := a.acquireOperation(a.ctx); err != nil {
@@ -501,6 +528,9 @@ func (a *App) SignAll(tags []string, pass, requestID string) BatchResult {
 			continue
 		}
 		item := a.signAllOne(tag, pass, requestID, s, wrongKey)
+		// Итог уходит окну сразу после своего выпуска: галочка строки не
+		// ждёт, пока пройдут остальные.
+		a.reportItem(BatchProgress{RequestID: requestID, Item: item})
 		res.Items = append(res.Items, item)
 		switch {
 		case item.Skipped:
