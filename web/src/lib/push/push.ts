@@ -325,6 +325,50 @@ export async function androidPushHasRegistration(): Promise<boolean> {
 }
 
 /**
+ * Адрес push-сервера из endpoint доставщика:
+ * `https://push.example.net/up…` → `https://push.example.net`.
+ * Принимаем только https; пустой или испорченный endpoint — null.
+ */
+export function endpointServer(endpoint: string | null | undefined): string | null {
+	if (!endpoint) return null;
+	try {
+		const url = new URL(endpoint);
+		return url.protocol === 'https:' ? url.origin : null;
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * Сервер подписки этого приложения (многосерверность, 05.12.2026).
+ *
+ * В многосерверной модели адрес доставщика по умолчанию — только для новых
+ * подключений; строка «Сервер уведомлений» и список «Сменить сервер» должны
+ * показывать, куда идут уведомления именно этого приложения. Сервер берём
+ * из endpoint, выданного доставщиком: подписка у приложения одна, поэтому
+ * годится любой вход с подпиской. Без подписки — null.
+ */
+export async function androidPushCurrentServer(): Promise<string | null> {
+	if (!androidPushAvailable()) return null;
+	let sessions: SessionRecord[];
+	try {
+		sessions = await listSessions();
+	} catch {
+		return null;
+	}
+	for (const session of sessions) {
+		try {
+			const registration = await androidPushRegistration(session);
+			const server = endpointServer(registration.subscription?.endpoint);
+			if (server) return server;
+		} catch {
+			/* доставщик не ответил про этот вход — проверяем остальные */
+		}
+	}
+	return null;
+}
+
+/**
  * Почему уведомления не работают — по этой причине баннер на улице выбирает
  * действие. `null` — всё настроено, баннер не нужен.
  *

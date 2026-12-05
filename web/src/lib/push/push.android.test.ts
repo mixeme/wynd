@@ -2,8 +2,10 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
 	androidPushAttention,
 	androidPushBannerDismissed,
+	androidPushCurrentServer,
 	androidPushHasRegistration,
 	dismissAndroidPushBanner,
+	endpointServer,
 	maybeAutoEnableAndroidPush,
 	setAndroidPushEnabled,
 	unsubscribePush
@@ -315,6 +317,31 @@ it('без подписки у доставщика чтение возвращ�
 	const { commands } = bridge({ noRegistration: true });
 	expect(await androidPushHasRegistration()).toBe(false);
 	expect(commands.filter((command) => command.op === 'ensure')).toEqual([]);
+});
+
+it('endpointServer: origin endpoint, только https', () => {
+	expect(endpointServer('https://push.example.invalid/upabc?up=1')).toBe(
+		'https://push.example.invalid'
+	);
+	expect(endpointServer('https://push.example.invalid:8443/upabc')).toBe(
+		'https://push.example.invalid:8443'
+	);
+	expect(endpointServer('http://push.example.invalid/upabc')).toBeNull();
+	expect(endpointServer('')).toBeNull();
+	expect(endpointServer(undefined)).toBeNull();
+	expect(endpointServer('not a url')).toBeNull();
+});
+
+it('androidPushCurrentServer: сервер подписки, а не адрес по умолчанию', async () => {
+	// Доставщик по умолчанию стоит на другом адресе: именно это и различает
+	// многосерверность — строка показывает, куда идут уведомления приложения.
+	bridge({ servers: { active: 'https://other.example.invalid' } });
+	expect(await androidPushCurrentServer()).toBe('https://push.example.invalid');
+});
+
+it('androidPushCurrentServer: без подписки — null', async () => {
+	bridge({ noRegistration: true });
+	expect(await androidPushCurrentServer()).toBeNull();
 });
 
 it('androidPushAttention: всё настроено — баннер не нужен', async () => {

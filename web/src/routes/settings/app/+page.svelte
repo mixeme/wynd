@@ -19,6 +19,7 @@
 	import { PUSH_RELEASES_PAGE } from '$lib/push/install';
 	import { pushServerToActivate } from '$lib/push/select';
 	import {
+		androidPushCurrentServer,
 		androidPushHasRegistration,
 		setAndroidPushEnabled,
 		type AndroidSyncFailure
@@ -146,9 +147,13 @@
 	// известные адреса и активный читаются у доставщика.
 	let pushServer = $state('');
 	let pushServerState = $state<AndroidPushServers | null>(null);
+	let pushCurrentServer = $state<string | null>(null);
 	let pushServerBusy = $state(false);
 	let pushServerError = $state('');
 	const pushServerInstalled = $derived(pushServerState?.installed === true);
+	// Куда идут уведомления этого приложения: сервер подписки, а без неё —
+	// адрес доставщика по умолчанию (он же для новых подключений).
+	const pushCurrent = $derived(pushCurrentServer || pushServerState?.active || '');
 	// Имя выбранного доставщика для подсказок: он может быть не Wynd Push.
 	const delivererName = $derived(pushServerState?.label || pushServerState?.package || 'доставщик');
 	// Текст состояния «подписки нет»: имя доставщика, иначе общее слово.
@@ -193,6 +198,12 @@
 		} catch {
 			pushServerState = null;
 		}
+		// Сервер подписки, а не адрес доставщика по умолчанию (многосерверность).
+		try {
+			pushCurrentServer = await androidPushCurrentServer();
+		} catch {
+			pushCurrentServer = null;
+		}
 	}
 
 	/** Перечитать состояние доставщика и заново собрать варианты адресов. */
@@ -232,6 +243,9 @@
 				/* сервер не отвечает — вариант появится позже */
 			}
 		}
+		// Сервер, на котором стоит подписка приложения, должен быть в списке,
+		// даже если доставщик его не помнит (например, добавлен вручную).
+		if (pushCurrentServer) addresses.add(pushCurrentServer);
 		pushOptions = [...addresses];
 	}
 
@@ -729,11 +743,11 @@
 				{:else if pushServerInstalled}
 					<SettingsRow
 						title="Сервер уведомлений"
-						subtitle={pushServerState.active ? displayHost(pushServerState.active) : 'Не выбран'}
+						subtitle={pushCurrent ? displayHost(pushCurrent) : 'Не выбран'}
 						chevron={false}
 						opacity={pushServerBusy ? 0.6 : 1}
 					/>
-					{#if pushServerState.active}
+					{#if pushCurrent}
 						{#if pushOptions.length > 1}
 							<Hint class="mt-8">
 								<TextButton
@@ -886,15 +900,11 @@
 				{#each pushOptions as address (address)}
 					<SettingsRow
 						title={displayHost(address)}
-						subtitle={address === pushServerState?.active
-							? 'Используется сейчас'
-							: 'Переключить на него'}
-						onclick={address === pushServerState?.active
-							? undefined
-							: () => choosePushServer(address)}
-						chevron={address !== pushServerState?.active}
+						subtitle={address === pushCurrent ? 'Используется сейчас' : 'Переключить на него'}
+						onclick={address === pushCurrent ? undefined : () => choosePushServer(address)}
+						chevron={address !== pushCurrent}
 					/>
-					{#if address !== pushServerState?.active}
+					{#if address !== pushCurrent}
 						<Hint class="mt-8">
 							<TextButton
 								variant="link"
