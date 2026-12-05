@@ -564,6 +564,12 @@
 		goto(albumHref(circle.circleId, postId, photoMedia(post?.media).length));
 	}
 
+	// «В ленте»: показать запись в ленте круга — тот же переход, что из
+	// уведомления и поиска, лента прокручивает к записи и подсвечивает её.
+	function openInFeed() {
+		goto(`/circles/${circle.circleId}?post=${encodeURIComponent(postId)}`);
+	}
+
 	function canEditComment(comment: Comment): boolean {
 		return (
 			canSay &&
@@ -897,11 +903,9 @@
 	app
 	color={circle.color}
 	title="Обсуждение"
-	identity={circle.identityName}
-	avatar={circle.identityInitial}
-	avatarSrc={circle.avatarUrl}
 	tabs={false}
-	identitySettingsLink={circle.canWrite}
+	action="В ленте"
+	onaction={openInFeed}
 	commentPlaceholder="Написать комментарий…"
 	{commentMembers}
 	commentBusy={sending}
