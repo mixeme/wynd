@@ -37,6 +37,7 @@
 	import Switch from '$ui/forms/Switch.svelte';
 	import TextButton from '$ui/forms/TextButton.svelte';
 	import FormLayout from '$lib/layouts/FormLayout.svelte';
+	import Loading from '$ui/Loading.svelte';
 	import { authErrorHint } from '$lib/auth/auth';
 	import { formatBytes } from '$lib/format/bytes';
 	import {
@@ -55,7 +56,7 @@
 	import { openDesktopInterface } from '$lib/desktop/servers';
 	import { desktopWidth, setDesktopWidth } from '$lib/session/desktopWidth.svelte';
 	import { displayHost } from '$lib/auth/origin';
-	import { loadServerCard } from '$lib/instance/serverCard';
+	import { loadServerCard, loadServerCardCached } from '$lib/instance/serverCard';
 	import {
 		getAvatarShape,
 		loadSessions,
@@ -93,6 +94,9 @@
 	let customCacheGb = $state(10);
 	let customCache = $state(false);
 	let ready = $state(false);
+	// Первый кадр = конечный экран по высоте (правило `.cursor/rules/wynd-ui-screens.mdc`):
+	// пока не прочитаны данные, от которых зависит число строк, тело не рисуем.
+	let firstFrame = $state(false);
 	let baseline = $state<AppNotifyDefaults | null>(null);
 	let error = $state('');
 	let cleared = $state(false);
@@ -451,42 +455,39 @@
 		await refreshCache();
 	}
 
-	onMount(async () => {
-		if (nativePush) {
-			void androidPushStatus()
-				.then(async (status) => {
-					if (!status.enabled || !status.allowed) return;
-					// Переключатель включён только при действующей подписке:
-					// доставщик мог её потерять — тогда не обещаем (слово владельца).
-					const hasRegistration = await androidPushHasRegistration();
-					pushEnabled = hasRegistration;
-					pushMissing = !hasRegistration;
-				})
-				.catch(() => (pushError = 'Не удалось прочитать настройку уведомлений.'))
-				.finally(() => (pushBusy = false));
-			void loadPushServers();
-			window.addEventListener('wynd:android-push', onPushChanged);
+	/**
+	 * Состояние уведомлений телефона. Переключатель включается только при
+	 * действующей подписке: доставщик мог её потерять — тогда не обещаем
+	 * (слово владельца). Ошибка чтения объясняется подсказкой в первом кадре.
+	 */
+	async function loadPushStatus() {
+		if (!nativePush) return;
+		try {
+			const status = await androidPushStatus();
+			if (!status.enabled || !status.allowed) return;
+			const hasRegistration = await androidPushHasRegistration();
+			pushEnabled = hasRegistration;
+			pushMissing = !hasRegistration;
+		} catch {
+			pushError = 'Не удалось прочитать настройку уведомлений.';
+		} finally {
+			pushBusy = false;
 		}
-		if (interfaceOrigin) {
-			const card = await loadServerCard(interfaceOrigin);
-			interfaceName = card.info?.name || displayHost(interfaceOrigin);
-			pushServer = card.info?.push_server || '';
+	}
+
+	async function loadAutostart() {
+		if (!auto) return;
+		try {
+			const state = await auto.get();
+			autostart = state.enabled;
+			autostartStale = state.stale;
+		} catch {
+			autostartError = 'Не удалось прочитать автозапуск. Попробуйте ещё раз.';
 		}
-		if (nativePush) void loadPushOptions();
-		if (androidInterfaces) {
-			void loadInterfaces()
-				.then((value) => (androidSource = value.source))
-				.catch(() => {});
-		}
-		if (auto) {
-			try {
-				const state = await auto.get();
-				autostart = state.enabled;
-				autostartStale = state.stale;
-			} catch {
-				autostartError = 'Не удалось прочитать автозапуск. Попробуйте ещё раз.';
-			}
-		}
+	}
+
+	/** Локальные умолчания: тема, положения переключателей, потолок кэша. */
+	async function loadLocalSettings() {
 		const settings = await getAppSettings();
 		theme = settings?.theme ?? 'system';
 		const defaults = settings?.notify_defaults;
@@ -495,20 +496,85 @@
 			commentsMine = defaults.comments_mine ?? defaults.comments ?? true;
 			reactions = defaults.reactions ?? false;
 		}
-		const sessions = await loadSessions();
-		if (sessions[0]) {
-			try {
-				const prefs = await fetchAccountNotifyPrefs(sessions[0].origin);
-				posts = prefs.posts;
-				commentsMine = prefs.comments_mine;
-				reactions = prefs.reactions;
-			} catch {
-				/* local defaults */
-			}
+	}
+
+	/** Источник страниц: от него зависит вторая строка карточки интерфейса. */
+	async function loadInterfaceSource() {
+		if (!androidInterfaces) return;
+		try {
+			androidSource = (await loadInterfaces()).source;
+		} catch {
+			/* старая оболочка без поля source — серверный режим */
 		}
-		await refreshCache();
-		baseline = currentDefaults();
-		ready = true;
+	}
+
+	/**
+	 * Снимок сервера — сразу и без сети: имя и адрес push-сервера нужны
+	 * вариантам адресов. Свежий ответ придёт уже после первого кадра.
+	 */
+	async function loadInterfaceCard() {
+		if (!interfaceOrigin) return;
+		const cached = await loadServerCardCached(interfaceOrigin);
+		if (cached.info) {
+			interfaceName = cached.info.name || displayHost(interfaceOrigin);
+			pushServer = cached.info.push_server || '';
+		}
+	}
+
+	/** Свежая карточка: меняется только текст, число строк от сети не зависит. */
+	async function refreshInterfaceCard() {
+		if (!interfaceOrigin) return;
+		const card = await loadServerCard(interfaceOrigin);
+		interfaceName = card.info?.name || displayHost(interfaceOrigin);
+		pushServer = card.info?.push_server || '';
+	}
+
+	/**
+	 * Настройки уведомлений аккаунта — после первого кадра: они меняют только
+	 * положения переключателей, не высоту. `ready` закрывает запись умолчаний,
+	 * пока серверный ответ не прочитан.
+	 */
+	async function loadAccountPrefs() {
+		try {
+			const sessions = await loadSessions();
+			if (sessions[0]) {
+				try {
+					const prefs = await fetchAccountNotifyPrefs(sessions[0].origin);
+					posts = prefs.posts;
+					commentsMine = prefs.comments_mine;
+					reactions = prefs.reactions;
+				} catch {
+					/* local defaults */
+				}
+			}
+		} finally {
+			baseline = currentDefaults();
+			ready = true;
+		}
+	}
+
+	onMount(() => {
+		if (nativePush) window.addEventListener('wynd:android-push', onPushChanged);
+		void (async () => {
+			// Снимок сервера нужен до вариантов адресов: без него в список не
+			// попадёт адрес, который предлагает сам сервер.
+			await loadInterfaceCard().catch(() => {});
+			await Promise.allSettled([
+				loadInterfaceSource(),
+				refreshCache(),
+				loadPushStatus(),
+				loadPushServers(),
+				loadAutostart(),
+				loadLocalSettings()
+			]);
+			// От числа вариантов зависит ссылка «Сменить сервер» — её место в
+			// разметке тоже решается до первого кадра.
+			if (nativePush) await loadPushOptions().catch(() => {});
+			firstFrame = true;
+			// Дальше — только текст и положения органов управления.
+			void refreshInterfaceCard();
+			void loadAccountPrefs();
+		})();
 	});
 
 	/**
@@ -560,276 +626,285 @@
 </script>
 
 <FormLayout shell app title="Приложение" onback={closePanel}>
-	{#if interfaceOrigin}
-		<SectionLabel>Интерфейс</SectionLabel>
-		<ServerRow
-			name={embeddedUI ? 'Встроенный' : interfaceName}
-			subtitle={embeddedUI ? 'Интерфейс приложения' : displayHost(interfaceOrigin)}
-			detail="Сейчас открывает интерфейс"
-			card
-			top={0}
-		/>
-		<SettingsRow
-			title="Сменить источник интерфейса"
-			subtitle={sharedEntries
-				? 'Входы и круги останутся доступны'
-				: 'Входы и круги останутся на своих серверах'}
-			onclick={() => {
-				if (desktop) openDesktopInterface();
-				else void goto('/settings/app/interface');
-			}}
-		/>
-		{#if desktop}
+	{#if !firstFrame}
+		<!-- Пока не прочитано то, от чего зависит число строк, тело не рисуем:
+		     иначе «0 Б» и адрес сменяются на месте и строки ниже уезжают. -->
+		<Loading compact />
+	{:else}
+		{#if interfaceOrigin}
+			<SectionLabel>Интерфейс</SectionLabel>
+			<ServerRow
+				name={embeddedUI ? 'Встроенный' : interfaceName}
+				subtitle={embeddedUI ? 'Интерфейс приложения' : displayHost(interfaceOrigin)}
+				detail="Сейчас открывает интерфейс"
+				card
+				top={0}
+			/>
 			<SettingsRow
-				title="Интерфейс на всю ширину"
-				subtitle="Выключите — содержимое встанет читаемой колонкой по центру."
-			>
+				title="Сменить источник интерфейса"
+				subtitle={sharedEntries
+					? 'Входы и круги останутся доступны'
+					: 'Входы и круги останутся на своих серверах'}
+				onclick={() => {
+					if (desktop) openDesktopInterface();
+					else void goto('/settings/app/interface');
+				}}
+			/>
+			{#if desktop}
+				<SettingsRow
+					title="Интерфейс на всю ширину"
+					subtitle="Выключите — содержимое встанет читаемой колонкой по центру."
+				>
+					{#snippet control()}
+						<Switch
+							checked={stretch}
+							label="Интерфейс на всю ширину"
+							onchange={(value) => void setDesktopWidth(value ? 'stretch' : 'readable')}
+						/>
+					{/snippet}
+				</SettingsRow>
+			{/if}
+		{/if}
+		{#if auto}
+			<SectionLabel>Запуск</SectionLabel>
+			<Hint class="mt-8 mb-8">При входе в систему откроется Wynd.</Hint>
+			<SettingsRow class="pt-2" title="Запускать при входе в систему">
 				{#snippet control()}
 					<Switch
-						checked={stretch}
-						label="Интерфейс на всю ширину"
-						onchange={(value) => void setDesktopWidth(value ? 'stretch' : 'readable')}
+						bind:checked={autostart}
+						disabled={autostartBusy}
+						label="Запускать при входе в систему"
+						onchange={(v) => void toggleAutostart(v)}
 					/>
 				{/snippet}
 			</SettingsRow>
+			{#if autostartStale}
+				<Hint class="mt-8"
+					>Автозапуск указывает на прежний файл. Включите его заново, чтобы обновить команду.</Hint
+				>
+			{/if}
+			{#if autostartError}
+				<Hint class="mt-8">{autostartError}</Hint>
+			{/if}
 		{/if}
-	{/if}
-	{#if auto}
-		<SectionLabel>Запуск</SectionLabel>
-		<Hint class="mt-8 mb-8">При входе в систему откроется Wynd.</Hint>
-		<SettingsRow class="pt-2" title="Запускать при входе в систему">
-			{#snippet control()}
-				<Switch
-					bind:checked={autostart}
-					disabled={autostartBusy}
-					label="Запускать при входе в систему"
-					onchange={(v) => void toggleAutostart(v)}
-				/>
-			{/snippet}
-		</SettingsRow>
-		{#if autostartStale}
-			<Hint class="mt-8"
-				>Автозапуск указывает на прежний файл. Включите его заново, чтобы обновить команду.</Hint
-			>
-		{/if}
-		{#if autostartError}
-			<Hint class="mt-8">{autostartError}</Hint>
-		{/if}
-	{/if}
 
-	{#if desktop}
-		<SectionLabel>Копии</SectionLabel>
-		<SettingsRow
-			class="pt-2"
-			title="Копии по расписанию"
-			subtitle="Архивы кругов в папку на этом компьютере"
-			onclick={openDesktopBackups}
-		/>
-	{/if}
+		{#if desktop}
+			<SectionLabel>Копии</SectionLabel>
+			<SettingsRow
+				class="pt-2"
+				title="Копии по расписанию"
+				subtitle="Архивы кругов в папку на этом компьютере"
+				onclick={openDesktopBackups}
+			/>
+		{/if}
 
-	{#if nativePush}
-		<SettingsRow title="Уведомления на этом телефоне">
-			{#snippet control()}
-				<Switch
-					bind:checked={pushEnabled}
-					disabled={pushBusy}
-					label="Уведомления на этом телефоне"
-					onchange={(value) => void togglePush(value)}
-				/>
-			{/snippet}
-		</SettingsRow>
-		{#if pushDistributorMissing}
-			<Hint class="mt-8">
-				В этой версии приложения нет пуш-уведомлений через сервисы Google — их доставляет отдельная
-				программа. Подойдёт <a class="under" href={PUSH_RELEASES_PAGE}>Wynd Push</a> или любое
-				приложение из
-				<a class="under" href="https://unifiedpush.org/users/distributors/"
-					>списка доставщиков UnifiedPush</a
-				>: установите и включите переключатель ещё раз.
-			</Hint>
-		{:else if pushError}<Hint class="mt-8">{pushError}</Hint>{/if}
-		{#if pushMissing}<Hint class="mt-8">{missingHint}</Hint>{/if}
-		{#if pushRunning}<Hint class="mt-8">{pushRunningHint}</Hint>{/if}
-		{#if pushAwaitingAddress}<Hint class="mt-8">{pushAwaitingAddressHint}</Hint>{/if}
-		{#if pushSyncHint}<Hint class="mt-8">{pushSyncHint}</Hint>{/if}
-		{#if pushEnabled && !pushServerRowHidden}
-			{#if pushServerState === null}
-				<Hint class="mt-8">Не удалось прочитать настройку доставщика.</Hint>
-			{:else if pushServerInstalled}
-				<SettingsRow
-					title="Сервер уведомлений"
-					subtitle={pushServerState.active ? displayHost(pushServerState.active) : 'Не выбран'}
-					chevron={false}
-					opacity={pushServerBusy ? 0.6 : 1}
-				/>
-				{#if pushServerState.active}
-					{#if pushOptions.length > 1}
-						<Hint class="mt-8">
-							<TextButton
-								variant="link"
-								disabled={pushServerBusy}
-								onclick={() => (choosePushOpen = true)}>Сменить сервер</TextButton
-							>
-						</Hint>
-					{/if}
-				{:else}
-					<Hint class="mt-8">
-						{#if pushOptions.length}
-							Уведомления не подключены. Можно выбрать сервер уведомлений.
-							<div class="mt-8">
+		{#if nativePush}
+			<SettingsRow title="Уведомления на этом телефоне">
+				{#snippet control()}
+					<Switch
+						bind:checked={pushEnabled}
+						disabled={pushBusy}
+						label="Уведомления на этом телефоне"
+						onchange={(value) => void togglePush(value)}
+					/>
+				{/snippet}
+			</SettingsRow>
+			{#if pushDistributorMissing}
+				<Hint class="mt-8">
+					В этой версии приложения нет пуш-уведомлений через сервисы Google — их доставляет
+					отдельная программа. Подойдёт <a class="under" href={PUSH_RELEASES_PAGE}>Wynd Push</a> или
+					любое приложение из
+					<a class="under" href="https://unifiedpush.org/users/distributors/"
+						>списка доставщиков UnifiedPush</a
+					>: установите и включите переключатель ещё раз.
+				</Hint>
+			{:else if pushError}<Hint class="mt-8">{pushError}</Hint>{/if}
+			{#if pushMissing}<Hint class="mt-8">{missingHint}</Hint>{/if}
+			{#if pushRunning}<Hint class="mt-8">{pushRunningHint}</Hint>{/if}
+			{#if pushAwaitingAddress}<Hint class="mt-8">{pushAwaitingAddressHint}</Hint>{/if}
+			{#if pushSyncHint}<Hint class="mt-8">{pushSyncHint}</Hint>{/if}
+			{#if pushEnabled && !pushServerRowHidden}
+				{#if pushServerState === null}
+					<Hint class="mt-8">Не удалось прочитать настройку доставщика.</Hint>
+				{:else if pushServerInstalled}
+					<SettingsRow
+						title="Сервер уведомлений"
+						subtitle={pushServerState.active ? displayHost(pushServerState.active) : 'Не выбран'}
+						chevron={false}
+						opacity={pushServerBusy ? 0.6 : 1}
+					/>
+					{#if pushServerState.active}
+						{#if pushOptions.length > 1}
+							<Hint class="mt-8">
 								<TextButton
 									variant="link"
 									disabled={pushServerBusy}
 									onclick={() => (choosePushOpen = true)}>Сменить сервер</TextButton
 								>
-							</div>
-						{:else}
-							Сервер не назначает адрес доставки: уведомления идут через внешний доставщик.
+							</Hint>
 						{/if}
+					{:else}
+						<Hint class="mt-8">
+							{#if pushOptions.length}
+								Уведомления не подключены. Можно выбрать сервер уведомлений.
+								<div class="mt-8">
+									<TextButton
+										variant="link"
+										disabled={pushServerBusy}
+										onclick={() => (choosePushOpen = true)}>Сменить сервер</TextButton
+									>
+								</div>
+							{:else}
+								Сервер не назначает адрес доставки: уведомления идут через внешний доставщик.
+							{/if}
+						</Hint>
+					{/if}
+				{:else}
+					<Hint class="mt-8">
+						Приложение Wynd Push на телефоне не установлено. Его можно <a
+							class="under"
+							href={PUSH_RELEASES_PAGE}>скачать с GitHub</a
+						>
+						или выбрать другого доставщика из
+						<a class="under" href="https://unifiedpush.org/users/distributors/">списка</a>.
 					</Hint>
 				{/if}
-			{:else}
-				<Hint class="mt-8">
-					Приложение Wynd Push на телефоне не установлено. Его можно <a
-						class="under"
-						href={PUSH_RELEASES_PAGE}>скачать с GitHub</a
-					>
-					или выбрать другого доставщика из
-					<a class="under" href="https://unifiedpush.org/users/distributors/">списка</a>.
-				</Hint>
 			{/if}
+			{#if pushServerError}<Hint class="mt-8">{pushServerError}</Hint>{/if}
 		{/if}
-		{#if pushServerError}<Hint class="mt-8">{pushServerError}</Hint>{/if}
-	{/if}
-	<SectionLabel>Уведомления по умолчанию</SectionLabel>
-	<Hint class="mt-8 mb-8">Для новых кругов и тех, где настройки уведомлений не менялись.</Hint>
-	<SettingsRow class="pt-2" title="Новые записи">
-		{#snippet control()}
-			<Switch bind:checked={posts} label="Новые записи" />
-		{/snippet}
-	</SettingsRow>
-	<SettingsRow title="Комментарии к моим записям">
-		{#snippet control()}
-			<Switch bind:checked={commentsMine} label="Комментарии к моим записям" />
-		{/snippet}
-	</SettingsRow>
-	<SettingsRow title="Реакции">
-		{#snippet control()}
-			<Switch bind:checked={reactions} label="Реакции" />
-		{/snippet}
-	</SettingsRow>
-	<SectionLabel class="mt-16">Место на устройстве</SectionLabel>
-	<Meter value={cacheBytes} max={Math.max(cacheLimit, 1)} />
-	<Hint class="mt-8">
-		{formatBytes(cacheBytes)} медиа и файлов из {formatBytes(
-			cacheLimit
-		)}.{#if textBytes > 0}{' '}Тексты для чтения без сети — {formatBytes(
-				textBytes
-			)}.{/if}{#if usageBytes > cacheBytes}{' '}Всего Wynd на устройстве — {formatBytes(
-				usageBytes
-			)}.{/if}
-	</Hint>
-	<ChipGroup class="mt-8">
-		{#each CACHE_PRESETS as gb (gb)}
-			<Chip
-				selected={!customCache && cacheLimit === gb * GB}
-				onclick={() => void pickCacheLimit(gb)}>{gb} ГБ</Chip
-			>
-		{/each}
-		<Chip selected={customCache} onclick={() => (customCache = true)}>Своё…</Chip>
-	</ChipGroup>
-	{#if customCache}
-		<NumberField
-			bind:value={customCacheGb}
-			min={1}
-			max={100}
-			onchange={() => void pickCacheLimit(customCacheGb, true)}
-			unit="ГБ, до 100"
-		/>
-	{/if}
-	<!-- Под полем, а не между чипами и полем: строка отвечает на введённое число (C44). -->
-	{#if quotaBytes && cacheLimit > quotaBytes}
-		<Hint>Браузер отводит Wynd до {formatBytes(quotaBytes)} — больше кэш не вырастет.</Hint>
-	{/if}
-	<Hint
-		>Сверх потолка удаляются давно не открытые медиа и файлы — при просмотре они скачаются заново.</Hint
-	>
-	<SettingsRow
-		class="mt-8"
-		title="Очистить кэш"
-		subtitle={cleared ? 'кэш очищен' : undefined}
-		chevron={false}
-		onclick={() => void clearCache()}
-	/>
-
-	<!-- A16: одна форма на все устройства (владелец, 2026-10-24), над «Темой». -->
-	<SectionLabel class="mt-8">Аватары</SectionLabel>
-	<ChipGroup>
-		{#each avatarShapes as item (item.key)}
-			<Chip selected={getAvatarShape() === item.key} onclick={() => void setAvatarShape(item.key)}>
-				{item.label}
-			</Chip>
-		{/each}
-	</ChipGroup>
-
-	<SectionLabel class="mt-16">Тема</SectionLabel>
-	<ChipGroup>
-		{#each themes as item (item.key)}
-			<Chip
-				selected={theme === item.key}
-				onclick={() => {
-					theme = item.key;
-					setTheme(item.key);
-				}}
-			>
-				{item.label}
-			</Chip>
-		{/each}
-	</ChipGroup>
-
-	<!-- Обход выдержки показываем, только когда её есть что обходить: до 1.0.0
-	     отлёжка снята, и приложение сообщает developmentUpdateBypass=false. -->
-	{#if androidUpdate.supported && androidUpdate.capabilities.developmentUpdateBypass}
-		<SectionLabel class="mt-16">Разработка</SectionLabel>
-		<SettingsRow title="Скачивать сразу" subtitle="Не ждать 72 часа после публикации">
+		<SectionLabel>Уведомления по умолчанию</SectionLabel>
+		<Hint class="mt-8 mb-8">Для новых кругов и тех, где настройки уведомлений не менялись.</Hint>
+		<SettingsRow class="pt-2" title="Новые записи">
 			{#snippet control()}
-				<Switch
-					checked={androidUpdate.immediately}
-					disabled={androidUpdate.busy || androidUpdate.installing}
-					label="Скачивать сразу"
-					onchange={(value) => void setAndroidImmediate(value)}
-				/>
+				<Switch bind:checked={posts} label="Новые записи" />
 			{/snippet}
 		</SettingsRow>
-		<Hint>Только для разработки. Подпись и версию проверяем всегда.</Hint>
-	{/if}
-	{#if error}
-		<Hint>{error}</Hint>
-	{/if}
-	{#if choosePushOpen}
-		<OverlayLayout label="Сервер уведомлений" ondismiss={() => (choosePushOpen = false)}>
-			<SectionLabel>Сервер уведомлений</SectionLabel>
-			{#each pushOptions as address (address)}
-				<SettingsRow
-					title={displayHost(address)}
-					subtitle={address === pushServerState?.active
-						? 'Используется сейчас'
-						: 'Переключить на него'}
-					onclick={address === pushServerState?.active
-						? undefined
-						: () => choosePushServer(address)}
-					chevron={address !== pushServerState?.active}
-				/>
-				{#if address !== pushServerState?.active}
-					<Hint class="mt-8">
-						<TextButton
-							variant="link"
-							disabled={pushServerBusy}
-							onclick={() => void ensurePushServer(address)}>Добавить без переключения</TextButton
-						>
-					</Hint>
-				{/if}
+		<SettingsRow title="Комментарии к моим записям">
+			{#snippet control()}
+				<Switch bind:checked={commentsMine} label="Комментарии к моим записям" />
+			{/snippet}
+		</SettingsRow>
+		<SettingsRow title="Реакции">
+			{#snippet control()}
+				<Switch bind:checked={reactions} label="Реакции" />
+			{/snippet}
+		</SettingsRow>
+		<SectionLabel class="mt-16">Место на устройстве</SectionLabel>
+		<Meter value={cacheBytes} max={Math.max(cacheLimit, 1)} />
+		<Hint class="mt-8">
+			{formatBytes(cacheBytes)} медиа и файлов из {formatBytes(
+				cacheLimit
+			)}.{#if textBytes > 0}{' '}Тексты для чтения без сети — {formatBytes(
+					textBytes
+				)}.{/if}{#if usageBytes > cacheBytes}{' '}Всего Wynd на устройстве — {formatBytes(
+					usageBytes
+				)}.{/if}
+		</Hint>
+		<ChipGroup class="mt-8">
+			{#each CACHE_PRESETS as gb (gb)}
+				<Chip
+					selected={!customCache && cacheLimit === gb * GB}
+					onclick={() => void pickCacheLimit(gb)}>{gb} ГБ</Chip
+				>
 			{/each}
-		</OverlayLayout>
+			<Chip selected={customCache} onclick={() => (customCache = true)}>Своё…</Chip>
+		</ChipGroup>
+		{#if customCache}
+			<NumberField
+				bind:value={customCacheGb}
+				min={1}
+				max={100}
+				onchange={() => void pickCacheLimit(customCacheGb, true)}
+				unit="ГБ, до 100"
+			/>
+		{/if}
+		<!-- Под полем, а не между чипами и полем: строка отвечает на введённое число (C44). -->
+		{#if quotaBytes && cacheLimit > quotaBytes}
+			<Hint>Браузер отводит Wynd до {formatBytes(quotaBytes)} — больше кэш не вырастет.</Hint>
+		{/if}
+		<Hint
+			>Сверх потолка удаляются давно не открытые медиа и файлы — при просмотре они скачаются заново.</Hint
+		>
+		<SettingsRow
+			class="mt-8"
+			title="Очистить кэш"
+			subtitle={cleared ? 'кэш очищен' : undefined}
+			chevron={false}
+			onclick={() => void clearCache()}
+		/>
+
+		<!-- A16: одна форма на все устройства (владелец, 2026-10-24), над «Темой». -->
+		<SectionLabel class="mt-8">Аватары</SectionLabel>
+		<ChipGroup>
+			{#each avatarShapes as item (item.key)}
+				<Chip
+					selected={getAvatarShape() === item.key}
+					onclick={() => void setAvatarShape(item.key)}
+				>
+					{item.label}
+				</Chip>
+			{/each}
+		</ChipGroup>
+
+		<SectionLabel class="mt-16">Тема</SectionLabel>
+		<ChipGroup>
+			{#each themes as item (item.key)}
+				<Chip
+					selected={theme === item.key}
+					onclick={() => {
+						theme = item.key;
+						setTheme(item.key);
+					}}
+				>
+					{item.label}
+				</Chip>
+			{/each}
+		</ChipGroup>
+
+		<!-- Обход выдержки показываем, только когда её есть что обходить: до 1.0.0
+	     отлёжка снята, и приложение сообщает developmentUpdateBypass=false. -->
+		{#if androidUpdate.supported && androidUpdate.capabilities.developmentUpdateBypass}
+			<SectionLabel class="mt-16">Разработка</SectionLabel>
+			<SettingsRow title="Скачивать сразу" subtitle="Не ждать 72 часа после публикации">
+				{#snippet control()}
+					<Switch
+						checked={androidUpdate.immediately}
+						disabled={androidUpdate.busy || androidUpdate.installing}
+						label="Скачивать сразу"
+						onchange={(value) => void setAndroidImmediate(value)}
+					/>
+				{/snippet}
+			</SettingsRow>
+			<Hint>Только для разработки. Подпись и версию проверяем всегда.</Hint>
+		{/if}
+		{#if error}
+			<Hint>{error}</Hint>
+		{/if}
+		{#if choosePushOpen}
+			<OverlayLayout label="Сервер уведомлений" ondismiss={() => (choosePushOpen = false)}>
+				<SectionLabel>Сервер уведомлений</SectionLabel>
+				{#each pushOptions as address (address)}
+					<SettingsRow
+						title={displayHost(address)}
+						subtitle={address === pushServerState?.active
+							? 'Используется сейчас'
+							: 'Переключить на него'}
+						onclick={address === pushServerState?.active
+							? undefined
+							: () => choosePushServer(address)}
+						chevron={address !== pushServerState?.active}
+					/>
+					{#if address !== pushServerState?.active}
+						<Hint class="mt-8">
+							<TextButton
+								variant="link"
+								disabled={pushServerBusy}
+								onclick={() => void ensurePushServer(address)}>Добавить без переключения</TextButton
+							>
+						</Hint>
+					{/if}
+				{/each}
+			</OverlayLayout>
+		{/if}
 	{/if}
 </FormLayout>
