@@ -5,7 +5,7 @@
 ## Сделано
 
 - **Правка** (ветка `signer-batch-row-mark`, слита в `main`): `SignAll` отдаёт итог каждого выпуска событием `signer:batch-item` (`BatchProgress`) сразу после выпуска — строка экрана получает `✓`/`!`/«пропущен» не дожидаясь остальных. Полный `BatchResult` в конце — без изменений. Файлы: `cmd/wynd-signer/main.go`, `frontend/src/{api.ts,batch.ts,App.svelte}`, `frontend/mock/mock.js`; тесты `signall_test.go` (`TestSignAllReportsEachItemDuringPass`), `batch.test.mjs` (`mergeBatchItem`).
-- **Версия «Подписи»** 0.6.4 → **0.6.5** (патч): `const Version`, `build/windows/info.json`, `wails.exe.manifest`; `TestSignerBuildInfoVersion` зелёный; exe пересобран `scripts\build-signer.bat` в `dist\wynd-signer.exe`.
+- **Версия «Подписи»** 0.6.4 → **0.6.5** (патч): `const Version`, `build/windows/info.json`, `wails.exe.manifest`; `TestSignerBuildInfoVersion` зелёный; exe 0.6.5 собран `scripts\build-signer.bat` и проверен (`FileVersion` 0.6.5), но файл лежал в `dist\` worktree и удалён вместе с ним — перед живым прогоном пересобрать. В `dist\` основной копии остался старый 0.6.4 от 03.12 — не перепутать.
 - **Проверки:** `npm test` 20/20, `npm run check` 0/0, `go test -tags desktop ./cmd/wynd-signer` ok, `go test ./internal/signing` ok.
 - **Кадры:** `docs/testing/signer-batch-check-2026-12-05/` — середина прохода (`batch-mid.png`: ✓, ✓, «···», «ждёт») и конец (`batch-after.png`, вёрстка утверждённой основы 30.11). Рендер настоящий: стенд mock.html (vite 5178, `?bslow=1`), headless Edge + CDP, 640×560, DPR 1, светлая. Хеши и границы — в README рядом.
 - **Приёмка:** смысл задан самим словом владельца (дефект); кадры показаны в чате 05.12. Вёрстка строки не менялась. Живого прогона exe нет.
@@ -13,7 +13,7 @@
 ## Открыто и дальше
 
 1. **Живой прогон** — «Подписать всё» собранным exe 0.6.5 по настоящим черновикам (нужны ключи и черновики владельца). Пункт добавлен в реестр — раздел 57 `docs/testing/pending-device-checks.md` (коммит `1283df2a`); кадры стенда его не заменяют.
-2. **Публикация** — exe 0.6.5 в `dist\` не подписан и не опубликован; попадает в очередной выпуск вместе с остальными клиентами.
+2. **Публикация** — исправление 0.6.5 не подписано и не опубликовано (сборка сессии удалена с worktree; exe в `dist\` основной копии — старый 0.6.4); пересобрать `scripts\build-signer.bat` и включить в очередной выпуск вместе с остальными клиентами.
 3. Мок-стенд «Подписи» несёт четыре черновика (с 0.4.13) против трёх в кадрах 30.11 — данные мока живут своей жизнью, основа вёрстки не менялась.
 
 ## Решения
