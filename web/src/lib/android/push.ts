@@ -133,8 +133,12 @@ function identity(session: SessionRecord) {
 	return { account: session.account_id, origin: session.origin || window.location.origin };
 }
 
-export function ensureAndroidPush(session: SessionRecord, vapid: string) {
-	return request<Registration>('ensure', { ...identity(session), vapid });
+export function ensureAndroidPush(session: SessionRecord, vapid: string, server?: string) {
+	return request<Registration>('ensure', {
+		...identity(session),
+		vapid,
+		...(server ? { server } : {})
+	});
 }
 
 export function markAndroidPushPublished(session: SessionRecord, endpoint: string) {

@@ -200,7 +200,7 @@
 		}
 		// Сервер подписки, а не адрес доставщика по умолчанию (многосерверность).
 		try {
-			pushCurrentServer = await androidPushCurrentServer();
+			pushCurrentServer = await androidPushCurrentServer(interfaceOrigin);
 		} catch {
 			pushCurrentServer = null;
 		}

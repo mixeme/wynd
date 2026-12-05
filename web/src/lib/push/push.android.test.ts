@@ -43,7 +43,8 @@ vi.mock('$lib/api/client', () => ({
 	apiJson: async (origin: string) => {
 		if (fixture.failInstanceFor?.includes(origin)) throw new Error('server down');
 		return {
-			vapid_public_key: origin ? 'vapid-second' : 'vapid-first'
+			vapid_public_key: origin ? 'vapid-second' : 'vapid-first',
+			push_server: origin ? 'https://second-push.example.invalid' : 'https://push.example.invalid'
 		};
 	},
 	apiPath: (origin: string, path: string) => origin + '/api/v1' + path
@@ -61,6 +62,8 @@ function bridge(
 		permission?: boolean;
 		/** Состояние доставщика для автовключения. */
 		servers?: { installed?: boolean; selected?: boolean; active?: string };
+		/** Endpoint подписки на вход: по умолчанию один сервер на всех. */
+		endpointFor?: Record<string, string>;
 	} = {}
 ) {
 	const commands: Array<{
@@ -69,6 +72,7 @@ function bridge(
 		origin?: string;
 		vapid?: string;
 		endpoint?: string;
+		server?: string;
 	}> = [];
 	const exchanges: Array<{
 		method: string;
@@ -115,7 +119,7 @@ function bridge(
 			} else {
 				result = {
 					subscription: {
-						endpoint: endpoint(request.account),
+						endpoint: options.endpointFor?.[request.account] ?? endpoint(request.account),
 						p256dh: request.account,
 						auth: 'key'
 					},
@@ -342,6 +346,29 @@ it('androidPushCurrentServer: сервер подписки, а не адрес 
 it('androidPushCurrentServer: без подписки — null', async () => {
 	bridge({ noRegistration: true });
 	expect(await androidPushCurrentServer()).toBeNull();
+});
+
+it('androidPushCurrentServer: сервер подписки текущего входа', async () => {
+	bridge({
+		endpointFor: {
+			first: 'https://push.first.example.invalid/upaaa',
+			second: 'https://push.second.example.invalid/upbbb'
+		}
+	});
+	expect(await androidPushCurrentServer('')).toBe('https://push.first.example.invalid');
+	expect(await androidPushCurrentServer('https://second.example.invalid')).toBe(
+		'https://push.second.example.invalid'
+	);
+});
+
+it('ensure передаёт push_server входа в доставщик', async () => {
+	const { commands } = bridge();
+	await setAndroidPushEnabled(true);
+	const servers = commands
+		.filter((command) => command.op === 'ensure')
+		.map((command) => command.server);
+	expect(servers).toContain('https://push.example.invalid');
+	expect(servers).toContain('https://second-push.example.invalid');
 });
 
 it('androidPushAttention: всё настроено — баннер не нужен', async () => {
