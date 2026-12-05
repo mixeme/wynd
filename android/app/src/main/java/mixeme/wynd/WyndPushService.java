@@ -93,16 +93,25 @@ public final class WyndPushService extends PushService {
     static boolean isOpen(Intent intent) { return intent != null && OPEN.equals(intent.getAction()); }
 
 	static String route(Context context, Intent intent, String origin) {
-		if (!isOpen(intent)) return null;
-		PushRegistry registry = new PushRegistry(context);
-		String instance = id(intent.getStringExtra("instance"));
-		if (instance.isEmpty() || !registry.source().equals(origin) || registry.get(instance) == null) return null;
-		String circle = id(intent.getStringExtra("circle"));
-		String post = id(intent.getStringExtra("post"));
-		// Теперь пуш ведет в ленту круга (circles/{id}), а не в обсуждение.
-		// Кнопка «Обсудить» в ленте переведёт в /posts/{postId}.
-		return circle.isEmpty() ? "" : "circles/" + circle;
-	}
+        if (!isOpen(intent)) return null;
+        PushRegistry registry = new PushRegistry(context);
+        String instance = id(intent.getStringExtra("instance"));
+        if (instance.isEmpty() || !registry.source().equals(origin) || registry.get(instance) == null) return null;
+        return path(intent.getStringExtra("circle"), intent.getStringExtra("post"));
+    }
+
+    /**
+     * Путь ленты по полям уведомления. Запись показывается в ленте круга с
+     * фокусом (?post=), как и в веб-пуше: обсуждение открывается тапом по
+     * карточке. Пустой post — просто лента круга. Без Android, чтобы правило
+     * проверялось обычным тестом (C221).
+     */
+    static String path(String circleRaw, String postRaw) {
+        String circle = id(circleRaw);
+        String post = id(postRaw);
+        if (circle.isEmpty()) return "";
+        return post.isEmpty() ? "circles/" + circle : "circles/" + circle + "?post=" + post;
+    }
 
     static void cancel(Context context, String instance) {
         if (Build.VERSION.SDK_INT < 23) return;
