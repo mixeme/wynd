@@ -208,7 +208,14 @@ final class PushBridge {
             try {
                 activity.startActivityForResult(new Intent(action)
                         .setClassName(pkg, SERVER_ACTIVITY)
-                        .putExtra(EXTRA_SERVER_ADDRESS, address), SERVER_CONFIRM_REQUEST);
+                        .putExtra(EXTRA_SERVER_ADDRESS, address)
+                        // Свой реферер — явно: без него getReferrer() на стороне
+                        // доставщика строит android-app://<свой пакет> или пакет
+                        // чужого вызывающего по фолбэку, и ветка «неизвестный
+                        // вызывающий» там становилась недостижимой (C222).
+                        .putExtra(Intent.EXTRA_REFERRER,
+                                Uri.parse("android-app://" + activity.getPackageName())),
+                        SERVER_CONFIRM_REQUEST);
                 return new JSONObject().put("started", true);
             } catch (ActivityNotFoundException | SecurityException ignored) {
                 // Address is checked by the deliverer; report it as unavailable.
