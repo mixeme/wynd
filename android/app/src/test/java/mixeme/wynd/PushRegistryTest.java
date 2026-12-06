@@ -180,4 +180,87 @@ public final class PushRegistryTest {
         new PushRegistry(store, connector);
         assertTrue("миграция выполняется один раз", connector.unregistered.isEmpty());
     }
+
+    /**
+     * Смена push_server у одного входа: подписка снимается только у него,
+     * регистрация повторяется сразу, у соседнего входа подписка цела.
+     * Прежний published остаётся — клиент снимет старый адрес на сервере.
+     */
+    @Test public void changedServerMovesOnlyThatInstance() throws Exception {
+        PushRegistry.retryRequested();
+        Memory store = new Memory();
+        FakeConnector connector = new FakeConnector();
+        PushRegistry registry = new PushRegistry(store, connector);
+        registry.selectInterface("https://a5.example/");
+        registry.setEnabled(true);
+
+        String a = registry.instance("https://a5.example/", "account-a");
+        String b = registry.instance("https://a5.example/", "account-b");
+        subscribe(registry, a, "https://a5.example/", "account-a", "https://push.example/a");
+        subscribe(registry, b, "https://a5.example/", "account-b", "https://push.example/b");
+        registry.published(a, "https://push.example/a");
+        assertEquals(2, connector.registered.size());
+
+        JSONObject moved = registry.ensure(a, "https://a5.example/", "account-a", VAPID,
+                "https://push2.example");
+
+        assertNotNull(moved);
+        assertNull("подписка A снята до перерегистрации", moved.optJSONObject("subscription"));
+        assertEquals("перерегистрация A сразу, без 30-секундной паузы", 3,
+                connector.registered.size());
+        assertEquals("последняя перерегистрация — A", a,
+                connector.registered.get(connector.registered.size() - 1));
+        assertEquals("прежний опубликованный адрес остаётся для чистки на сервере",
+                "https://push.example/a", registry.get(a).optString("published"));
+        assertNotNull("подписка Б не тронута", registry.get(b).optJSONObject("subscription"));
+        assertEquals("Б не перерегистрируется", 3, connector.registered.size());
+        assertTrue("ничего не снимается с доставщика", connector.unregistered.isEmpty());
+
+        assertTrue(registry.update(a, "https://push2.example/a", "p256dh", "auth"));
+        assertEquals("https://push2.example/a",
+                registry.get(a).optJSONObject("subscription").optString("endpoint"));
+        PushRegistry.retryRequested();
+    }
+
+    /**
+     * Тот же адрес и старый мост без поля server не должны дёргать регистрацию:
+     * иначе каждая синхронизация снимала бы рабочую подписку.
+     */
+    @Test public void sameOrUnknownServerKeepsTheSubscription() throws Exception {
+        PushRegistry.retryRequested();
+        Memory store = new Memory();
+        FakeConnector connector = new FakeConnector();
+        PushRegistry registry = new PushRegistry(store, connector);
+        registry.selectInterface("https://a6.example/");
+        registry.setEnabled(true);
+
+        String a = registry.instance("https://a6.example/", "account-a");
+        subscribe(registry, a, "https://a6.example/", "account-a", "https://push.example/a");
+
+        JSONObject same = registry.ensure(a, "https://a6.example/", "account-a", VAPID,
+                "https://push.example");
+        assertNotNull("сервер тот же — подписка на месте", same.optJSONObject("subscription"));
+        assertEquals("без перерегистрации", 1, connector.registered.size());
+
+        // Старый доставщик без bind и старый мост без server приходят сюда
+        // как null — поведение прежнее.
+        JSONObject legacy = registry.ensure(a, "https://a6.example/", "account-a", VAPID, null);
+        assertNotNull("старый путь подписку не снимает", legacy.optJSONObject("subscription"));
+        assertEquals("старый путь не перерегистрирует", 1, connector.registered.size());
+        PushRegistry.retryRequested();
+    }
+
+    @Test public void endpointBelongsToServerOnlyOnPathBoundary() {
+        assertTrue(PushRegistry.endpointOnServer(
+                "https://push.example.net/upabc", "https://push.example.net"));
+        assertTrue(PushRegistry.endpointOnServer(
+                "https://push.example.net/upabc", "https://push.example.net/"));
+        assertFalse("чужой хост с тем же началом не считается своим",
+                PushRegistry.endpointOnServer(
+                        "https://push.example.net.evil/upabc", "https://push.example.net"));
+        assertFalse(PushRegistry.endpointOnServer(
+                "http://push.example.net/upabc", "https://push.example.net"));
+        assertFalse(PushRegistry.endpointOnServer("", "https://push.example.net"));
+        assertFalse(PushRegistry.endpointOnServer(null, "https://push.example.net"));
+    }
 }

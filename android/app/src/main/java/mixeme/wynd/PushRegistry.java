@@ -161,6 +161,21 @@ final class PushRegistry {
     }
 
     JSONObject ensure(String instance, String origin, String account, String vapid) throws JSONException {
+        return ensure(instance, origin, account, vapid, null);
+    }
+
+    /**
+     * Регистрация входа; [changedServer] — адрес push-сервера, если доставщик
+     * подтвердил, что привязка этого instance изменилась.
+     *
+     * Смена сервера снимает только подписку названного instance, чтобы
+     * регистрация повторилась и доставщик выдал endpoint нового сервера;
+     * прежний published остаётся — клиент снимет его на сервере после нового
+     * адреса. `null` (старый доставщик без `bind` или старый мост без поля
+     * `server`) оставляет поведение прежним: подписка не трогается.
+     */
+    JSONObject ensure(String instance, String origin, String account, String vapid,
+            String changedServer) throws JSONException {
         JSONObject registration = get(instance);
         if (!enabled() || !allowed() || !hasDistributor()) return registration;
         String distributor = store.string(DISTRIBUTOR, "");
@@ -179,6 +194,13 @@ final class PushRegistry {
             }
             save(instance, registration);
         }
+        JSONObject subscription = registration.optJSONObject("subscription");
+        if (changedServer != null && subscription != null
+                && !endpointOnServer(subscription.optString("endpoint"), changedServer)) {
+            registration.remove("subscription");
+            requestedAt.remove(instance);
+            save(instance, registration);
+        }
         long now = System.nanoTime() / 1_000_000;
         Long lastRequest = requestedAt.get(instance);
         if (!registration.has("subscription") && (lastRequest == null || now - lastRequest >= 30_000)) {
@@ -187,6 +209,17 @@ final class PushRegistry {
             catch (RuntimeException error) { requestedAt.remove(instance); throw error; }
         }
         return registration;
+    }
+
+    /**
+     * Endpoint принадлежит этому серверу. Сравнение с границей пути: сервер
+     * `https://push.example.net` не должен совпасть с чужим
+     * `https://push.example.net.evil`.
+     */
+    static boolean endpointOnServer(String endpoint, String server) {
+        if (endpoint == null || endpoint.isEmpty() || server == null || server.isEmpty()) return false;
+        String base = server.endsWith("/") ? server.substring(0, server.length() - 1) : server;
+        return endpoint.equals(base) || endpoint.startsWith(base + "/");
     }
 
     boolean update(String instance, String url, String p256dh, String auth) throws JSONException {

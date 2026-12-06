@@ -105,10 +105,12 @@ final class PushBridge {
             if (!key.matches("[A-Za-z0-9_-]{87}=?")) throw new IllegalArgumentException("Invalid VAPID key");
             // Сервер входа приходит от его /instance. Доставщик привяжет его
             // к instance до регистрации, чтобы у каждого входа был свой
-            // push-сервер (многосерверность, 05.12.2026).
+            // push-сервер (многосерверность, 05.12.2026). Переезд нужен
+            // только при настоящей смене адреса: повтор той же привязки не
+            // снимает подписку (06.12.2026).
             String server = request.optString("server", "");
-            if (!server.isEmpty()) bindServer(instance, server);
-            result = registry.ensure(instance, accountOrigin, account, key);
+            boolean moved = !server.isEmpty() && bindServer(instance, server);
+            result = registry.ensure(instance, accountOrigin, account, key, moved ? server : null);
         } else {
             result = registry.get(instance);
             if (op.equals("remove")) registry.remove(instance);
@@ -134,10 +136,12 @@ final class PushBridge {
      * Stores the per-instance push server in the selected deliverer before
      * registration. The provider call binds only the caller's own token; the
      * deliverer validates the address and does not change its global default.
-     * A deliverer without the method keeps using the default server.
+     * Returns whether the deliverer reports a real change of the bound
+     * address. A deliverer without the method keeps using the default server
+     * and reports false, so an old deliverer never loses its subscription.
      */
-    private void bindServer(String instance, String server) {
-        if (!server.startsWith("https://") || server.length() > 2048) return;
+    private boolean bindServer(String instance, String server) {
+        if (!server.startsWith("https://") || server.length() > 2048) return false;
         String saved = UnifiedPush.getSavedDistributor(activity);
         for (String pkg : SERVER_PACKAGES) {
             if (!pkg.equals(saved) || !installedPackage(pkg)) continue;
@@ -145,12 +149,14 @@ final class PushBridge {
             extras.putString("instance", instance);
             extras.putString("address", server);
             try {
-                activity.getContentResolver().call(
+                android.os.Bundle bound = activity.getContentResolver().call(
                         Uri.parse("content://" + pkg + ".servers/servers"), "bind", null, extras);
+                return bound != null && bound.getBoolean("bound") && bound.getBoolean("changed");
             } catch (RuntimeException ignored) {
                 // Older deliverer: the default server is used, as before.
             }
         }
+        return false;
     }
 
     /**
