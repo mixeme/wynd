@@ -85,13 +85,14 @@
 
 ## Состояние дерева
 
-- `wynd-push`: `origin/main` `82091443`; ветка `per-login-migration`
-  `1525278a` от `origin/main`, worktree `dev/wynd-push-perlogin`. Ветку
-  соседа `per-instance-server` (`14a8a998`) не трогал.
-- `wynd`: ветка `per-login-migration` от `main` `8a5eae81`; коммиты
-  `dc6a20b4` (мост), `26c6e79f` (клиент) и документы; worktree
-  `dev/wynd-perlogin`. Чужие worktree (`dev/wynd-post-in-feed`,
-  `D:\Local\Git\wynd-ctrl-back`, `wynd-notify-state`, `wynd-plan46-drift`,
-  `wynd-review`) не трогались.
-- После отправки обе ветки влиты в `main`, worktree удалены; временных
-  файлов нет, эмулятор не запускался.
+- `wynd-push`: `origin/main` `1525278a` (привязка `82091443` + переезд
+  `1525278a`); ветка `per-login-migration` влита и удалена, worktree
+  `dev/wynd-push-perlogin` удалён. Ветку соседа `per-instance-server`
+  (`14a8a998`: C222 и доверенная активация) не трогал — она не влита.
+- `wynd`: `origin/main` `58a2b867`; ветка `per-login-migration` влита и
+  удалена, worktree `dev/wynd-perlogin` удалён. Чужие worktree
+  (`dev/wynd-post-in-feed`, `D:\Local\Git\wynd-ctrl-back`,
+  `wynd-notify-state`, `wynd-plan46-drift`, `wynd-review`) и чужие
+  untracked (`tmp-verify-0.5.21/`, `poll-test.png`, `.zcode/plans/`) не
+  трогались.
+- Временных файлов нет, эмулятор не запускался.
