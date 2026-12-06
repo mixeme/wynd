@@ -31,7 +31,7 @@ const fixture = vi.hoisted(() => {
 			signed_in_at: '2026-11-01T00:00:00Z'
 		}
 	];
-	return { sessions, failInstanceFor: null as string[] | null };
+	return { sessions, failInstanceFor: null as string[] | null, noPushServer: false };
 });
 
 vi.mock('$lib/idb/db', () => ({
@@ -42,8 +42,12 @@ vi.mock('$lib/idb/db', () => ({
 vi.mock('$lib/api/client', () => ({
 	apiJson: async (origin: string) => {
 		if (fixture.failInstanceFor?.includes(origin)) throw new Error('server down');
+		const key = origin ? 'vapid-second' : 'vapid-first';
+		// Старый сервер Wynd не отдаёт push_server: мост не должен получить
+		// поле server и обязан работать по умолчанию доставщика.
+		if (fixture.noPushServer) return { vapid_public_key: key };
 		return {
-			vapid_public_key: origin ? 'vapid-second' : 'vapid-first',
+			vapid_public_key: key,
 			push_server: origin ? 'https://second-push.example.invalid' : 'https://push.example.invalid'
 		};
 	},
@@ -153,6 +157,7 @@ function bridge(
 afterEach(() => {
 	delete (window as typeof window & { __wyndPush?: unknown }).__wyndPush;
 	fixture.failInstanceFor = null;
+	fixture.noPushServer = false;
 	vi.unstubAllGlobals();
 });
 
@@ -369,6 +374,18 @@ it('ensure передаёт push_server входа в доставщик', async
 		.map((command) => command.server);
 	expect(servers).toContain('https://push.example.invalid');
 	expect(servers).toContain('https://second-push.example.invalid');
+});
+
+it('старый сервер без push_server: поле server не отправляется', async () => {
+	// Совместимость: сервер Wynd прежних выпусков не знает push_server.
+	// Мост должен получить запрос без server и оставить умолчание
+	// доставщика — иначе старый сервер с новым APK сломал бы подписку.
+	fixture.noPushServer = true;
+	const { commands } = bridge();
+	await setAndroidPushEnabled(true);
+	const ensures = commands.filter((command) => command.op === 'ensure');
+	expect(ensures.length).toBeGreaterThan(0);
+	expect(ensures.every((command) => command.server === undefined)).toBe(true);
 });
 
 it('androidPushAttention: всё настроено — баннер не нужен', async () => {
