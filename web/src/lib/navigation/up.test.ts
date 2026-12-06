@@ -22,6 +22,7 @@ import {
 	closePanel,
 	dismissOverlay,
 	goUp,
+	handleAndroidBack,
 	interceptHistoryBack,
 	navigateBack,
 	previousEntry,
@@ -192,10 +193,10 @@ describe('navigateBack', () => {
 		try {
 			push('/invite/link', false);
 			recordEntry(new URL(location.href), true);
-			armEntryGuard(new URL(location.href));
+			await armEntryGuard(new URL(location.href));
 			history.replaceState(history.state, '', '/circles/invited/join');
 			recordEntry(new URL(location.href));
-			armEntryGuard(new URL(location.href));
+			await armEntryGuard(new URL(location.href));
 			await navigateBack();
 			expect(pushState).not.toHaveBeenCalled();
 			expect(back).toHaveBeenCalledTimes(1);
@@ -359,9 +360,10 @@ describe('широкое окно: «Назад» из раздела настр
 		push('/settings');
 		push('/settings/app');
 		await navigateBack();
-		expect(go).toHaveBeenCalledWith(-2);
+		// Через след — заменой записи: нативная история могла обрезать хвост (C223).
+		expect(goto).toHaveBeenCalledWith('/circles', { replaceState: true });
+		expect(go).not.toHaveBeenCalled();
 		expect(back).not.toHaveBeenCalled();
-		expect(vi.mocked(goto)).not.toHaveBeenCalled();
 		go.mockRestore();
 		back.mockRestore();
 	});
@@ -380,8 +382,8 @@ describe('широкое окно: «Назад» из раздела настр
 		);
 		recordEntry(new URL('/settings/news', location.origin));
 		await navigateBack();
-		expect(go).toHaveBeenCalledWith(-2);
-		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		expect(goto).toHaveBeenCalledWith('/circles/c9', { replaceState: true });
+		expect(go).not.toHaveBeenCalled();
 		go.mockRestore();
 		back.mockRestore();
 	});
@@ -617,36 +619,36 @@ describe('blockedHomeBack — шаг с улочки к входу', () => {
 // отмены перед записью улочки стоит копия того же адреса: шаг приходит на неё
 // внутри документа, и экран не подменяется.
 describe('C157 — запись-копия улочки', () => {
-	it('за улочкой только вход — ставим копию', () => {
+	it('за улочкой только вход — ставим копию', async () => {
 		push('/');
 		push('/circles');
-		expect(armStreetGuard(new URL(location.href))).toBe(true);
+		expect(await armStreetGuard(new URL(location.href))).toBe(true);
 		expect(pushState).toHaveBeenCalledTimes(1);
 	});
 
-	it('позади пусто (улица — точка входа) — копия', () => {
+	it('позади пусто (улица — точка входа) — копия', async () => {
 		window.history.pushState({ 'sveltekit:metadata': { historyIndex: ++idx } }, '', '/circles');
 		recordEntry(new URL('/circles', location.origin));
-		expect(armStreetGuard(new URL(location.href))).toBe(true);
+		expect(await armStreetGuard(new URL(location.href))).toBe(true);
 		expect(pushState).toHaveBeenCalledTimes(1);
 	});
 
-	it('позади копия улочки — ставим новую', () => {
+	it('позади копия улочки — ставим новую', async () => {
 		push('/circles');
 		push('/circles');
-		expect(armStreetGuard(new URL(location.href))).toBe(true);
+		expect(await armStreetGuard(new URL(location.href))).toBe(true);
 		expect(pushState).toHaveBeenCalledTimes(1);
 	});
 
-	it('позади настоящий экран — шаг идёт, копии нет', () => {
+	it('позади настоящий экран — шаг идёт, копии нет', async () => {
 		push('/settings');
 		push('/circles');
-		expect(armStreetGuard(new URL(location.href))).toBe(false);
+		expect(await armStreetGuard(new URL(location.href))).toBe(false);
 		expect(pushState).not.toHaveBeenCalled();
 		expect(backTo()).toBe(true);
 	});
 
-	it('шлюз «Доступ закрыт» — не улица, копии нет', () => {
+	it('шлюз «Доступ закрыт» — не улица, копии нет', async () => {
 		push('/');
 		window.history.pushState(
 			{ 'sveltekit:metadata': { historyIndex: ++idx } },
@@ -654,16 +656,16 @@ describe('C157 — запись-копия улочки', () => {
 			'/circles?closed=x'
 		);
 		recordEntry(new URL(location.href));
-		expect(armStreetGuard(new URL(location.href))).toBe(false);
+		expect(await armStreetGuard(new URL(location.href))).toBe(false);
 		expect(pushState).not.toHaveBeenCalled();
 	});
 
-	it('вход и другие экраны копию улицы не получают', () => {
+	it('вход и другие экраны копию улицы не получают', async () => {
 		push('/');
-		expect(armBackGuard(new URL(location.href))).toBeUndefined();
+		await armBackGuard(new URL(location.href));
 		expect(pushState).not.toHaveBeenCalled();
 		push('/circles/c1');
-		expect(armStreetGuard(new URL(location.href))).toBe(false);
+		expect(await armStreetGuard(new URL(location.href))).toBe(false);
 		expect(pushState).not.toHaveBeenCalled();
 	});
 });
@@ -684,10 +686,10 @@ describe('C158 — «Назад» с улочки закрывает прило�
 		expect(androidBackClosesApp()).toBe(true);
 	});
 
-	it('позади запись-копия улицы — приложение закрывается', () => {
+	it('позади запись-копия улицы — приложение закрывается', async () => {
 		push('/');
 		push('/circles');
-		expect(armStreetGuard(new URL(location.href))).toBe(true);
+		expect(await armStreetGuard(new URL(location.href))).toBe(true);
 		expect(androidBackClosesApp()).toBe(true);
 	});
 
@@ -705,6 +707,86 @@ describe('C158 — «Назад» с улочки закрывает прило�
 		expect(androidBackClosesApp()).toBe(false);
 		push('/');
 		expect(androidBackClosesApp()).toBe(false);
+	});
+});
+
+// C223 (06.12): системная «Назад» на экране, где нативная история WebView
+// пуста или кончилась, закрывала приложение. Разбирает событие страница:
+// шаг по правилу «источник/живой предок», приложение закрывает только улица.
+describe('системная «Назад» Android на любом экране (C223)', () => {
+	const androidBack = (detail: { exit?: boolean } = { exit: false }): CustomEvent =>
+		new CustomEvent('wynd:android-back', { cancelable: true, detail });
+
+	it('«Настройки» без записи позади: подъём на улицу с заменой, без закрытия', async () => {
+		push('/settings');
+		const event = androidBack();
+		expect(handleAndroidBack(event)).toBe(true);
+		expect(event.defaultPrevented).toBe(true);
+		expect(event.detail.exit).toBe(false);
+		await Promise.resolve();
+		expect(goto).toHaveBeenCalledWith('/circles', { replaceState: true });
+	});
+
+	it('«Настройки» с улицей позади: шаг по истории, источник не теряется', async () => {
+		const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+		push('/circles');
+		push('/settings');
+		const event = androidBack();
+		expect(handleAndroidBack(event)).toBe(true);
+		expect(event.detail.exit).toBe(false);
+		await Promise.resolve();
+		expect(back).toHaveBeenCalledTimes(1);
+		expect(goto).not.toHaveBeenCalled();
+		back.mockRestore();
+	});
+
+	it('улица без прошлого экрана: закрывает приложение, шага страницы нет', async () => {
+		const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+		push('/');
+		push('/circles');
+		const event = androidBack();
+		expect(handleAndroidBack(event)).toBe(true);
+		expect(event.detail.exit).toBe(true);
+		expect(event.defaultPrevented).toBe(true);
+		await Promise.resolve();
+		expect(back).not.toHaveBeenCalled();
+		back.mockRestore();
+	});
+
+	it('оверлей закрывается первым, экран остаётся', async () => {
+		push('/settings');
+		const closer = vi.fn();
+		const drop = setOverlayCloser(closer);
+		try {
+			const event = androidBack();
+			expect(handleAndroidBack(event)).toBe(true);
+			expect(closer).toHaveBeenCalledTimes(1);
+			expect(event.defaultPrevented).toBe(true);
+			expect(event.detail.exit).toBe(false);
+			await Promise.resolve();
+			expect(goto).not.toHaveBeenCalled();
+		} finally {
+			drop();
+		}
+	});
+
+	it('экран входа разбирает «Назад» сам — событие не трогаем', () => {
+		push('/');
+		const event = androidBack();
+		expect(handleAndroidBack(event)).toBe(false);
+		expect(event.defaultPrevented).toBe(false);
+		expect(event.detail.exit).toBe(false);
+	});
+
+	it('уже отменённое событие и старая оболочка без detail — как раньше', () => {
+		push('/settings');
+		const handled = androidBack();
+		handled.preventDefault();
+		expect(handleAndroidBack(handled)).toBe(false);
+
+		const legacy = new Event('wynd:android-back', { cancelable: true });
+		expect(handleAndroidBack(legacy)).toBe(false);
+		expect(legacy.defaultPrevented).toBe(false);
 	});
 });
 
@@ -747,10 +829,11 @@ describe('«Назад» с памятью источника (C216, C217)', () 
 			previousPath: '/circles/c1/settings/photo'
 		});
 		await navigateBack();
-		// Цель — сам круг (три записи позади): шаг через след, go(-3).
-		expect(go).toHaveBeenCalledWith(-3);
+		// Цель — сам круг (три записи позади): переход с заменой, а не go(-3):
+		// нативная история могла обрезать хвост (C223).
+		expect(goto).toHaveBeenCalledWith('/circles/c1', { replaceState: true });
+		expect(go).not.toHaveBeenCalled();
 		expect(back).not.toHaveBeenCalled();
-		expect(vi.mocked(goto)).not.toHaveBeenCalled();
 		go.mockRestore();
 		back.mockRestore();
 	});
@@ -770,10 +853,10 @@ describe('«Назад» с памятью источника (C216, C217)', () 
 		recordArrival(new URL('/search?q=dom', location.origin), 'popstate');
 		arrive('/circles/c6/posts/p9');
 		await navigateBack();
-		// Сосед позади — круг, но источник дальше — поиск: ведёт туда шагом
-		// через след (go), а не соседним back().
-		expect(go).toHaveBeenCalledTimes(1);
-		expect(go.mock.calls[0][0]).toBeLessThan(-1);
+		// Сосед позади — круг, но источник дальше — поиск: ведёт туда переходом
+		// с заменой (не go: нативная история могла обрезать хвост, C223).
+		expect(goto).toHaveBeenCalledWith('/search?q=dom', { replaceState: true });
+		expect(go).not.toHaveBeenCalled();
 		expect(back).not.toHaveBeenCalled();
 		go.mockRestore();
 		back.mockRestore();

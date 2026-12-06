@@ -95,7 +95,7 @@ describe('C212 — карта путей пережила историю', () =>
 		push('/settings/app', first);
 
 		const fresh = await reloadDocument(1);
-		fresh.armEntryGuard(new URL('/settings/app', location.origin));
+		await fresh.armEntryGuard(new URL('/settings/app', location.origin));
 
 		// Позади настоящего экрана нет — ставим запись-копию, с которой
 		// системная «Назад» уйдёт к родителю, а не в пустоту.
@@ -121,7 +121,7 @@ describe('C212 — карта путей пережила историю', () =>
 		push('/circles', first);
 
 		const fresh = await reloadDocument(1);
-		const armed = fresh.armStreetGuard(new URL('/circles', location.origin));
+		const armed = await fresh.armStreetGuard(new URL('/circles', location.origin));
 
 		expect(armed).toBe(true);
 		expect(pushState).toHaveBeenCalledTimes(1);
