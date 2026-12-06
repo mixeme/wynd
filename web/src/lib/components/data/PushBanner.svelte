@@ -35,7 +35,7 @@
 		},
 		server: {
 			title: 'Выберите сервер уведомлений',
-			line: 'Он назначит адрес доставки.',
+			line: 'Через него уведомления приходят на телефон.',
 			action: 'Настроить'
 		}
 	};
@@ -50,22 +50,36 @@
 	</div>
 	<div class="push-banner-actions">
 		<Button onclick={() => onAction()}>{t.action}</Button>
-		<TextButton variant="link" onclick={() => onLater()}>Позже</TextButton>
+		<TextButton onclick={() => onLater()}>Позже</TextButton>
 	</div>
 </div>
 
 <style>
-	/* На телефоне текст сверху, действия снизу: длинная подпись вроде
-	   «Открыть настройки» не помещается справа от текста и обрезалась. */
+	/* Как у остальных баннеров улицы: строка, текст слева, действия справа
+	   одним рядом; при нехватке ширины ряд переносится под текст целиком,
+	   «Позже» остаётся рядом с кнопкой. Кнопка не форма на всю ширину:
+	   .btn в ui.css тянется на calc(100% - 32px) с внешними отступами —
+	   в баннере компактная. */
 	.push-banner {
-		flex-direction: column;
-		align-items: stretch;
+		align-items: center;
+		flex-wrap: wrap;
+	}
+	.push-banner .pay-banner-copy {
+		flex: 1 1 60%;
+		min-width: 60%;
 	}
 	.push-banner-actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 8px;
+		gap: 10px;
 		align-items: center;
-		justify-content: flex-end;
+		margin-left: auto;
+	}
+	.push-banner :global(.btn) {
+		width: auto;
+		margin: 0;
+		padding: 8px 12px;
+		font-size: 12.5px;
+		border-radius: 10px;
 	}
 </style>
