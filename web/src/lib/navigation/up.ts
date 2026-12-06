@@ -389,15 +389,24 @@ function behindTarget(i: number | undefined, url: URL, here: string): number | u
 
 /**
  * Шаг по истории к записи позади: на соседнюю — `history.back()`, через
- * след — `history.go(-n)`, он заодно оставляет пройденное впереди, где
- * «Назад» его больше не достанет.
+ * след — переход с заменой записи. `history.go(-n)` через несколько записей
+ * ненадёжен: нативная история WebView после перехода вперёд обрезается
+ * (forward-хвост), SvelteKit-индексы карты оказываются длиннее реальной
+ * истории, и шаг уходил в пустоту немым нажатием (C223). Замена записи всегда
+ * доводит до цели и сохраняет правило «пройденное не переоткрывается».
  */
 function stepBack(i: number, target: number): Promise<void> {
 	const dist = i - target;
 	if (dist <= 0) return Promise.resolve();
+	if (dist === 1) {
+		ownBack = true;
+		history.back();
+		return Promise.resolve();
+	}
+	const path = entryAt(target);
+	if (path) return gotoUp(path);
 	ownBack = true;
-	if (dist === 1) history.back();
-	else history.go(-dist);
+	history.go(-dist);
 	return Promise.resolve();
 }
 
@@ -582,21 +591,26 @@ export function interceptHistoryBack(delta: number | undefined, from?: URL, to?:
 // поэтому запись ставится при первой регистрации на той же записи истории.
 let guardIndex: number | undefined;
 
-export function armEntryGuard(url: ReadonlyURL): void {
+export async function armEntryGuard(url: ReadonlyURL): Promise<boolean> {
 	const i = historyIndex();
-	if (i === undefined) return;
+	if (i === undefined) return false;
 	// Карта путей могла сохраниться от прошлого документа, а записи в истории
 	// уже нет (C212). Тогда копия нужна: иначе системная «Назад» уйдёт в пустоту.
 	// Флаг previousDocument — исключение: он и значит «позади настоящий документ».
-	if (hasPreviousDocument(i)) return;
-	if (entries.has(i - 1) && canGoBackTo(i - 1)) return;
+	if (hasPreviousDocument(i)) return false;
+	if (entries.has(i - 1) && canGoBackTo(i - 1)) return false;
 	// У экрана входа копия мешала бы: вошедшего он сразу уводит на улицу с
 	// заменой записи (C157), а улица ставит свою копию. Иначе замена легла бы
 	// на копию входа, а сам вход остался бы позади улицы.
-	if (barePath(url) === '/') return;
-	pushState('', {});
+	if (barePath(url) === '/') return false;
+	// pushState в SvelteKit 3 асинхронный: запись истории появляется только
+	// после await. Записать карту раньше нельзя — копия стала бы «фантомной»:
+	// в истории WebView она есть, в карте нет, и первое нажатие «Назад»
+	// молча съедалось бы ею (C223).
+	await pushState('', {});
 	guardIndex = historyIndex();
 	recordEntry(url);
+	return true;
 }
 
 /**
@@ -630,6 +644,41 @@ export function androidBackClosesApp(url: ReadonlyURL = new URL(location.href)):
 }
 
 /**
+ * Системная «Назад» из нативной оболочки Android (событие `wynd:android-back`).
+ *
+ * Шаг делает сама страница — тем же правилом, что стрелка в шапке
+ * (`navigateBack`): источник перехода, живой предок, подъём с заменой записи.
+ * Оболочке отвечаем «разобрано», и она не делает шаг по своей истории WebView.
+ * Так «Назад» не зависит от того, что осталось в нативной истории: после
+ * восстановления документа или на экране, куда пришли с заменой записи, она
+ * поднимает на родителя, а не закрывает приложение (C223).
+ *
+ * Приложение закрывает только улица — выше неё экранов нет (C158). Экран входа
+ * разбирает «Назад» сам (план 50): его цель — ввод адреса, а не родитель по
+ * таблице, поэтому `/` отсюда не трогаем. Отменённое событие (оверлей экрана,
+ * форма выбора интерфейса) тоже не трогаем. Старая оболочка шлёт Event без
+ * detail — для неё поведение остаётся прежним, шагом по истории.
+ */
+export function handleAndroidBack(event: Event): boolean {
+	if (event.defaultPrevented) return false;
+	if (dismissOverlay()) {
+		event.preventDefault();
+		return true;
+	}
+	const detail = (event as CustomEvent<{ exit?: boolean }>).detail;
+	if (!detail) return false;
+	if (androidBackClosesApp()) {
+		detail.exit = true;
+		event.preventDefault();
+		return true;
+	}
+	if (barePath(new URL(location.href)) === '/') return false;
+	event.preventDefault();
+	void navigateBack();
+	return true;
+}
+
+/**
  * Улица — дом вошедшего приложения: держим перед её записью копию того же
  * адреса (C157). «Назад» приходит на копию и обработчик ставит следующую:
  * шаг остаётся внутри документа, SvelteKit не подменяет экран и ничего не
@@ -639,20 +688,21 @@ export function androidBackClosesApp(url: ReadonlyURL = new URL(location.href)):
  * экрана: назад в настройки, поиск, шлюз «Доступ закрыт» или круг идёт как
  * раньше.
  */
-export function armStreetGuard(url: ReadonlyURL): boolean {
+export async function armStreetGuard(url: ReadonlyURL): Promise<boolean> {
 	if (barePath(url) !== HOME || url.search) return false;
 	if (!streetStays(url)) return false;
 	const i = historyIndex();
 	if (i === undefined) return false;
-	pushState('', {});
+	// Та же асинхронность pushState, что в armEntryGuard (C223).
+	await pushState('', {});
 	guardIndex = historyIndex();
 	recordEntry(url);
 	return true;
 }
 
 /** Копия записи, чтобы системная «Назад» не увела с текущего экрана. */
-export function armBackGuard(url: ReadonlyURL): void {
-	if (!armStreetGuard(url)) armEntryGuard(url);
+export async function armBackGuard(url: ReadonlyURL): Promise<void> {
+	if (!(await armStreetGuard(url))) await armEntryGuard(url);
 }
 
 if (typeof window !== 'undefined') {
@@ -671,7 +721,7 @@ if (typeof window !== 'undefined') {
 		setTimeout(
 			() => {
 				if (location.pathname + location.search === here && historyIndex() === index) {
-					armBackGuard(new URL(location.href));
+					void armBackGuard(new URL(location.href));
 				}
 			},
 			stays ? 0 : 400

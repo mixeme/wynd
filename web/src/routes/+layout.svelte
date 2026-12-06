@@ -17,9 +17,8 @@
 	import { statusColorOverride } from '$lib/session/statusColor.svelte';
 	import { afterNavigate, beforeNavigate, goto, onNavigate } from '$app/navigation';
 	import {
-		androidBackClosesApp,
 		armBackGuard,
-		dismissOverlay,
+		handleAndroidBack,
 		interceptHistoryBack,
 		recordArrival
 	} from '$lib/navigation/up';
@@ -48,21 +47,12 @@
 
 	onMount(() => {
 		if (!androidPort()) return;
+		// Системная «Назад»: шаг делает страница (navigateBack), улица закрывает
+		// приложение (C158), экран входа разбирает событие сам (план 50). Оболочка
+		// не шагает по своей истории — так «Назад» не закрывает приложение, когда
+		// нативная история пуста (C223).
 		const back = (event: Event) => {
-			if (dismissOverlay()) {
-				event.preventDefault();
-				return;
-			}
-			// Выше улицы экранов нет: в приложении «Назад» с неё закрывает
-			// приложение, как принято на платформе (C158). Шаг на прошлый экран
-			// или на экран входа сюда не попадает — его разбирает оболочка
-			// обычным шагом истории. Прежняя оболочка шлёт Event без detail:
-			// тогда выхода нет, поведение остаётся прежним.
-			const detail = (event as CustomEvent<{ exit?: boolean }>).detail;
-			if (!event.defaultPrevented && detail && androidBackClosesApp()) {
-				detail.exit = true;
-				event.preventDefault();
-			}
+			handleAndroidBack(event);
 		};
 		window.addEventListener('wynd:android-back', back);
 		return () => window.removeEventListener('wynd:android-back', back);
