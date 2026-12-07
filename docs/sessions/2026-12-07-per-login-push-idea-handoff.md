@@ -49,8 +49,9 @@
 
 ## Состояние дерева
 
-- HEAD рабочей копии — `9493f74a`; своя копия — `dev/wynd-per-login-push-idea`
-  (ветка `per-login-push-idea`), после отправки удаляется.
+- Коммиты — `9493f74a` (планы) и эта передача (последний коммит ветки);
+  своя копия — `dev/wynd-per-login-push-idea` (ветка `per-login-push-idea`),
+  после отправки удаляется.
 - Основная копия — на `9d8008fa`, отстаёт от `origin/main`; в ней чужие
   untracked (`.zcode/plans/`, `poll-test.png`, `tmp-fix-banner*.png`,
   `tmp-wynd-main7.png`) — не трогались.
