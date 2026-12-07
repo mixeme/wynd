@@ -894,32 +894,26 @@
 							{/if}
 						</Hint>
 					{/if}
-				{:else if nativePush && pushServerState && pushServerState.installedRelease !== true}
-					<div class="mt-8">
-						<PushInstallBlock
-							state={installUiState}
-							version={installState?.version ?? ''}
-							percent={installPercent}
-							onInstall={() => void startInstall()}
-							onRetry={() => void startInstall()}
-							onSettings={() => void applyInstall()}
-							githubHref={PUSH_RELEASES_PAGE}
-						/>
-						<Hint class="mt-8">
-							Или выберите другого доставщика из
-							<a class="under" href="https://unifiedpush.org/users/distributors/">списка</a>.
-						</Hint>
-					</div>
-				{:else}
+				{/if}
+			{/if}
+			<!-- Установка Wynd Push: блок про отсутствие боевого приложения, а не про
+			     включение уведомлений — виден и при выключенном переключателе. -->
+			{#if nativePush && pushServerState && pushServerState.installedRelease !== true}
+				<div class="mt-8">
+					<PushInstallBlock
+						state={installUiState}
+						version={installState?.version ?? ''}
+						percent={installPercent}
+						onInstall={() => void startInstall()}
+						onRetry={() => void startInstall()}
+						onSettings={() => void applyInstall()}
+						githubHref={PUSH_RELEASES_PAGE}
+					/>
 					<Hint class="mt-8">
-						Приложение Wynd Push на телефоне не установлено. Его можно <a
-							class="under"
-							href={PUSH_RELEASES_PAGE}>скачать с GitHub</a
-						>
-						или выбрать другого доставщика из
+						Или выберите другого доставщика из
 						<a class="under" href="https://unifiedpush.org/users/distributors/">списка</a>.
 					</Hint>
-				{/if}
+				</div>
 			{/if}
 			{#if pushServerError}<Hint class="mt-8">{pushServerError}</Hint>{/if}
 		{/if}
