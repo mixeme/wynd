@@ -20,7 +20,7 @@
 	} from '$lib/android/push';
 	import { type InstanceInfo } from '$lib/auth/auth';
 	import { androidSecretsAvailable } from '$lib/android/secrets';
-	import { PUSH_RELEASES_PAGE } from '$lib/push/install';
+	import { PUSH_RELEASES_PAGE, installView, type PushInstallView } from '$lib/push/install';
 	import { pushServerToActivate } from '$lib/push/select';
 	import {
 		androidPushCurrentServer,
@@ -186,33 +186,11 @@
 	// от нативного контроллера, страница опрашивает его, пока идёт проверка,
 	// скачивание или установка. «Установить» из блока запускает проверку
 	// выпуска и скачивание; готовый файл сразу уходит системному установщику.
-	type InstallUiState =
-		| 'install'
-		| 'download'
-		| 'verify'
-		| 'permission'
-		| 'cancelled'
-		| 'noNetwork'
-		| 'noRelease'
-		| 'badFile'
-		| 'installer';
+	// Вид блока выбирает installView(): там же §63 «Установка не завершилась».
 	let installState = $state<AndroidPushInstall | null>(null);
 	let installPoll: ReturnType<typeof setInterval> | null = null;
 	let installApplying = false;
-	const installUiState = $derived.by<InstallUiState>(() => {
-		const state = installState?.state ?? '';
-		if (state === 'downloading') return 'download';
-		if (state === 'verifying' || state === 'ready' || state === 'installing') return 'verify';
-		if (state === 'permission') return 'permission';
-		if (state === 'error') {
-			const error = installState?.error ?? '';
-			if (error === 'install') return 'cancelled';
-			if (['checksum', 'signature', 'package', 'version', 'android'].includes(error))
-				return 'badFile';
-			return 'noNetwork';
-		}
-		return 'install';
-	});
+	const installUiState: PushInstallView = $derived(installView(installState));
 	const installPercent = $derived(
 		installState && installState.total > 0
 			? Math.min(100, Math.round((installState.done / installState.total) * 100))
@@ -240,14 +218,38 @@
 				next = await androidPushInstallApply();
 			}
 			installState = next;
-			if (['success', 'error', 'idle', 'latest'].includes(next.state)) {
+			if (next.state === 'success') {
+				stopInstallPolling();
+				installApplying = false;
+				// Блок скрывается по installedRelease; затем включаем уведомления
+				// тем же путём, что и переключатель (владелец 07.12: автовключение
+				// после установки). Если уже включены — ничего не меняем.
+				await refreshPushServers();
+				await enableAfterInstall();
+				return;
+			}
+			if (['error', 'idle', 'latest'].includes(next.state)) {
 				stopInstallPolling();
 				installApplying = false;
 			}
-			if (next.state === 'success') await refreshPushServers();
 		} catch {
 			/* Мост недоступен — состояние остаётся прежним. */
 		}
+	}
+
+	/**
+	 * После установки доставщика включаем уведомления, если человек их ещё не
+	 * включал. Это тот же путь, что у переключателя: разрешение, выбор
+	 * доставщика, привязка push_server и регистрация; при первом включении
+	 * без активного сервера он открывает доверенную активацию (доставщик
+	 * 0.1.7+ применяет её без экрана подтверждения).
+	 *
+	 * Ошибку не глотаем: togglePush сам показывает утверждённые подсказки
+	 * о разрешении, отсутствии доставщика или подписки.
+	 */
+	async function enableAfterInstall() {
+		if (pushEnabled || pushBusy) return;
+		await togglePush(true);
 	}
 
 	async function refreshInstallState() {
