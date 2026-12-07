@@ -59,6 +59,13 @@ final class PushRegistry {
         boolean allowed();
         boolean installed(String distributor);
         String savedDistributor();
+        /**
+         * Выбранный доставщик, даже если он не сохранён как постоянный
+         * (пользователь снял «Больше не спрашивать»). Без него первое
+         * включение после разового выбора молча откатывалось: реестр не знал,
+         * кого регистрировать, и `ensure` пропускал подписку.
+         */
+        String ackDistributor();
         void saveDistributor(String distributor);
         void register(String instance, String vapid);
         void unregister(String instance);
@@ -115,8 +122,16 @@ final class PushRegistry {
 
     void setEnabled(boolean enabled) {
         store.putBoolean(ENABLED, enabled);
-        if (enabled) store.putString(DISTRIBUTOR, connector.savedDistributor());
-        else {
+        if (enabled) {
+            // Постоянный выбор — saved; разовый (без «Больше не спрашивать») —
+            // ack. Раньше при разовом выборе сюда попадал null, hasDistributor()
+            // был ложен, и первое включение откатывалось (C215, живой прогон 07.12).
+            String distributor = connector.savedDistributor();
+            if (distributor == null || distributor.isEmpty()) distributor = connector.ackDistributor();
+            if (distributor != null && !distributor.isEmpty()) {
+                store.putString(DISTRIBUTOR, distributor);
+            }
+        } else {
             store.remove(DISTRIBUTOR);
             removeAll();
         }
@@ -297,6 +312,8 @@ final class PushRegistry {
         }
 
         public String savedDistributor() { return UnifiedPush.getSavedDistributor(context); }
+
+        public String ackDistributor() { return UnifiedPush.getAckDistributor(context); }
 
         public void saveDistributor(String distributor) {
             UnifiedPush.saveDistributor(context, distributor);
