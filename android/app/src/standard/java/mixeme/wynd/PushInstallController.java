@@ -10,6 +10,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
 import android.os.Build;
+import android.os.SystemClock;
 import android.provider.Settings;
 
 import org.json.JSONArray;
@@ -64,6 +65,15 @@ final class PushInstallController {
     /** Ход скачивания: записано байт и известный размер (0 — неизвестен). */
     private volatile long downloadDone;
     private volatile long downloadTotal;
+    /**
+     * Момент возврата в приложение при незавершённой установке; 0 — возврата
+     * ещё не было. От него отсчитывается окно сверки: если системный статус
+     * установки потерялся (ColorOS убила установщик), блок не должен висеть
+     * в «Проверяем подпись и сумму…» до перезапуска приложения (§63).
+     */
+    private volatile long resumeAt;
+    /** Сколько ждём появления пакета после возврата из установщика. */
+    private static final long RECONCILE_MILLIS = 30_000;
 
     static final String PACKAGE = "mixeme.wynd.push";
     private static final String TAG_PREFIX = "push-v";
@@ -85,6 +95,9 @@ final class PushInstallController {
     }
 
     synchronized JSONObject status() throws JSONException {
+        // Колбэк установщика мог не прийти (его убили или он упал): сверяем
+        // фактический пакет и закрываем состояние по возврату в приложение.
+        reconcile();
         return new JSONObject().put("protocol", 1)
                 .put("state", state).put("error", error)
                 .put("version", release == null ? "" : release.version)
@@ -107,6 +120,7 @@ final class PushInstallController {
         installing = true;
         state = "installing";
         error = "";
+        resumeAt = 0;
         final File file = apk;
         final Release current = release;
         worker.submit(() -> {
@@ -121,6 +135,7 @@ final class PushInstallController {
      */
     synchronized void resume(Activity activity) {
         foreground = new WeakReference<>(activity);
+        boolean started = false;
         if (awaitingPermission && Build.VERSION.SDK_INT >= 26
                 && context.getPackageManager().canRequestPackageInstalls()) {
             awaitingPermission = false;
@@ -132,7 +147,25 @@ final class PushInstallController {
                 error = "";
             }
             if ("ready".equals(state)) {
-                try { apply(activity); } catch (IOException ignored) { /* сбой покажет failure */ }
+                try {
+                    apply(activity);
+                    started = true;
+                } catch (IOException ignored) { /* сбой покажет failure */ }
+            }
+        }
+        if (!started) {
+            if (installing) {
+                // Вернулись из установщика: пакет мог уже появиться, а колбэк
+                // потеряться. Проверяем сразу; если установка ещё идёт, даём
+                // системе короткое окно и только потом показываем «не завершилась».
+                if (PushInstallPolicy.installedMatches(installedVersionCode(), expectedVersion())) {
+                    completeSuccess();
+                } else if (resumeAt == 0) {
+                    resumeAt = SystemClock.elapsedRealtime();
+                }
+            } else if ("incomplete".equals(error)) {
+                // Пакет мог установиться уже после показа ошибки.
+                reconcile();
             }
         }
         // Диалог установщика мог прийти, пока Activity не было на экране.
@@ -147,12 +180,59 @@ final class PushInstallController {
         if (foreground.get() == activity) foreground.clear();
     }
 
+    /** Версия ожидаемого выпуска; null, если выпуск ещё не прочитан. */
+    private String expectedVersion() {
+        Release current = release;
+        return current == null ? null : current.version;
+    }
+
+    /**
+     * Закрывает зависшую установку по фактическому состоянию.
+     *
+     * Успех — пакет ожидаемой версии уже стоит. Неудача «incomplete» — вернулись
+     * из установщика, окно сверки истекло, пакет так и не появился. Вызывается
+     * из каждого status(): страница опрашивает контроллер, пока блок открыт.
+     * Пока возврата не было (resumeAt = 0), не сдаёмся: человек может долго
+     * держать системный диалог открытым.
+     */
+    private void reconcile() {
+        if (!installing && !"incomplete".equals(error)) return;
+        if (PushInstallPolicy.installedMatches(installedVersionCode(), expectedVersion())) {
+            completeSuccess();
+            return;
+        }
+        if (installing && PushInstallPolicy.reconcileExpired(
+                resumeAt, SystemClock.elapsedRealtime(), RECONCILE_MILLIS)) {
+            installing = false;
+            resumeAt = 0;
+            state = "error";
+            error = "incomplete";
+            downloadDone = 0;
+            downloadTotal = 0;
+            // activeSessionId не сбрасываем: поздний STATUS_SUCCESS от системы
+            // ещё должен превратить ошибку в успех (пакет мог установиться
+            // после проверки). Новая попытка всё равно создаст свою сессию.
+        }
+    }
+
+    /** Пакет ожидаемого выпуска на месте: закрываем установку успехом. */
+    private void completeSuccess() {
+        installing = false;
+        activeSessionId = -1;
+        resumeAt = 0;
+        state = "success";
+        error = "";
+        if (apk.exists()) apk.delete();
+        release = null;
+    }
+
     /** Проверка выпуска и подготовка файла — в рабочем потоке; страница опрашивает status(). */
     void start() {
         synchronized (this) {
             if (installing) return;
             state = "checking";
             error = "";
+            resumeAt = 0;
             downloadDone = 0;
             downloadTotal = 0;
         }
@@ -241,6 +321,10 @@ final class PushInstallController {
             // запустить activity из EXTRA_INTENT. STATUS_PENDING_USER_ACTION
             // равен -1, поэтому раньше это принималось за ошибку и диалог
             // не появлялся (живой прогон 07.12).
+            //
+            // Окно сверки не отсчитываем, пока диалог не показан и не закрыт:
+            // человек может думать над подтверждением сколько захочет.
+            resumeAt = 0;
             if (next != null) {
                 Activity activity = foreground.get();
                 if (activity != null) {
@@ -250,16 +334,13 @@ final class PushInstallController {
                 }
             }
         } else if (status == PackageInstaller.STATUS_SUCCESS) {
-            installing = false;
-            activeSessionId = -1;
-            state = "success";
-            if (apk.exists()) apk.delete();
-            release = null;
-        } else if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
-            // Ожидание подтверждения человеком; дальше Android сам вернёт результат.
+            completeSuccess();
         } else {
+            // Отмена, отказ или сбой установщика: блок покажет «Установка
+            // отменена. Можно повторить.» (утверждённый текст 06.12).
             installing = false;
             activeSessionId = -1;
+            resumeAt = 0;
             state = "error";
             error = "install";
         }
@@ -268,6 +349,7 @@ final class PushInstallController {
     synchronized void failure(Exception exception) {
         installing = false;
         activeSessionId = -1;
+        resumeAt = 0;
         error = exception instanceof ApkRejected ? ((ApkRejected) exception).code : "network";
         state = "error";
         downloadDone = 0;
@@ -314,7 +396,7 @@ final class PushInstallController {
             String tag = row.optString("tag_name");
             if (!tag.startsWith(TAG_PREFIX)) continue;
             String version = tag.substring(TAG_PREFIX.length());
-            int code = versionCode(version);
+            int code = PushInstallPolicy.versionCode(version);
             if (code <= 0 || code <= bestCode) continue;
             JSONArray assets = row.optJSONArray("assets");
             if (assets == null) continue;
@@ -341,20 +423,6 @@ final class PushInstallController {
         return best;
     }
 
-    private static int versionCode(String version) {
-        String[] parts = version.split("\\.");
-        if (parts.length != 3) return 0;
-        try {
-            int major = Integer.parseInt(parts[0]);
-            int minor = Integer.parseInt(parts[1]);
-            int patch = Integer.parseInt(parts[2]);
-            if (minor > 999 || patch > 999) return 0;
-            return major * 1000000 + minor * 1000 + patch;
-        } catch (NumberFormatException e) {
-            return 0;
-        }
-    }
-
     // --- Проверка APK ---
 
     private static final class ApkRejected extends IOException {
@@ -377,7 +445,7 @@ final class PushInstallController {
         }
         if (!PACKAGE.equals(candidate.packageName)) throw new ApkRejected("package");
         long code = Build.VERSION.SDK_INT >= 28 ? candidate.getLongVersionCode() : candidate.versionCode;
-        if (code != versionCode(expected.version)) throw new ApkRejected("version");
+        if (code != PushInstallPolicy.versionCode(expected.version)) throw new ApkRejected("version");
         X509Certificate pinned;
         try (InputStream stream = context.getResources()
                 .openRawResource(R.raw.wynd_push_cert)) {
