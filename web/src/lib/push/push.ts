@@ -184,13 +184,19 @@ async function syncAndroidPush(): Promise<AndroidSyncResult> {
 				const ensured = await ensureAndroidPush(session, vapid, pushServer);
 				// Адрес темы приходит событием NEW_ENDPOINT уже после ответа
 				// `ensure`; без подтверждения адреса ждём его до срока (C215).
+				// Если сервер входа назначает push_server, `ensure` мог только
+				// что привязать его (bind) и создать активный адрес — тогда
+				// endpoint уже в пути, даже если до `ensure` active был пуст.
+				// Ждать здесь обязательно: иначе первое включение после
+				// установки доставщика откатывалось до прихода NEW_ENDPOINT.
+				const awaitingAddress = confirmationExpected && !pushServer;
 				const subscription =
 					ensured.subscription ??
-					(confirmationExpected ? undefined : await waitForAndroidSubscription(session));
+					(awaitingAddress ? undefined : await waitForAndroidSubscription(session));
 				if (!subscription) {
 					// Подтверждение адреса откроет экран; всё остальное — сбой
 					// моста, а не тихий откат включения (C215).
-					if (!confirmationExpected && !signingOut.has(sessionID(session))) {
+					if (!awaitingAddress && !signingOut.has(sessionID(session))) {
 						throw syncFail('bridge', host, new Error('subscription timeout'));
 					}
 					return false;

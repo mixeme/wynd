@@ -68,6 +68,8 @@ function bridge(
 		servers?: { installed?: boolean; selected?: boolean; active?: string };
 		/** Endpoint подписки на вход: по умолчанию один сервер на всех. */
 		endpointFor?: Record<string, string>;
+		/** Первый ensure отвечает без подписки, registration — уже с endpoint. */
+		endpointLater?: boolean;
 	} = {}
 ) {
 	const commands: Array<{
@@ -120,6 +122,19 @@ function bridge(
 				result = { enabled: options.enabled ?? true, allowed: !options.permission };
 			} else if (request.op === 'registration' && options.noRegistration) {
 				result = {};
+			} else if (request.op === 'ensure' && options.endpointLater) {
+				// bind только что создал сервер, NEW_ENDPOINT ещё в пути:
+				// ensure возвращает запись без подписки.
+				result = { published: '' };
+			} else if (request.op === 'registration' && options.endpointLater) {
+				result = {
+					subscription: {
+						endpoint: options.endpointFor?.[request.account] ?? endpoint(request.account),
+						p256dh: request.account,
+						auth: 'key'
+					},
+					published: ''
+				};
 			} else {
 				result = {
 					subscription: {
@@ -386,6 +401,21 @@ it('старый сервер без push_server: поле server не отпр�
 	const ensures = commands.filter((command) => command.op === 'ensure');
 	expect(ensures.length).toBeGreaterThan(0);
 	expect(ensures.every((command) => command.server === undefined)).toBe(true);
+});
+
+it('первое включение: bind создаёт сервер, endpoint приходит после ensure', async () => {
+	// Живой прогон 07.12: active до ensure пуст, но сервер входа назначает
+	// push_server; bind создаёт адрес, NEW_ENDPOINT приходит через доли
+	// секунды. Пропуск ожидания здесь откатывал первое включение.
+	const { commands } = bridge({
+		enabled: false,
+		servers: { installed: true, selected: true, active: '' },
+		endpointLater: true
+	});
+	const status = await setAndroidPushEnabled(true);
+	expect(status.enabled).toBe(true);
+	expect(status.sync?.anyRegistered).toBe(true);
+	expect(commands.some((command) => command.op === 'registration')).toBe(true);
 });
 
 it('androidPushAttention: всё настроено — баннер не нужен', async () => {
