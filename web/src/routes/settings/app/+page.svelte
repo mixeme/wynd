@@ -204,8 +204,8 @@
 		}
 	}
 
-	function watchInstall() {
-		if (!installPoll) installPoll = setInterval(() => void pollInstall(), 600);
+	function watchInstall(delay = 600) {
+		if (!installPoll) installPoll = setInterval(() => void pollInstall(), delay);
 	}
 
 	async function pollInstall() {
@@ -228,7 +228,20 @@
 				await enableAfterInstall();
 				return;
 			}
-			if (['error', 'idle', 'latest'].includes(next.state)) {
+			if (next.state === 'error') {
+				installApplying = false;
+				if (next.error === 'incomplete') {
+					// §63: установка могла завершиться уже после ошибки
+					// (ColorOS/Play Protect задержали пакет). Не прекращаем
+					// спрашивать: поздний success включит уведомления сам.
+					stopInstallPolling();
+					watchInstall(2500);
+					return;
+				}
+				stopInstallPolling();
+				return;
+			}
+			if (['idle', 'latest'].includes(next.state)) {
 				stopInstallPolling();
 				installApplying = false;
 			}
@@ -260,6 +273,10 @@
 				installState.state
 			))
 				watchInstall();
+			else if (installState.state === 'error' && installState.error === 'incomplete')
+				// Вернулись на экран после «Установка не завершилась»: пакет мог
+				// появиться позже — продолжаем редкий опрос (§63).
+				watchInstall(2500);
 		} catch {
 			installState = null;
 		}
