@@ -160,6 +160,24 @@ function isStrictAncestorPath(ancestor: string, path: string): boolean {
 	return p.startsWith(`${a}/`);
 }
 
+/**
+ * Лента круга с запросом — тот же экран, а не другой: `?post=` прокручивает к
+ * записи и подсвечивает её, `?reactions=` открывает лист поверх, `?dayPrompt=`
+ * — подсказку дня. «В ленте» в шапке обсуждения заменяет запись обсуждения
+ * лентой с `?post=`, и повтор связки «Запись → Обсуждение → В ленте» копил в
+ * истории копии ленты: шаг между ними менял только адрес, нажатие «Назад»
+ * было немым, а до улочки приходилось жать несколько раз (07.12). Поэтому
+ * записи ленты с запросом и без — один экран: шаг на такую запись «Назад» не
+ * делает, цель ищется дальше. Другие адреса с запросом (поиск, шлюз
+ * «Доступ закрыт») остаются разными экранами.
+ */
+const FEED_ROUTE = /^\/circles\/[^/]+$/;
+
+function isSameScreen(a: string, b: string): boolean {
+	const path = barePath(a);
+	return path === barePath(b) && FEED_ROUTE.test(path);
+}
+
 /** Корневой макет зовёт после каждого перехода, включая вход по ссылке. */
 export function recordEntry(url: ReadonlyURL, openingInvite = false): void {
 	const i = historyIndex();
@@ -218,6 +236,22 @@ export function recordArrival(
 			: {}),
 		...(from !== undefined ? { from } : {})
 	});
+
+	/**
+	 * Замена записи landing на тот же экран: копии того же экрана позади —
+	 * мёртвый след, шаг «Назад» на них не ведёт, цель ищется дальше.
+	 * Только replaceState (i === prevIndex): новый переход добавляет
+	 * запись, а не замещает.
+	 */
+	if (type === 'goto' && prevIndex !== undefined && i === prevIndex) {
+		for (const [j, entry] of entries) {
+			if (j >= i || entry.dead || entry.previousDocument) continue;
+			if (isSameScreen(entry.path, key(url))) {
+				entries.set(j, { ...entry, dead: true });
+			}
+		}
+	}
+
 	save();
 }
 
@@ -360,7 +394,7 @@ export function blockedHomeBack(from: URL, to?: URL | string): boolean {
 function stepAllowed(j: number, url: URL, here: string): boolean {
 	const entry = entryRecord(j);
 	if (!entry) return false;
-	if (entry.path === here) return false;
+	if (entry.path === here || isSameScreen(entry.path, here)) return false;
 	if (entry.dead) return false;
 	// Потомок текущего пути: мы уже выше него — «Назад» туда не возвращается.
 	if (isStrictAncestorPath(here, entry.path)) return false;
@@ -576,6 +610,14 @@ export function interceptHistoryBack(delta: number | undefined, from?: URL, to?:
 		// помечена мёртвой, шаг отменяем и поднимаемся сами.
 		const target = entryRecord(historyIndex());
 		if (target?.dead) {
+			addEventListener('popstate', () => setTimeout(() => void navigateBack()), { once: true });
+			return true;
+		}
+		// Шаг между адресами одного экрана (лента с `?post=` и без) — немой:
+		// меняется только адрес, экран тот же. Такой шаг отменяем и поднимаемся
+		// сами. Это же ловит копии, оставшиеся в карте от прежней версии, где
+		// мёртвой пометки ещё не было (07.12).
+		if (from && to && isSameScreen(key(to), key(from))) {
 			addEventListener('popstate', () => setTimeout(() => void navigateBack()), { once: true });
 			return true;
 		}
