@@ -22,6 +22,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.unifiedpush.android.connector.UnifiedPush;
 
+import java.io.IOException;
 import java.lang.ref.WeakReference;
 import java.util.Collections;
 
@@ -80,11 +81,28 @@ final class PushBridge {
                             case "servers" -> servers();
                             case "ensureServer" -> startServerConfirmation(ACTION_ENSURE_SERVER, request);
                             case "activateServer" -> startServerConfirmation(ACTION_ACTIVATE_SERVER, request);
-                            case "openSettings" -> {
-                                openNotificationSettings();
-                                yield new JSONObject().put("started", true);
-                            }
-                            default -> throw new IllegalArgumentException("Unknown push operation");
+	                        case "openSettings" -> {
+	                            openNotificationSettings();
+	                            yield new JSONObject().put("started", true);
+	                        }
+	                        case "installState" -> PushInstallController.get(activity).status();
+	                        case "installStart" -> {
+	                            PushInstallController.get(activity).start();
+	                            yield PushInstallController.get(activity).status();
+	                        }
+	                        case "installApply" -> {
+	                            try {
+	                                PushInstallController.get(activity).apply(activity);
+	                            } catch (IOException ignored) {
+	                                // Состояние контроллера покажет причину.
+	                            }
+	                            yield PushInstallController.get(activity).status();
+	                        }
+	                        case "installResume" -> {
+	                            PushInstallController.get(activity).resume(activity);
+	                            yield PushInstallController.get(activity).status();
+	                        }
+	                        default -> throw new IllegalArgumentException("Unknown push operation");
                         };
                         respond(id, reply, result);
                     } catch (JSONException | RuntimeException error) {
@@ -208,6 +226,10 @@ final class PushBridge {
             }
         }
         JSONObject result = new JSONObject().put("installed", installed)
+                // Release-пакет отдельно от debug: «Wynd Push не установлен»
+                // на экране относится к боевому приложению, а отладочный
+                // доставщик живых прогонов установку не отменяет (план 76, этап B).
+                .put("installedRelease", installedPackage(SERVER_PACKAGES[0]))
                 .put("servers", list).put("selected", selected);
         if (foundPackage != null) {
             result.put("package", foundPackage);

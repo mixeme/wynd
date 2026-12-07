@@ -579,6 +579,7 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
         resumed = true;
         resumePage();
         UpdateController.get(this).resume(this);
+        PushInstallController.get(this).resume(this);
     }
 
     private void resumePage() {

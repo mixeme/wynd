@@ -10,12 +10,19 @@ public final class InstallResultReceiver extends BroadcastReceiver {
     @Override
     @SuppressWarnings("deprecation")
     public void onReceive(Context context, Intent intent) {
-        if (!(context.getPackageName() + ".INSTALL_RESULT").equals(intent.getAction())) return;
+        String action = intent.getAction();
+        String installResult = context.getPackageName() + ".INSTALL_RESULT";
+        String pushInstallResult = context.getPackageName() + ".PUSH_INSTALL_RESULT";
+        if (!installResult.equals(action) && !pushInstallResult.equals(action)) return;
         int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
         int sessionId = intent.getIntExtra("wyndSessionId", -1);
         if (BuildConfig.DEBUG) Log.i("WyndAndroid", "PackageInstaller status=" + status
                 + " session=" + sessionId + " message=" + intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
         Intent next = intent.getParcelableExtra(Intent.EXTRA_INTENT);
-        UpdateController.get(context).installationResult(sessionId, status, next);
+        if (pushInstallResult.equals(action)) {
+            PushInstallController.get(context).installationResult(sessionId, status);
+        } else {
+            UpdateController.get(context).installationResult(sessionId, status, next);
+        }
     }
 }
