@@ -1,5 +1,6 @@
 package mixeme.wynd;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.Application;
 import android.app.PendingIntent;
@@ -111,8 +112,10 @@ final class PushInstallController {
     /** Попытка установить — без готового файла (установщик переиспользует его). */
     synchronized void apply(Activity activity) throws IOException {
         if (!"ready".equals(state) || release == null || installing) return;
-        ensureInstallPermission(activity);
-        if (!context.getPackageManager().canRequestPackageInstalls()) {
+        // canRequestPackageInstalls появился в API 26; на старых Android
+        // отдельного разрешения нет — установка идёт сразу.
+        if (Build.VERSION.SDK_INT >= 26
+                && !context.getPackageManager().canRequestPackageInstalls()) {
             administering(activity);
             return;
         }
@@ -356,13 +359,14 @@ final class PushInstallController {
         downloadTotal = 0;
     }
 
-    private void ensureInstallPermission(Activity activity) {
-        if (Build.VERSION.SDK_INT < 26) return;
-        if (context.getPackageManager().canRequestPackageInstalls()) return;
-        administering(activity);
-    }
-
+    /**
+     * Экран разрешения «Установка неизвестных приложений». Константа появилась
+     * в API 26 и вшивается в код при компиляции; проверка ниже не даёт открыть
+     * её на старых Android, где такого экрана нет.
+     */
+    @SuppressLint("InlinedApi")
     private void administering(Activity activity) {
+        if (Build.VERSION.SDK_INT < 26) return;
         awaitingPermission = true;
         state = "permission";
         activity.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
@@ -537,7 +541,9 @@ final class PushInstallController {
                     continue;
                 }
                 if (status != 200) throw new IOException("HTTP " + status);
-                long length = connection.getContentLengthLong();
+                // getContentLength() есть на всех API; files >2 ГБ сюда не
+                // попадают (лимит 200 МБ), поэтому int достаточно.
+                long length = connection.getContentLength();
                 if (length > limit) throw new IOException("Response too large");
                 try (InputStream input = connection.getInputStream()) {
                     byte[] buffer = new byte[32768];
