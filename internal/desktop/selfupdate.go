@@ -67,10 +67,14 @@ type Update struct {
 	Version     string   `json:"version,omitempty"`
 	Notes       []string `json:"notes,omitempty"`
 	Attestation string   `json:"attestation,omitempty"`
-	fileURL     string
-	sigURL      string
-	kind        UpdateKind
-	target      string
+	// Failed — проверка не дошла до выпусков (нет сети, GitHub не ответил).
+	// Нужен ручной проверке в настройках, чтобы отличить «новее нет» от
+	// «проверить не удалось»; фоновая проверка поле не показывает.
+	Failed  bool `json:"failed,omitempty"`
+	fileURL string
+	sigURL  string
+	kind    UpdateKind
+	target  string
 }
 
 type ghRelease struct {
@@ -97,7 +101,7 @@ func CheckUpdate(ctx context.Context, client *http.Client, current string, now t
 	}
 	rels, err := updateReleases(ctx, client)
 	if err != nil {
-		return Update{}
+		return Update{Failed: true}
 	}
 	return pickUpdateFor(rels, current, now, kind, target)
 }

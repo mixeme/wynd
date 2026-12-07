@@ -1,6 +1,9 @@
 package desktop
 
 import (
+	"context"
+	"errors"
+	"net/http"
 	"os"
 	"path/filepath"
 	"testing"
@@ -35,6 +38,28 @@ func TestPickUpdate(t *testing.T) {
 		t.Fatalf("выпуск без подписи предложен: %+v", up)
 	}
 }
+
+// Проверка без сети отличается от «новее нет»: Failed, а не пустой Update.
+// Ручная строка настроек показывает по нему «не удалось проверить».
+func TestCheckUpdateFailed(t *testing.T) {
+	if kind, _ := DetectUpdateKind(); kind == kindNone {
+		t.Skip("самообновление этой сборки отключено")
+	}
+	old := SigningKey
+	SigningKey = "test"
+	defer func() { SigningKey = old }()
+	client := &http.Client{Transport: roundTripFunc(func(*http.Request) (*http.Response, error) {
+		return nil, errors.New("нет сети")
+	})}
+	up := CheckUpdate(context.Background(), client, "0.5.22", time.Now())
+	if up.Available || !up.Failed {
+		t.Fatalf("без сети ждём Failed, получили %+v", up)
+	}
+}
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
 // Уведомление о новой версии: один раз на версию, без обновления — молча.
 // Текст зовёт нажать: клик по уведомлению открывает окно (ToastShowArgument).

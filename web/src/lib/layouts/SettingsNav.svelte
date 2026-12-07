@@ -11,6 +11,13 @@
 	import { loadSourceUrl } from '$lib/instance/source.svelte';
 	import { loadSessions } from '$lib/session/session.svelte';
 	import { appUpdate, applyAppUpdate, checkAppUpdate } from '$lib/session/appUpdate.svelte';
+	import { desktopBridge } from '$lib/desktop/bridge';
+	import {
+		applyDesktopUpdate,
+		checkDesktopUpdate,
+		desktopUpdateNote,
+		type DesktopUpdateState
+	} from '$lib/desktop/update';
 	import {
 		androidUpdate,
 		androidUpdateNote,
@@ -61,10 +68,46 @@
 				? 'проверяем…'
 				: result === 'latest'
 					? 'это последняя версия'
-					: result === 'failed'
-						? 'не удалось проверить — коснитесь ещё раз'
-						: 'Wynd обновляется сам'
+						: result === 'failed'
+							? 'не удалось проверить — попробуйте ещё раз'
+							: 'Wynd проверяет обновления сам'
 	);
+
+	// Настольное окно: ручная проверка обновления (план 77). Строка живёт в
+	// общем списке настроек, как у Android и PWA: нажатие проверяет, а при
+	// готовом обновлении запускает установку; ход показывает полоса оболочки.
+	const desktop = desktopBridge();
+	let desktopState = $state<DesktopUpdateState>('idle');
+	let desktopVersion = $state('');
+	const desktopChecking = $derived(desktopState === 'checking');
+	const desktopTitle = $derived(
+		desktopState === 'available' && desktopVersion
+			? `Обновить до ${desktopVersion}`
+			: 'Проверить обновления'
+	);
+	const desktopNote = $derived(desktopUpdateNote(desktopState));
+
+	async function checkDesktop() {
+		if (desktopChecking) return;
+		desktopState = 'checking';
+		desktopVersion = '';
+		try {
+			const found = await checkDesktopUpdate();
+			if (!found || found.failed) {
+				desktopState = 'failed';
+				return;
+			}
+			if (found.available && found.version) {
+				desktopVersion = found.version;
+				desktopState = 'available';
+				return;
+			}
+			desktopState = 'latest';
+		} catch {
+			// Мост ответил отказом: строка говорит «не удалось», полосы нет.
+			desktopState = 'failed';
+		}
+	}
 
 	function goBack() {
 		void navigateBack();
@@ -104,7 +147,7 @@
 		<SettingsRow
 			icon="download"
 			title={androidUpdate.available
-				? `Установить версию ${androidUpdate.nextVersion}`
+				? `Обновить до ${androidUpdate.nextVersion}`
 				: 'Проверить обновления'}
 			subtitle={androidUpdateNote()}
 			chevron={false}
@@ -115,11 +158,23 @@
 				? undefined
 				: () => void (androidUpdate.available ? applyAndroidUpdate() : checkAndroidUpdate())}
 		/>
+	{:else if desktop}
+		<SettingsRow
+			icon="download"
+			title={desktopTitle}
+			subtitle={desktopNote}
+			chevron={false}
+			opacity={desktopChecking ? 0.55 : undefined}
+			onclick={desktopChecking
+				? undefined
+				: () =>
+						void (desktopState === 'available' ? applyDesktopUpdate() : checkDesktop())}
+		/>
 	{:else if appUpdate.supported}
 		{#if appUpdate.pending}
 			<SettingsRow
 				icon="download"
-				title="Перейти на новую версию"
+				title="Обновить до новой версии"
 				subtitle={appUpdate.applying ? 'перезагружаемся…' : 'Wynd откроется заново'}
 				chevron={false}
 				opacity={appUpdate.applying ? 0.55 : undefined}

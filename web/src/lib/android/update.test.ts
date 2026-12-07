@@ -119,4 +119,21 @@ describe('Android обновление', () => {
 		await prepare;
 		expect(androidUpdate.state).toBe('installing');
 	});
+
+	it('подписи проверки и готового обновления — общие', () => {
+		expect(androidUpdateNote()).toBe('это последняя версия');
+		androidUpdate.available = true;
+		androidUpdate.nextVersion = '0.1.22';
+		expect(androidUpdateNote()).toBe('Android подтвердит установку');
+		androidUpdate.available = false;
+		androidUpdate.error = 'check';
+		expect(androidUpdateNote()).toBe('не удалось проверить — попробуйте ещё раз');
+	});
+
+	it('сеть при проверке и при установке различается', () => {
+		androidUpdate.error = 'network';
+		expect(androidUpdateNote()).toBe('не удалось проверить — попробуйте ещё раз');
+		androidUpdate.available = true;
+		expect(androidUpdateNote()).toBe('не удалось обновить — попробуйте позже');
+	});
 });
