@@ -42,7 +42,9 @@ export async function checkAndroidUpdate(): Promise<void> {
 	try {
 		accept(await androidRequest('check'));
 	} catch {
-		androidUpdate.error = 'network';
+		// Проверка не дошла до ответа: это не отказ установки, и строка
+		// говорит «не удалось проверить», а не «не удалось обновить».
+		androidUpdate.error = 'check';
 		androidUpdate.state = 'failed';
 	} finally {
 		androidUpdate.busy = false;
@@ -96,6 +98,13 @@ export function androidUpdateNote(): string {
 		return 'Файл обновления не прошёл проверку';
 	if (androidUpdate.error === 'cancelled' || androidUpdate.error === 'install')
 		return 'Android не завершил установку обновления';
+	// Проверка и установка сообщают об одном и том же отсутствии сети, но
+	// человеку нужно разное: «проверить ещё раз» или «попробовать позже».
+	if (
+		androidUpdate.error === 'check' ||
+		(androidUpdate.error === 'network' && !androidUpdate.available && !androidUpdate.ready)
+	)
+		return 'не удалось проверить — попробуйте ещё раз';
 	if (androidUpdate.error) return 'не удалось обновить — попробуйте позже';
 	if (androidUpdate.state === 'checking') return 'проверяем…';
 	if (androidUpdate.state === 'downloading') {
@@ -108,8 +117,8 @@ export function androidUpdateNote(): string {
 	}
 	if (androidUpdate.installing) return 'устанавливаем…';
 	if (androidUpdate.permission) return 'разрешите Wynd устанавливать обновления';
-	if (androidUpdate.available) return 'установку подтвердит Android';
-	return `Wynd ${androidUpdate.version} · это последняя доступная версия`;
+	if (androidUpdate.available) return 'Android подтвердит установку';
+	return 'это последняя версия';
 }
 
 export function initAndroidUpdates(): () => void {

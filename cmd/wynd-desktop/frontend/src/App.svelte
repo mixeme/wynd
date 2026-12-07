@@ -262,6 +262,26 @@
 				void loadBackups();
 				return;
 			}
+			// Ручная проверка из «Настроек» (план 77): клиент уже спросил
+			// main.App.CheckSelfUpdate и присылает найденный выпуск. Полоса
+			// обновления должна появиться, даже если её скрыли кнопкой «Позже».
+			if (event.data?.type === 'wynd:show-update') {
+				const found = event.data.update as Partial<Update> | undefined;
+				if (found?.available === true && typeof found.version === 'string' && found.version) {
+					hiddenUpdateVersion = '';
+					showUpdate(found as Update);
+				}
+				return;
+			}
+			// «Обновить до X» из «Настроек»: ставим последний найденный выпуск;
+			// полосу показываем, даже если её скрыли кнопкой «Позже».
+			if (event.data?.type === 'wynd:apply-update') {
+				if (update) {
+					updateHidden = false;
+					void applyUpdate();
+				}
+				return;
+			}
 			// Живой сигнал уведомления от клиента (план 66): мост гасит его,
 			// когда интерфейс на виду. Заголовок обязателен — без него toast
 			// теряет смысл.
