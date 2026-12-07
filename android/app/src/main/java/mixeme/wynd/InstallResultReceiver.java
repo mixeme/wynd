@@ -20,7 +20,7 @@ public final class InstallResultReceiver extends BroadcastReceiver {
                 + " session=" + sessionId + " message=" + intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
         Intent next = intent.getParcelableExtra(Intent.EXTRA_INTENT);
         if (pushInstallResult.equals(action)) {
-            PushInstallController.get(context).installationResult(sessionId, status);
+            PushInstallController.get(context).installationResult(sessionId, status, next);
         } else {
             UpdateController.get(context).installationResult(sessionId, status, next);
         }

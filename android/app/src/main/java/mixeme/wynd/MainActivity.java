@@ -598,6 +598,7 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
         if (originals != null) originals.pause();
         if (shares != null) shares.pause();
         UpdateController.get(this).pause(this);
+        PushInstallController.get(this).pause(this);
         if (webView != null) {
             webView.onPause();
             CookieManager.getInstance().flush();

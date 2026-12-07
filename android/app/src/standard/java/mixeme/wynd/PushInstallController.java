@@ -23,6 +23,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.lang.ref.WeakReference;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -56,6 +57,10 @@ final class PushInstallController {
     private volatile boolean installing;
     private boolean awaitingPermission;
     private volatile int activeSessionId = -1;
+    /** Видимая Activity: через неё открывается диалог установщика (как в самообновлении). */
+    private WeakReference<Activity> foreground = new WeakReference<>(null);
+    /** Интент установщика, пришедший без Activity; откроем при следующем resume. */
+    private Intent confirmation;
     /** Ход скачивания: записано байт и известный размер (0 — неизвестен). */
     private volatile long downloadDone;
     private volatile long downloadTotal;
@@ -115,13 +120,31 @@ final class PushInstallController {
      * разрешение и оно выдано — продолжаем установку.
      */
     synchronized void resume(Activity activity) {
+        foreground = new WeakReference<>(activity);
         if (awaitingPermission && Build.VERSION.SDK_INT >= 26
                 && context.getPackageManager().canRequestPackageInstalls()) {
             awaitingPermission = false;
+            // Разрешение выдали: файл уже скачан и проверен — возвращаем
+            // состояние «готов» и продолжаем установку сами (живой прогон 07.12:
+            // состояние permission без этого оставалось до ручного нажатия).
+            if (apk.exists() && release != null && !installing) {
+                state = "ready";
+                error = "";
+            }
             if ("ready".equals(state)) {
                 try { apply(activity); } catch (IOException ignored) { /* сбой покажет failure */ }
             }
         }
+        // Диалог установщика мог прийти, пока Activity не было на экране.
+        Intent pending = confirmation;
+        if (pending != null) {
+            confirmation = null;
+            activity.startActivity(pending.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        }
+    }
+
+    synchronized void pause(Activity activity) {
+        if (foreground.get() == activity) foreground.clear();
     }
 
     /** Проверка выпуска и подготовка файла — в рабочем потоке; страница опрашивает status(). */
@@ -211,9 +234,22 @@ final class PushInstallController {
         }
     }
 
-    synchronized void installationResult(int sessionId, int status) {
+    synchronized void installationResult(int sessionId, int status, Intent next) {
         if (sessionId >= 0 ? sessionId != activeSessionId : activeSessionId >= 0) return;
-        if (status == PackageInstaller.STATUS_SUCCESS) {
+        if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            // Система диалог установки сама не открывает: приложение обязано
+            // запустить activity из EXTRA_INTENT. STATUS_PENDING_USER_ACTION
+            // равен -1, поэтому раньше это принималось за ошибку и диалог
+            // не появлялся (живой прогон 07.12).
+            if (next != null) {
+                Activity activity = foreground.get();
+                if (activity != null) {
+                    activity.startActivity(next.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                } else {
+                    confirmation = next;
+                }
+            }
+        } else if (status == PackageInstaller.STATUS_SUCCESS) {
             installing = false;
             activeSessionId = -1;
             state = "success";
