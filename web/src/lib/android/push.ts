@@ -100,6 +100,8 @@ export interface AndroidPushServer {
 
 export interface AndroidPushServers {
 	installed: boolean;
+	/** Установлен release-пакет Wynd Push (отдельно от debug-доставщика). */
+	installedRelease?: boolean;
 	package?: string;
 	/** Человекочитаемое имя выбранного доставщика (доставщик может быть не Wynd Push). */
 	label?: string;
@@ -152,4 +154,41 @@ export function removeAndroidPush(session: SessionRecord) {
 /** Только чтение: есть ли у доставщика подписка для этого входа (без создания). */
 export function androidPushRegistration(session: SessionRecord) {
 	return request<Registration>('registration', identity(session));
+}
+
+/**
+ * Установка Wynd Push из приложения (план 76, этап B). Состояния контроллера:
+ * idle/checking/downloading/verifying/ready/permission/installing/success/error.
+ * Страница опрашивает состояние, пока идёт проверка, скачивание или установка.
+ */
+export interface AndroidPushInstall {
+	state: string;
+	error: string;
+	version: string;
+	available: boolean;
+	installed: boolean;
+	installedVersion: string;
+	permission: boolean;
+	done: number;
+	total: number;
+}
+
+/** Текущее состояние установки Wynd Push. */
+export function androidPushInstallState() {
+	return request<AndroidPushInstall>('installState');
+}
+
+/** Проверка выпуска и скачивание с проверкой суммы и подписи. */
+export function androidPushInstallStart() {
+	return request<AndroidPushInstall>('installStart');
+}
+
+/** Передача готового файла системному установщику. */
+export function androidPushInstallApply() {
+	return request<AndroidPushInstall>('installApply');
+}
+
+/** После возврата из системных настроек: если разрешение выдано — продолжить. */
+export function androidPushInstallResume() {
+	return request<AndroidPushInstall>('installResume');
 }

@@ -11,7 +11,11 @@
 		androidPushAvailable,
 		androidPushServers,
 		androidPushStatus,
+		androidPushInstallApply,
+		androidPushInstallStart,
+		androidPushInstallState,
 		ensureAndroidPushServer,
+		type AndroidPushInstall,
 		type AndroidPushServers
 	} from '$lib/android/push';
 	import { type InstanceInfo } from '$lib/auth/auth';
@@ -37,6 +41,7 @@
 	import SettingsRow from '$ui/data/SettingsRow.svelte';
 	import Switch from '$ui/forms/Switch.svelte';
 	import TextButton from '$ui/forms/TextButton.svelte';
+	import PushInstallBlock from '$ui/data/PushInstallBlock.svelte';
 	import FormLayout from '$lib/layouts/FormLayout.svelte';
 	import Loading from '$ui/Loading.svelte';
 	import { authErrorHint } from '$lib/auth/auth';
@@ -176,6 +181,116 @@
 	// сервера Wynd: входов может быть несколько, у каждого свой push_server.
 	let pushOptions = $state<string[]>([]);
 	let choosePushOpen = $state(false);
+
+	// Установка Wynd Push из приложения (план 76, этап B): состояние приходит
+	// от нативного контроллера, страница опрашивает его, пока идёт проверка,
+	// скачивание или установка. «Установить» из блока запускает проверку
+	// выпуска и скачивание; готовый файл сразу уходит системному установщику.
+	type InstallUiState =
+		| 'install'
+		| 'download'
+		| 'verify'
+		| 'permission'
+		| 'cancelled'
+		| 'noNetwork'
+		| 'noRelease'
+		| 'badFile'
+		| 'installer';
+	let installState = $state<AndroidPushInstall | null>(null);
+	let installPoll: ReturnType<typeof setInterval> | null = null;
+	let installApplying = false;
+	const installUiState = $derived.by<InstallUiState>(() => {
+		const state = installState?.state ?? '';
+		if (state === 'downloading') return 'download';
+		if (state === 'verifying' || state === 'ready' || state === 'installing') return 'verify';
+		if (state === 'permission') return 'permission';
+		if (state === 'error') {
+			const error = installState?.error ?? '';
+			if (error === 'install') return 'cancelled';
+			if (['checksum', 'signature', 'package', 'version', 'android'].includes(error))
+				return 'badFile';
+			return 'noNetwork';
+		}
+		return 'install';
+	});
+	const installPercent = $derived(
+		installState && installState.total > 0
+			? Math.min(100, Math.round((installState.done / installState.total) * 100))
+			: 0
+	);
+
+	function stopInstallPolling() {
+		if (installPoll) {
+			clearInterval(installPoll);
+			installPoll = null;
+		}
+	}
+
+	function watchInstall() {
+		if (!installPoll) installPoll = setInterval(() => void pollInstall(), 600);
+	}
+
+	async function pollInstall() {
+		try {
+			let next = await androidPushInstallState();
+			// Готовый файл сразу уходит системному установщику: отдельного
+			// нажатия между проверкой и Android нет (тексты согласованы 06.12).
+			if (next.state === 'ready' && !installApplying) {
+				installApplying = true;
+				next = await androidPushInstallApply();
+			}
+			installState = next;
+			if (['success', 'error', 'idle', 'latest'].includes(next.state)) {
+				stopInstallPolling();
+				installApplying = false;
+			}
+			if (next.state === 'success') await refreshPushServers();
+		} catch {
+			/* Мост недоступен — состояние остаётся прежним. */
+		}
+	}
+
+	async function refreshInstallState() {
+		if (!nativePush) return;
+		try {
+			installState = await androidPushInstallState();
+			if (['checking', 'downloading', 'verifying', 'installing', 'permission'].includes(
+				installState.state
+			))
+				watchInstall();
+		} catch {
+			installState = null;
+		}
+	}
+
+	async function startInstall() {
+		installApplying = false;
+		try {
+			installState = await androidPushInstallStart();
+			watchInstall();
+		} catch {
+			installState = {
+				state: 'error',
+				error: 'network',
+				version: '',
+				available: false,
+				installed: false,
+				installedVersion: '',
+				permission: false,
+				done: 0,
+				total: 0
+			};
+		}
+	}
+
+	async function applyInstall() {
+		try {
+			installState = await androidPushInstallApply();
+			watchInstall();
+		} catch {
+			/* Состояние контроллера покажет причину. */
+		}
+	}
 
 	const themes: { key: Theme; label: string }[] = [
 		{ key: 'system', label: 'Как в системе' },
@@ -584,6 +699,9 @@
 			// От числа вариантов зависит ссылка «Сменить сервер» — её место в
 			// разметке тоже решается до первого кадра.
 			if (nativePush) await loadPushOptions().catch(() => {});
+			// Установка Wynd Push: показываем состояние «до установки» или
+			// продолжение прерванного скачивания (план 76, этап B).
+			if (nativePush) await refreshInstallState().catch(() => {});
 			firstFrame = true;
 			// Дальше — только текст и положения органов управления.
 			void refreshInterfaceCard();
@@ -636,7 +754,10 @@
 		// Вернулись из подтверждения адреса — доводим включение до исхода (C215).
 		if (pushAwaitingAddress) void resumePushEnable();
 	};
-	onDestroy(() => window.removeEventListener('wynd:android-push', onPushChanged));
+	onDestroy(() => {
+		window.removeEventListener('wynd:android-push', onPushChanged);
+		stopInstallPolling();
+	});
 </script>
 
 <FormLayout shell app title="Приложение" onback={closePanel}>
@@ -773,6 +894,22 @@
 							{/if}
 						</Hint>
 					{/if}
+				{:else if nativePush && pushServerState && pushServerState.installedRelease !== true}
+					<div class="mt-8">
+						<PushInstallBlock
+							state={installUiState}
+							version={installState?.version ?? ''}
+							percent={installPercent}
+							onInstall={() => void startInstall()}
+							onRetry={() => void startInstall()}
+							onSettings={() => void applyInstall()}
+							githubHref={PUSH_RELEASES_PAGE}
+						/>
+						<Hint class="mt-8">
+							Или выберите другого доставщика из
+							<a class="under" href="https://unifiedpush.org/users/distributors/">списка</a>.
+						</Hint>
+					</div>
 				{:else}
 					<Hint class="mt-8">
 						Приложение Wynd Push на телефоне не установлено. Его можно <a

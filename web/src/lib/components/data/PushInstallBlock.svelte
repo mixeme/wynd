@@ -23,6 +23,7 @@
 		state = 'install',
 		version = '',
 		percent = 0,
+		githubHref = '',
 		onInstall,
 		onRetry,
 		onSettings,
@@ -33,6 +34,10 @@
 		version?: string;
 		/** Проценты скачивания 0–100 (только для state='download'). */
 		percent?: number;
+		/** Страница выпусков для запасного пути; настоящая ссылка, не
+		 *  обработчик — в WebView жест по ссылке открывает браузер, а вызов
+		 *  из JS без жеста может быть проигнорирован. */
+		githubHref?: string;
 		onInstall?: () => void;
 		onRetry?: () => void;
 		onSettings?: () => void;
@@ -80,7 +85,11 @@
 		<Hint>Файл не прошёл проверку. Wynd его не устанавливает.</Hint>
 		<div class="actions">
 			<Button onclick={() => onRetry?.()}>Скачать заново</Button>
-			<TextButton onclick={() => onGithub?.()}>скачать с GitHub</TextButton>
+			{#if githubHref}
+				<a class="under" href={githubHref}>скачать с GitHub</a>
+			{:else}
+				<TextButton onclick={() => onGithub?.()}>скачать с GitHub</TextButton>
+			{/if}
 		</div>
 	{:else if state === 'installer'}
 		<Hint>Не удалось открыть установку Android. Попробуйте ещё раз.</Hint>
