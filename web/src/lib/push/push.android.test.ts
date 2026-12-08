@@ -8,7 +8,8 @@ import {
 	endpointServer,
 	maybeAutoEnableAndroidPush,
 	setAndroidPushEnabled,
-	unsubscribePush
+	unsubscribePush,
+	waitForAndroidRegistration
 } from './push';
 import type { SessionRecord } from '$lib/idb/db';
 
@@ -68,6 +69,8 @@ function bridge(
 		servers?: { installed?: boolean; selected?: boolean; active?: string };
 		/** Endpoint подписки на вход: по умолчанию один сервер на всех. */
 		endpointFor?: Record<string, string>;
+		/** Первый ensure отвечает без подписки, registration — уже с endpoint. */
+		endpointLater?: boolean;
 	} = {}
 ) {
 	const commands: Array<{
@@ -120,6 +123,19 @@ function bridge(
 				result = { enabled: options.enabled ?? true, allowed: !options.permission };
 			} else if (request.op === 'registration' && options.noRegistration) {
 				result = {};
+			} else if (request.op === 'ensure' && options.endpointLater) {
+				// bind только что создал сервер, NEW_ENDPOINT ещё в пути:
+				// ensure возвращает запись без подписки.
+				result = { published: '' };
+			} else if (request.op === 'registration' && options.endpointLater) {
+				result = {
+					subscription: {
+						endpoint: options.endpointFor?.[request.account] ?? endpoint(request.account),
+						p256dh: request.account,
+						auth: 'key'
+					},
+					published: ''
+				};
 			} else {
 				result = {
 					subscription: {
@@ -151,7 +167,7 @@ function bridge(
 			}
 		)
 	);
-	return { commands, exchanges };
+	return { commands, exchanges, options };
 }
 
 afterEach(() => {
@@ -328,6 +344,41 @@ it('без подписки у доставщика чтение возвращ�
 	expect(commands.filter((command) => command.op === 'ensure')).toEqual([]);
 });
 
+it('ожидание подписки после подтверждения адреса: появляется со второго опроса', async () => {
+	// Доставщик возвращает результат подтверждения раньше NEW_ENDPOINT;
+	// чтение подписки сначала пусто, затем — с endpoint. Ждём её, а не
+	// откатываем включение.
+	bridge({ noRegistration: true });
+	let reads = 0;
+	const target = (window as typeof window & { __wyndPush?: unknown }).__wyndPush as {
+		onmessage: ((event: { data: string }) => void) | null;
+		postMessage(raw: string): void;
+	};
+	const original = target.postMessage.bind(target);
+	target.postMessage = (raw: string) => {
+		const request = JSON.parse(raw);
+		if (request.op === 'registration') {
+			reads += 1;
+			const result =
+				reads === 1
+					? {}
+					: {
+							subscription: {
+								endpoint: 'https://push.example.invalid/up',
+								p256dh: 'a',
+								auth: 'b'
+							},
+							published: ''
+						};
+			target.onmessage?.({ data: JSON.stringify({ id: request.id, result }) });
+			return;
+		}
+		original(raw);
+	};
+	expect(await waitForAndroidRegistration(2000)).toBe(true);
+	expect(reads).toBeGreaterThan(1);
+});
+
 it('endpointServer: origin endpoint, только https', () => {
 	expect(endpointServer('https://push.example.invalid/upabc?up=1')).toBe(
 		'https://push.example.invalid'
@@ -386,6 +437,28 @@ it('старый сервер без push_server: поле server не отпр�
 	const ensures = commands.filter((command) => command.op === 'ensure');
 	expect(ensures.length).toBeGreaterThan(0);
 	expect(ensures.every((command) => command.server === undefined)).toBe(true);
+});
+
+it('первое включение: без активного сервера регистрация ждёт подтверждения адреса', async () => {
+	// Живой прогон 08.12: active до ensure пуст, а сервер входа назначает
+	// push_server. Регистрация в этот момент отвечает «No default server» и
+	// тратит ожидание впустую — адрес сначала подтверждают, и только
+	// повторный проход (active уже задан) создаёт подписку.
+	const { commands, options } = bridge({
+		enabled: false,
+		servers: { installed: true, selected: true, active: '' },
+		endpointLater: true
+	});
+	const before = await setAndroidPushEnabled(true);
+	expect(before.enabled).toBe(true);
+	expect(before.sync?.anyRegistered).toBe(false);
+	expect(before.sync?.failures).toEqual([]);
+	expect(commands.some((command) => command.op === 'ensure')).toBe(false);
+	// Подтверждение адреса состоялось: доставщик теперь активен.
+	if (options.servers) options.servers.active = 'https://push.example.invalid';
+	const after = await setAndroidPushEnabled(true);
+	expect(after.sync?.anyRegistered).toBe(true);
+	expect(commands.some((command) => command.op === 'registration')).toBe(true);
 });
 
 it('androidPushAttention: всё настроено — баннер не нужен', async () => {

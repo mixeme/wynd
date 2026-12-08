@@ -54,6 +54,8 @@ public final class PushRegistryTest {
         boolean allowed = true;
         final Set<String> installed = new HashSet<>(Collections.singleton("ntfy"));
         String saved = "ntfy";
+        /** Выбранный разово доставщик; null — постоянного выбора нет. */
+        String ack = "ntfy";
         final List<String> registered = new ArrayList<>();
         final List<String> unregistered = new ArrayList<>();
         final List<String> cancelled = new ArrayList<>();
@@ -61,6 +63,7 @@ public final class PushRegistryTest {
         public boolean allowed() { return allowed; }
         public boolean installed(String distributor) { return installed.contains(distributor); }
         public String savedDistributor() { return saved; }
+        public String ackDistributor() { return ack; }
         public void saveDistributor(String distributor) { saved = distributor; }
         public void register(String instance, String vapid) { registered.add(instance); }
         public void unregister(String instance) { unregistered.add(instance); }
@@ -248,6 +251,45 @@ public final class PushRegistryTest {
         assertNotNull("старый путь подписку не снимает", legacy.optJSONObject("subscription"));
         assertEquals("старый путь не перерегистрирует", 1, connector.registered.size());
         PushRegistry.retryRequested();
+    }
+
+    /**
+     * Разовый выбор доставщика (без «Больше не спрашивать») оставляет
+     * savedDistributor пустым, но ackDistributor знает выбранного. Первое
+     * включение должно запомнить его и зарегистрировать, а не откатиться
+     * (C215, живой прогон 07.12: выбор release-доставщика был разовым).
+     */
+    @Test public void firstEnableRemembersAcknowledgedDistributor() throws Exception {
+        PushRegistry.retryRequested();
+        Memory store = new Memory();
+        FakeConnector connector = new FakeConnector();
+        connector.saved = null;
+        PushRegistry registry = new PushRegistry(store, connector);
+        registry.selectInterface("https://a7.example/");
+        registry.setEnabled(true);
+
+        assertTrue("включение состоялось", registry.enabled());
+        assertTrue("доставщик известен по ack", registry.hasDistributor());
+        String a = registry.instance("https://a7.example/", "account-a");
+        registry.ensure(a, "https://a7.example/", "account-a", VAPID);
+        assertEquals("регистрация ушла выбранному доставщику", 1, connector.registered.size());
+        PushRegistry.retryRequested();
+    }
+
+    @Test public void enableWithoutAnyDistributorDoesNotGuess() throws Exception {
+        Memory store = new Memory();
+        FakeConnector connector = new FakeConnector();
+        connector.saved = null;
+        connector.ack = null;
+        PushRegistry registry = new PushRegistry(store, connector);
+        registry.setEnabled(true);
+
+        assertTrue("включение не падает без доставщика", registry.enabled());
+        assertFalse("угадывать доставщика нельзя", registry.hasDistributor());
+        // Без доставщика регистрация не создаётся: ensure возвращает null,
+        // а к доставщику не уходит ни одного запроса.
+        assertNull(registry.ensure("a8", "https://a8.example/", "account-a", VAPID));
+        assertTrue("регистрация не отправляется наугад", connector.registered.isEmpty());
     }
 
     @Test public void endpointBelongsToServerOnlyOnPathBoundary() {

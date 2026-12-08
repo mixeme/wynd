@@ -161,6 +161,15 @@ final class PushBridge {
     private boolean bindServer(String instance, String server) {
         if (!server.startsWith("https://") || server.length() > 2048) return false;
         String saved = UnifiedPush.getSavedDistributor(activity);
+        // Разовый выбор доставщика (без «Больше не спрашивать») не попадает
+        // в saved: без ack bind пропускался, первая REGISTER уходила без
+        // сервера, и подписка появлялась только со второй попытки — уже после
+        // таймаута ожидания (живой прогон 08.12).
+        if (saved == null) saved = UnifiedPush.getAckDistributor(activity);
+        // Последний источник — реестр: setEnabled(true) уже сохранил выбранного
+        // доставщика, даже если UnifiedPush ещё не отдаёт его ни как saved,
+        // ни как ack (живой прогон 08.12, первый ensure).
+        if (saved == null) saved = registry.distributor();
         for (String pkg : SERVER_PACKAGES) {
             if (!pkg.equals(saved) || !installedPackage(pkg)) continue;
             android.os.Bundle extras = new android.os.Bundle();
