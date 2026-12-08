@@ -976,14 +976,14 @@ describe('«Назад» с памятью источника (C216, C217)', () 
 			'',
 			'/circles/c1'
 		);
-			expect(
-				interceptHistoryBack(
-					-1,
-					new URL('https://w/circles/c1?post=p1'),
-					new URL('https://w/circles/c1')
-				)
-			).toBe(true);
-		});
+		expect(
+			interceptHistoryBack(
+				-1,
+				new URL('https://w/circles/c1?post=p1'),
+				new URL('https://w/circles/c1')
+			)
+		).toBe(true);
+	});
 
 	it('системная «Назад» между адресами ленты перехватывается и без мёртвой пометки', () => {
 		// Карта от прежней версии: копия ленты не помечена dead.
