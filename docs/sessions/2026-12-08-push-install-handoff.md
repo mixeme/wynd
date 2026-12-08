@@ -67,3 +67,20 @@ HEAD — `adf98a85`; рабочая копия — `D:\Local\Git\wynd\dev\wynd-p
 — убрать. Release-доставщик 0.1.8 установлен на устройстве (`mixeme.wynd.push`,
 `installerPackageName=mixeme.wynd.debug`), `push.xml` — включённое состояние.
 Оставлено для продолжения: ничего.
+
+## Дополнение после передачи (08.12, вечер)
+
+- Ветка `push-install-status` отправлена в Gitea: `c4f875e3`.
+- Слита в `main` через merge-коммит `465f0852` (разрешён конфликт
+  `docs/CHANGELOG.md`, сохранены обе записи — C226 и §63).
+- Merge-коммит отправлен в `origin/main`: `465f0852`.
+- Локальная `main` в основной копии не fast-forward'нута: там остались
+  незакоммиченные чужие правки (VERSION, whatsnew, openapi и др.) — трогать
+  не стал; следующая сессия делает `git pull --ff-only` после очистки чужого
+  дерева.
+- Ветка `push-install-status` и worktree `wynd-push-install-status` удалены
+  (каталог `android` остался занят одним процессом — пустой, не мешает;
+  `git worktree list` его не содержит).
+- Временные снимки и логи `D:/android-env/tmp/push63-*` убраны.
+- `mStayOn=false` на OPPO; release-доставщик 0.1.8 установлен и включён
+  (`mixeme.wynd.push`, `installerPackageName=mixeme.wynd.debug`).
