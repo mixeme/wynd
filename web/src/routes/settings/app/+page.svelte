@@ -26,6 +26,7 @@
 		androidPushCurrentServer,
 		androidPushHasRegistration,
 		setAndroidPushEnabled,
+		waitForAndroidRegistration,
 		type AndroidSyncFailure
 	} from '$lib/push/push';
 	import NumberField from '$ui/forms/NumberField.svelte';
@@ -738,7 +739,10 @@
 		if (pushBusy) return;
 		pushBusy = true;
 		try {
-			const registered = await androidPushHasRegistration();
+			// Подтверждение адреса возвращается раньше, чем доставщик присылает
+			// NEW_ENDPOINT: мгновенная проверка увидела бы «подписки нет» и
+			// откатила только что включённые уведомления (живой прогон 08.12).
+			const registered = await waitForAndroidRegistration();
 			if (!registered) {
 				await setAndroidPushEnabled(false);
 				pushEnabled = false;

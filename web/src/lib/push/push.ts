@@ -128,7 +128,7 @@ const SUBSCRIPTION_POLL_MS = 400;
  * только чтение. Процесс включения показывает ход, пока подписка не
  * появится или не истечёт срок (C215).
  */
-async function waitForAndroidSubscription(
+export async function waitForAndroidSubscription(
 	session: SessionRecord
 ): Promise<AndroidPushSubscription | undefined> {
 	const deadline = Date.now() + SUBSCRIPTION_WAIT_MS;
@@ -180,6 +180,12 @@ async function syncAndroidPush(): Promise<AndroidSyncResult> {
 				throw syncFail('server', host, error);
 			}
 			if (!vapid || signingOut.has(sessionID(session))) return false;
+			// У доставщика нет активного сервера, а сервер входа его назначает:
+			// регистрироваться сейчас нельзя — доставщик без активного адреса
+			// отвечает REGISTRATION_FAILED («No default server»), а подписку
+			// создаст повторный проход после подтверждения адреса (живой
+			// прогон 08.12). Сам адрес подтверждает экран включения.
+			if (confirmationExpected && pushServer) return false;
 			try {
 				const ensured = await ensureAndroidPush(session, vapid, pushServer);
 				// Адрес темы приходит событием NEW_ENDPOINT уже после ответа
@@ -241,6 +247,20 @@ async function syncAndroidPush(): Promise<AndroidSyncResult> {
 		}
 	}
 	return { failures, anyRegistered };
+}
+
+/**
+ * После подтверждения адреса доставщик возвращает результат раньше, чем шлёт
+ * NEW_ENDPOINT. Если проверять подписку мгновенно, она ещё отсутствует, и
+ * включение откатывается. Ждём её появления до срока (живой прогон 08.12).
+ */
+export async function waitForAndroidRegistration(timeout = 10_000): Promise<boolean> {
+	const deadline = Date.now() + timeout;
+	for (;;) {
+		if (await androidPushHasRegistration()) return true;
+		if (Date.now() >= deadline) return false;
+		await new Promise((resolve) => setTimeout(resolve, 400));
+	}
 }
 
 /** Результат включения: статус доставщика и итог регистрации входов. */
