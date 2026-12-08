@@ -142,6 +142,14 @@ final class PushRegistry {
         return distributor != null && connector.installed(distributor);
     }
 
+    /**
+     * Доставщик, сохранённый при включении (saved или ack). Нужен мосту для
+     * привязки сервера до регистрации: в момент первого ensure UnifiedPush
+     * может ещё не знать выбранного пакета (разовый выбор без «Больше не
+     * спрашивать»), а реестр его уже помнит.
+     */
+    String distributor() { return store.string(DISTRIBUTOR, null); }
+
     boolean allowed() {
         return connector.allowed();
     }
