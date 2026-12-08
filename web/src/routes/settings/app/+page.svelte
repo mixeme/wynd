@@ -57,9 +57,9 @@
 	} from '$lib/idb/db';
 	import { getMediaCacheLimit, setMediaCacheLimit } from '$lib/media/objectUrl';
 	import { autostartBridge } from '$lib/desktop/autostart';
-import { openDesktopBackups } from '$lib/desktop/servers';
-import { desktopBridge } from '$lib/desktop/bridge';
-import { desktopWidth, setDesktopWidth } from '$lib/session/desktopWidth.svelte';
+	import { openDesktopBackups } from '$lib/desktop/servers';
+	import { desktopBridge } from '$lib/desktop/bridge';
+	import { desktopWidth, setDesktopWidth } from '$lib/session/desktopWidth.svelte';
 	import { displayHost } from '$lib/auth/origin';
 	import { loadServerCard, loadServerCardCached } from '$lib/instance/serverCard';
 	import {
@@ -109,17 +109,17 @@ import { desktopWidth, setDesktopWidth } from '$lib/session/desktopWidth.svelte'
 	const desktop = desktopBridge();
 	// C213: ширина интерфейса в окне Настольного. Умолчание — растянуть на
 	// всё окно; выключенный переключатель оставляет читаемую колонку 720 px.
-		const stretch = $derived(desktopWidth() === 'stretch');
-		// В Android (план 50, решение владельца 28.11) режим приходит из каталога
-		// источников; настольное окно всегда вшитый (план 66, ф9).
-		const androidInterfaces = androidInterfacesAvailable();
-		const sharedEntries = androidSecretsAvailable();
-		let androidSource = $state<InterfaceSource>('server');
-		const embeddedUI = $derived(desktop?.embedded === true || androidSource === 'embedded');
-		// Вшитый интерфейс окна (план 66, функция 9): страницы из exe, а выбранный
-		// сервер — источник данных. На страницах сервера признака нет.
-		const interfaceOrigin = desktop?.origin ?? (androidInterfaces ? window.location.origin : '');
-		let interfaceName = $state(interfaceOrigin ? displayHost(interfaceOrigin) : '');
+	const stretch = $derived(desktopWidth() === 'stretch');
+	// В Android (план 50, решение владельца 28.11) режим приходит из каталога
+	// источников; настольное окно всегда вшитый (план 66, ф9).
+	const androidInterfaces = androidInterfacesAvailable();
+	const sharedEntries = androidSecretsAvailable();
+	let androidSource = $state<InterfaceSource>('server');
+	const embeddedUI = $derived(desktop?.embedded === true || androidSource === 'embedded');
+	// Вшитый интерфейс окна (план 66, функция 9): страницы из exe, а выбранный
+	// сервер — источник данных. На страницах сервера признака нет.
+	const interfaceOrigin = desktop?.origin ?? (androidInterfaces ? window.location.origin : '');
+	let interfaceName = $state(interfaceOrigin ? displayHost(interfaceOrigin) : '');
 	// Автозапуск — только в окне для компьютера; в браузере моста нет.
 	const auto = autostartBridge();
 	let autostart = $state(false);
@@ -252,9 +252,11 @@ import { desktopWidth, setDesktopWidth } from '$lib/session/desktopWidth.svelte'
 		if (!nativePush) return;
 		try {
 			installState = await androidPushInstallState();
-			if (['checking', 'downloading', 'verifying', 'installing', 'permission'].includes(
-				installState.state
-			))
+			if (
+				['checking', 'downloading', 'verifying', 'installing', 'permission'].includes(
+					installState.state
+				)
+			)
 				watchInstall();
 		} catch {
 			installState = null;
@@ -773,7 +775,7 @@ import { desktopWidth, setDesktopWidth } from '$lib/session/desktopWidth.svelte'
 				card
 				top={0}
 			/>
-{#if !desktop}
+			{#if !desktop}
 				<SettingsRow
 					title="Сменить источник интерфейса"
 					subtitle={sharedEntries

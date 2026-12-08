@@ -68,9 +68,9 @@
 				? 'проверяем…'
 				: result === 'latest'
 					? 'это последняя версия'
-						: result === 'failed'
-							? 'не удалось проверить — попробуйте ещё раз'
-							: 'Wynd проверяет обновления сам'
+					: result === 'failed'
+						? 'не удалось проверить — попробуйте ещё раз'
+						: 'Wynd проверяет обновления сам'
 	);
 
 	// Настольное окно: ручная проверка обновления (план 77). Строка живёт в
@@ -167,8 +167,7 @@
 			opacity={desktopChecking ? 0.55 : undefined}
 			onclick={desktopChecking
 				? undefined
-				: () =>
-						void (desktopState === 'available' ? applyDesktopUpdate() : checkDesktop())}
+				: () => void (desktopState === 'available' ? applyDesktopUpdate() : checkDesktop())}
 		/>
 	{:else if appUpdate.supported}
 		{#if appUpdate.pending}

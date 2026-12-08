@@ -98,8 +98,10 @@ final class PushInstallController {
     /** Попытка установить — без готового файла (установщик переиспользует его). */
     synchronized void apply(Activity activity) throws IOException {
         if (!"ready".equals(state) || release == null || installing) return;
-        ensureInstallPermission(activity);
-        if (!context.getPackageManager().canRequestPackageInstalls()) {
+        // Разрешение на установку из неизвестных источников есть только с Android 8
+        // (API 26). На более старых системах установка идёт без этого разрешения.
+        if (Build.VERSION.SDK_INT >= 26
+                && !context.getPackageManager().canRequestPackageInstalls()) {
             administering(activity);
             return;
         }
@@ -274,17 +276,15 @@ final class PushInstallController {
         downloadTotal = 0;
     }
 
-    private void ensureInstallPermission(Activity activity) {
-        if (Build.VERSION.SDK_INT < 26) return;
-        if (context.getPackageManager().canRequestPackageInstalls()) return;
-        administering(activity);
-    }
-
     private void administering(Activity activity) {
         awaitingPermission = true;
         state = "permission";
-        activity.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                android.net.Uri.parse("package:" + context.getPackageName())));
+        // Вызывается только после проверки SDK_INT >= 26 (apply и resume):
+        // константа появилась в Android 8, значение инлайнится в байткод.
+        @SuppressWarnings("InlinedApi")
+        Intent intent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                android.net.Uri.parse("package:" + context.getPackageName()));
+        activity.startActivity(intent);
     }
 
     // --- Выпуск ---
@@ -469,7 +469,10 @@ final class PushInstallController {
                     continue;
                 }
                 if (status != 200) throw new IOException("HTTP " + status);
-                long length = connection.getContentLengthLong();
+                // getContentLengthLong есть только с API 24; раньше — int-вариант.
+                long length = Build.VERSION.SDK_INT >= 24
+                        ? connection.getContentLengthLong()
+                        : connection.getContentLength();
                 if (length > limit) throw new IOException("Response too large");
                 try (InputStream input = connection.getInputStream()) {
                     byte[] buffer = new byte[32768];

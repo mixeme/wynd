@@ -40,10 +40,7 @@ export async function checkDesktopUpdate(): Promise<DesktopUpdateInfo | null> {
 	const found = await app.CheckSelfUpdate();
 	if (!found || typeof found !== 'object') return null;
 	if (found.available === true && typeof found.version === 'string' && found.version) {
-		window.parent.postMessage(
-			{ type: 'wynd:show-update', update: found },
-			window.location.origin
-		);
+		window.parent.postMessage({ type: 'wynd:show-update', update: found }, window.location.origin);
 	}
 	return found;
 }

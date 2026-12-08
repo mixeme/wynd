@@ -1,0 +1,1 @@
+Wynd Push can now be downloaded and installed straight from the app — the notification provider is installed without opening a browser. Updates can be checked manually in settings: "Check for updates" and "Update to X".

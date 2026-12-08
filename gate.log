@@ -1,0 +1,38 @@
+﻿[test] web check, check:ui, lint, test, build
+
+> wynd-web@0.71.0 check
+> svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings
+
+Loading svelte-check in workspace: d:\Local\Git\wynd\web
+Getting Svelte diagnostics...
+
+[32msvelte-check found 0 errors and 0 warnings
+[39m
+> wynd-web@0.71.0 check:ui
+> node scripts/check-ui.mjs
+
+check-ui: OK
+workshop-baseline: 12 approved base; 0 layouts awaiting visual acceptance (not approved)
+chrome-guard: OK (╤И╨░╨┐╨║╨╕ ╤Г ╤Б╨▓╨╛╨╕╤Е ╨║╨╛╨╝╨┐╨╛╨╜╨╡╨╜╤В╨╛╨▓)
+viewport-guard: OK (╨║╨╗╨░╨▓╨╕╨░╤В╤Г╤А╨░ ╨╜╨╡ ╤Б╨╢╨╕╨╝╨░╨╡╤В layout viewport)
+dialog-guard: OK (╨┤╨╕╨░╨╗╨╛╨│ ╨▓╨┐╨╕╤Б╨░╨╜ ╨▓ ╨▓╨╕╨┤╨╕╨╝╤Г╤О ╨╛╨▒╨╗╨░╤Б╤В╤М)
+first-frame-guard: OK (╨┐╨╛╨╕╤Б╨║ ╨┐╨╛╨╝╨╜╨╕╤В ╨║╨░╨┤╤А ╨▓╨╛╨╖╨▓╤А╨░╤В╨░, ╨┐╨╛╨╗╨╡ ╨╜╨╡ ╤Д╨╛╨║╤Г╤Б╨╕╤А╤Г╨╡╤В╤Б╤П ╨╜╨░ popstate)
+check-spacing: OK (19 ╤Д╨░╨╣╨╗╨╛╨▓, ╨╗╨╡╤Б╨╡╨╜╨║╨░ 4/8/16)
+
+> wynd-web@0.71.0 check:desktop-embed
+> node scripts/check-desktop-embed.mjs
+
+test.bat : desktop-embed-guard: ╨╕╨╜╤В╨╡╤А╤Д╨╡╨╣╤Б ╨╕╨╖╨╝╨╡╨╜╨╕╨╗╤Б╤П ╨┐╨╛╤Б╨╗╨╡ ╤Б╨▒╨╛╤А╨║╨╕ ╨Э╨░╤Б╤В╨╛╨╗╤М╨╜╨╛╨│╨╛ 0.
+5.23.
+строка:1 знак:1
++ & 'D:\Local\Git\wynd\scripts\test.bat' 2>&1 | Out-File -Encoding utf8 ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (desktop-embed-g...╜╨╛╨│╨╛ 0.5.23.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  ╨▒╤Л╨╗╨╛: effd4f3c0331тАж (483 ╤Д╨░╨╣╨╗╨╛╨▓)
+  ╤Б╨╡╨╣╤З╨░╤Б: f816e74c90acтАж (483 ╤Д╨░╨╣╨╗╨╛╨▓)
+╨Я╨╡╤А╨╡╤Б╨╛╨▒╨╡╤А╨╕╤В╨╡ ╨╛╨║╨╜╨╛: scripts\build-desktop.bat тАФ ╨╛╨╜ ╨╛╨▒╨╜╨╛╨▓╨╕╤В cmd\wynd-desktop\embedded-interfac
+e.json.
+╨Х╤Б╨╗╨╕ ╤Н╤В╨╛ ╨▓╤Л╨┐╤Г╤Б╨║, ╨┐╨╛╨┤╨╜╨╕╨╝╨╕╤В╨╡ ╨▓╨╡╤А╤Б╨╕╤О ╨▓ internal/desktop/version.go ╨╕
+cmd/wynd-desktop/build/windows/info.json ╨╕ ╨┤╨╛╨┐╨╕╤И╨╕╤В╨╡ ╤А╨░╨╖╨┤╨╡╨╗ cmd/wynd-desktop/whatsnew.md.
