@@ -177,6 +177,23 @@ function isSameScreen(a: string, b: string): boolean {
 	const path = barePath(a);
 	return path === barePath(b) && FEED_ROUTE.test(path);
 }
+/**
+ * Экран `child` — потомок `parent` по таблице родителей UP_RULES: поднимаясь
+ * по таблице с `child`, мы доходим до `parent`. «Назад» не ведёт на такой экран,
+ * когда он стоит позади текущего: мы уже выше него.
+ */
+function isDescendantByTable(child: string, parent: string): boolean {
+	// Один и тот же экран — не «вниз», это уже отсечено проверкой равенства.
+	if (barePath(child) === barePath(parent)) return false;
+	const target = barePath(parent);
+	let cur = barePath(child);
+	for (let depth = 0; depth < 12 && cur !== '/' && cur !== target; depth++) {
+		const up = barePath(upTarget(new URL(cur, 'http://w')));
+		if (up === cur) return false;
+		cur = up;
+	}
+	return cur === target;
+}
 
 /** Корневой макет зовёт после каждого перехода, включая вход по ссылке. */
 export function recordEntry(url: ReadonlyURL, openingInvite = false): void {
@@ -380,6 +397,10 @@ function barePath(target: ReadonlyURL | string): string {
 export function blockedHomeBack(from: URL, to?: URL | string): boolean {
 	if (barePath(from) !== HOME) return false;
 	if (to === undefined) return true;
+	// Улица — дом: шаг с неё не ведёт на другие экраны (см. streetStays).
+	// Исключение — шлюз «Доступ закрыт» (/circles?closed=): с него шаг на чистую
+	// улицу идёт, как и прежде.
+	if (!from.search) return true;
 	const target = typeof to === 'string' ? new URL(to, location.origin) : to;
 	if (barePath(target) === '/') return true;
 	return target.pathname === from.pathname && target.search === from.search;
@@ -398,6 +419,11 @@ function stepAllowed(j: number, url: URL, here: string): boolean {
 	if (entry.dead) return false;
 	// Потомок текущего пути: мы уже выше него — «Назад» туда не возвращается.
 	if (isStrictAncestorPath(here, entry.path)) return false;
+	// «Назад» не ходит вниз по дереву адресов: экран, который поднимается на
+	// текущий (его родитель по таблице — текущий экран), не цель, даже если
+	// запись истории оказалась позади. Закрывает циклы «экран -> родитель -> экран»
+	// (например, /app, открытый с улицы), а не только потомков по адресу.
+	if (isDescendantByTable(entry.path, here)) return false;
 	if (blockedHomeBack(url, entry.path)) return false;
 	return canGoBackTo(j);
 }
@@ -662,14 +688,13 @@ export async function armEntryGuard(url: ReadonlyURL): Promise<boolean> {
  */
 function streetStays(url: ReadonlyURL): boolean {
 	const i = historyIndex();
+	// Прошлый документ (вход по внешней ссылке) — настоящий шаг, копии нет.
 	if (i === undefined || hasPreviousDocument(i)) return false;
-	const here = key(url);
-	const prev = previousEntry();
-	if (!prev || prev === here) return true;
-	// Карта помнит прошлый экран, но записи в истории нет (C212): шаг назад
-	// ничего бы не сделал, поэтому улица остаётся на месте.
-	if (!canGoBackTo(i - 1)) return true;
-	return barePath(new URL(prev, location.origin)) === '/';
+	// Улица — дом приложения: «Назад» с неё не ведёт на экран, с которого пришли,
+	// иначе экраны, открытые с улицы, возвращаются один за другим и получается
+	// круг. Копия ставится всегда — шаг на неё немой и не уводит с экрана.
+	if (barePath(url) !== HOME || url.search) return false;
+	return true;
 }
 
 /**

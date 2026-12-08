@@ -546,12 +546,12 @@ describe('C154 — «Назад» с улочки', () => {
 		back.mockRestore();
 	});
 
-	it('настоящий прошлый экран — шаг по истории, как раньше', () => {
+	it('настоящий прошлый экран — шаг не делается: дом не листается назад', () => {
 		const back = vi.spyOn(history, 'back');
 		push('/settings');
 		push('/circles');
 		void navigateBack();
-		expect(back).toHaveBeenCalledTimes(1);
+		expect(back).not.toHaveBeenCalled();
 		expect(goto).not.toHaveBeenCalled();
 		back.mockRestore();
 	});
@@ -571,10 +571,10 @@ describe('C154 — «Назад» с улочки', () => {
 		);
 	});
 
-	it('системная «Назад» с улочки на настоящий экран идёт', () => {
+	it('системная «Назад» с улочки на другой экран блокируется', () => {
 		expect(
 			interceptHistoryBack(-1, new URL('https://w/circles'), new URL('https://w/settings'))
-		).toBe(false);
+		).toBe(true);
 	});
 
 	it('внутри приложения «Назад» на вход не блокируется', () => {
@@ -604,13 +604,13 @@ describe('blockedHomeBack — шаг с улочки к входу', () => {
 		expect(blockedHomeBack(new URL('https://w/circles?closed=x'), '/circles?closed=x')).toBe(true);
 	});
 
-	it('настоящие экраны, шлюз оплаты и другие точки старта не блокируются', () => {
-		expect(blockedHomeBack(new URL('https://w/circles'), '/settings')).toBe(false);
-		expect(blockedHomeBack(new URL('https://w/circles/c1'), '/circles')).toBe(false);
-		expect(blockedHomeBack(new URL('https://w/join'), '/')).toBe(false);
-		// «Доступ закрыт» — та же улица с ?closed=: это прошлый экран, шаг идёт.
+	it('с чистой улочки любой шаг блокируется (дом не листается назад)', () => {
+		expect(blockedHomeBack(new URL('https://w/circles'), '/settings')).toBe(true);
+		expect(blockedHomeBack(new URL('https://w/circles'), '/circles/c1')).toBe(true);
+		expect(blockedHomeBack(new URL('https://w/circles'), '/')).toBe(true);
+		// «Доступ закрыт» — шлюз остаётся прошлым экраном: с него шаг на улицу идёт.
 		expect(blockedHomeBack(new URL('https://w/circles?closed=x'), '/circles')).toBe(false);
-		expect(blockedHomeBack(new URL('https://w/circles'), '/circles?closed=x')).toBe(false);
+		expect(blockedHomeBack(new URL('https://w/circles'), '/circles?closed=x')).toBe(true);
 	});
 });
 
@@ -640,12 +640,11 @@ describe('C157 — запись-копия улочки', () => {
 		expect(pushState).toHaveBeenCalledTimes(1);
 	});
 
-	it('позади настоящий экран — шаг идёт, копии нет', async () => {
+	it('позади настоящий экран — копия всё равно ставится (улица не листается назад)', async () => {
 		push('/settings');
 		push('/circles');
-		expect(await armStreetGuard(new URL(location.href))).toBe(false);
-		expect(pushState).not.toHaveBeenCalled();
-		expect(backTo()).toBe(true);
+		expect(await armStreetGuard(new URL(location.href))).toBe(true);
+		expect(pushState).toHaveBeenCalledTimes(1);
 	});
 
 	it('шлюз «Доступ закрыт» — не улица, копии нет', async () => {
@@ -693,10 +692,10 @@ describe('C158 — «Назад» с улочки закрывает прило�
 		expect(androidBackClosesApp()).toBe(true);
 	});
 
-	it('позади настоящий экран — обычный шаг по истории', () => {
+	it('позади настоящий экран — приложение закрывается (шаг не делается)', () => {
 		push('/settings');
 		push('/circles');
-		expect(androidBackClosesApp()).toBe(false);
+		expect(androidBackClosesApp()).toBe(true);
 	});
 
 	it('шлюз «Доступ закрыт» и другие экраны приложение не закрывают', () => {
