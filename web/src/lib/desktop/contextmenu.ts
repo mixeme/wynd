@@ -1,6 +1,8 @@
-// Подавление контекстного меню браузера в окне Настольного (план 80, шаг 1а).
-// Вне окна (браузер, PWA, Android) ничего не меняется: там меню браузера
-// остаётся, а длинное нажатие работает как прежде.
+// Контекстное меню в Wynd (план 80, шаг 1; уточнение владельца 08.12 —
+// единый опыт на ПК): в окне Настольного меню браузера подавляется целиком
+// (вне полей ввода); в браузере и PWA на компьютере меню браузера остаётся
+// везде, кроме элементов со своим меню — на них правый щелчок открывает
+// меню приложения. На тач-устройствах всё как прежде: меню по удержанию.
 
 import { desktopBridge } from './bridge';
 
@@ -10,6 +12,26 @@ export function isDesktopWindow(): boolean {
 	if (document.documentElement.classList.contains('desktop-window')) return true;
 	// Ранний кадр: класс ещё не поставлен, но мост уже есть.
 	return desktopBridge() !== undefined;
+}
+
+/** Мышь на ПК: есть точный указатель и наведение (браузер/PWA, не телефон). */
+export function finePointer(): boolean {
+	if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+	try {
+		return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+	} catch {
+		return false;
+	}
+}
+
+/**
+ * Правый щелчок открывает меню «длинного нажатия»:
+ * - в окне Настольного (как было);
+ * - в браузере и PWA на ПК (fine pointer).
+ * Тач-устройства: как прежде, меню по удержанию.
+ */
+export function rightClickMenusEnabled(): boolean {
+	return isDesktopWindow() || finePointer();
 }
 
 /** Поле ввода или выделяемый текст — системное меню правки остаётся (решение 4). */

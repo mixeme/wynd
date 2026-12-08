@@ -77,7 +77,7 @@
 		swallowsClick,
 		type PressMark
 	} from '$lib/gestures/longpress';
-	import { isDesktopWindow } from '$lib/desktop/contextmenu';
+	import { rightClickMenusEnabled } from '$lib/desktop/contextmenu';
 	import { displayHost } from '$lib/auth/origin';
 	import { isServerDown } from '$lib/session/connection.svelte';
 	import { isServerClosed, serverParam } from '$lib/pay/closed.svelte';
@@ -567,9 +567,9 @@
 
 	// Правый щелчок в окне (план 80, шаг 1б): открывает то же меню,
 	// что и длинное нажатие. Вне окна — обычный обработчик (long-press).
-	function onCircleContextMenu(circle: StreetCircle, section: string, e: MouseEvent) {
-		if (!isDesktopWindow()) return;
-		e.preventDefault();
+function onCircleContextMenu(circle: StreetCircle, section: string, e: MouseEvent) {
+	if (!rightClickMenusEnabled()) return;
+	e.preventDefault();
 		if (circle.pendingJoin) return;
 		pressMark = markLongPress();
 		pinMenuKey = menuKey(section, circle);
@@ -577,18 +577,18 @@
 		fabMenuOpen = false;
 	}
 
-	function onGroupContextMenu(group: StreetGroupView, e: MouseEvent) {
-		if (!isDesktopWindow()) return;
-		e.preventDefault();
+function onGroupContextMenu(group: StreetGroupView, e: MouseEvent) {
+	if (!rightClickMenusEnabled()) return;
+	e.preventDefault();
 		pressMark = markLongPress();
 		groupMenuName = group.name;
 		groupMenuOpenedAt = Date.now();
 		editingGroupName = null;
 	}
 
-	function onFabContextMenu(e: MouseEvent) {
-		if (!isDesktopWindow()) return;
-		e.preventDefault();
+function onFabContextMenu(e: MouseEvent) {
+	if (!rightClickMenusEnabled()) return;
+	e.preventDefault();
 		pressMark = markLongPress();
 		fabMenuOpen = true;
 		pinMenuKey = null;

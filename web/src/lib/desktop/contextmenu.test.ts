@@ -1,14 +1,19 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { isDesktopWindow, isEditableTarget, shouldSuppressContextMenu } from './contextmenu';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { isDesktopWindow, isEditableTarget, rightClickMenusEnabled, shouldSuppressContextMenu } from './contextmenu';
 
 function setDesktopWindow(on: boolean) {
 	if (on) document.documentElement.classList.add('desktop-window');
 	else document.documentElement.classList.remove('desktop-window');
 }
 
+function setMatchMedia(matches: boolean) {
+	vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches }));
+}
+
 afterEach(() => {
 	document.documentElement.classList.remove('desktop-window');
 	delete (window as unknown as { __wyndDesktop?: { origin: string } }).__wyndDesktop;
+	vi.unstubAllGlobals();
 });
 
 describe('contextmenu в окне Настольного', () => {
@@ -69,5 +74,28 @@ describe('contextmenu в окне Настольного', () => {
 		expect(shouldSuppressContextMenu(input)).toBe(false);
 		expect(shouldSuppressContextMenu(wrap)).toBe(true);
 		document.body.removeChild(wrap);
+	});
+});
+
+describe('rightClickMenusEnabled (plan 80, шаг 1 — ПК-браузер)', () => {
+	it('true в окне Настольного', () => {
+		setDesktopWindow(true);
+		expect(rightClickMenusEnabled()).toBe(true);
+	});
+
+	it('false вне окна без fine pointer', () => {
+		setMatchMedia(false);
+		expect(rightClickMenusEnabled()).toBe(false);
+	});
+
+	it('true в браузере/PWA на ПК (fine pointer)', () => {
+		setMatchMedia(true);
+		expect(rightClickMenusEnabled()).toBe(true);
+	});
+
+	it('окно имеет приоритет над matchMedia', () => {
+		setDesktopWindow(true);
+		setMatchMedia(false);
+		expect(rightClickMenusEnabled()).toBe(true);
 	});
 });
