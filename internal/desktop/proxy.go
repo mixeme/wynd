@@ -13,8 +13,8 @@ import (
 	"sync"
 )
 
-// Proxy отдаёт серверы через один origin окна: страница выбранного сервера
-// живёт в iframe, её запросы к /api/v1, потоку событий и медиа идут сюда.
+// Proxy отдаёт серверы через один origin окна: страницы вшитого клиента
+// живут в iframe, его запросы к /api/v1, потоку событий и медиа идут сюда.
 // Снаружи можно попасть только на серверы, которые уже добавлены: адрес
 // берётся из хранилища, а не из пути запроса.
 type Proxy struct {
@@ -28,12 +28,8 @@ type Proxy struct {
 	// поэтому запросы клиента идут по обычному TCP на 127.0.0.1.
 	apiBase string
 	// embedded — вшитый клиент (план 66, функция 9): страницы клиента из exe.
-	// Источник интерфейса — настройка окна (source): вшитый по умолчанию,
-	// серверный — явный откат.
+	// Другого источника интерфейса нет: страницы сервера в окно не грузятся.
 	embedded http.Handler
-	// source — текущий источник интерфейса: SourceEmbedded или SourceServer.
-	// По умолчанию (поле пустое) — серверный, как у прокси без вшитого клиента.
-	source string
 }
 
 // NewProxy — прокси без выбранного сервера: до выбора отдаёт 503.
@@ -188,35 +184,13 @@ func (p *Proxy) SetAllowed(origins []string) error {
 	return nil
 }
 
-// SetEmbeddedUI включает отдачу вшитого клиента вместо страниц сервера.
-// Серверные пути (/api/, /archive/, установка) по-прежнему идут в выбранный
-// сервер; оболочка и /__srv не меняются. Какой источник показывать, решает
-// SetSource.
+// SetEmbeddedUI включает отдачу вшитого клиента: страницы берутся из exe, а
+// серверные пути (/api/, /archive/, установка) идут в выбранный сервер.
+// Оболочка и /__srv не меняются.
 func (p *Proxy) SetEmbeddedUI(handler http.Handler) {
 	p.mu.Lock()
 	p.embedded = handler
 	p.mu.Unlock()
-}
-
-// SetSource переключает источник интерфейса на ходу: вшитый клиент из exe или
-// страницы выбранного сервера. Неизвестное значение — серверный режим.
-func (p *Proxy) SetSource(source string) {
-	p.mu.Lock()
-	if source == SourceEmbedded {
-		p.source = SourceEmbedded
-	} else {
-		p.source = SourceServer
-	}
-	p.mu.Unlock()
-}
-
-func (p *Proxy) sourceMode() string {
-	p.mu.RLock()
-	defer p.mu.RUnlock()
-	if p.source == SourceEmbedded {
-		return SourceEmbedded
-	}
-	return SourceServer
 }
 
 // embeddedHandler — текущий вшитый клиент или nil.
@@ -238,49 +212,48 @@ func (p *Proxy) Target() string {
 
 // Handler раскладывает запросы окна:
 //   - / и /__shell/* — оболочка (index.html и её файлы);
-//   - /__server/* и /?wynd=server — начальная страница сервера в iframe;
 //   - /?wynd=embedded — вшитый клиент в iframe;
 //   - /__srv/<scheme>/<host>/… — другой добавленный сервер (API, события, медиа);
-//   - остальное — выбранный сервер: API, события, медиа, переходы.
+//   - /api, /archive, /admin/bootstrap — выбранный сервер: данные и одноразовые
+//     страницы, которые клиент не рисует сам;
+//   - остальное — вшитый клиент: его маршруты и SPA-фолбэк.
 //
-// Корень отдаёт оболочку; iframe просит источник меткой ?wynd=server или
-// ?wynd=embedded, чтобы адрес страницы остался / и клиент видел свой обычный
-// маршрут, а не служебный путь оболочки. Метка снимается до страницы. Без
-// метки iframe получает текущий источник окна: переходы внутри клиента на /
-// не должны незаметно менять вшитый клиент на серверный.
+// Корень без метки рисует оболочку. Рамка просит вшитый клиент явной меткой
+// ?wynd=embedded, чтобы источник не зависел от заголовка Sec-Fetch-Dest,
+// которого может не быть на Linux. Метка снимается до страницы: клиент видит
+// свой обычный адрес. Страниц сервера в окне больше нет: /__server и
+// ?wynd=server ничего не открывают.
 func (p *Proxy) Handler(shell http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		path := r.URL.Path
-		marker := r.URL.Query().Get("wynd")
+		// Прежний путь страницы сервера в рамке. Оставлен только как явный
+		// отказ: серверных страниц в окне нет.
+		if path == "/__server" || strings.HasPrefix(path, "/__server/") {
+			http.NotFound(w, r)
+			return
+		}
 		if embedded := p.embeddedHandler(); embedded != nil && embeddedPath(path) {
 			// Вшитый клиент (план 66, функция 9): страницы — из exe, данные —
 			// с выбранного сервера. Служебные пути окна остаются за прокси.
-			switch {
-			case path == "/" && marker == "server":
-				p.serve(w, r, "/")
-				return
-			case path == "/" && marker == "embedded":
+			if path == "/" || path == "/index.html" {
+				if !isIframe(r) && r.URL.Query().Get("wynd") == "" {
+					shell.ServeHTTP(w, r)
+					return
+				}
 				embedded.ServeHTTP(w, withoutWynd(r))
 				return
-			case (path == "/" || path == "/index.html") && !isIframe(r):
-				shell.ServeHTTP(w, r)
-				return
-			case p.sourceMode() == SourceEmbedded:
-				if serverOnlyPath(path) {
-					p.serve(w, r, path)
-				} else {
-					embedded.ServeHTTP(w, withoutWynd(r))
-				}
+			}
+			if serverOnlyPath(path) {
+				p.serve(w, r, path)
 				return
 			}
-			// Серверный режим — обычная раскладка ниже, как без вшитого клиента.
+			embedded.ServeHTTP(w, withoutWynd(r))
+			return
 		}
+		// Сборка без вшитого клиента (не выпускается): оболочка и данные,
+		// страницы сервера не отдаются.
 		switch {
 		case path == "/" || path == "/index.html":
-			if marker == "server" || isIframe(r) {
-				p.serve(w, r, "/")
-				return
-			}
 			shell.ServeHTTP(w, r)
 		case strings.HasPrefix(path, "/__shell"):
 			rest := strings.TrimPrefix(path, "/__shell")
@@ -291,12 +264,6 @@ func (p *Proxy) Handler(shell http.Handler) http.Handler {
 			r2.URL.Path = rest
 			r2.URL.RawPath = ""
 			shell.ServeHTTP(w, r2)
-		case strings.HasPrefix(path, "/__server"):
-			rest := strings.TrimPrefix(path, "/__server")
-			if rest == "" {
-				rest = "/"
-			}
-			p.serve(w, r, rest)
 		case strings.HasPrefix(path, "/__srv/"):
 			p.serveForeign(w, r)
 		default:
@@ -327,8 +294,6 @@ func withoutWynd(r *http.Request) *http.Request {
 func embeddedPath(path string) bool {
 	switch {
 	case path == "/__shell" || strings.HasPrefix(path, "/__shell/"):
-		return false
-	case path == "/__server" || strings.HasPrefix(path, "/__server/"):
 		return false
 	case strings.HasPrefix(path, "/__srv/"):
 		return false

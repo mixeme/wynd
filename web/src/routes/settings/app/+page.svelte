@@ -57,10 +57,9 @@
 	} from '$lib/idb/db';
 	import { getMediaCacheLimit, setMediaCacheLimit } from '$lib/media/objectUrl';
 	import { autostartBridge } from '$lib/desktop/autostart';
-	import { openDesktopBackups } from '$lib/desktop/servers';
-	import { desktopBridge } from '$lib/desktop/bridge';
-	import { openDesktopInterface } from '$lib/desktop/servers';
-	import { desktopWidth, setDesktopWidth } from '$lib/session/desktopWidth.svelte';
+import { openDesktopBackups } from '$lib/desktop/servers';
+import { desktopBridge } from '$lib/desktop/bridge';
+import { desktopWidth, setDesktopWidth } from '$lib/session/desktopWidth.svelte';
 	import { displayHost } from '$lib/auth/origin';
 	import { loadServerCard, loadServerCardCached } from '$lib/instance/serverCard';
 	import {
@@ -110,18 +109,17 @@
 	const desktop = desktopBridge();
 	// C213: ширина интерфейса в окне Настольного. Умолчание — растянуть на
 	// всё окно; выключенный переключатель оставляет читаемую колонку 720 px.
-	const stretch = $derived(desktopWidth() === 'stretch');
-	// Вшитый интерфейс окна (план 66, функция 9): страницы из exe, а выбранный
-	// сервер — источник данных. На страницах сервера признака нет.
-	// В Android (план 50, решение владельца 28.11) режим приходит из каталога
-	// источников; нативная без поля source отдаёт страницы с сервера.
-	const androidInterfaces = androidInterfacesAvailable();
-	let androidSource = $state<InterfaceSource>('server');
-	const embeddedUI = $derived(desktop?.embedded === true || androidSource === 'embedded');
-	// Общее хранилище входов (C127): с ним переключение не меняет набор входов.
-	const sharedEntries = androidSecretsAvailable();
-	const interfaceOrigin = desktop?.origin ?? (androidInterfaces ? window.location.origin : '');
-	let interfaceName = $state(interfaceOrigin ? displayHost(interfaceOrigin) : '');
+		const stretch = $derived(desktopWidth() === 'stretch');
+		// В Android (план 50, решение владельца 28.11) режим приходит из каталога
+		// источников; настольное окно всегда вшитый (план 66, ф9).
+		const androidInterfaces = androidInterfacesAvailable();
+		const sharedEntries = androidSecretsAvailable();
+		let androidSource = $state<InterfaceSource>('server');
+		const embeddedUI = $derived(desktop?.embedded === true || androidSource === 'embedded');
+		// Вшитый интерфейс окна (план 66, функция 9): страницы из exe, а выбранный
+		// сервер — источник данных. На страницах сервера признака нет.
+		const interfaceOrigin = desktop?.origin ?? (androidInterfaces ? window.location.origin : '');
+		let interfaceName = $state(interfaceOrigin ? displayHost(interfaceOrigin) : '');
 	// Автозапуск — только в окне для компьютера; в браузере моста нет.
 	const auto = autostartBridge();
 	let autostart = $state(false);
@@ -775,16 +773,17 @@
 				card
 				top={0}
 			/>
-			<SettingsRow
-				title="Сменить источник интерфейса"
-				subtitle={sharedEntries
-					? 'Входы и круги останутся доступны'
-					: 'Входы и круги останутся на своих серверах'}
-				onclick={() => {
-					if (desktop) openDesktopInterface();
-					else void goto('/settings/app/interface');
-				}}
-			/>
+{#if !desktop}
+				<SettingsRow
+					title="Сменить источник интерфейса"
+					subtitle={sharedEntries
+						? 'Входы и круги останутся доступны'
+						: 'Входы и круги останутся на своих серверах'}
+					onclick={() => {
+						void goto('/settings/app/interface');
+					}}
+				/>
+			{/if}
 			{#if desktop}
 				<SettingsRow
 					title="Интерфейс на всю ширину"

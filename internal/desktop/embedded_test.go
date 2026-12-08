@@ -80,13 +80,13 @@ func TestEmbeddedHandlerPages(t *testing.T) {
 	}
 }
 
-// Источник интерфейса переключается на ходу: вшитый клиент из exe или
-// страницы выбранного сервера. Серверные пути в обоих режимах — за прокси.
+// Страницы окна — только из exe: корень без метки отдаёт оболочку, рамка —
+// вшитый клиент, серверные пути — в выбранный сервер. Страниц сервера в окне
+// нет: /__server и ?wynd=server ничего не открывают.
 func TestProxyEmbeddedRouting(t *testing.T) {
 	p := NewProxy()
 	p.SetAPIBase("http://127.0.0.1:1")
 	p.SetEmbeddedUI(embeddedFor(testDist()))
-	p.SetSource(SourceEmbedded)
 	shell := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("shell")) })
 	h := p.Handler(shell)
 
@@ -108,7 +108,7 @@ func TestProxyEmbeddedRouting(t *testing.T) {
 	if code, body := call("/settings/app", false); code != http.StatusOK || !strings.Contains(body, "__wyndDesktop") {
 		t.Fatalf("страница exe: %d", code)
 	}
-	// Корень в рамке без метки — текущий источник (вшитый).
+	// Корень в рамке без метки — вшитый клиент.
 	if code, body := call("/", true); code != http.StatusOK || !strings.Contains(body, "__wyndDesktop") {
 		t.Fatalf("рамка вшитого: %d", code)
 	}
@@ -120,40 +120,30 @@ func TestProxyEmbeddedRouting(t *testing.T) {
 	if code, body := call("/__shell/", false); code != http.StatusOK || body != "shell" {
 		t.Fatalf("оболочка: %d %q", code, body)
 	}
-	// Метка ?wynd=server — явный серверный интерфейс.
-	if code, _ := call("/?wynd=server", false); code != http.StatusServiceUnavailable {
+	// Метка серверного источника больше не открывает страницу сервера:
+	// получаем вшитый клиент, метка снимается.
+	if code, body := call("/?wynd=server", false); code != http.StatusOK || !strings.Contains(body, "__wyndDesktop") {
 		t.Fatalf("метка сервера: %d", code)
 	}
-
-	// Серверный источник: страницы и рамка — с сервера (его нет — отказ).
-	p.SetSource(SourceServer)
-	if code, _ := call("/settings/app", false); code != http.StatusServiceUnavailable {
-		t.Fatalf("страница сервера: %d", code)
-	}
-	if code, _ := call("/", true); code != http.StatusServiceUnavailable {
-		t.Fatalf("рамка сервера: %d", code)
-	}
-	// Явная метка вшитого источника работает и в серверном режиме.
-	if code, body := call("/?wynd=embedded", false); code != http.StatusOK || !strings.Contains(body, "__wyndDesktop") {
-		t.Fatalf("метка вшитого: %d", code)
-	}
-	if code, body := call("/__shell/", false); code != http.StatusOK || body != "shell" {
-		t.Fatalf("оболочка в серверном режиме: %d %q", code, body)
+	// Прежний служебный путь — отказ, а не страница сервера.
+	if code, _ := call("/__server/", false); code != http.StatusNotFound {
+		t.Fatalf("/__server: %d", code)
 	}
 }
 
 // Служебная метка источника не попадает в адрес клиента.
 func TestProxyEmbeddedMarkerStripped(t *testing.T) {
 	p := NewProxy()
-	p.SetSource(SourceEmbedded)
 	p.SetEmbeddedUI(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, r.URL.RawQuery)
 	}))
 	h := p.Handler(http.NotFoundHandler())
 
-	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/?wynd=embedded&x=1", nil))
-	if rec.Body.String() != "x=1" {
-		t.Fatalf("метка осталась: %q", rec.Body.String())
+	for _, path := range []string{"/?wynd=embedded&x=1", "/?wynd=server&x=1"} {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+		if rec.Body.String() != "x=1" {
+			t.Fatalf("%s: метка осталась: %q", path, rec.Body.String())
+		}
 	}
 }

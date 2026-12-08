@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -85,8 +86,8 @@ func TestStorePersistsSelectionAndRename(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	first := Server{Origin: "https://a.example", Name: "Первый", Interface: true}
-	second := Server{Origin: "https://b.example", Name: "Второй", Interface: true}
+	first := Server{Origin: "https://a.example", Name: "Первый", Account: true}
+	second := Server{Origin: "https://b.example", Name: "Второй", Account: true}
 	if err := store.Put(first, true); err != nil {
 		t.Fatal(err)
 	}
@@ -130,37 +131,40 @@ func TestStorePersistsSelectionAndRename(t *testing.T) {
 	}
 }
 
-func TestStoreInterfaceRoleIsIndependent(t *testing.T) {
+// Роли независимы: повторная запись имени после входа не снимает разрешение
+// для /__srv, а разрешение не создаёт учётную запись. Выбрать можно любой
+// сервер из списка — отдельной роли «источник интерфейса» больше нет.
+func TestStoreRolesSurvivePut(t *testing.T) {
 	store, err := OpenStore(filepath.Join(t.TempDir(), "servers.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	current := Server{Origin: "https://current.example", Interface: true}
-	account := Server{Origin: "https://account.example", Interface: true, Account: true}
-	pure := Server{Origin: "https://pure.example", Interface: true}
-	for _, server := range []Server{current, account, pure} {
-		if err := store.Put(server, server.Origin == current.Origin); err != nil {
+	account := Server{Origin: "https://account.example", Account: true}
+	allowed := Server{Origin: "https://allowed.example", Allowed: true}
+	for _, server := range []Server{account, allowed} {
+		if err := store.Put(server, server.Origin == account.Origin); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if err := store.RemoveInterface(current.Origin); !errors.Is(err, ErrSelectedServer) {
-		t.Fatalf("remove selected: %v", err)
-	}
-	if err := store.RemoveInterface(account.Origin); err != nil {
-		t.Fatal(err)
-	}
-	if err := store.RemoveInterface(pure.Origin); err != nil {
+	// Имя приходит после входа — роли остаются.
+	if err := store.Put(Server{Origin: account.Origin, Name: "Ани"}, false); err != nil {
 		t.Fatal(err)
 	}
 	selected, list := store.Snapshot()
-	if selected != current.Origin || len(list) != 2 {
+	if selected != account.Origin || len(list) != 2 {
 		t.Fatalf("selected %q, list %+v", selected, list)
 	}
-	if list[1].Origin != account.Origin || list[1].Interface || !list[1].Account {
-		t.Fatalf("account role changed: %+v", list[1])
+	if !list[0].Account || list[0].Allowed {
+		t.Fatalf("роль учётной записи потеряна: %+v", list[0])
 	}
-	if err := store.Select(account.Origin); !errors.Is(err, ErrUnknownServer) {
-		t.Fatalf("select account-only server: %v", err)
+	if list[1].Account || !list[1].Allowed {
+		t.Fatalf("роль разрешения потеряна: %+v", list[1])
+	}
+	if err := store.Select(allowed.Origin); err != nil {
+		t.Fatalf("выбор сервера из списка: %v", err)
+	}
+	if err := store.Select("https://missing.example"); !errors.Is(err, ErrUnknownServer) {
+		t.Fatalf("выбор чужого адреса: %v", err)
 	}
 }
 
@@ -185,14 +189,14 @@ func TestStoreWritesFormatVersion(t *testing.T) {
 	if err := json.Unmarshal(b, &saved); err != nil {
 		t.Fatal(err)
 	}
-	if saved.Version != 2 {
+	if saved.Version != 3 {
 		t.Fatalf("версия после чтения: %d", saved.Version)
 	}
 }
 
 func TestStoreRefusesFutureVersion(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "servers.json")
-	future := []byte(`{"version":3,"selected":"","servers":[]}`)
+	future := []byte(`{"version":4,"selected":"","servers":[]}`)
 	if err := os.WriteFile(path, future, 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -212,54 +216,21 @@ func TestStoreMigratesLegacyRoles(t *testing.T) {
 		t.Fatal(err)
 	}
 	selected, list := store.Snapshot()
-	if selected != "https://home.example" || len(list) != 1 || !list[0].Interface || !list[0].Account {
+	if selected != "https://home.example" || len(list) != 1 || !list[0].Account || !list[0].Allowed {
 		t.Fatalf("legacy roles: selected %q, list %+v", selected, list)
 	}
 }
 
-// Источник интерфейса: старый файл без поля — вшитый; серверный режим
-// сохраняется явно и переживает перезапуск.
-func TestStoreInterfaceSource(t *testing.T) {
+// Н-2: версия 2 несла роль источника интерфейса и поле source — обе сняты.
+// Выбранный сервер и записи с ролями остаются, чистый источник интерфейса
+// (без входа и разрешения) уходит из списка; файл переписывается без старых
+// полей.
+func TestStoreDropsInterfaceSource(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "servers.json")
-	store, err := OpenStore(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got := store.Source(); got != SourceEmbedded {
-		t.Fatalf("свежий файл: %q", got)
-	}
-	if err := store.SetSource(SourceServer); !errors.Is(err, ErrUnknownServer) {
-		t.Fatalf("серверный режим без сервера: %v", err)
-	}
-	if err := store.SetSource("other"); !errors.Is(err, ErrUnknownSource) {
-		t.Fatalf("неизвестный источник: %v", err)
-	}
-	server := Server{Origin: "https://home.example", Name: "Дом", Interface: true}
-	if err := store.Put(server, true); err != nil {
-		t.Fatal(err)
-	}
-	if err := store.SetSource(SourceServer); err != nil {
-		t.Fatal(err)
-	}
-	reopened, err := OpenStore(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got := reopened.Source(); got != SourceServer {
-		t.Fatalf("после перезапуска: %q", got)
-	}
-	if err := reopened.ClearSelection(); err != nil {
-		t.Fatal(err)
-	}
-	if got := reopened.Source(); got != SourceEmbedded {
-		t.Fatalf("без выбранного сервера: %q", got)
-	}
-}
-
-// Старый файл без source читается как вшитый: переход на клиент из exe.
-func TestStoreLegacyFileDefaultsToEmbedded(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "servers.json")
-	legacy := []byte(`{"selected":"https://home.example","servers":[{"origin":"https://home.example","name":"Дом Ани","interface":true}]}`)
+	legacy := []byte(`{"version":2,"source":"server","selected":"https://home.example","servers":[` +
+		`{"origin":"https://home.example","name":"Дом","interface":true,"account":true},` +
+		`{"origin":"https://pure.example","name":"Источник","interface":true},` +
+		`{"origin":"https://allowed.example","name":"Проверка","interface":true,"allowed":true}]}`)
 	if err := os.WriteFile(path, legacy, 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -267,7 +238,30 @@ func TestStoreLegacyFileDefaultsToEmbedded(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := store.Source(); got != SourceEmbedded {
-		t.Fatalf("старый файл: %q", got)
+	selected, list := store.Snapshot()
+	if selected != "https://home.example" {
+		t.Fatalf("выбранный сервер: %q", selected)
+	}
+	if len(list) != 2 || list[0].Origin != "https://home.example" || list[1].Origin != "https://allowed.example" {
+		t.Fatalf("список после миграции: %+v", list)
+	}
+	if !list[0].Account || !list[1].Allowed {
+		t.Fatalf("роли потеряны: %+v", list)
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(b), `"source"`) || strings.Contains(string(b), `"interface"`) {
+		t.Fatalf("старые поля остались: %s", b)
+	}
+	var saved struct {
+		Version int `json:"version"`
+	}
+	if err := json.Unmarshal(b, &saved); err != nil {
+		t.Fatal(err)
+	}
+	if saved.Version != 3 {
+		t.Fatalf("версия после миграции: %d", saved.Version)
 	}
 }

@@ -10,10 +10,8 @@
 	import Input from '$ui/forms/Input.svelte';
 	import Button from '$ui/forms/Button.svelte';
 	import Hint from '$ui/forms/Hint.svelte';
-	import IconButton from '$ui/forms/IconButton.svelte';
 	import TextButton from '$ui/forms/TextButton.svelte';
 	import ServerRow from '$ui/data/ServerRow.svelte';
-	import ConfirmDialog from '$ui/overlays/ConfirmDialog.svelte';
 	import Chip from '$ui/forms/Chip.svelte';
 	import ChipGroup from '$ui/forms/ChipGroup.svelte';
 	import FieldDisplay from '$ui/forms/FieldDisplay.svelte';
@@ -21,7 +19,6 @@
 	import SettingsRow from '$ui/data/SettingsRow.svelte';
 	import UpdateBar from '$ui/chrome/UpdateBar.svelte';
 	import {
-		addInterface,
 		applySelfUpdate,
 		checkCurrent,
 		checkSelfUpdate,
@@ -30,7 +27,6 @@
 		currentServer,
 		currentVersion,
 		forgetSelected,
-		listServers,
 		chooseBackupFolder,
 		getBackupConfig,
 		notifyWindow,
@@ -39,16 +35,10 @@
 		openBackupFolder,
 		saveBackupConfig,
 		openingReleases,
-		previewServer,
-		removeInterface,
 		runtime,
-		selectEmbedded,
-		selectServer,
 		selfUpdateProgress,
 		takePendingInvite,
-		interfaceSource,
 		type CheckResult,
-		type InterfaceSource,
 		type InviteLink,
 		type Update
 	} from './api';
@@ -73,21 +63,12 @@
 	// Фото с QR-кодом подключения (план 72): разбор и вход с подставленной почтой.
 	let qrPicker = $state<FilePicker>();
 	let server = $state<CheckResult | null>(null);
-	let preview = $state<CheckResult | null>(null);
-	let servers = $state<CheckResult[]>([]);
 	let unavailable = $state(false);
 	let loaded = $state(false);
-	let showServers = $state(false);
-	let adding = $state(false);
-	let addBusy = $state(false);
-	let removeTarget = $state<CheckResult | null>(null);
-	let removing = $state(false);
-	let checkGeneration = 0;
-	// Источник интерфейса: вшитый клиент из окна (по умолчанию) или страницы
-	// выбранного сервера. Выбранный сервер остаётся источником данных.
-	let source = $state<InterfaceSource>('embedded');
 	// Мок-стенд кадров задаёт адрес рамки сам; в настоящем окне его нет.
 	const forcedIframePath = (globalThis as unknown as { __wyndIframePath?: string }).__wyndIframePath;
+	// Интерфейс всегда вшитый: рамка просит клиент из exe явной меткой, чтобы
+	// источник не зависел от заголовка запроса. Страниц сервера в окне нет.
 	let iframePath = $state(forcedIframePath ?? '/?wynd=embedded');
 
 	// Копии по расписанию (план 66, функция 7): экран оболочки. Настройки и
@@ -188,14 +169,10 @@
 
 	onMount(async () => {
 		try {
-			// Источник узнаём до первой рамки, даже если сервер ещё не выбран:
-			// --server-ui задаёт его на запуск. Серверный режим — явный выбор,
-			// вшитый — обычный.
-			source = await interfaceSource().catch(() => 'embedded');
 			const saved = await currentServer();
 			if (saved) {
 				if (!forcedIframePath) {
-					iframePath = source === 'server' ? '/?wynd=server' : '/?wynd=embedded';
+					iframePath = '/?wynd=embedded';
 				}
 				try {
 					server = await checkCurrent();
@@ -245,10 +222,6 @@
 	onMount(() => {
 		function openFromClient(event: MessageEvent) {
 			if (event.origin !== window.location.origin) return;
-			if (event.data?.type === 'wynd:open-interface') {
-				void openInterface();
-				return;
-			}
 			// Первый запуск: с экрана входа (почта) назад к вводу адреса сервера
 			// (план 50, находка владельца 20.11). Адрес остаётся в поле — его
 			// можно поправить.
@@ -299,9 +272,6 @@
 	function returnToAddress(current: string) {
 		server = null;
 		unavailable = false;
-		showServers = false;
-		adding = false;
-		preview = null;
 		error = '';
 		checking = false;
 		address = current.replace(/^https?:\/\//, '');
@@ -353,9 +323,6 @@
 		try {
 			server = await checkServer(pasted ? pasted.origin : address.trim());
 			unavailable = false;
-			adding = false;
-			showServers = false;
-			source = await interfaceSource().catch(() => source);
 			iframePath = interfacePath(pasted ? `email=${encodeURIComponent(pasted.email)}` : '');
 		} catch {
 			// Причина не различается: опечатка, нет сети, выключенный сервер и
@@ -369,8 +336,7 @@
 	// Адрес корня интерфейса с явной меткой источника: рамка не должна
 	// угадывать источник по заголовку запроса.
 	function interfacePath(query = ''): string {
-		const marker = source === 'server' ? 'wynd=server' : 'wynd=embedded';
-		return query ? `/?${query}&${marker}` : `/?${marker}`;
+		return query ? `/?${query}&wynd=embedded` : '/?wynd=embedded';
 	}
 
 	async function readQrPhoto(file: File) {
@@ -388,9 +354,6 @@
 		try {
 			server = await checkServer(link ? link.origin : value.trim());
 			unavailable = false;
-			adding = false;
-			showServers = false;
-			source = await interfaceSource().catch(() => source);
 			iframePath = interfacePath(link ? `email=${encodeURIComponent(link.email)}` : '');
 		} catch {
 			error = 'Сервер Wynd по этому адресу не отвечает. Проверьте адрес и сеть.';
@@ -415,56 +378,9 @@
 	async function another() {
 		await forgetSelected().catch(() => undefined);
 		server = null;
-		source = 'embedded';
 		unavailable = false;
 		address = '';
 		error = '';
-	}
-
-	async function openInterface() {
-		servers = await listServers().catch(() => []);
-		source = await interfaceSource().catch(() => 'embedded');
-		error = '';
-		adding = false;
-		preview = null;
-		showServers = true;
-	}
-
-	function closeInterface() {
-		error = '';
-		showServers = false;
-		iframePath = '/settings/app';
-	}
-
-	async function choose(origin: string) {
-		try {
-			const next = await selectServer(origin);
-			server = next;
-			source = 'server';
-			unavailable = false;
-			iframePath = '/?wynd=server';
-			showServers = false;
-		} catch {
-			error = 'Не удалось открыть сервер. Попробуйте ещё раз.';
-		}
-	}
-
-	// Возврат к вшитому интерфейсу: выбранный сервер остаётся источником
-	// данных, меняются только страницы.
-	async function chooseEmbedded() {
-		if (source === 'embedded') {
-			showServers = false;
-			return;
-		}
-		try {
-			await selectEmbedded();
-			source = 'embedded';
-			error = '';
-			iframePath = '/?wynd=embedded';
-			showServers = false;
-		} catch {
-			error = 'Не удалось вернуться к интерфейсу приложения. Попробуйте ещё раз.';
-		}
 	}
 
 	// Приглашение из браузера (план 66, функция 4): человек нажал
@@ -482,96 +398,11 @@
 			}
 			server = await checkServer(link.origin);
 			unavailable = false;
-			showServers = false;
 			iframePath = link.path;
 		} catch {
 			address = link.origin;
-			preview = null;
 			checking = false;
 			error = 'Сервер приглашения не отвечает. Проверьте связь и попробуйте ещё раз.';
-			showServers = false;
-			adding = true;
-		}
-	}
-
-	function openAdd() {
-		address = '';
-		preview = null;
-		error = '';
-		checking = false;
-		checkGeneration++;
-		showServers = false;
-		adding = true;
-	}
-
-	function closeAdd() {
-		adding = false;
-		preview = null;
-		error = '';
-		showServers = true;
-	}
-
-	function resetPreview() {
-		preview = null;
-		error = '';
-		checking = false;
-		checkGeneration++;
-	}
-
-	async function checkAddress() {
-		const value = address.trim();
-		const generation = ++checkGeneration;
-		preview = null;
-		error = '';
-		if (!value) {
-			checking = false;
-			return;
-		}
-		checking = true;
-		try {
-			const result = await previewServer(value);
-			if (generation === checkGeneration) preview = result;
-		} catch {
-			if (generation === checkGeneration) {
-				error = 'Сервер Wynd по этому адресу не отвечает. Проверьте адрес и сеть.';
-			}
-		} finally {
-			if (generation === checkGeneration) checking = false;
-		}
-	}
-
-	async function addCheckedInterface() {
-		if (!preview || checking || addBusy) return;
-		addBusy = true;
-		error = '';
-		try {
-			await addInterface(preview.origin);
-			servers = await listServers();
-			preview = null;
-			address = '';
-			adding = false;
-			showServers = true;
-		} catch {
-			error = 'Не удалось добавить сервер интерфейса. Попробуйте ещё раз.';
-		} finally {
-			addBusy = false;
-		}
-	}
-
-	async function confirmRemove() {
-		const target = removeTarget;
-		if (!target || removing) return;
-		removing = true;
-		error = '';
-		try {
-			await removeInterface(target.origin);
-			servers = await listServers();
-			removeTarget = null;
-		} catch {
-			removeTarget = null;
-			error = 'Не удалось убрать сервер из списка. Попробуйте ещё раз.';
-		} finally {
-			removing = false;
 		}
 	}
 </script>
@@ -693,121 +524,6 @@
 				</div>
 			</div>
 		</div>
-	{:else if showServers}
-		<!-- Кадр 5: источники интерфейса — вшитый клиент и серверы; учётные
-		     записи живут отдельно. -->
-		<div class="page-host">
-			<div class="settings-page">
-				<BackBar title="Источник интерфейса" onback={closeInterface} />
-				<div class="settings-body">
-					<Hint class="mt-16">Интерфейс открывается из приложения или с выбранного сервера. Входы и круги останутся без изменений.</Hint>
-					{#if source === 'embedded'}
-						<ServerRow
-							name="Встроенный"
-							subtitle="Интерфейс приложения"
-							detail="Сейчас открывает интерфейс"
-							variant="ok"
-						/>
-					{:else}
-						<ServerRow
-							name="Встроенный"
-							subtitle="Интерфейс приложения"
-							onclick={() => void chooseEmbedded()}
-						/>
-					{/if}
-					<Label>Серверы интерфейса</Label>
-					{#each servers as item (item.origin)}
-						{#if source === 'server' && item.origin === server?.origin}
-							<ServerRow
-								name={item.name}
-								subtitle={item.origin.replace(/^https?:\/\//, '')}
-								variant="ok"
-								onclick={() => void choose(item.origin)}
-							/>
-						{:else if item.origin === server?.origin}
-							<!-- С этого сервера идут данные, но страницы — вшитые:
-							     убрать его из списка, пока он выбран, нельзя. -->
-							<ServerRow
-								name={item.name}
-								subtitle={item.origin.replace(/^https?:\/\//, '')}
-								detail="Данные с этого сервера"
-								onclick={() => void choose(item.origin)}
-							/>
-						{:else}
-							<div class="removable-server">
-								<ServerRow
-									name={item.name}
-									subtitle={item.origin.replace(/^https?:\/\//, '')}
-									style="padding-right:52px"
-									onclick={() => void choose(item.origin)}
-								/>
-								<IconButton
-									name="x"
-									size="sm"
-									label={`Убрать сервер «${item.name}» из списка`}
-									onclick={() => (removeTarget = item)}
-								/>
-							</div>
-						{/if}
-					{/each}
-					{#if error}
-						<Hint class="mt-16">{error}</Hint>
-					{/if}
-					<Button onclick={openAdd}>Добавить сервер интерфейса</Button>
-				</div>
-			</div>
-		</div>
-	{:else if adding}
-		<!-- Кадр 6: проверка и добавление без входа и переключения. -->
-		<div class="page-host">
-			<div class="settings-page">
-				<BackBar title="Добавить сервер интерфейса" onback={closeAdd} />
-				<div class="settings-body">
-					<Label>Адрес сервера</Label>
-					<Input
-						active
-						mono
-						small
-						bind:value={address}
-						placeholder="wynd.example.org"
-						aria-label="Адрес сервера"
-						type="text"
-						spellcheck={false}
-						autocomplete="off"
-						oninput={resetPreview}
-						onblur={() => void checkAddress()}
-						onkeydown={(e: KeyboardEvent) => {
-							if (e.key === 'Enter') {
-								if (preview) void addCheckedInterface();
-								else (e.currentTarget as HTMLInputElement).blur();
-							}
-						}}
-					/>
-					{#if preview}
-						<ServerRow
-							name={preview.name}
-							subtitle={preview.origin.replace(/^https?:\/\//, '')}
-							detail="Сервер доступен"
-							card
-						/>
-					{:else if checking}
-						<Hint class="mt-8">Проверяем сервер…</Hint>
-					{/if}
-					<Hint>Сервер появится в списке источников интерфейса. Вход и учётная запись не создаются.</Hint>
-					{#if error}
-						<Hint>{error}</Hint>
-					{/if}
-					<Button
-						disabled={!preview || checking}
-						loading={addBusy}
-						loadingLabel="Добавляем…"
-						onclick={() => void addCheckedInterface()}
-					>
-						Добавить сервер интерфейса
-					</Button>
-				</div>
-			</div>
-		</div>
 	{:else if unavailable && server}
 		<!-- ПК3: сервер уже выбран, сохранённого интерфейса нет. -->
 		<div class="desk-content">
@@ -879,16 +595,4 @@
 		</div>
 	{/if}
 	<FilePicker bind:this={qrPicker} accept="image/*" onfiles={([file]) => void readQrPhoto(file)} />
-	{#if removeTarget}
-		<ConfirmDialog
-			title={`Убрать сервер «${removeTarget.name}» из списка?`}
-			confirmLabel="Убрать"
-			cancelLabel="Оставить"
-			loading={removing}
-			onconfirm={() => void confirmRemove()}
-			oncancel={() => (removeTarget = null)}
-		>
-			<Hint class="mb-16">Сервер исчезнет только из источников интерфейса. Вход и данные останутся. Добавить его снова можно по адресу.</Hint>
-		</ConfirmDialog>
-	{/if}
 </div>

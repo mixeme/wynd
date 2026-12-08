@@ -13,7 +13,10 @@ import (
 	"testing"
 )
 
-func TestProxyRoutesShellServerAndAPI(t *testing.T) {
+// Без вшитого клиента (не выпускается) корень окна — оболочка, данные идут
+// в выбранный сервер. Страниц сервера в окне нет: /__server — 404, метка
+// источника ничего не открывает.
+func TestProxyRoutesShellAndAPI(t *testing.T) {
 	var gotPath, gotHost, gotOrigin, gotQuery string
 	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotPath, gotHost, gotOrigin, gotQuery = r.URL.Path, r.Host, r.Header.Get("Origin"), r.URL.RawQuery
@@ -47,26 +50,15 @@ func TestProxyRoutesShellServerAndAPI(t *testing.T) {
 	if code, body := call("/", nil); code != 200 || body != "SHELL" {
 		t.Fatalf("shell root: %d %q", code, body)
 	}
-	if code, body := call("/", map[string]string{"Sec-Fetch-Dest": "iframe"}); code != 200 || body != "target:/" {
-		t.Fatalf("iframe root: %d %q", code, body)
+	// Метка прежнего серверного источника страницу сервера не открывает.
+	if code, body := call("/?wynd=server", nil); code != 200 || body != "SHELL" {
+		t.Fatalf("server marker: %d %q", code, body)
 	}
-	if code, body := call("/__server/", nil); code != 200 || body != "target:/" {
-		t.Fatalf("server prefix: %d %q", code, body)
+	if code, _ := call("/__server/", nil); code != http.StatusNotFound {
+		t.Fatalf("server prefix: %d", code)
 	}
-	if code, body := call("/?wynd=server", nil); code != 200 || body != "target:/" {
-		t.Fatalf("server root marker: %d %q", code, body)
-	}
-	if gotQuery != "" {
-		t.Fatalf("marker leaked to server: %q", gotQuery)
-	}
-	if code, body := call("/circles?x=1", nil); code != 200 || body != "target:/circles" {
-		t.Fatalf("server query: %d %q", code, body)
-	}
-	if gotQuery != "x=1" {
-		t.Fatalf("query not preserved: %q", gotQuery)
-	}
-	if code, body := call("/__server/circles?x=1", nil); code != 200 || body != "target:/circles" {
-		t.Fatalf("server path: %d %q", code, body)
+	if code, body := call("/__shell/", nil); code != 200 || body != "SHELL" {
+		t.Fatalf("shell prefix: %d %q", code, body)
 	}
 	if code, body := call("/api/v1/instance", map[string]string{"Origin": "http://wails.localhost"}); code != 200 || body != "target:/api/v1/instance" {
 		t.Fatalf("api: %d %q", code, body)
@@ -79,6 +71,15 @@ func TestProxyRoutesShellServerAndAPI(t *testing.T) {
 	}
 	if gotPath != "/api/v1/instance" {
 		t.Fatalf("target path: %q", gotPath)
+	}
+	if gotQuery != "" {
+		t.Fatalf("query leaked: %q", gotQuery)
+	}
+	if code, body := call("/circles?x=1", nil); code != 200 || body != "target:/circles" {
+		t.Fatalf("server query: %d %q", code, body)
+	}
+	if gotQuery != "x=1" {
+		t.Fatalf("query not preserved: %q", gotQuery)
 	}
 }
 
@@ -154,6 +155,9 @@ func TestProxyForeignPageNotRenderable(t *testing.T) {
 	}
 }
 
+// Одноразовые страницы выбранного сервера (/archive, /admin/bootstrap) по
+// необходимости остаются кадром: сервер запрещает встраивание, окно — один
+// origin, поэтому прокси снимает запрет и вставляет мост.
 func TestProxyAllowsSameOriginFrame(t *testing.T) {
 	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("X-Frame-Options", "DENY")
@@ -169,7 +173,7 @@ func TestProxyAllowsSameOriginFrame(t *testing.T) {
 	handler := proxy.Handler(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {}))
 
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	req := httptest.NewRequest(http.MethodGet, "/archive/busy", nil)
 	req.Header.Set("Sec-Fetch-Dest", "iframe")
 	handler.ServeHTTP(rec, req)
 	if got := rec.Header().Get("X-Frame-Options"); got != "" {

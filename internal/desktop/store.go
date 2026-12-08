@@ -11,20 +11,8 @@ import (
 )
 
 var (
-	// ErrUnknownServer — сервера нет в списке источников.
+	// ErrUnknownServer — сервера нет в списке.
 	ErrUnknownServer = errors.New("unknown server")
-	// ErrSelectedServer — текущий источник нельзя убрать до переключения.
-	ErrSelectedServer = errors.New("selected server")
-	// ErrUnknownSource — неизвестный источник интерфейса.
-	ErrUnknownSource = errors.New("unknown interface source")
-)
-
-// Источник интерфейса (план 66, функция 9): вшитый клиент из exe или страницы
-// выбранного сервера. Вшитый — по умолчанию: клиент больше не зависит от
-// версии сервера, а серверный режим остаётся явным выбором для отката.
-const (
-	SourceEmbedded = "embedded"
-	SourceServer   = "server"
 )
 
 // Server — добавленный сервер. Токенов и паролей здесь нет: вход живёт в
@@ -34,26 +22,24 @@ type Server struct {
 	Name             string `json:"name"`
 	Version          string `json:"version,omitempty"`
 	RegistrationMode string `json:"registration_mode,omitempty"`
-	// Роли независимы: удаление источника не отключает существующий вход.
-	Interface bool      `json:"interface,omitempty"`
-	Account   bool      `json:"account,omitempty"`
-	Allowed   bool      `json:"allowed,omitempty"`
-	AddedAt   time.Time `json:"added_at"`
+	// Роли независимы: имя после входа не отключает разрешение для /__srv,
+	// а разрешение не создаёт учётную запись.
+	Account bool      `json:"account,omitempty"`
+	Allowed bool      `json:"allowed,omitempty"`
+	AddedAt time.Time `json:"added_at"`
 }
 
-// storeVersion — версия формата servers.json (Н-1, план 71). Файл без поля —
-// первая версия: роли выводятся по прежнему правилу; неизвестная версия не
-// читается, чтобы будущий формат не разобрать по текущим правилам.
-const storeVersion = 2
+// storeVersion — версия формата servers.json (Н-1 и Н-2, план 71). Файл без
+// поля — первая версия: роли выводятся по прежнему правилу. Версия 2 несла
+// роль источника интерфейса (`interface`) и поле `source` — в версии 3 они
+// сняты: окно всегда показывает вшитый интерфейс. Неизвестная будущая версия
+// не читается, чтобы не разобрать новый формат по старым правилам.
+const storeVersion = 3
 
 type storeFile struct {
-	Version  int    `json:"version,omitempty"`
-	Selected string `json:"selected"`
-	// Source — откуда окно берёт страницы: embedded (по умолчанию, в том числе
-	// для старых файлов без поля) или server. Выбранный сервер остаётся
-	// источником данных в обоих режимах.
-	Source  string   `json:"source,omitempty"`
-	Servers []Server `json:"servers"`
+	Version  int      `json:"version,omitempty"`
+	Selected string   `json:"selected"`
+	Servers  []Server `json:"servers"`
 }
 
 // Store — servers.json в папке настроек. Все изменения пишутся сразу, атомарно
@@ -88,33 +74,40 @@ func OpenStore(path string) (*Store, error) {
 		return nil, fmt.Errorf("servers: неизвестная версия %d", s.data.Version)
 	}
 	if s.data.Version == 0 {
-		// До разделения ролей все сохранённые серверы были и источниками, и
-		// разрешёнными для входа. Сохраняем оба поведения при первом чтении.
+		// До разделения ролей каждый сохранённый сервер был и источником
+		// интерфейса, и разрешённым для входа. В версии 3 роли — учётная
+		// запись и разрешение прокси, поэтому обе и восстанавливаем.
 		for i := range s.data.Servers {
 			server := &s.data.Servers[i]
-			if !server.Interface && !server.Account && !server.Allowed {
-				server.Interface = true
+			if !server.Account && !server.Allowed {
 				server.Account = true
-				migrated = true
+				server.Allowed = true
 			}
 		}
 		s.data.Version = storeVersion
 		migrated = true
-	}
-	// Выбран может быть только источник интерфейса, а не адрес для входа.
-	if s.data.Selected != "" {
-		i := s.find(s.data.Selected)
-		if i < 0 || !s.data.Servers[i].Interface {
-			s.data.Selected = ""
-		}
-	}
-	if s.data.Selected == "" {
+	} else if s.data.Version < storeVersion {
+		// Версия 2: роль Interface и поле source сняты вместе с серверным
+		// интерфейсом. Запись без ролей и без выбора была чистым источником
+		// интерфейса — ей больше нечего делать в списке.
+		servers := make([]Server, 0, len(s.data.Servers))
 		for _, server := range s.data.Servers {
-			if server.Interface {
-				s.data.Selected = server.Origin
-				break
+			if !server.Account && !server.Allowed && server.Origin != s.data.Selected {
+				continue
 			}
+			servers = append(servers, server)
 		}
+		s.data.Servers = servers
+		s.data.Version = storeVersion
+		migrated = true
+	}
+	// Выбранным может быть только сервер из списка: адрес одних учётных
+	// записей или разрешения прокси страниц не отдаёт.
+	if s.data.Selected != "" && s.find(s.data.Selected) < 0 {
+		s.data.Selected = ""
+	}
+	if s.data.Selected == "" && len(s.data.Servers) > 0 {
+		s.data.Selected = s.data.Servers[0].Origin
 	}
 	if migrated {
 		if err := s.writeLocked(); err != nil {
@@ -142,36 +135,6 @@ func (s *Store) Snapshot() (string, []Server) {
 	return s.data.Selected, servers
 }
 
-// Source — текущий источник интерфейса. Пусто в файле (и в старых записях)
-// означает вшитый клиент; серверный режим без выбранного сервера невозможен.
-func (s *Store) Source() string {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.sourceLocked()
-}
-
-func (s *Store) sourceLocked() string {
-	if s.data.Source == SourceServer && s.data.Selected != "" {
-		return SourceServer
-	}
-	return SourceEmbedded
-}
-
-// SetSource сохраняет выбор источника интерфейса. Серверный режим требует
-// выбранного сервера: без него окно не знает, чьи страницы показывать.
-func (s *Store) SetSource(source string) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if source != SourceEmbedded && source != SourceServer {
-		return ErrUnknownSource
-	}
-	if source == SourceServer && s.data.Selected == "" {
-		return ErrUnknownServer
-	}
-	s.data.Source = source
-	return s.writeLocked()
-}
-
 // Put добавляет сервер или обновляет имя; selectIt делает его выбранным.
 func (s *Store) Put(server Server, selectIt bool) error {
 	s.mu.Lock()
@@ -184,7 +147,6 @@ func (s *Store) Put(server Server, selectIt bool) error {
 	}
 	if i := s.find(server.Origin); i >= 0 {
 		previous := s.data.Servers[i]
-		server.Interface = server.Interface || previous.Interface
 		server.Account = server.Account || previous.Account
 		server.Allowed = server.Allowed || previous.Allowed
 		s.data.Servers[i] = server
@@ -197,30 +159,27 @@ func (s *Store) Put(server Server, selectIt bool) error {
 	return s.writeLocked()
 }
 
-// Select делает источник интерфейса выбранным.
+// Select делает сервер выбранным: его данные отдаёт окно.
 func (s *Store) Select(origin string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	i := s.find(origin)
-	if i < 0 || !s.data.Servers[i].Interface {
+	if s.find(origin) < 0 {
 		return ErrUnknownServer
 	}
 	s.data.Selected = origin
 	return s.writeLocked()
 }
 
-// ClearSelection снимает выбор, оставляя серверы в списке. Без выбранного
-// сервера источник возвращается к вшитому: серверных страниц показывать не от
-// кого.
+// ClearSelection снимает выбор, оставляя серверы в списке: окно показывает
+// экран ввода адреса, пока человек не выберет сервер снова.
 func (s *Store) ClearSelection() error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.data.Selected = ""
-	s.data.Source = SourceEmbedded
 	return s.writeLocked()
 }
 
-// Remove убирает сервер; выбранным становится следующий источник.
+// Remove убирает сервер; выбранным становится следующий, если он был выбран.
 func (s *Store) Remove(origin string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -231,37 +190,9 @@ func (s *Store) Remove(origin string) error {
 	s.data.Servers = append(s.data.Servers[:i], s.data.Servers[i+1:]...)
 	if s.data.Selected == origin {
 		s.data.Selected = ""
-		for _, server := range s.data.Servers {
-			if server.Interface {
-				s.data.Selected = server.Origin
-				break
-			}
+		if len(s.data.Servers) > 0 {
+			s.data.Selected = s.data.Servers[0].Origin
 		}
-		if s.data.Selected == "" {
-			s.data.Source = SourceEmbedded
-		}
-	}
-	return s.writeLocked()
-}
-
-// RemoveInterface снимает только роль источника. Запись остаётся, если адрес
-// нужен существующему входу или уже разрешённой проверке входа через прокси.
-func (s *Store) RemoveInterface(origin string) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	i := s.find(origin)
-	if i < 0 || !s.data.Servers[i].Interface {
-		return ErrUnknownServer
-	}
-	if s.data.Selected == origin {
-		return ErrSelectedServer
-	}
-	server := s.data.Servers[i]
-	server.Interface = false
-	if server.Account || server.Allowed {
-		s.data.Servers[i] = server
-	} else {
-		s.data.Servers = append(s.data.Servers[:i], s.data.Servers[i+1:]...)
 	}
 	return s.writeLocked()
 }

@@ -1,8 +1,8 @@
 // Мост к Go: Wails v3 зовёт сервис main.App по имени (те же имена, что в
 // сгенерированных биндингах); адаптер написан руками, чтобы проверки фронтенда
 // не требовали CLI wails3. mock-стенд по-прежнему подменяет мост через window.go.
-// Оболочка проверяет адреса, хранит независимые источники интерфейса и
-// переключает текущий сервер.
+// Оболочка проверяет адреса и хранит выбранный сервер данных: интерфейс всегда
+// вшитый, страницы сервера в окно не загружаются.
 import { Application, Call, Events, Window as ThisWindow } from '@wailsio/runtime';
 
 export interface CheckResult {
@@ -50,12 +50,6 @@ interface GoApp {
 	PreviewServer(address: string): Promise<CheckResult>;
 	AllowServer(address: string): Promise<string>;
 	AddServer(origin: string, name: string, version: string, mode: string): Promise<void>;
-	AddInterface(address: string): Promise<CheckResult>;
-	RemoveInterface(origin: string): Promise<void>;
-	ListServers(): Promise<CheckResult[]>;
-	SelectServer(origin: string): Promise<CheckResult>;
-	InterfaceSource(): Promise<string>;
-	SelectEmbedded(): Promise<void>;
 	RequestClose(): Promise<void>;
 	Notify(title: string, body: string): Promise<void>;
 	TakePendingInvite(): Promise<string>;
@@ -95,12 +89,6 @@ const native: GoApp = {
 	AllowServer: (address) => Call.ByName('main.App.AllowServer', address),
 	AddServer: (origin, name, version, mode) =>
 		Call.ByName('main.App.AddServer', origin, name, version, mode),
-	AddInterface: (address) => Call.ByName('main.App.AddInterface', address),
-	RemoveInterface: (origin) => Call.ByName('main.App.RemoveInterface', origin),
-	ListServers: () => Call.ByName('main.App.ListServers'),
-	SelectServer: (origin) => Call.ByName('main.App.SelectServer', origin),
-	InterfaceSource: () => Call.ByName('main.App.InterfaceSource'),
-	SelectEmbedded: () => Call.ByName('main.App.SelectEmbedded'),
 	RequestClose: () => Call.ByName('main.App.RequestClose'),
 	Notify: (title, body) => Call.ByName('main.App.Notify', title, body),
 	TakePendingInvite: () => Call.ByName('main.App.TakePendingInvite'),
@@ -287,40 +275,4 @@ export async function previewServer(address: string): Promise<CheckResult> {
 	const app = bridge();
 	if (!app) throw new Error('no bridge');
 	return app.PreviewServer(address);
-}
-
-export async function addInterface(address: string): Promise<CheckResult> {
-	const app = bridge();
-	if (!app) throw new Error('no bridge');
-	return app.AddInterface(address);
-}
-
-export async function removeInterface(origin: string): Promise<void> {
-	const app = bridge();
-	if (!app) throw new Error('no bridge');
-	await app.RemoveInterface(origin);
-}
-
-export async function listServers(): Promise<CheckResult[]> {
-	return (await bridge()?.ListServers()) ?? [];
-}
-
-export async function selectServer(origin: string): Promise<CheckResult> {
-	const app = bridge();
-	if (!app) throw new Error('no bridge');
-	return app.SelectServer(origin);
-}
-
-/** Источник интерфейса: вшитый клиент из окна или страницы выбранного сервера. */
-export type InterfaceSource = 'embedded' | 'server';
-
-export async function interfaceSource(): Promise<InterfaceSource> {
-	const value = await bridge()?.InterfaceSource();
-	return value === 'server' ? 'server' : 'embedded';
-}
-
-export async function selectEmbedded(): Promise<void> {
-	const app = bridge();
-	if (!app) throw new Error('no bridge');
-	await app.SelectEmbedded();
 }

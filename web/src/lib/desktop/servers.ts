@@ -22,12 +22,6 @@ export async function allowDesktopServer(address: string): Promise<void> {
 	}
 }
 
-/** Открывает в оболочке выбор временного источника интерфейса. */
-export function openDesktopInterface(): void {
-	if (typeof window === 'undefined' || !desktopBridge()) return;
-	window.parent.postMessage({ type: 'wynd:open-interface' }, window.location.origin);
-}
-
 /** Открыть экран окна «Копии по расписанию» (план 66, функция 7). */
 export function openDesktopBackups(): void {
 	window.parent.postMessage({ type: 'wynd:open-backups' }, window.location.origin);

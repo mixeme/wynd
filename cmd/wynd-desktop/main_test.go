@@ -5,7 +5,6 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -95,7 +94,9 @@ func TestCORSOnlyForWindowOrigins(t *testing.T) {
 	}
 }
 
-func TestInterfacePreviewAddAndRemoveDoNotChangeSelection(t *testing.T) {
+// Проверка адреса делает сервер выбранным, а запись имени после входа на
+// другой сервер выбор не меняет: источник интерфейса один — вшитый клиент.
+func TestCheckServerSelectsAndAddServerKeepsSelection(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/api/v1/instance" {
 			http.NotFound(w, r)
@@ -113,7 +114,7 @@ func TestInterfacePreviewAddAndRemoveDoNotChangeSelection(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	current := desktop.Server{Origin: "https://home.example", Name: "Дом Ани", Interface: true}
+	current := desktop.Server{Origin: "https://home.example", Name: "Дом Ани", Account: true}
 	if err := store.Put(current, true); err != nil {
 		t.Fatal(err)
 	}
@@ -124,82 +125,34 @@ func TestInterfacePreviewAddAndRemoveDoNotChangeSelection(t *testing.T) {
 		client: srv.Client(),
 	}
 
-	preview, err := app.PreviewServer(srv.URL)
+	// Стартовый экран: проверенный адрес становится выбранным.
+	res, err := app.CheckServer(srv.URL)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if preview.Name != "Файлы" || len(app.ListServers()) != 1 {
-		t.Fatalf("preview persisted or changed: %+v, %+v", preview, app.ListServers())
+	if res.Name != "Файлы" {
+		t.Fatalf("проверка: %+v", res)
 	}
-	if _, err := app.AddInterface(srv.URL); err != nil {
-		t.Fatal(err)
+	selected, list := store.Snapshot()
+	if selected != srv.URL || len(list) != 2 {
+		t.Fatalf("выбор после проверки: %q, %+v", selected, list)
 	}
-	selected, _ := store.Snapshot()
-	if selected != current.Origin || len(app.ListServers()) != 2 {
-		t.Fatalf("add changed selection: %q, %+v", selected, app.ListServers())
-	}
-	if err := app.RemoveInterface(current.Origin); !errors.Is(err, desktop.ErrSelectedServer) {
-		t.Fatalf("remove selected: %v", err)
-	}
-	if err := app.RemoveInterface(srv.URL); err != nil {
-		t.Fatal(err)
-	}
-	selected, _ = store.Snapshot()
-	if selected != current.Origin || len(app.ListServers()) != 1 {
-		t.Fatalf("remove changed selection: %q, %+v", selected, app.ListServers())
-	}
-}
-
-// Источник интерфейса: по умолчанию вшитый; выбор сервера делает его
-// серверным и сохраняется, возврат к вшитому не меняет сервер данных.
-func TestInterfaceSourceSwitch(t *testing.T) {
-	store, err := desktop.OpenStore(filepath.Join(t.TempDir(), "servers.json"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	server := desktop.Server{Origin: "https://home.example", Name: "Дом Ани", Interface: true}
-	if err := store.Put(server, true); err != nil {
-		t.Fatal(err)
-	}
-	app := &App{
-		store:  store,
-		proxy:  desktop.NewProxy(),
-		source: desktop.SourceEmbedded,
+	if current := app.CurrentServer(); current == nil || current.Origin != srv.URL {
+		t.Fatalf("CurrentServer: %+v", current)
 	}
 
-	if got := app.InterfaceSource(); got != desktop.SourceEmbedded {
-		t.Fatalf("по умолчанию: %q", got)
-	}
-	if got := store.Source(); got != desktop.SourceEmbedded {
-		t.Fatalf("файл по умолчанию: %q", got)
-	}
-	if _, err := app.SelectServer(server.Origin); err != nil {
+	// Вход на другой сервер сохраняет имя, но не меняет выбранный адрес.
+	if err := app.AddServer("https://other.example", "У Славы", "0.50.0", "invite"); err != nil {
 		t.Fatal(err)
 	}
-	if got := app.InterfaceSource(); got != desktop.SourceServer {
-		t.Fatalf("после выбора сервера: %q", got)
+	selected, list = store.Snapshot()
+	if selected != srv.URL || len(list) != 3 {
+		t.Fatalf("выбор после AddServer: %q, %+v", selected, list)
 	}
-	if got := store.Source(); got != desktop.SourceServer {
-		t.Fatalf("файл после выбора сервера: %q", got)
-	}
-	if err := app.SelectEmbedded(); err != nil {
-		t.Fatal(err)
-	}
-	if got := app.InterfaceSource(); got != desktop.SourceEmbedded {
-		t.Fatalf("после возврата: %q", got)
-	}
-	if got := store.Source(); got != desktop.SourceEmbedded {
-		t.Fatalf("файл после возврата: %q", got)
-	}
-	selected, _ := store.Snapshot()
-	if selected != server.Origin {
-		t.Fatalf("сервер данных сменился: %q", selected)
-	}
+
+	// «Другой сервер» снимает выбор, серверы остаются.
 	if err := app.ForgetSelected(); err != nil {
 		t.Fatal(err)
-	}
-	if got := app.InterfaceSource(); got != desktop.SourceEmbedded {
-		t.Fatalf("после «Другой сервер»: %q", got)
 	}
 	if selected, _ = store.Snapshot(); selected != "" {
 		t.Fatalf("выбор не снят: %q", selected)
