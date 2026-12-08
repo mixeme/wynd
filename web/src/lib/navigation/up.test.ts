@@ -903,6 +903,108 @@ describe('«Назад» с памятью источника (C216, C217)', () 
 		back.mockRestore();
 	});
 
+	// Владелец 07.12: повтор «Запись → Обсуждение → В ленте» копил в истории
+	// копии ленты с `?post=` — каждая заменяла запись обсуждения. «Назад» с
+	// ленты ходил между этими копиями (менялся только адрес, экран тот же) и
+	// лишь через несколько нажатий возвращал на улочку. Лента с запросом — тот
+	// же экран, шаг на неё немой: цель ищется дальше, за все копии.
+	it('«В ленте» при ленте позади: «Назад» из ленты — сразу на улочку, без немого шага', async () => {
+		const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+		const go = vi.spyOn(history, 'go').mockImplementation(() => {});
+		arrive('/circles', 'enter');
+		arrive('/circles/c1', 'link');
+		arrive('/circles/c1/posts/p1', 'link');
+		window.history.replaceState(
+			{ 'sveltekit:metadata': { historyIndex: idx } },
+			'',
+			'/circles/c1?post=p1'
+		);
+		recordArrival(new URL('/circles/c1?post=p1', location.origin), 'goto', {
+			previousPath: '/circles/c1/posts/p1'
+		});
+		await navigateBack();
+		// Позади лента без запроса — тот же экран. Цель — улочка, и сразу
+		// заменой записи, а не шагом на копию ленты.
+		expect(vi.mocked(goto)).toHaveBeenCalledWith('/circles', { replaceState: true });
+		expect(back).not.toHaveBeenCalled();
+		expect(go).not.toHaveBeenCalled();
+		go.mockRestore();
+		back.mockRestore();
+	});
+
+	it('цикл «Запись → Обсуждение → В ленте»: «Назад» из ленты — на улочку с одного нажатия', async () => {
+		const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+		const go = vi.spyOn(history, 'go').mockImplementation(() => {});
+		arrive('/circles', 'enter');
+		arrive('/circles/c1', 'link');
+		for (let n = 1; n <= 3; n++) {
+			arrive(`/circles/c1/posts/p${n}`, 'link');
+			window.history.replaceState(
+				{ 'sveltekit:metadata': { historyIndex: idx } },
+				'',
+				`/circles/c1?post=p${n}`
+			);
+			recordArrival(new URL(`/circles/c1?post=p${n}`, location.origin), 'goto', {
+				previousPath: `/circles/c1/posts/p${n}`
+			});
+		}
+		await navigateBack();
+		expect(vi.mocked(goto)).toHaveBeenCalledWith('/circles', { replaceState: true });
+		expect(back).not.toHaveBeenCalled();
+		expect(go).not.toHaveBeenCalled();
+		go.mockRestore();
+		back.mockRestore();
+	});
+
+	it('системная «Назад» на копию ленты с ?post= перехватывается, а не меняет только адрес', () => {
+		arrive('/circles', 'enter');
+		arrive('/circles/c1', 'link');
+		arrive('/circles/c1/posts/p1', 'link');
+		// «В ленте» заменила запись обсуждения лентой с ?post=; копия ленты
+		// позади — тот же экран, мёртвый след.
+		window.history.replaceState(
+			{ 'sveltekit:metadata': { historyIndex: idx } },
+			'',
+			'/circles/c1?post=p1'
+		);
+		recordArrival(new URL('/circles/c1?post=p1', location.origin), 'goto', {
+			previousPath: '/circles/c1/posts/p1'
+		});
+		// Браузерный шаг назад встаёт на мёртвую копию ленты.
+		window.history.replaceState(
+			{ 'sveltekit:metadata': { historyIndex: idx - 1 } },
+			'',
+			'/circles/c1'
+		);
+		expect(
+			interceptHistoryBack(
+				-1,
+				new URL('https://w/circles/c1?post=p1'),
+				new URL('https://w/circles/c1')
+			)
+		).toBe(true);
+	});
+
+	it('системная «Назад» между адресами ленты перехватывается и без мёртвой пометки', () => {
+		// Карта от прежней версии: копия ленты не помечена dead.
+		push('/circles');
+		push('/circles/c1');
+		push('/circles/c1?post=p1');
+		// Браузерный шаг назад: история уже стоит на ленте без запроса.
+		window.history.replaceState(
+			{ 'sveltekit:metadata': { historyIndex: idx - 1 } },
+			'',
+			'/circles/c1'
+		);
+		expect(
+			interceptHistoryBack(
+				-1,
+				new URL('https://w/circles/c1?post=p1'),
+				new URL('https://w/circles/c1')
+			)
+		).toBe(true);
+	});
+
 	it('кнопка «В ленте» открывает ленту с заменой записи — сторож решения', () => {
 		const page = readFileSync(
 			join(process.cwd(), 'src/routes/circles/[id]/posts/[postId]/+page.svelte'),
