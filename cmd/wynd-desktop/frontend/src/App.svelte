@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { installDesktopContextMenu } from './contextmenu';
 	import FilePicker from '$ui/forms/FilePicker.svelte';
 	import { decodeQrFromFile, loginLinkTarget } from '$lib/auth/links';
 	import TitleBar from '$ui/workshop/TitleBar.svelte';
@@ -207,7 +208,7 @@
 	// Фоновая проверка Go (каждые 6 часов) сообщает о версии событием: без
 	// него полоса не появлялась до перезапуска окна — уведомление человек
 	// видел, а открытое окно показывало прежний интерфейс без полосы.
-	onMount(() => onUpdateAvailable(showUpdate));
+	onMount(() => installDesktopContextMenu());
 
 	// showUpdate — поставить найденную версию на полосу. Скрытую «Позже»
 	// версию повторно не показываем, новый номер — показываем.

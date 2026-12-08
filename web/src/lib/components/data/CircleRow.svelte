@@ -25,6 +25,7 @@
 		ontouchstart,
 		ontouchend,
 		ontouchcancel,
+		oncontextmenu,
 		class: className = '',
 		style = ''
 	}: {
@@ -53,6 +54,7 @@
 		ontouchstart?: (e: TouchEvent) => void;
 		ontouchend?: (e: TouchEvent) => void;
 		ontouchcancel?: (e: TouchEvent) => void;
+		oncontextmenu?: (e: MouseEvent) => void;
 		class?: string;
 		style?: string;
 	} = $props();
@@ -103,6 +105,7 @@
 			{ontouchstart}
 			{ontouchend}
 			{ontouchcancel}
+			{oncontextmenu}
 		>
 			{@render inner()}
 		</button>

@@ -77,6 +77,7 @@
 		swallowsClick,
 		type PressMark
 	} from '$lib/gestures/longpress';
+	import { isDesktopWindow } from '$lib/desktop/contextmenu';
 	import { displayHost } from '$lib/auth/origin';
 	import { isServerDown } from '$lib/session/connection.svelte';
 	import { isServerClosed, serverParam } from '$lib/pay/closed.svelte';
@@ -564,6 +565,36 @@
 		clearTimeout(groupLongPressTimer);
 	}
 
+	// Правый щелчок в окне (план 80, шаг 1б): открывает то же меню,
+	// что и длинное нажатие. Вне окна — обычный обработчик (long-press).
+	function onCircleContextMenu(circle: StreetCircle, section: string, e: MouseEvent) {
+		if (!isDesktopWindow()) return;
+		e.preventDefault();
+		if (circle.pendingJoin) return;
+		pressMark = markLongPress();
+		pinMenuKey = menuKey(section, circle);
+		groupMenuName = null;
+		fabMenuOpen = false;
+	}
+
+	function onGroupContextMenu(group: StreetGroupView, e: MouseEvent) {
+		if (!isDesktopWindow()) return;
+		e.preventDefault();
+		pressMark = markLongPress();
+		groupMenuName = group.name;
+		groupMenuOpenedAt = Date.now();
+		editingGroupName = null;
+	}
+
+	function onFabContextMenu(e: MouseEvent) {
+		if (!isDesktopWindow()) return;
+		e.preventDefault();
+		pressMark = markLongPress();
+		fabMenuOpen = true;
+		pinMenuKey = null;
+		groupMenuName = null;
+	}
+
 	function startRenameGroup(group: StreetGroupView) {
 		editingGroupName = group.name;
 		editGroupName = group.name;
@@ -702,11 +733,12 @@
 		name="plus"
 		label="Новый круг"
 		onclick={openNew}
-		onpointerdown={startFabLongPress}
-		onpointerup={endFabLongPress}
-		onpointerleave={endFabLongPress}
-		onpointercancel={endFabLongPress}
-	/>
+			onpointerdown={startFabLongPress}
+			onpointerup={endFabLongPress}
+			onpointerleave={endFabLongPress}
+			onpointercancel={endFabLongPress}
+			oncontextmenu={onFabContextMenu}
+		/>
 {/snippet}
 
 <svelte:window onpointerdown={onWindowPointerDown} />
@@ -863,6 +895,7 @@
 							ontouchstart={() => startLongPress(circle, 'pin')}
 							ontouchend={cancelLongPress}
 							ontouchcancel={cancelLongPress}
+							oncontextmenu={(e) => onCircleContextMenu(circle, 'pin', e)}
 						/>
 					{/each}
 					{#if groups.length || rest.length}
@@ -894,6 +927,7 @@
 							onpointerdown={(e) => onGroupPointerDown(group.name, e)}
 							onpointerup={() => onGroupPointerUp(group)}
 							onpointercancel={cancelGroupLongPress}
+							oncontextmenu={(e) => onGroupContextMenu(group, e)}
 							actionLabel="Переименовать"
 							onaction={() => startRenameGroup(group)}
 							actionLabel2="Удалить группу"
@@ -907,6 +941,7 @@
 							onpointerdown={(e) => onGroupPointerDown(group.name, e)}
 							onpointerup={() => onGroupPointerUp(group)}
 							onpointercancel={cancelGroupLongPress}
+							oncontextmenu={(e) => onGroupContextMenu(group, e)}
 						/>
 					{/if}
 					{#if !group.collapsed && groupMenuName !== group.name}
@@ -935,6 +970,7 @@
 								ontouchstart={() => startLongPress(circle, `g:${group.name}`)}
 								ontouchend={cancelLongPress}
 								ontouchcancel={cancelLongPress}
+								oncontextmenu={(e) => onCircleContextMenu(circle, `g:${group.name}`, e)}
 							/>
 						{/each}
 						{#if showGroupChips(group)}
@@ -1004,6 +1040,7 @@
 							ontouchstart={() => startLongPress(circle, 'rest')}
 							ontouchend={cancelLongPress}
 							ontouchcancel={cancelLongPress}
+							oncontextmenu={(e) => onCircleContextMenu(circle, 'rest', e)}
 						/>
 					{/each}
 				{/if}

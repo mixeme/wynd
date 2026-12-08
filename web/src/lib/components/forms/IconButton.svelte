@@ -12,6 +12,7 @@
 		onpointerup,
 		onpointerleave,
 		onpointercancel,
+		oncontextmenu,
 		pressed = undefined,
 		class: className = '',
 		style = '',
@@ -30,6 +31,7 @@
 		onpointerup?: (e: PointerEvent) => void;
 		onpointerleave?: (e: PointerEvent) => void;
 		onpointercancel?: (e: PointerEvent) => void;
+		oncontextmenu?: (e: MouseEvent) => void;
 		class?: string;
 		style?: string;
 		el?: HTMLButtonElement;
@@ -56,6 +58,7 @@
 	{onpointerup}
 	{onpointerleave}
 	{onpointercancel}
+	{oncontextmenu}
 >
 	<Icon {name} {size} />
 </button>

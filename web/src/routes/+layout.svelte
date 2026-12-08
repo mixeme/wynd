@@ -27,6 +27,7 @@
 	import StatusCard from '$ui/data/StatusCard.svelte';
 	import { useAudioBar } from '$lib/media/audioBar.svelte';
 	import { desktopBridge } from '$lib/desktop/bridge';
+	import { installDesktopContextMenu } from '$lib/desktop/contextmenu';
 	import {
 		acceptDesktopDrop,
 		beginDesktopDrop,
@@ -59,6 +60,11 @@
 	});
 
 	let { children } = $props();
+
+	// Правый щелчок в окне Настольного — меню браузера только в полях ввода
+	// (план 80, шаг 1а): строки, кнопки и пустое место меню не показывают.
+	// В браузере, PWA и Android обработчик ничего не подавляет.
+	onMount(() => installDesktopContextMenu());
 
 	// «Назад» на уровень вверх и системной кнопкой (план 46, C13).
 	beforeNavigate((nav) => {
