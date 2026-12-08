@@ -13,6 +13,7 @@
 		| 'download'
 		| 'verify'
 		| 'permission'
+		| 'incomplete'
 		| 'cancelled'
 		| 'noNetwork'
 		| 'noRelease'
@@ -63,6 +64,14 @@
 		<Hint>Разрешите установку из этого приложения.</Hint>
 		<div class="actions">
 			<Button onclick={() => onSettings?.()}>Открыть настройки</Button>
+		</div>
+	{:else if state === 'incomplete'}
+		<!-- §63: вернулись из установщика, а пакет так и не появился
+		     (например, проверка ColorOS убила установщик). Не зависаем
+		     в «Проверяем…»: честно говорим и предлагаем повторить. -->
+		<Hint>Установка не завершилась. Можно повторить.</Hint>
+		<div class="actions">
+			<Button onclick={() => onRetry?.()}>Повторить</Button>
 		</div>
 	{:else if state === 'cancelled'}
 		<Hint>Установка отменена. Можно повторить.</Hint>
