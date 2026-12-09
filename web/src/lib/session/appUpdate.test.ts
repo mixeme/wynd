@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { appVersion } from '$lib/appinfo';
 
 let options: {
 	onRegisteredSW?: (url: string, reg: ServiceWorkerRegistration | undefined) => void;
@@ -43,6 +44,8 @@ beforeEach(() => {
 	vi.resetModules();
 	options = {};
 	updateSW = async () => {};
+	// C206 живёт в localStorage: каждый тест начинает с чистого хранилища.
+	localStorage.clear();
 });
 
 afterEach(() => {
@@ -180,5 +183,59 @@ describe('appUpdate', () => {
 		expect(appUpdate.applying).toBe(false);
 		expect(appUpdate.pending).toBe(true);
 		expect(reload).not.toHaveBeenCalled();
+	});
+
+	it('C206: после перехода та же версия — строка не предлагается', async () => {
+		// Симулируем состояние после applyAppUpdate + reload:
+		// версия записана, воркер всё ещё waiting (не активировался).
+		localStorage.setItem('wynd-update-applied', appVersion);
+		const worker = fakeWorker('installed');
+		const reg = fakeRegistration({ waiting: worker });
+		vi.stubGlobal('navigator', {
+			...navigator,
+			serviceWorker: { getRegistration: vi.fn().mockResolvedValue(reg) }
+		});
+		const { appUpdate, initAppUpdate } = await import('./appUpdate.svelte');
+		initAppUpdate();
+		await flush();
+		// Воркер waiting, но версия та же — строка не поднимается.
+		expect(appUpdate.supported).toBe(true);
+		expect(appUpdate.pending).toBe(false);
+	});
+
+	it('C206: версия сменилась — строка предлагается снова', async () => {
+		// В хранилище записана другая версия (переход удался, потом вышло новое обновление).
+		localStorage.setItem('wynd-update-applied', '0.0.1-old');
+		const worker = fakeWorker('installed');
+		const reg = fakeRegistration({ waiting: worker });
+		vi.stubGlobal('navigator', {
+			...navigator,
+			serviceWorker: { getRegistration: vi.fn().mockResolvedValue(reg) }
+		});
+		const { appUpdate, initAppUpdate } = await import('./appUpdate.svelte');
+		initAppUpdate();
+		await flush();
+		// Версия отличается — строка работает как обычно.
+		expect(appUpdate.pending).toBe(true);
+	});
+
+	it('C206: явная проверка не снимает пометку — строка остаётся погашенной', async () => {
+		// На зависшей той же версии «Проверить обновления» не должно снова
+		// предлагать обновиться: пометка живёт, пока версия не сменится.
+		localStorage.setItem('wynd-update-applied', appVersion);
+		const reg = fakeRegistration({ waiting: fakeWorker('installed') });
+		vi.stubGlobal('navigator', {
+			...navigator,
+			serviceWorker: { getRegistration: vi.fn().mockResolvedValue(reg) }
+		});
+		const { appUpdate, checkAppUpdate, initAppUpdate } = await import('./appUpdate.svelte');
+		initAppUpdate();
+		await flush();
+
+		const result = await checkAppUpdate();
+		// Пометка на месте, строка не поднимается, сервер отвечает «последняя версия».
+		expect(localStorage.getItem('wynd-update-applied')).toBe(appVersion);
+		expect(appUpdate.pending).toBe(false);
+		expect(result).toBe('latest');
 	});
 });

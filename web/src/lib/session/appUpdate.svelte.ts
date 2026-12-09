@@ -9,9 +9,20 @@
  * сразу — проверить сервер и перезагрузиться на новой версии.
  * Неотправленное лежит в очереди IndexedDB и переживает перезагрузку;
  * идущая загрузка продолжится с того же места (сессии загрузки).
+ *
+ * Ожидающий воркер не всегда активируется после перехода (C206: Vivaldi-PWA
+ * и вкладка Firefox держат `waiting` навсегда) — тогда строка предлагала
+ * обновиться на уже запущенную версию. Поэтому переход запоминает целевую
+ * версию, и если после перезагрузки запущенная оболочка ей равна, строка
+ * не предлагается, а проверка говорит «это последняя версия».
  */
 
+import { appVersion } from '$lib/appinfo';
+
 type UpdateFn = (reload?: boolean) => Promise<void>;
+
+/** Ключ localStorage: версия, с которой нажали «Перейти на новую версию». */
+const APPLIED_VERSION = 'wynd-update-applied';
 
 export const appUpdate = $state({
 	/** Новая версия скачана и ждёт. */
@@ -30,11 +41,31 @@ let registration: ServiceWorkerRegistration | undefined;
 /** Сообщения воркера слушаем один раз, сколько бы раз ни звали init. */
 let listening = false;
 
+/**
+ * Запущенная оболочка — та, с которой нажали «Перейти». Ожидающий воркер мог
+ * не активироваться (C206), но версия уже стоит: предложение обновиться — обман.
+ * Заодно убирает запись, когда переход удался (версия сменилась).
+ */
+function appliedVersionStands(): boolean {
+	try {
+		const applied = localStorage.getItem(APPLIED_VERSION);
+		if (applied === null) return false;
+		if (applied !== appVersion) {
+			// Оболочка сменилась — переход удался, пометка больше не нужна.
+			localStorage.removeItem(APPLIED_VERSION);
+			return false;
+		}
+		return true;
+	} catch {
+		return false; // Хранилище недоступно — считаем, что переход не завершён.
+	}
+}
+
 function useRegistration(reg: ServiceWorkerRegistration | undefined): void {
 	if (!reg) return;
 	registration = reg;
 	appUpdate.supported = true;
-	if (reg.waiting) appUpdate.pending = true;
+	if (reg.waiting && !appliedVersionStands()) appUpdate.pending = true;
 }
 
 /** Воркер сообщает, сколько файлов оболочки уже в кэше. */
@@ -65,7 +96,8 @@ export function initAppUpdate(): void {
 		update = registerSW({
 			immediate: true,
 			onNeedRefresh() {
-				appUpdate.pending = true;
+				// Ожидающий воркер той же версии, что уже стоит (C206), строку не поднимает.
+				if (!appliedVersionStands()) appUpdate.pending = true;
 				// Оболочка скачана целиком: ход установки больше не нужен.
 				appUpdate.done = 0;
 				appUpdate.total = 0;
@@ -121,7 +153,9 @@ export async function checkAppUpdate(
 		});
 		if (!settled && !registration.waiting) return 'downloading';
 	}
-	if (registration.waiting) appUpdate.pending = true;
+	// Ожидающий воркер той же версии, что уже стоит (C206), строку не поднимает:
+	// обновляться не на что, даже если браузер его не активировал.
+	if (registration.waiting && !appliedVersionStands()) appUpdate.pending = true;
 	return appUpdate.pending ? 'available' : 'latest';
 }
 
@@ -131,6 +165,14 @@ export async function applyAppUpdate(): Promise<void> {
 	// говорит «перезагружаемся…»: иначе на миг показывалась проверка версии.
 	if (appUpdate.applying) return;
 	appUpdate.applying = true;
+	// Запоминаем запущенную версию: если после перезагрузки она не сменится
+	// (воркер не активировался — C206), строка не будет предлагать обновиться
+	// на ту же самую версию.
+	try {
+		localStorage.setItem(APPLIED_VERSION, appVersion);
+	} catch {
+		/* Хранилище недоступно — строка живёт по воркеру, как раньше. */
+	}
 	try {
 		if (update) {
 			await update(true);
