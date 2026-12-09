@@ -11,6 +11,20 @@
   `docs/testing/live-2026-12-09-desktop/README.md`.
 - **Реестр** `docs/testing/pending-device-checks.md` §7 дополнен записью 09.12.
 
+## Браузерная часть (IAB)
+
+- Доступен только встроенный браузер ZCode (IAB); расширение для Edge/Chrome
+  не подключено.
+- В IAB `fine pointer` истинный: правый щелчок (DOM `contextmenu`) по строке
+  круга, плюсу и заголовку группы открывает меню приложения; на пустом месте
+  `prevented=false` — меню приложения нет, остаётся браузерное.
+- Клики Playwright/CUA в IAB в этой сессии таймаутили; событие `contextmenu`
+  отправлялось через `dispatchEvent`, вход выполнен программным кликом.
+  Нативное меню браузера в IAB отсутствует — кадром не подтверждено.
+- Группа «Проверка» создана для заголовка и удалена; стенд вернулся к
+  прежнему виду.
+- Кадры — `docs/testing/live-2026-12-09-desktop/browser/01..04`.
+
 ## Границы прогона (важно для следующего)
 - **Computer Use окно Wails не активировал:** `INTERNAL: target window …
   could not be atomically raised, focused, activated, and verified`,
