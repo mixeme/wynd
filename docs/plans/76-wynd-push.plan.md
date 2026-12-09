@@ -649,16 +649,34 @@
 
 ### Сервер (предложение по реализации)
 
-**Сделано 09.12** (ветка `builtin-notify-channel`, коммит «notify: сервер
-встроенного канала»): миграция 0004 (`notify_signals`), методы журнала в
-`push.Service` (`AppendSignal`, `SignalsSince`, `LatestSignalID`,
-`DeleteSignalsBefore`), запись сигнала в журнал во всех точках рассылки
-(`recordSignal` рядом с доставкой и живой лентой, независимо от VAPID-ключей),
-`GET /api/v1/notify/pending?since=` (pull) и `GET /api/v1/notify/stream?since=`
-(FGS, SSE), TTL-чистка 24 ч в ежедневной рутине, схема 4 в
-`ReviveSchemaVersions`. Решение владельца 09.12: **оба режима, выбор в
-настройках, по умолчанию pull**. Клиентская часть (WorkManager, foreground
-service, экран настроек, показ) — впереди.
+**Сделано 09.12** (ветка `builtin-notify-channel`):
+- **Сервер** (коммит «notify: сервер встроенного канала»): миграция 0004
+  (`notify_signals`), методы журнала в `push.Service` (`AppendSignal`,
+  `SignalsSince`, `LatestSignalID`, `DeleteSignalsBefore`), запись сигнала в
+  журнал во всех точках рассылки (`recordSignal` рядом с доставкой и живой
+  лентой, независимо от VAPID-ключей), `GET /api/v1/notify/pending?since=`
+  (pull) и `GET /api/v1/notify/stream?since=` (FGS, SSE), TTL-чистка 24 ч в
+  ежедневной рутине, схема 4 в `ReviveSchemaVersions`.
+- **Клиент Android** (коммиты «ядро встроенного канала», «периодический опрос»,
+  «мгновенный режим»): ядро `BuiltinNotify` (обычный Java, курсор по паре
+  «сервер + учётная запись», 6 JVM-тестов), `NotifyPullWorker` (WorkManager,
+  15+ мин, без постоянного уведомления), `NotifyStreamService` (FGS, SSE,
+  тип `remoteMessaging`, постоянное уведомление в тихом канале), общие
+  `NotifyCursorStore` и `NotifySystemNotifier`.
+- **Решение владельца 09.12:** оба режима, выбор в настройках, по умолчанию pull.
+- **Мост и экран** (коммиты «экран настроек встроенного канала», «FGS-тип»):
+  `PushBridge` — операции `builtinStatus`/`builtinSetMode` (off/pull/fgs);
+  веб-мост `androidBuiltinStatus`/`setAndroidBuiltinMode`; экран «Настройки →
+  Приложение» — раздел «Встроенные уведомления»: переключатель «Без
+  доставщика» и выбор «Экономно»/«Мгновенно» с описанием задержки и строки в
+  шторке.
+- **Ворота пройдены 09.12:** тесты и lint обеих редакций зелёные,
+  `assembleStandardDebug`/`assembleFdroidDebug` собираются; svelte-check 0/0,
+  prettier, push/android тесты 117 зелёные.
+- **Осталось:** живой прогон на устройстве (OPPO — pull в Doze, FGS мгновенно,
+  перезагрузка, смена сети, тап по уведомлению открывает запись), тип FGS для
+  Google Play подтвердить при подаче. Настоящий рендер экрана настроек и
+  живая проверка канала в сессии 09.12 не выполнялись.
 
 - Встроенный канал: журнал сигналов в Wynd-сервере (`notify_signals`: id,
   account_id, payload, created_at; TTL 24 ч), `GET /api/v1/notify/pending?since=`
