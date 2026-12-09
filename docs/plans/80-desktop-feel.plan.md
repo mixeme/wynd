@@ -160,7 +160,7 @@
       `button { user-select: none }`, `::selection`/`::-moz-selection` через
       токен `--selection`, курсоры — `button:not(:disabled)` и `a` —
       `pointer`, `button:disabled` — `default`.
-- [ ] 4б. Курсоры: `pointer` на действиях, `text` только на выделяемом тексте
+- [x] 4б. Курсоры: `pointer` на действиях, `text` только на выделяемом тексте
       и полях ввода.
 - [x] 4в. `draggable="false"` на картинках ленты, сеток и альбомов —
       перетаскивание не показывает веб-призрак с URL. Сделано 09.12 во всех
