@@ -188,6 +188,8 @@ func (s *Server) routes() {
 	s.Mux.HandleFunc("GET /api/v1/auth/leave", participant(s.handleLeavePreview))
 	s.Mux.HandleFunc("POST /api/v1/auth/leave", participant(s.handleLeaveServer))
 	s.Mux.HandleFunc("GET /api/v1/sync", paid(s.handleSync))
+	s.Mux.HandleFunc("GET /api/v1/notify/pending", paid(s.handleNotifyPending))
+	s.Mux.HandleFunc("GET /api/v1/notify/stream", paid(s.handleNotifyStream))
 	s.Mux.HandleFunc("GET /api/v1/circles", paid(s.handleListCircles))
 	s.Mux.HandleFunc("POST /api/v1/circles", paid(s.handleCreateCircle))
 	s.Mux.HandleFunc("POST /api/v1/circles/{circle_id}/invites", paid(s.handleCreateCircleInvite))

@@ -192,3 +192,19 @@ export function androidPushInstallApply() {
 export function androidPushInstallResume() {
 	return request<AndroidPushInstall>('installResume');
 }
+
+/** Состояние встроенного канала (план 76): режим off/pull/fgs и разрешение. */
+export interface AndroidBuiltinStatus {
+	mode: 'off' | 'pull' | 'fgs';
+	allowed: boolean;
+}
+
+/** Текущий режим встроенного канала уведомлений. */
+export function androidBuiltinStatus() {
+	return request<AndroidBuiltinStatus>('builtinStatus');
+}
+
+/** Сменить режим встроенного канала: off (выключено), pull (экономно), fgs (мгновенно). */
+export function setAndroidBuiltinMode(mode: 'off' | 'pull' | 'fgs') {
+	return request<AndroidBuiltinStatus>('builtinSetMode', { mode });
+}

@@ -8,6 +8,7 @@
 	} from '$lib/android/interfaces';
 	import {
 		activateAndroidPushServer,
+		androidBuiltinStatus,
 		androidPushAvailable,
 		androidPushServers,
 		androidPushStatus,
@@ -15,6 +16,8 @@
 		androidPushInstallStart,
 		androidPushInstallState,
 		ensureAndroidPushServer,
+		setAndroidBuiltinMode,
+		type AndroidBuiltinStatus,
 		type AndroidPushInstall,
 		type AndroidPushServers
 	} from '$lib/android/push';
@@ -128,6 +131,23 @@
 	let autostartStale = $state(false);
 	let autostartError = $state('');
 	const nativePush = androidPushAvailable();
+	// Встроенный канал уведомлений (план 76): журнал сервера без доставщика.
+	// Режим по умолчанию — pull (экономно), мгновенный — осознанный выбор.
+	let builtin = $state<AndroidBuiltinStatus | null>(null);
+	let builtinBusy = $state(false);
+	let builtinError = $state('');
+	async function setBuiltinMode(mode: 'off' | 'pull' | 'fgs') {
+		if (builtinBusy) return;
+		builtinBusy = true;
+		builtinError = '';
+		try {
+			builtin = await setAndroidBuiltinMode(mode);
+		} catch {
+			builtinError = 'Не удалось изменить встроенные уведомления. Попробуйте ещё раз.';
+		} finally {
+			builtinBusy = false;
+		}
+	}
 	let pushEnabled = $state(false);
 	let pushBusy = $state(true);
 	let pushError = $state('');
@@ -746,7 +766,11 @@
 				loadPushStatus(),
 				loadPushServers(),
 				loadAutostart(),
-				loadLocalSettings()
+				loadLocalSettings(),
+				// Встроенный канал: режим и разрешение читаются при входе.
+				androidBuiltinStatus()
+					.then((status) => (builtin = status))
+					.catch(() => (builtin = null))
 			]);
 			// От числа вариантов зависит ссылка «Сменить сервер» — её место в
 			// разметке тоже решается до первого кадра.
@@ -974,6 +998,48 @@
 				</div>
 			{/if}
 			{#if pushServerError}<Hint class="mt-8">{pushServerError}</Hint>{/if}
+		{/if}
+		{#if nativePush && builtin}
+			<!-- Встроенный канал уведомлений (план 76): журнал сервера без
+			     доставщика. По умолчанию pull — экономно; мгновенный FGS —
+			     осознанный выбор, постоянное уведомление в шторке. -->
+			<SectionLabel>Встроенные уведомления</SectionLabel>
+			<SettingsRow title="Без доставщика">
+				{#snippet control()}
+					<Switch
+						checked={builtin?.mode !== 'off' && builtin !== null}
+						disabled={builtinBusy}
+						label="Встроенные уведомления"
+						onchange={(value) => void setBuiltinMode(value ? 'pull' : 'off')}
+					/>
+				{/snippet}
+			</SettingsRow>
+			{#if builtin.mode === 'off'}
+				<Hint class="mt-8">Включите — и Wynd будет забирать уведомления с вашего сервера.</Hint>
+			{:else}
+				<ChipGroup class="mt-8">
+					<Chip
+						selected={builtin.mode === 'pull'}
+						disabled={builtinBusy}
+						onclick={() => void setBuiltinMode('pull')}>Экономно</Chip
+					>
+					<Chip
+						selected={builtin.mode === 'fgs'}
+						disabled={builtinBusy}
+						onclick={() => void setBuiltinMode('fgs')}>Мгновенно</Chip
+					>
+				</ChipGroup>
+				<Hint class="mt-8">
+					{#if builtin.mode === 'fgs'}
+						Мгновенно: уведомления приходят сразу, в шторке висит строка «Wynd следит за
+						уведомлениями». Больше расходует батарею.
+					{:else}
+						Экономно: уведомления приходят с задержкой до 15 минут (НЕ мгновенно), без строки в
+						шторке.
+					{/if}
+				</Hint>
+			{/if}
+			{#if builtinError}<Hint class="mt-8">{builtinError}</Hint>{/if}
 		{/if}
 		<SectionLabel>Уведомления по умолчанию</SectionLabel>
 		<Hint class="mt-8 mb-8">Для новых кругов и тех, где настройки уведомлений не менялись.</Hint>

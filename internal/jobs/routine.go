@@ -31,6 +31,7 @@ type DailyRoutineCounts struct {
 	OldCodeRequests   int
 	StalePendingJoins int
 	StaleInvites      int
+	NotifySignals     int
 }
 
 // RunDailyRoutine performs the daily maintenance pass: orphaned blobs, abandoned
@@ -91,6 +92,12 @@ func RunDailyRoutine(ctx context.Context, db *sql.DB, blobsDir string, now time.
 	})
 	step(&counts.StalePendingJoins, "stale pending joins", func() (int, error) {
 		return cleanStalePendingJoins(ctx, db, expireBound)
+	})
+	// Журнал встроенного канала (план 76): сигналы старше суток клиенту не
+	// нужны — pull забирает их сразу, курсор первой установки ставится на
+	// текущий максимум. TTL 24 ч, как в решении плана 76.
+	step(&counts.NotifySignals, "notify signals", func() (int, error) {
+		return deleteExpired(ctx, db, "notify_signals", "created_at", cutoff)
 	})
 
 	// last_routine_at пишется всегда: иначе панель показывает «рутина не

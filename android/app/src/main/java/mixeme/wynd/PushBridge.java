@@ -102,6 +102,10 @@ final class PushBridge {
 	                            PushInstallController.get(activity).resume(activity);
 	                            yield PushInstallController.get(activity).status();
 	                        }
+	                        // Встроенный канал уведомлений (план 76): журнал сервера
+	                        // без доставщика. Режимы: off / pull / fgs.
+	                        case "builtinStatus" -> builtinStatus();
+	                        case "builtinSetMode" -> setBuiltinMode(request.optString("mode", "off"));
 	                        default -> throw new IllegalArgumentException("Unknown push operation");
                         };
                         respond(id, reply, result);
@@ -112,8 +116,42 @@ final class PushBridge {
                 });
     }
 
-    private JSONObject registration(String op, JSONObject request) throws JSONException {
-        String account = request.getString("account");
+    /**
+     * Состояние встроенного канала (план 76): режим off/pull/fgs и разрешение
+     * на уведомления. Разрешение нужно обоим режимам — без него показ молчит.
+     */
+    private JSONObject builtinStatus() throws JSONException {
+        String mode = activity.getApplicationContext()
+                .getSharedPreferences("builtin-notify", android.content.Context.MODE_PRIVATE)
+                .getString("mode", "off");
+        boolean allowed = true;
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            allowed = activity.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                    == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        }
+        return new JSONObject().put("mode", mode).put("allowed", allowed);
+    }
+
+    /**
+     * Сменить режим встроенного канала: off — выключить всё; pull —
+     * периодический опрос (WorkManager); fgs — мгновенный поток (foreground
+     * service). Разрешение на уведомления запрашивает страница до вызова.
+     */
+    private JSONObject setBuiltinMode(String mode) throws JSONException {
+        if (!mode.equals("off") && !mode.equals("pull") && !mode.equals("fgs")) {
+            throw new IllegalArgumentException("Invalid builtin mode");
+        }
+        android.content.Context context = activity.getApplicationContext();
+        context.getSharedPreferences("builtin-notify", android.content.Context.MODE_PRIVATE)
+                .edit().putString("mode", mode).apply();
+        NotifyPullWorker.cancel(context);
+        NotifyStreamService.stop(context);
+        if (mode.equals("pull")) NotifyPullWorker.schedule(context);
+        else if (mode.equals("fgs")) NotifyStreamService.start(context);
+        return builtinStatus();
+    }
+
+    private JSONObject registration(String op, JSONObject request) throws JSONException {        String account = request.getString("account");
         if (!account.matches("[A-Za-z0-9_-]{1,128}")) throw new IllegalArgumentException("Invalid account");
         String accountOrigin = ServerOrigin.parse(request.getString("origin"), BuildConfig.DEBUG).url();
         String instance = registry.instance(accountOrigin, account);

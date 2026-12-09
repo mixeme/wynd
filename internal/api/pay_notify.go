@@ -21,19 +21,18 @@ import (
 // Пока доступ закрыт, поток /sync сервер рвёт — живых слушателей в этот момент
 // обычно нет; их узнаёт первое после одобрения открытие потока (клиент).
 func (s *Server) paySignal(ctx context.Context, accountID, title, body string) {
-	s.liveSignal(accountID, push.Signal{
+	sig := push.Signal{
 		Type:  "subscription",
 		Title: title,
 		Body:  body,
-	})
+	}
+	s.liveSignal(accountID, sig)
 	if s.Push == nil || strings.TrimSpace(body) == "" {
 		return
 	}
-	if err := s.Push.SendSignal(ctx, accountID, push.Signal{
-		Type:  "subscription",
-		Title: title,
-		Body:  body,
-	}); err != nil {
+	// Встроенный канал: тот же сигнал в журнал, чтобы он дошёл и без подписки.
+	s.recordSignal(ctx, accountID, sig)
+	if err := s.Push.SendSignal(ctx, accountID, sig); err != nil {
 		log.Printf("pay push %s: %v", accountID, err)
 	}
 }

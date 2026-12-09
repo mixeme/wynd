@@ -77,6 +77,53 @@ paths:
         "406":
           description: Accept without text/event-stream
 
+  /notify/pending:
+    get:
+      summary: Journal signals after cursor (built-in channel, pull)
+      description: >-
+        Built-in notification channel (plan 76): the client fetches its own
+        signals from the server journal, without a distributor or push_server.
+        Without since — only the current maximum (first install sets the cursor
+        on it, no batch of old signals).
+      parameters:
+        - name: since
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+      responses:
+        "200":
+          description: >-
+            {latest} when since is omitted, otherwise {signals: [{id, signal}]}
+            — signals after the cursor, oldest first.
+        "400":
+          description: Invalid since
+
+  /notify/stream:
+    get:
+      summary: Journal signals stream (built-in channel, FGS)
+      description: >-
+        Same journal as pull, but as an SSE stream for a foreground service:
+        hello frame with latest, then the batch after since, then live signals
+        as event: notify frames.
+      parameters:
+        - name: since
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 0
+      responses:
+        "200":
+          description: SSE stream — hello with latest, batch, then notify frames
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        "400":
+          description: Invalid or missing since
+
   /circles:
     get:
       summary: Account circles with unread counts
