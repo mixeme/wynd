@@ -1078,14 +1078,3 @@ describe('«Назад» с памятью источника (C216, C217)', () 
 		back.mockRestore();
 	});
 });
-
-/** Настоящий прошлый экран позади: navigateBack сделает шаг по истории. */
-function backTo(): boolean {
-	const back = vi.spyOn(history, 'back').mockImplementation(() => {});
-	try {
-		void navigateBack();
-		return back.mock.calls.length === 1;
-	} finally {
-		back.mockRestore();
-	}
-}
