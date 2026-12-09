@@ -102,6 +102,8 @@ export interface AndroidPushServers {
 	installed: boolean;
 	/** Установлен release-пакет Wynd Push (отдельно от debug-доставщика). */
 	installedRelease?: boolean;
+	/** Установлен хоть один доставщик UnifiedPush (не только Wynd Push). */
+	distributorInstalled?: boolean;
 	package?: string;
 	/** Человекочитаемое имя выбранного доставщика (доставщик может быть не Wynd Push). */
 	label?: string;

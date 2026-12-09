@@ -277,6 +277,9 @@ final class PushBridge {
                 // на экране относится к боевому приложению, а отладочный
                 // доставщик живых прогонов установку не отменяет (план 76, этап B).
                 .put("installedRelease", installedPackage(SERVER_PACKAGES[0]))
+                // Установлен хоть один доставщик UnifiedPush (не только Wynd Push):
+                // тогда встроенный канал не нужен (план 76, выбор канала).
+                .put("distributorInstalled", !UnifiedPush.getDistributors(activity).isEmpty())
                 .put("servers", list).put("selected", selected);
         if (foundPackage != null) {
             result.put("package", foundPackage);
