@@ -26,7 +26,7 @@
 <button type="button" class="map-sheet {className}" {style} {onclick}>
 	<div class="thumb">
 		{#if thumbUrl}
-			<img src={thumbUrl} alt="" />
+			<img draggable="false" src={thumbUrl} alt="" />
 		{/if}
 	</div>
 	<div class="map-sheet-body">

@@ -273,10 +273,10 @@
 						onloadeddata={() => void keepPoster(item)}
 					></video>
 				{:else if urls[tileBlobId(item)]}
-					<img src={urls[tileBlobId(item)]} alt="" />
+					<img draggable="false" src={urls[tileBlobId(item)]} alt="" />
 				{/if}
 			{:else}
-				<img
+				<img draggable="false"
 					src={urls[item.blob_id]}
 					alt=""
 					onload={(e) => {

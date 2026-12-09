@@ -281,15 +281,18 @@ html.desktop-window.desktop-readable .ph.app.split .split-main > .ph {
    обёртка во всю высоту, чтобы тянуть можно было и короткий список. */
 .shell-body {
 	overscroll-behavior-y: contain;
+	/* Резерв места под полосу (план 80, шаг 3б): ширина контента не меняется
+	   при появлении/исчезновении полосы — каркас не прыгает. На overlay-
+	   скроллерах (мобильных) эффекта нет. */
+	scrollbar-gutter: stable;
 }
-/* Список помещается целиком — прокручивать нечего. Chrome и Edge всё равно
-   рисуют полосу у `overflow: auto`; в узкой левой колонке (план 75) она
-   выглядела лишней. При переполнении класс снимается — полоса возвращается. */
+/* Список помещается целиком — прокручивать нечего. Класс .fit ставится JS
+   при отсутствии переполнения; раньше он прятал полосу (scrollbar-width: none
+   и display: none), что убирало зарезервированное место и контент прыгал при
+   появлении полосы. Теперь место резервируется всегда (scrollbar-gutter на
+   .shell-body выше), класс остаётся для совместимости и ничего не меняет. */
 .shell-body.fit {
-	scrollbar-width: none;
-}
-.shell-body.fit::-webkit-scrollbar {
-	display: none;
+	scrollbar-gutter: stable;
 }
 .ph.app .bar,
 .ph.app .cbar,
@@ -2196,11 +2199,46 @@ a.link {
    без запрета браузер выделял текст подписи и показывал «Копировать». */
 .fab-wrap,
 .circle-row-card,
+button,
 button.r,
-button.fold {
+button.fold,
+button.row2,
+button.chip,
+.circle-row-action,
+.fab-menu-item,
+.ib,
+.appbar,
+.bar,
+	.cbar,
+	.addph,
+	.tabs > span {
 	-webkit-user-select: none;
 	user-select: none;
 	-webkit-touch-callout: none;
+}
+/* Текст записей, комментариев и полей остаётся выделяемым. */
+::selection {
+	background: var(--selection);
+	color: var(--ink);
+}
+::-moz-selection {
+	background: var(--selection);
+	color: var(--ink);
+}
+/* Курсоры: на действиях — pointer; I-beam только на выделяемом тексте. */
+button:not(:disabled),
+a {
+	cursor: pointer;
+}
+button:disabled {
+	cursor: default;
+}
+/* Картинки не перетаскиваются призраком с URL. */
+img {
+	-webkit-user-drag: none;
+	user-drag: none;
+	-webkit-user-select: none;
+	user-select: none;
 }
 .fab-wrap {
 	position: absolute;
@@ -4175,10 +4213,10 @@ input.inp[type='number']::-webkit-outer-spin-button {
 		background-image: linear-gradient(var(--press-veil), var(--press-veil));
 	}
 	.btn:not(.off):not(:disabled):hover {
-		background-image: linear-gradient(var(--hover-veil-paper), var(--hover-veil-paper));
+		background-image: linear-gradient(var(--hover-veil-light), var(--hover-veil-light));
 	}
 	.btn:not(.off):not(:disabled):active {
-		background-image: linear-gradient(var(--press-veil-paper), var(--press-veil-paper));
+		background-image: linear-gradient(var(--press-veil-light), var(--press-veil-light));
 	}
 	.btn.c:not(.off):not(:disabled):hover {
 		background-image: linear-gradient(var(--hover-veil), var(--hover-veil));
@@ -4199,10 +4237,10 @@ input.inp[type='number']::-webkit-outer-spin-button {
 		background-image: linear-gradient(var(--press-veil), var(--press-veil));
 	}
 	.fab .ib:hover {
-		background-image: linear-gradient(var(--hover-veil-paper), var(--hover-veil-paper));
+		background-image: linear-gradient(var(--hover-veil-light), var(--hover-veil-light));
 	}
 	.fab .ib:active {
-		background-image: linear-gradient(var(--press-veil-paper), var(--press-veil-paper));
+		background-image: linear-gradient(var(--press-veil-light), var(--press-veil-light));
 	}
 	.fab-menu-item:hover {
 		background-image: linear-gradient(var(--hover-veil), var(--hover-veil));

@@ -33,7 +33,7 @@
 	{#if hasCover}
 		<span class="pic" style={!coverUrl ? 'background:var(--tint)' : undefined}>
 			{#if coverUrl}
-				<img src={coverUrl} alt="" />
+				<img draggable="false" src={coverUrl} alt="" />
 			{/if}
 			{#if video}
 				<Icon name="play" class="vid-mark" />

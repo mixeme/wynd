@@ -1205,7 +1205,7 @@
 	>
 		{#snippet media()}
 			{#if mediaUrls[blobId]}
-				<img src={mediaUrls[blobId]} alt="" />
+				<img draggable="false" src={mediaUrls[blobId]} alt="" />
 			{/if}
 		{/snippet}
 	</Lightbox>

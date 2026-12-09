@@ -152,7 +152,7 @@
 							aria-label="Открыть снимок"
 							onclick={() => (fullShot = true)}
 						>
-							<img src={thumb} alt="" class="shot" />
+							<img draggable="false" src={thumb} alt="" class="shot" />
 						</button>
 					{/if}
 					{#if request.blob_filename}
@@ -195,7 +195,7 @@
 {#if fullShot && thumb}
 	<Lightbox fixed onclose={() => (fullShot = false)}>
 		{#snippet media()}
-			<img src={thumb} alt="" />
+			<img draggable="false" src={thumb} alt="" />
 		{/snippet}
 	</Lightbox>
 {/if}

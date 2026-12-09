@@ -22,7 +22,7 @@
 <div class="post-ref">
 	{#if cover}
 		<span class="pic post-ref-pic"
-			>{#if coverUrl}<img src={coverUrl} alt="" />{/if}</span
+			>{#if coverUrl}<img draggable="false" src={coverUrl} alt="" />{/if}</span
 		>
 	{/if}
 	<span class="post-ref-line"

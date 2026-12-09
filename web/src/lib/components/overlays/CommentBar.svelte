@@ -285,7 +285,7 @@
 			{#each pending as item, i (item.key)}
 				<div class="cpend" class:file={!item.url}>
 					{#if item.url}
-						<img src={item.url} alt="" />
+						<img draggable="false" src={item.url} alt="" />
 					{:else}
 						<Icon name="file" /><span class="nm">{item.name}</span>
 					{/if}

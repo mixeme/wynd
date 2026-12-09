@@ -113,7 +113,7 @@
 			onclick={onPlay}
 		>
 			<div class="pic att-cover">
-				{#if coverUrl}<img src={coverUrl} alt="" />{/if}
+				{#if coverUrl}<img draggable="false" src={coverUrl} alt="" />{/if}
 			</div>
 			<div class="att-body">
 				<div class="att-line">

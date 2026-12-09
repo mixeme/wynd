@@ -41,7 +41,7 @@
 </script>
 
 {#snippet tile(item: CommentMediaItem, i: number)}
-	{#if item.url}<img src={item.url} alt="" />{/if}
+	{#if item.url}<img draggable="false" src={item.url} alt="" />{/if}
 	{#if extra && i === TILES - 1}<span class="ctile-more">+{extra}</span>{/if}
 {/snippet}
 

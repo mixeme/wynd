@@ -160,7 +160,7 @@
 	>
 		{#if props.src}
 			{#if cropStyle}
-				<img
+				<img draggable="false"
 					class="cropped"
 					src={props.src}
 					alt=""
@@ -170,7 +170,7 @@
 					style:top={cropStyle.top}
 				/>
 			{:else}
-				<img src={props.src} alt="" />
+				<img draggable="false" src={props.src} alt="" />
 			{/if}
 		{:else if props.videoSrc && isVideo}
 			<!-- Кадр файла в canvas на Firefox Android пуст; сам ролик браузер
@@ -204,7 +204,7 @@
 {:else if props.variant === 'grid'}
 	<button type="button" class="pic" onclick={() => props.onclick()}>
 		{#if props.src}
-			<img src={props.src} alt="" />
+			<img draggable="false" src={props.src} alt="" />
 		{/if}
 		{#if isVideo}
 			<Icon name="play" class="vid-mark" />
@@ -214,7 +214,7 @@
 {:else if props.variant === 'album'}
 	<button type="button" class="cell" class:on={props.selected} onclick={() => props.onclick()}>
 		{#if props.src}
-			<img src={props.src} alt="" />
+			<img draggable="false" src={props.src} alt="" />
 		{/if}
 		{#if isVideo}
 			<Icon name="play" class="vid-mark" />
@@ -235,7 +235,7 @@
 		onclick={() => props.onclick()}
 	>
 		{#if props.src}
-			<img src={props.src} alt="" />
+			<img draggable="false" src={props.src} alt="" />
 		{/if}
 		{#if isVideo}
 			<Icon name="play" class="vid-mark" />
@@ -247,7 +247,7 @@
 		<button type="button" class="thumb-body" onclick={() => props.onclick()}>
 			{#if props.src}
 				{#if cropStyle}
-					<img
+					<img draggable="false"
 						class="cropped"
 						src={props.src}
 						alt=""
@@ -257,7 +257,7 @@
 						style:top={cropStyle.top}
 					/>
 				{:else}
-					<img src={props.src} alt="" />
+					<img draggable="false" src={props.src} alt="" />
 				{/if}
 			{:else if props.videoSrc && isVideo}
 				<!-- Кадра файла в canvas на Firefox Android нет — плитка рисует

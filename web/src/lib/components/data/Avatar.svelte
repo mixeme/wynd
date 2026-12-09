@@ -23,7 +23,7 @@
 	{style}
 >
 	{#if src}
-		<img {src} alt="" />
+		<img draggable="false" {src} alt="" />
 	{:else}
 		{initial}
 	{/if}

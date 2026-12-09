@@ -25,7 +25,7 @@
 {#snippet body()}
 	{#if coverUrl}
 		<PhotoPlaceholder {photoCount} compactCount style="aspect-ratio:1/1">
-			<img
+			<img draggable="false"
 				src={coverUrl}
 				alt=""
 				style="width:100%;height:100%;object-fit:cover;border-radius:inherit"

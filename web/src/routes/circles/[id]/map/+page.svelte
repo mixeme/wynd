@@ -173,7 +173,7 @@
 				const url = await getMediaUrl(circle.origin, pin.blob_id);
 				icon = leaflet.divIcon({
 					className: '',
-					html: `<div class="map-pin-thumb"><img src="${url}" alt="" /></div>`,
+					html: `<div class="map-pin-thumb"><img draggable="false" src="${url}" alt="" /></div>`,
 					iconSize: [44, 44],
 					iconAnchor: [22, 22]
 				});

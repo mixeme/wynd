@@ -49,7 +49,7 @@
 		onclick={oncover}
 	>
 		{#if coverUrl}
-			<img src={coverUrl} alt="" />
+			<img draggable="false" src={coverUrl} alt="" />
 		{/if}
 		<span class="tagr">обложка дня</span>
 		<span class="cnt">сменить</span>
@@ -64,7 +64,7 @@
 		style:border-bottom="1px solid var(--line)"
 	>
 		{#if coverUrl}
-			<img src={coverUrl} alt="" />
+			<img draggable="false" src={coverUrl} alt="" />
 		{/if}
 		<span class="tagr">обложка дня</span>
 	</div>

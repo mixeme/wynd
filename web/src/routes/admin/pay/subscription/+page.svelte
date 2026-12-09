@@ -227,7 +227,7 @@
 								<td class="muted">{formatPayDateTime(req.created_at)}</td>
 								<td>
 									{#if thumbs[req.id]}
-										<img src={thumbs[req.id]} alt="" class="pay-thumb" />
+										<img draggable="false" src={thumbs[req.id]} alt="" class="pay-thumb" />
 									{/if}
 								</td>
 								<td class="muted">{req.comment || 'нет'}</td>
