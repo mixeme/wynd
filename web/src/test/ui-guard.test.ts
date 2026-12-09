@@ -24,12 +24,36 @@ const uiCss = fs.readFileSync(path.join(webRoot, 'src/lib/styles/ui.css'), 'utf8
 // зеркал button.X больше нет — и сторожа их синхронности тоже (REF-8).
 describe('ui.css', () => {
 	it('не содержит зеркал button.X', () => {
-		// Не зеркало: долгое нажатие на строку-кнопку не выделяет текст, а на
-		// такую же строку-div — выделяет (правило только для кнопок).
-		const pressable = '.fab-wrap, .circle-row-card, button.r, button.fold';
+		// Не зеркала: правила, где селектор кнопки нужен по смыслу, а не как
+		// копия стиля div-класса.
+		// — user-select: долгое нажатие на строку-кнопку не выделяет текст, а
+		//   на такую же строку-div — выделяет (правило только для кнопок);
+		//   план 80 (3279dba3) добавил в общий список button, button.row2,
+		//   button.chip.
+		// — план 80, шаг 2 (14bfd3dc): наведение/нажатие через veil — у кнопок
+		//   свои селекторы (button.r/row2/fold/chip/ib/under, ::after для
+		//   края панели); у div-классов правила те же по виду, но задаются
+		//   рядом, без зеркалирования кнопочного класса.
+		const pressable = [
+			'.fab-wrap, .circle-row-card, button, button.r, button.fold, button.row2, button.chip, .circle-row-action, .fab-menu-item, .ib, .appbar, .bar, .cbar, .addph, .tabs > span',
+			'button.r:not(.sel):hover, button.row2:not(.sel):hover',
+			'button.r:not(.sel):active, button.row2:not(.sel):active',
+			'button.fold:hover',
+			'button.fold:active',
+			'button.chip:hover',
+			'button.chip:active',
+			'button.ib:hover',
+			'button.ib:active',
+			'a.under:hover, a.link:hover, button.under:hover',
+			'a.under:active, a.link:active, button.under:active',
+			'button.r, button.row2, .r.sel, .row2.sel',
+			'button.r:not(.sel):hover::after, button.row2:not(.sel):hover::after',
+			'button.r:not(.sel):active::after, button.row2:not(.sel):active::after'
+		];
+		const allowed = new Set(pressable);
 		const mirrors = parseCssRules(uiCss).filter(
 			(rule) =>
-				rule.selectors.join(', ') !== pressable &&
+				!allowed.has(rule.selectors.join(', ')) &&
 				rule.selectors.some((sel) => /\bbutton\./.test(sel))
 		);
 		expect(mirrors.map((m) => m.selectors.join(', '))).toEqual([]);
