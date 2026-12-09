@@ -195,6 +195,19 @@ func (s *Server) liveSignal(accountID string, sig push.Signal) {
 	}
 }
 
+// recordSignal пишет сигнал в журнал встроенного канала (план 76) — рядом с
+// живой лентой и доставкой, но независимо от них: журнал ведётся и без
+// VAPID-ключей, и без подписок, чтобы встроенный клиент забирал сигналы сам.
+// Ошибку только журналируем: недоставка одного сигнала не валит рассылку.
+func (s *Server) recordSignal(ctx context.Context, accountID string, sig push.Signal) {
+	if s == nil || s.Push == nil || accountID == "" {
+		return
+	}
+	if _, err := s.Push.AppendSignal(ctx, accountID, sig, time.Now()); err != nil {
+		log.Printf("recordSignal %s: %v", accountID, err)
+	}
+}
+
 // pushSignal — тот же сигнал, но заголовок уведомления это имя круга.
 // Текст журнала по-прежнему не уходит в push-сервис.
 // postID — у комментария и реакции: пуш открывает саму запись.
@@ -238,6 +251,7 @@ func (s *Server) notifyAccounts(circleID, actorAccountID, signalType string, acc
 				continue
 			}
 			sig := s.pushSignal(ctx, circleID, signalType)
+			s.recordSignal(ctx, accountID, sig)
 			s.liveSignal(accountID, sig)
 			if err := s.Push.SendSignal(ctx, accountID, sig); err != nil {
 				log.Printf("notifyAccounts: push %s/%s: %v", accountID, circleID, err)
@@ -265,6 +279,7 @@ func (s *Server) notifyMemberInvited(circleID, targetAccountID string) {
 			return
 		}
 		sig := s.pushSignal(ctx, circleID, "invite")
+		s.recordSignal(ctx, targetAccountID, sig)
 		s.liveSignal(targetAccountID, sig)
 		if err := s.Push.SendSignal(ctx, targetAccountID, sig); err != nil {
 			log.Printf("notifyMemberInvited: push %s: %v", targetAccountID, err)
@@ -305,6 +320,7 @@ func (s *Server) notifyCirclePost(circleID, actorAccountID, signalType, postID s
 				continue
 			}
 			sig := s.pushSignal(ctx, circleID, signalType, postID)
+			s.recordSignal(ctx, accountID, sig)
 			s.liveSignal(accountID, sig)
 			if err := s.Push.SendSignal(ctx, accountID, sig); err != nil {
 				log.Printf("notifyCircle: push %s/%s: %v", accountID, circleID, err)
@@ -346,6 +362,7 @@ func (s *Server) notifyComment(circleID, actorAccountID, postID string) {
 				continue
 			}
 			sig := s.pushSignal(ctx, circleID, "comment", postID)
+			s.recordSignal(ctx, accountID, sig)
 			s.liveSignal(accountID, sig)
 			if err := s.Push.SendSignal(ctx, accountID, sig); err != nil {
 				log.Printf("notifyComment: push %s/%s: %v", accountID, circleID, err)

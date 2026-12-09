@@ -30,7 +30,9 @@ const ArchiveFormatVersion = 3
 // круга не менялись, поэтому оживление схемы 1 и 2 идёт по одним правилам.
 // Схема 3 — имя автора в индексе поиска (миграция 0003); таблицы круга те же,
 // менялись только content_fts и его триггеры.
-var ReviveSchemaVersions = []int{1, 2, 3}
+// Схема 4 — журнал сигналов уведомлений (план 76, миграция 0004); таблицы
+// круга не менялись.
+var ReviveSchemaVersions = []int{1, 2, 3, 4}
 
 // ReviveSchemaKnown — оживляет ли сервер архив такой разметки и схемы.
 func ReviveSchemaKnown(formatVersion, schema int) bool {
