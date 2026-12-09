@@ -649,6 +649,17 @@
 
 ### Сервер (предложение по реализации)
 
+**Сделано 09.12** (ветка `builtin-notify-channel`, коммит «notify: сервер
+встроенного канала»): миграция 0004 (`notify_signals`), методы журнала в
+`push.Service` (`AppendSignal`, `SignalsSince`, `LatestSignalID`,
+`DeleteSignalsBefore`), запись сигнала в журнал во всех точках рассылки
+(`recordSignal` рядом с доставкой и живой лентой, независимо от VAPID-ключей),
+`GET /api/v1/notify/pending?since=` (pull) и `GET /api/v1/notify/stream?since=`
+(FGS, SSE), TTL-чистка 24 ч в ежедневной рутине, схема 4 в
+`ReviveSchemaVersions`. Решение владельца 09.12: **оба режима, выбор в
+настройках, по умолчанию pull**. Клиентская часть (WorkManager, foreground
+service, экран настроек, показ) — впереди.
+
 - Встроенный канал: журнал сигналов в Wynd-сервере (`notify_signals`: id,
   account_id, payload, created_at; TTL 24 ч), `GET /api/v1/notify/pending?since=`
   и для FGS `GET /api/v1/notify/stream?since=` (SSE). Сигнал — тот же
