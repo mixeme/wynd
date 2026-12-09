@@ -4265,3 +4265,18 @@ input.inp[type='number']::-webkit-outer-spin-button {
 		background-image: linear-gradient(var(--press-veil), var(--press-veil));
 	}
 }
+
+/* План 80, шаг 4б: I-beam только на выделяемом тексте и полях ввода;
+   checkbox/radio/file/range и select — pointer (действия). */
+input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']),
+textarea,
+[contenteditable] {
+	cursor: text;
+}
+input[type='checkbox'],
+input[type='radio'],
+input[type='file'],
+input[type='range'],
+select {
+	cursor: pointer;
+}
