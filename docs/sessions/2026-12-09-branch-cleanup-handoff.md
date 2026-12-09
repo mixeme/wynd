@@ -71,6 +71,19 @@
   `notify-state-collision`, `plan46-drift-defects` (содержимое в main).
   Решать отдельно, если зеркало тоже чистим.
 
+## Осиротевшие каталоги в dev/ удалены
+
+Шесть каталогов в `dev/` не числились в `git worktree list` и не имели `.git`
+(не git-копии, а остатки сессий, уже убравших свои копии):
+
+`wynd-finish-login-address`, `wynd-merge-push`, `wynd-plan80-scope`,
+`wynd-push-install-status`, `wynd-push-merge`, `wynd-push-onboarding`.
+
+`wynd-push-onboarding` весил 176M — это `node_modules` (171M), остальные —
+обрывки (`web/package.json`, `android`). Уникального кода нет, исходники есть
+в main. Удалены `rm -rf`; после этого оставшиеся `dev/wynd-*` точно совпали
+с `git worktree list`.
+
 ## Грабли
 
 - **Bash недоступен в той сессии.** Признак: `spawn C:\Program Files\Git\bin\bash.exe ENOENT`
