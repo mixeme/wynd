@@ -15,6 +15,11 @@
     <!-- Chromium WebRTC требует это normal-разрешение для выбора аудиоустройства. -->
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Мгновенный режим встроенного канала (план 76): foreground service с
+         потоком /notify/stream. Тип remoteMessaging — уведомления журнала;
+         для Google Play тип подтверждается при подаче (план 76). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
@@ -69,6 +74,10 @@
                 <action android:name="org.unifiedpush.android.connector.PUSH_EVENT" />
             </intent-filter>
         </service>
+        <!-- Мгновенный режим встроенного канала (план 76): foreground service
+             держит поток /notify/stream. -->
+        <service android:name=".NotifyStreamService" android:exported="false"
+            android:foregroundServiceType="remoteMessaging" />
         <activity android:name=".OpenExportActivity" android:exported="false" android:excludeFromRecents="true" />
         <provider android:name=".SelectedMediaProvider" android:authorities="${applicationId}.selected-media"
             android:exported="false" android:grantUriPermissions="false" />
