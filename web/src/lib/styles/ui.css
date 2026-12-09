@@ -4211,11 +4211,13 @@ input.inp[type='number']::-webkit-outer-spin-button {
 		background-image: linear-gradient(var(--press-veil), var(--press-veil));
 	}
 	a.under:hover,
-	a.link:hover {
+	a.link:hover,
+	button.under:hover {
 		background-image: linear-gradient(var(--hover-veil), var(--hover-veil));
 	}
 	a.under:active,
-	a.link:active {
+	a.link:active,
+	button.under:active {
 		background-image: linear-gradient(var(--press-veil), var(--press-veil));
 	}
 	.tabs > span:hover {
