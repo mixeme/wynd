@@ -282,7 +282,6 @@
 	 * отменили — не повторяем регистрацию (иначе доставщик открыл бы
 	 * подтверждение снова), а показываем утверждённое состояние «подписки нет».
 	 */
-
 </script>
 
 <FormLayout shell app title="Приложение" onback={closePanel}>
@@ -360,7 +359,11 @@
 		{/if}
 
 		{#if nativePush}
-			<SettingsRow title="Уведомления" subtitle="на этом телефоне" onclick={() => goto('/settings/app/notify')} />
+			<SettingsRow
+				title="Уведомления"
+				subtitle="на этом телефоне"
+				onclick={() => goto('/settings/app/notify')}
+			/>
 		{/if}
 		<SectionLabel>Уведомления по умолчанию</SectionLabel>
 		<Hint class="mt-8 mb-8">Для новых кругов и тех, где настройки уведомлений не менялись.</Hint>
