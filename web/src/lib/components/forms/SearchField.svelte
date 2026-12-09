@@ -24,9 +24,19 @@
 	onMount(() => {
 		if (autofocus && searchFocusAfterNavigation(window.location.pathname)) input?.focus();
 	});
+
+	function clear() {
+		value = '';
+		input?.focus();
+	}
 </script>
 
 <span class="sfield {className}" {style}>
 	<Icon name="search" />
 	<input type="search" bind:this={input} bind:value {placeholder} />
+	{#if value}
+		<button type="button" class="sfield-clear" aria-label="Очистить поле поиска" onclick={clear}>
+			<Icon name="x" size="xs" />
+		</button>
+	{/if}
 </span>

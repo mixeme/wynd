@@ -28,13 +28,13 @@
 	<label class="date-range-field" class:dated={Boolean(from)}>
 		{#if !from}<span class="date-range-prefix" aria-hidden="true">с</span>{/if}
 		<Input type="date" bind:value={from} active aria-label="с" onclick={openOnTouch} />
-		<span class="date-range-icon" aria-hidden="true"><Icon name="day" size="sm" /></span>
+		<span class="date-range-icon" aria-hidden="true"><Icon name="day" /></span>
 		<span class="date-range-chevron" aria-hidden="true"><Icon name="chev" size="sm" /></span>
 	</label>
 	<label class="date-range-field" class:dated={Boolean(to)}>
 		{#if !to}<span class="date-range-prefix" aria-hidden="true">по</span>{/if}
 		<Input type="date" bind:value={to} active aria-label="по" onclick={openOnTouch} />
-		<span class="date-range-icon" aria-hidden="true"><Icon name="day" size="sm" /></span>
+		<span class="date-range-icon" aria-hidden="true"><Icon name="day" /></span>
 		<span class="date-range-chevron" aria-hidden="true"><Icon name="chev" size="sm" /></span>
 	</label>
 </div>

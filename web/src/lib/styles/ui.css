@@ -1960,14 +1960,14 @@ textarea.ta {
    плашки к полю. */
 .date-range-icon {
 	position: absolute;
-	right: 19px;
+	right: 18px;
 	top: 50%;
 	transform: translateY(-50%);
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	width: 20px;
-	height: 20px;
+	width: 22px;
+	height: 22px;
 	background: var(--card);
 	color: var(--ink);
 	pointer-events: none;
@@ -3104,6 +3104,35 @@ body.wide .dlg {
 }
 .sfield input::placeholder {
 	color: var(--faint);
+}
+/* Крестик очистки (план 80, шаг 5б — слово владельца 09.12): свой, того же
+   вида, что поле; нативный крестик Chromium по-прежнему скрыт. Появляется
+   только когда есть что очищать. */
+.sfield-clear {
+	display: grid;
+	place-items: center;
+	width: 22px;
+	height: 22px;
+	margin: -2px -4px -2px 0;
+	padding: 0;
+	border: none;
+	border-radius: 50%;
+	background: none;
+	color: var(--muted);
+	flex: 0 0 auto;
+}
+.sfield-clear .ic {
+	width: 14px;
+	height: 14px;
+}
+.sfield-clear:hover {
+	color: var(--ink);
+}
+.cbar .sfield.inv .sfield-clear {
+	color: rgba(255, 255, 255, 0.75);
+}
+.cbar .sfield.inv .sfield-clear:hover {
+	color: #fff;
 }
 .cbar .sfield.inv {
 	background: rgba(255, 255, 255, 0.16);

@@ -332,6 +332,8 @@ export const BUTTON_LAYOUT_CLASSES = new Set([
 	'cpend-rm',
 	'cpend-add',
 	'cm-line',
+	// $ui/forms/SearchField (план 80, шаг 5б): свой крестик очистки поля поиска.
+	'sfield-clear',
 	// $ui/workshop (план 54): «✕» и кнопка «закрыть» в полосе заголовка окна Мастерской.
 	'ins-x',
 	'ins-tb-close',
