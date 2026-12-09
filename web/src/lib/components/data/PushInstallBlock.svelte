@@ -48,9 +48,9 @@
 
 <div class="push-install">
 	{#if state === 'install'}
-		<Hint>Приложение Wynd Push на телефоне не установлено.</Hint>
+		<Hint>Приложение для доставки уведомлений на телефоне не установлено.</Hint>
 		<div class="actions">
-			<Button onclick={() => onInstall?.()}>Установить</Button>
+			<Button onclick={() => onInstall?.()}>Установить Wynd Push</Button>
 		</div>
 	{:else if state === 'download'}
 		<Hint>Скачиваем Wynd Push {version}</Hint>
@@ -110,21 +110,14 @@
 
 <style>
 	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 10px;
-		align-items: center;
-		justify-content: flex-end;
+		display: block;
 		margin: 8px 0 0;
 	}
-	/* Компактная кнопка, как у баннера уведомлений: .btn в ui.css — форма
-	   на всю ширину с внешними отступами, в настройках это лишнее. */
+	/* Кнопка под текстом, на всю ширину — чтобы не вылезать за край (план 76,
+	   экран настроек уведомлений). */
 	.actions :global(.btn) {
-		width: auto;
+		width: 100%;
 		margin: 0;
-		padding: 8px 12px;
-		font-size: 12.5px;
-		border-radius: 10px;
 	}
 	.progress {
 		display: flex;

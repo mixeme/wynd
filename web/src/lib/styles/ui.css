@@ -3795,6 +3795,15 @@ input.inp[type='number']::-webkit-outer-spin-button {
 	margin-right: 0;
 	width: 100%;
 }
+.btn.compact {
+	/* компактная кнопка под текстом: не растягивается на всю ширину экрана,
+	   как баннер уведомлений — в настройках это лишнее. */
+	width: auto;
+	margin: 0;
+	padding: 8px 12px;
+	font-size: 12.5px;
+	border-radius: 10px;
+}
 .mx-0 {
 	margin-left: 0;
 	margin-right: 0;
