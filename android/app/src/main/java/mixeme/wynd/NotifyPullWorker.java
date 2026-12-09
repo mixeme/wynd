@@ -1,13 +1,6 @@
 package mixeme.wynd;
 
-import android.app.Notification;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
-import android.app.PendingIntent;
 import android.content.Context;
-import android.content.Intent;
-import android.net.Uri;
-import android.os.Build;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -55,8 +48,8 @@ public final class NotifyPullWorker extends Worker {
             return Result.success();
         }
         BuiltinNotify.Transport transport = new HttpGet();
-        BuiltinNotify.Store store = new CursorStore(context);
-        BuiltinNotify.Notifier notifier = new SystemNotifier(context);
+        BuiltinNotify.Store store = new NotifyCursorStore(context);
+        BuiltinNotify.Notifier notifier = new NotifySystemNotifier(context);
         org.json.JSONArray sessions;
         try {
             sessions = secrets.list();
@@ -117,75 +110,6 @@ public final class NotifyPullWorker extends Worker {
             }
             stream.close();
             return output.toByteArray();
-        }
-    }
-
-    /** Курсор по паре «сервер + учётная запись» в SharedPreferences. */
-    private static final class CursorStore implements BuiltinNotify.Store {
-        private static final String NAME = "builtin-notify";
-        private final android.content.SharedPreferences preferences;
-
-        CursorStore(Context context) {
-            preferences = context.getSharedPreferences(NAME, Context.MODE_PRIVATE);
-        }
-
-        @Override
-        public long cursor(String origin, String account) {
-            return preferences.getLong(key(origin, account), 0L);
-        }
-
-        @Override
-        public void putCursor(String origin, String account, long cursor) {
-            preferences.edit().putLong(key(origin, account), cursor).apply();
-        }
-
-        private static String key(String origin, String account) {
-            return origin + "|" + account;
-        }
-    }
-
-    /** Системный показ: тот же канал и маршрут тапа, что у UP-доставщика. */
-    private static final class SystemNotifier implements BuiltinNotify.Notifier {
-        private final Context context;
-
-        SystemNotifier(Context context) {
-            this.context = context;
-        }
-
-        @Override
-        public void show(String origin, String account, BuiltinNotify.Signal signal) {
-            NotificationManager manager =
-                    (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-            if (manager == null) return;
-            if (Build.VERSION.SDK_INT >= 26) {
-                manager.createNotificationChannel(new NotificationChannel(CHANNEL, "Журнал Wynd",
-                        NotificationManager.IMPORTANCE_DEFAULT));
-            }
-            Notification.Builder builder = Build.VERSION.SDK_INT >= 26
-                    ? new Notification.Builder(context, CHANNEL)
-                    : new Notification.Builder(context).setDefaults(Notification.DEFAULT_ALL);
-            String tag = "builtin:" + origin + ":" + account + ":" + signal.id;
-            String route = signal.route();
-            Intent open = new Intent(context, MainActivity.class)
-                    .setAction("mixeme.wynd.OPEN_PUSH")
-                    .setData(Uri.fromParts("wynd-push", tag, null))
-                    .putExtra("instance", "builtin:" + origin + ":" + account)
-                    .putExtra("circle", signal.circle)
-                    .putExtra("post", signal.post);
-            PendingIntent click = PendingIntent.getActivity(context, 0, open,
-                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            Notification notification = builder
-                    .setSmallIcon(R.drawable.wynd_notification)
-                    .setContentTitle(signal.title.isEmpty() ? "Wynd" : signal.title)
-                    .setContentText(signal.text())
-                    .setContentIntent(click)
-                    .setAutoCancel(true)
-                    .build();
-            try {
-                manager.notify(tag, 1, notification);
-            } catch (SecurityException e) {
-                Log.w(TAG, "notify pull: permission revoked");
-            }
         }
     }
 
