@@ -4266,6 +4266,53 @@ input.inp[type='number']::-webkit-outer-spin-button {
 	}
 }
 
+/* План 80, шаг 2 (уточнение 09.12): подсветка и выделение доходят до края
+   панели. Место под полосу прокрутки зарезервировано (шаг 3б), поэтому
+   строка уже панели на ширину полосы; псевдоэлемент дописывает фон в этот
+   зазор. Ширину --sbw ставит ShellLayout по факту (0 на overlay-скроллерах
+   и на телефоне). */
+button.r,
+button.row2,
+.r.sel,
+.row2.sel {
+	position: relative;
+}
+@media (hover: hover) and (pointer: fine) {
+	button.r:not(.sel):hover::after,
+	button.row2:not(.sel):hover::after {
+		content: '';
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		right: calc(-1 * var(--sbw, 0px));
+		width: var(--sbw, 0px);
+		background-image: linear-gradient(var(--hover-veil), var(--hover-veil));
+		pointer-events: none;
+	}
+	button.r:not(.sel):active::after,
+	button.row2:not(.sel):active::after {
+		content: '';
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		right: calc(-1 * var(--sbw, 0px));
+		width: var(--sbw, 0px);
+		background-image: linear-gradient(var(--press-veil), var(--press-veil));
+		pointer-events: none;
+	}
+}
+.r.sel::after,
+.row2.sel::after {
+	content: '';
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	right: calc(-1 * var(--sbw, 0px));
+	width: var(--sbw, 0px);
+	background: var(--tint);
+	pointer-events: none;
+}
+
 /* План 80, шаг 4б: I-beam только на выделяемом тексте и полях ввода;
    checkbox/radio/file/range и select — pointer (действия). */
 input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']),
