@@ -95,7 +95,7 @@ public final class NotifyStreamService extends Service {
                 .setContentIntent(click)
                 .setOngoing(true)
                 .build();
-        if (Build.VERSION.SDK_INT >= 29) {
+        if (Build.VERSION.SDK_INT >= 34) {
             startForeground(STATUS_ID, status, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_REMOTE_MESSAGING);
         } else {
             startForeground(STATUS_ID, status);
