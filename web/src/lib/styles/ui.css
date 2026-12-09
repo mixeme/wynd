@@ -1960,14 +1960,14 @@ textarea.ta {
    плашки к полю. */
 .date-range-icon {
 	position: absolute;
-	right: 19px;
+	right: 18px;
 	top: 50%;
 	transform: translateY(-50%);
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	width: 20px;
-	height: 20px;
+	width: 22px;
+	height: 22px;
 	background: var(--card);
 	color: var(--ink);
 	pointer-events: none;
@@ -3104,6 +3104,35 @@ body.wide .dlg {
 }
 .sfield input::placeholder {
 	color: var(--faint);
+}
+/* Крестик очистки (план 80, шаг 5б — слово владельца 09.12): свой, того же
+   вида, что поле; нативный крестик Chromium по-прежнему скрыт. Появляется
+   только когда есть что очищать. */
+.sfield-clear {
+	display: grid;
+	place-items: center;
+	width: 22px;
+	height: 22px;
+	margin: -2px -4px -2px 0;
+	padding: 0;
+	border: none;
+	border-radius: 50%;
+	background: none;
+	color: var(--muted);
+	flex: 0 0 auto;
+}
+.sfield-clear .ic {
+	width: 14px;
+	height: 14px;
+}
+.sfield-clear:hover {
+	color: var(--ink);
+}
+.cbar .sfield.inv .sfield-clear {
+	color: rgba(255, 255, 255, 0.75);
+}
+.cbar .sfield.inv .sfield-clear:hover {
+	color: #fff;
 }
 .cbar .sfield.inv {
 	background: rgba(255, 255, 255, 0.16);
@@ -4264,6 +4293,53 @@ input.inp[type='number']::-webkit-outer-spin-button {
 	.tabs > span:active {
 		background-image: linear-gradient(var(--press-veil), var(--press-veil));
 	}
+}
+
+/* План 80, шаг 2 (уточнение 09.12): подсветка и выделение доходят до края
+   панели. Место под полосу прокрутки зарезервировано (шаг 3б), поэтому
+   строка уже панели на ширину полосы; псевдоэлемент дописывает фон в этот
+   зазор. Ширину --sbw ставит ShellLayout по факту (0 на overlay-скроллерах
+   и на телефоне). */
+button.r,
+button.row2,
+.r.sel,
+.row2.sel {
+	position: relative;
+}
+@media (hover: hover) and (pointer: fine) {
+	button.r:not(.sel):hover::after,
+	button.row2:not(.sel):hover::after {
+		content: '';
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		right: calc(-1 * var(--sbw, 0px));
+		width: var(--sbw, 0px);
+		background-image: linear-gradient(var(--hover-veil), var(--hover-veil));
+		pointer-events: none;
+	}
+	button.r:not(.sel):active::after,
+	button.row2:not(.sel):active::after {
+		content: '';
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		right: calc(-1 * var(--sbw, 0px));
+		width: var(--sbw, 0px);
+		background-image: linear-gradient(var(--press-veil), var(--press-veil));
+		pointer-events: none;
+	}
+}
+.r.sel::after,
+.row2.sel::after {
+	content: '';
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	right: calc(-1 * var(--sbw, 0px));
+	width: var(--sbw, 0px);
+	background: var(--tint);
+	pointer-events: none;
 }
 
 /* План 80, шаг 4б: I-beam только на выделяемом тексте и полях ввода;

@@ -37,7 +37,9 @@
 
 	// Полоса прокрутки улочки: Chrome и Edge рисуют её и тогда, когда строки
 	// помещаются целиком (заметно в узкой левой колонке на широком окне).
-	// Прячем, пока прокручивать нечего; при переполнении она возвращается.
+	// Место под полосу зарезервировано (scrollbar-gutter, план 80 шаг 3б):
+	// ширина зазора уходит в --sbw — по ней подсветка строки дописывается
+	// до края панели (ui.css, шаг 2). На overlay-скроллерах и телефоне ноль.
 	let bodyEl = $state<HTMLDivElement>();
 	// До первого замера считаем, что помещается: так полоса не мигает на входе.
 	let bodyFits = $state(true);
@@ -48,6 +50,8 @@
 		// +1 px — округление субпикселей: полоса из-за него не нужна.
 		const update = () => {
 			bodyFits = el.scrollHeight <= el.clientHeight + 1;
+			const sbw = Math.max(0, el.offsetWidth - el.clientWidth);
+			el.style.setProperty('--sbw', `${sbw}px`);
 		};
 		update();
 		const ro = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(update);
