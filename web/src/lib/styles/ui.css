@@ -4140,3 +4140,88 @@ input.inp[type='number']::-webkit-outer-spin-button {
 	   на пустом месте — появляется лишняя полоса прокрутки (план 75). */
 	display: flow-root;
 }
+
+/* План 80, шаг 2: наведение и нажатие — только там, где есть мышь.
+   Подложка/фон слегка меняется (чуть темнее бумаги/карточки в светлой
+   теме, чуть светлее в тёмной); на время нажатия — ещё заметнее. Текст,
+   рамки и размеры не меняются. На тач-устройствах ничего не меняется —
+   состояния под media-запросом. Вуали --hover-veil/--press-veil (светлый
+   слой) заданы в tokens.css для обеих тем. */
+@media (hover: hover) and (pointer: fine) {
+	button.r:not(.sel):hover,
+	button.row2:not(.sel):hover {
+		background-image: linear-gradient(var(--hover-veil), var(--hover-veil));
+	}
+	button.r:not(.sel):active,
+	button.row2:not(.sel):active {
+		background-image: linear-gradient(var(--press-veil), var(--press-veil));
+	}
+	button.fold:hover {
+		background-image: linear-gradient(var(--hover-veil), var(--hover-veil));
+	}
+	button.fold:active {
+		background-image: linear-gradient(var(--press-veil), var(--press-veil));
+	}
+	.circle-row-action:hover {
+		background-image: linear-gradient(var(--hover-veil), var(--hover-veil));
+	}
+	.circle-row-action:active {
+		background-image: linear-gradient(var(--press-veil), var(--press-veil));
+	}
+	button.chip:hover {
+		background-image: linear-gradient(var(--hover-veil), var(--hover-veil));
+	}
+	button.chip:active {
+		background-image: linear-gradient(var(--press-veil), var(--press-veil));
+	}
+	.btn:not(.off):not(:disabled):hover {
+		background-image: linear-gradient(var(--hover-veil-paper), var(--hover-veil-paper));
+	}
+	.btn:not(.off):not(:disabled):active {
+		background-image: linear-gradient(var(--press-veil-paper), var(--press-veil-paper));
+	}
+	.btn.c:not(.off):not(:disabled):hover {
+		background-image: linear-gradient(var(--hover-veil), var(--hover-veil));
+	}
+	.btn.c:not(.off):not(:disabled):active {
+		background-image: linear-gradient(var(--press-veil), var(--press-veil));
+	}
+	.btn.gh:not(.off):not(:disabled):hover {
+		background-image: linear-gradient(var(--hover-veil), var(--hover-veil));
+	}
+	.btn.gh:not(.off):not(:disabled):active {
+		background-image: linear-gradient(var(--press-veil), var(--press-veil));
+	}
+	button.ib:hover {
+		background-image: linear-gradient(var(--hover-veil), var(--hover-veil));
+	}
+	button.ib:active {
+		background-image: linear-gradient(var(--press-veil), var(--press-veil));
+	}
+	.fab .ib:hover {
+		background-image: linear-gradient(var(--hover-veil-paper), var(--hover-veil-paper));
+	}
+	.fab .ib:active {
+		background-image: linear-gradient(var(--press-veil-paper), var(--press-veil-paper));
+	}
+	.fab-menu-item:hover {
+		background-image: linear-gradient(var(--hover-veil), var(--hover-veil));
+	}
+	.fab-menu-item:active {
+		background-image: linear-gradient(var(--press-veil), var(--press-veil));
+	}
+	a.under:hover,
+	a.link:hover {
+		background-image: linear-gradient(var(--hover-veil), var(--hover-veil));
+	}
+	a.under:active,
+	a.link:active {
+		background-image: linear-gradient(var(--press-veil), var(--press-veil));
+	}
+	.tabs > span:hover {
+		background-image: linear-gradient(var(--hover-veil), var(--hover-veil));
+	}
+	.tabs > span:active {
+		background-image: linear-gradient(var(--press-veil), var(--press-veil));
+	}
+}
