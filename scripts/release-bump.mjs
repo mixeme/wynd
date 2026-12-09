@@ -97,14 +97,21 @@ export function releaseBump({ repoRoot, version, news = [], date, dryRun = false
 	// --- openapi: info.version — строка с двумя отступными пробелами.
 	for (const file of ['internal/api/openapi-admin.yaml', 'internal/api/openapi-participant.yaml']) {
 		const content = read(file);
+		// Рабочая копия может быть CRLF (core.autocrlf=true): сравниваем по
+		// логическим строкам без \r.
 		const line = `  version: ${old}`;
-		const count = content.split('\n').filter((l) => l === line).length;
+		const count = content
+			.split('\n')
+			.filter((l) => l.replace(/\r$/, '') === line).length;
 		if (count !== 1) {
 			throw new Error(
 				`${file}: ожидалась одна строка «${line}», найдено ${count} — правьте руками`
 			);
 		}
-		edits.push({ rel: file, apply: () => content.replace(line, `  version: ${version}`) });
+		edits.push({
+			rel: file,
+			apply: () => content.replace(line, `  version: ${version}`)
+		});
 	}
 
 	// --- NEWS: верхняя запись обязана совпадать с новой минорной версией
