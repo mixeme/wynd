@@ -21,7 +21,7 @@
 	import { type InstanceInfo } from '$lib/auth/auth';
 	import { androidSecretsAvailable } from '$lib/android/secrets';
 	import { PUSH_RELEASES_PAGE, installView, type PushInstallView } from '$lib/push/install';
-	import { pushServerToActivate } from '$lib/push/select';
+	import { isPushServerUnset, pushServerToActivate } from '$lib/push/select';
 	import {
 		androidPushCurrentServer,
 		androidPushHasRegistration,
@@ -138,6 +138,9 @@
 	// Загрузка: доставщик включён, но подписки у него нет — переключатель
 	// выключен, объясняем (слово владельца 03.12).
 	let pushMissing = $state(false);
+	// Подписка есть, но сервер уведомлений у выбранного Wynd Push не назначен:
+	// доставка не работает, переключатель выключен, объясняем (C209).
+	let pushServerUnsetNotice = $state(false);
 	// Переключатель нажат, процесс включения идёт: ожидаем адрес темы у
 	// доставщика. Сам переключатель остаётся выключенным до результата (C215).
 	let pushRunning = $state(false);
@@ -175,6 +178,10 @@
 	// доставщике (C203).
 	const pushAwaitingAddressHint = $derived(
 		`Подтвердите адрес сервера в ${delivererName}. После подтверждения уведомления включатся сами.`
+	);
+	// Подписка есть, а сервер не назначен: уведомления не доставляются (C209).
+	const pushServerUnsetHint = $derived(
+		'Сервер уведомлений не выбран: уведомления не доставляются. Включите переключатель, чтобы выбрать сервер.'
 	);
 	// Текущий сервер уведомлений — активный у доставщика, а не адрес одного
 	// сервера Wynd: входов может быть несколько, у каждого свой push_server.
@@ -349,6 +356,21 @@
 	}
 
 	/**
+	 * Перечитать доставщика и пересобрать состояние тумблера. Подписка без
+	 * назначенного сервера не действует: тумблер выключен, объяснение на месте
+	 * (C209). Зовётся при смене сервера в доставщике (`wynd:android-push`).
+	 */
+	async function refreshPushState() {
+		await refreshPushServers();
+		if (pushBusy) return;
+		const hasRegistration = await androidPushHasRegistration();
+		const unset = isPushServerUnset(pushServerState);
+		pushEnabled = hasRegistration && !unset;
+		pushMissing = !hasRegistration;
+		pushServerUnsetNotice = unset && hasRegistration;
+	}
+
+	/**
 	 * Адреса, которые предлагают серверы Wynd: у каждого входа свой
 	 * `push_server`. Текущий адрес доставщика добавляется отдельно.
 	 */
@@ -439,6 +461,7 @@
 		pushSync = null;
 		pushMissing = false;
 		pushEnabled = false;
+		pushServerUnsetNotice = false;
 		try {
 			const status = await setAndroidPushEnabled(enabled);
 			pushEnabled = status.enabled && status.allowed;
@@ -607,16 +630,25 @@
 	/**
 	 * Состояние уведомлений телефона. Переключатель включается только при
 	 * действующей подписке: доставщик мог её потерять — тогда не обещаем
-	 * (слово владельца). Ошибка чтения объясняется подсказкой в первом кадре.
+	 * (слово владельца). Подписка без назначенного сервера у выбранного
+	 * Wynd Push доставку не наладит — это тоже «не настроено» (C209).
+	 * Ошибка чтения объясняется подсказкой в первом кадре.
 	 */
 	async function loadPushStatus() {
 		if (!nativePush) return;
 		try {
 			const status = await androidPushStatus();
 			if (!status.enabled || !status.allowed) return;
-			const hasRegistration = await androidPushHasRegistration();
-			pushEnabled = hasRegistration;
+			// Состояние доставщика и подписка читаются вместе: сервер
+			// уведомлений — часть ответа на вопрос «настроено ли».
+			const [hasRegistration] = await Promise.all([
+				androidPushHasRegistration(),
+				loadPushServers()
+			]);
+			const unset = isPushServerUnset(pushServerState);
+			pushEnabled = hasRegistration && !unset;
 			pushMissing = !hasRegistration;
+			pushServerUnsetNotice = unset && hasRegistration;
 		} catch {
 			pushError = 'Не удалось прочитать настройку уведомлений.';
 		} finally {
@@ -773,7 +805,7 @@
 	}
 
 	const onPushChanged = () => {
-		void refreshPushServers();
+		void refreshPushState();
 		// Вернулись из подтверждения адреса — доводим включение до исхода (C215).
 		if (pushAwaitingAddress) void resumePushEnable();
 	};
@@ -882,7 +914,7 @@
 			{#if pushRunning}<Hint class="mt-8">{pushRunningHint}</Hint>{/if}
 			{#if pushAwaitingAddress}<Hint class="mt-8">{pushAwaitingAddressHint}</Hint>{/if}
 			{#if pushSyncHint}<Hint class="mt-8">{pushSyncHint}</Hint>{/if}
-			{#if pushEnabled && !pushServerRowHidden}
+			{#if (pushEnabled || pushServerUnsetNotice) && !pushServerRowHidden}
 				{#if pushServerState === null}
 					<Hint class="mt-8">Не удалось прочитать настройку доставщика.</Hint>
 				{:else if pushServerInstalled}
@@ -902,6 +934,8 @@
 								>
 							</Hint>
 						{/if}
+					{:else if pushServerUnsetNotice}
+						<Hint class="mt-8">{pushServerUnsetHint}</Hint>
 					{:else}
 						<Hint class="mt-8">
 							{#if pushOptions.length}
