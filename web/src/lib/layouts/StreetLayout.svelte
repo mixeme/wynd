@@ -567,9 +567,9 @@
 
 	// Правый щелчок в окне (план 80, шаг 1б): открывает то же меню,
 	// что и длинное нажатие. Вне окна — обычный обработчик (long-press).
-function onCircleContextMenu(circle: StreetCircle, section: string, e: MouseEvent) {
-	if (!rightClickMenusEnabled()) return;
-	e.preventDefault();
+	function onCircleContextMenu(circle: StreetCircle, section: string, e: MouseEvent) {
+		if (!rightClickMenusEnabled()) return;
+		e.preventDefault();
 		if (circle.pendingJoin) return;
 		pressMark = markLongPress();
 		pinMenuKey = menuKey(section, circle);
@@ -577,18 +577,18 @@ function onCircleContextMenu(circle: StreetCircle, section: string, e: MouseEven
 		fabMenuOpen = false;
 	}
 
-function onGroupContextMenu(group: StreetGroupView, e: MouseEvent) {
-	if (!rightClickMenusEnabled()) return;
-	e.preventDefault();
+	function onGroupContextMenu(group: StreetGroupView, e: MouseEvent) {
+		if (!rightClickMenusEnabled()) return;
+		e.preventDefault();
 		pressMark = markLongPress();
 		groupMenuName = group.name;
 		groupMenuOpenedAt = Date.now();
 		editingGroupName = null;
 	}
 
-function onFabContextMenu(e: MouseEvent) {
-	if (!rightClickMenusEnabled()) return;
-	e.preventDefault();
+	function onFabContextMenu(e: MouseEvent) {
+		if (!rightClickMenusEnabled()) return;
+		e.preventDefault();
 		pressMark = markLongPress();
 		fabMenuOpen = true;
 		pinMenuKey = null;
@@ -733,12 +733,12 @@ function onFabContextMenu(e: MouseEvent) {
 		name="plus"
 		label="Новый круг"
 		onclick={openNew}
-			onpointerdown={startFabLongPress}
-			onpointerup={endFabLongPress}
-			onpointerleave={endFabLongPress}
-			onpointercancel={endFabLongPress}
-			oncontextmenu={onFabContextMenu}
-		/>
+		onpointerdown={startFabLongPress}
+		onpointerup={endFabLongPress}
+		onpointerleave={endFabLongPress}
+		onpointercancel={endFabLongPress}
+		oncontextmenu={onFabContextMenu}
+	/>
 {/snippet}
 
 <svelte:window onpointerdown={onWindowPointerDown} />

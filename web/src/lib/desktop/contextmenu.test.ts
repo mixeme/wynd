@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isDesktopWindow, isEditableTarget, rightClickMenusEnabled, shouldSuppressContextMenu } from './contextmenu';
+import {
+	isDesktopWindow,
+	isEditableTarget,
+	rightClickMenusEnabled,
+	shouldSuppressContextMenu
+} from './contextmenu';
 
 function setDesktopWindow(on: boolean) {
 	if (on) document.documentElement.classList.add('desktop-window');
@@ -35,7 +40,9 @@ describe('contextmenu в окне Настольного', () => {
 	});
 
 	it('мост оболочки тоже считается окном', () => {
-		(window as unknown as { __wyndDesktop?: { origin: string } }).__wyndDesktop = { origin: 'https://home.example.org' };
+		(window as unknown as { __wyndDesktop?: { origin: string } }).__wyndDesktop = {
+			origin: 'https://home.example.org'
+		};
 		const div = document.createElement('div');
 		document.body.appendChild(div);
 		expect(isDesktopWindow()).toBe(true);

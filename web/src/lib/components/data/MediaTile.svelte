@@ -160,7 +160,8 @@
 	>
 		{#if props.src}
 			{#if cropStyle}
-				<img draggable="false"
+				<img
+					draggable="false"
 					class="cropped"
 					src={props.src}
 					alt=""
@@ -247,7 +248,8 @@
 		<button type="button" class="thumb-body" onclick={() => props.onclick()}>
 			{#if props.src}
 				{#if cropStyle}
-					<img draggable="false"
+					<img
+						draggable="false"
 						class="cropped"
 						src={props.src}
 						alt=""

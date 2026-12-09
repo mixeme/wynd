@@ -276,7 +276,8 @@
 					<img draggable="false" src={urls[tileBlobId(item)]} alt="" />
 				{/if}
 			{:else}
-				<img draggable="false"
+				<img
+					draggable="false"
 					src={urls[item.blob_id]}
 					alt=""
 					onload={(e) => {
