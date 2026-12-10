@@ -34,7 +34,8 @@
 	import { autostartBridge } from '$lib/desktop/autostart';
 	import { openDesktopBackups } from '$lib/desktop/servers';
 	import { desktopBridge } from '$lib/desktop/bridge';
-	import { desktopWidth, setDesktopWidth } from '$lib/session/desktopWidth.svelte';
+	import { interfaceWidth, setInterfaceWidth } from '$lib/session/interfaceWidth.svelte';
+	import { splitLayout } from '$lib/session/layout.svelte';
 	import { displayHost } from '$lib/auth/origin';
 	import { loadServerCard, loadServerCardCached } from '$lib/instance/serverCard';
 	import {
@@ -82,9 +83,10 @@
 	let cleared = $state(false);
 	// Тот же принятый раздел интерфейса в обеих нативных оболочках (планы 62 и 50).
 	const desktop = desktopBridge();
-	// C213: ширина интерфейса в окне Настольного. Умолчание — растянуть на
-	// всё окно; выключенный переключатель оставляет читаемую колонку 720 px.
-	const stretch = $derived(desktopWidth() === 'stretch');
+	// C213, план 82: ширина интерфейса на широком экране — во всех клиентах.
+	// Умолчание — растянуть на всё окно; выключенный переключатель оставляет
+	// принятый вид плана 76 (каркас 1060 по центру, панель 720).
+	const stretch = $derived(interfaceWidth() === 'stretch');
 	// В Android (план 50, решение владельца 28.11) режим приходит из каталога
 	// источников; настольное окно всегда вшитый (план 66, ф9).
 	const androidInterfaces = androidInterfacesAvailable();
@@ -290,27 +292,29 @@
 		     иначе «0 Б» и адрес сменяются на месте и строки ниже уезжают. -->
 		<Loading compact />
 	{:else}
-		{#if interfaceOrigin}
+		{#if interfaceOrigin || splitLayout()}
 			<SectionLabel>Интерфейс</SectionLabel>
-			<ServerRow
-				name={embeddedUI ? 'Встроенный' : interfaceName}
-				subtitle={embeddedUI ? 'Интерфейс приложения' : displayHost(interfaceOrigin)}
-				detail="Сейчас открывает интерфейс"
-				card
-				top={0}
-			/>
-			{#if !desktop}
-				<SettingsRow
-					title="Сменить источник интерфейса"
-					subtitle={sharedEntries
-						? 'Входы и круги останутся доступны'
-						: 'Входы и круги останутся на своих серверах'}
-					onclick={() => {
-						void goto('/settings/app/interface');
-					}}
+			{#if interfaceOrigin}
+				<ServerRow
+					name={embeddedUI ? 'Встроенный' : interfaceName}
+					subtitle={embeddedUI ? 'Интерфейс приложения' : displayHost(interfaceOrigin)}
+					detail="Сейчас открывает интерфейс"
+					card
+					top={0}
 				/>
+				{#if !desktop}
+					<SettingsRow
+						title="Сменить источник интерфейса"
+						subtitle={sharedEntries
+							? 'Входы и круги останутся доступны'
+							: 'Входы и круги останутся на своих серверах'}
+						onclick={() => {
+							void goto('/settings/app/interface');
+						}}
+					/>
+				{/if}
 			{/if}
-			{#if desktop}
+			{#if splitLayout()}
 				<SettingsRow
 					title="Интерфейс на всю ширину"
 					subtitle="Выключите — содержимое встанет читаемой колонкой по центру."
@@ -319,7 +323,7 @@
 						<Switch
 							checked={stretch}
 							label="Интерфейс на всю ширину"
-							onchange={(value) => void setDesktopWidth(value ? 'stretch' : 'readable')}
+							onchange={(value) => void setInterfaceWidth(value ? 'stretch' : 'readable')}
 						/>
 					{/snippet}
 				</SettingsRow>

@@ -9,7 +9,7 @@
 	import { initSyncResume, startSyncForAllSessions } from '$lib/sync/sync';
 	import { initViewportHeight } from '$lib/session/viewport';
 	import { initLayoutMode } from '$lib/session/layout.svelte';
-	import { desktopWidth, initDesktopWidth } from '$lib/session/desktopWidth.svelte';
+	import { interfaceWidth, initInterfaceWidth } from '$lib/session/interfaceWidth.svelte';
 	import { clearWideSource } from '$lib/navigation/wideSource.svelte';
 	import { page } from '$app/state';
 	import { onMount, tick } from 'svelte';
@@ -141,26 +141,26 @@
 		postAndroidAppearance(statusColor, navigationColor);
 	});
 
-	// Ширина интерфейса в окне Настольного (C213): по умолчанию содержимое
-	// тянется на всё окно, в настройках — читаемая колонка 720. Классы
-	// действуют только вместе с `desktop-window`; в браузере, PWA и на
-	// планшете те же правила не включаются. app.html ставит класс сразу по
-	// мосту и зеркалу localStorage, поэтому первый кадр не мигает.
+	// Ширина интерфейса на широком экране (C213, план 82): по умолчанию
+	// каркас и правая панель тянутся на всё окно, в настройках — принятый вид
+	// плана 76 (каркас 1060 по центру, панель 720). Действует во всех
+	// клиентах; на телефонной ширине правил нет. app.html ставит класс сразу
+	// по зеркалу localStorage, поэтому первый кадр не мигает.
 	$effect(() => {
 		if (typeof document === 'undefined') return;
-		const readable = desktopWidth() === 'readable';
+		const readable = interfaceWidth() === 'readable';
 		const root = document.documentElement;
-		root.classList.toggle('desktop-readable', readable);
-		root.classList.toggle('desktop-stretch', !readable);
+		root.classList.toggle('wide-readable', readable);
+		root.classList.toggle('wide-stretch', !readable);
 	});
 
 	onMount(() => {
 		window.__wyndBoot?.('mounted');
 		const stopAndroidUpdates = initAndroidUpdates();
 		const stopTheme = initTheme();
-		// Настройка ширины окна читается параллельно теме; до ответа
-		// работает умолчание `stretch`, уже стоящее в app.html.
-		void initDesktopWidth();
+		// Настройка ширины читается параллельно теме; до ответа работает
+		// умолчание `stretch`, уже стоящее в app.html.
+		void initInterfaceWidth();
 		const stopQueue = initQueueDrain();
 		const stopLayout = initLayoutMode();
 		const stopViewport = initViewportHeight();

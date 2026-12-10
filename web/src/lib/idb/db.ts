@@ -210,21 +210,24 @@ export interface NotifyDefaults {
 export type AvatarShape = 'circle' | 'square';
 
 /**
- * Ширина интерфейса в окне Настольного (C213).
+ * Ширина интерфейса на широком экране (C213, план 82).
  *
- * `stretch` — содержимое тянется на всю ширину окна (умолчание);
- * `readable` — каркас занимает всё окно, но содержимое остаётся читаемой
- * колонкой 720 px. Браузер, PWA и планшет настройку не читают: у них
- * по-прежнему утверждённые 1060 px (план 76).
+ * `stretch` — каркас раздела и правая панель тянутся на всю ширину окна
+ * (умолчание); `readable` — принятый вид плана 76: каркас 1060 px по центру,
+ * правая панель 720 px. Действует во всех клиентах с широким каркасом
+ * (браузер, PWA, планшет, Android, окно Настольного).
+ *
+ * Имя типа и поля оставлено прежним: настройка выросла из окна Настольного,
+ * и переименование ради имени потребовало бы миграции сохранённых значений.
  */
-export type DesktopWidth = 'stretch' | 'readable';
+export type InterfaceWidth = 'stretch' | 'readable';
 
 export interface AppSettings {
 	theme: Theme;
 	/** Форма аватаров (A16); общая для всех устройств — сверяется с сервером. */
 	avatar_shape?: AvatarShape;
-	/** Ширина интерфейса в окне Настольного; нет — `stretch`. */
-	desktop_width?: DesktopWidth;
+	/** Ширина интерфейса на широком экране; нет — `stretch`. */
+	desktop_width?: InterfaceWidth;
 	notify_defaults?: NotifyDefaults;
 	circle_meta?: Record<string, CircleMeta>;
 	day_prompt_seen?: Record<string, true>;
