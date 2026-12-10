@@ -653,14 +653,15 @@
 				</Hint>
 				{#if builtin?.batteryUnrestricted === false}
 					<!-- Важное, не тихое: без исключения из оптимизации уведомления
-					     могут не приходить вовсе — рамка, а не подсказка. -->
-					<DangerNote class="mt-16" label="Важно" title="Телефон ограничивает работу Wynd в фоне">
+					     могут не приходить вовсе — рамка, а не подсказка. Ссылка внутри
+					     текста: у DangerNote без title ветка action не рисуется. -->
+					<DangerNote class="mt-16" label="Телефон ограничивает работу Wynd в фоне">
 						Уведомления могут не приходить. Разрешите работу без ограничений.
-						{#snippet action()}
+						<div class="mt-8">
 							<TextButton variant="link" onclick={() => void openBatterySettings()}
 								>Открыть настройки батареи</TextButton
 							>
-						{/snippet}
+						</div>
 					</DangerNote>
 				{/if}
 				{#if builtinError}<Hint class="mt-8">{builtinError}</Hint>{/if}
