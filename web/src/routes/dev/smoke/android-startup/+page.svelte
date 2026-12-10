@@ -211,12 +211,15 @@
 </script>
 
 {#snippet serverResponse()}
+	<!-- top={0}: зазор до заголовка даёт сам заголовок (8 px), карточке в
+	     списке отступ не нужен. -->
 	<ServerRow
 		name={serverName}
 		subtitle={serverHost}
 		detail="Сервер доступен"
 		connection={checking ? 'checking' : serverState === 'failed' ? 'unavailable' : undefined}
 		card
+		top={0}
 	/>
 {/snippet}
 
@@ -231,6 +234,7 @@
 				subtitle="family-photos-and-stories.example.org:8443"
 				detail="Сервер доступен"
 				card
+				top={0}
 			/>
 		</div>
 		<div class="server-state">

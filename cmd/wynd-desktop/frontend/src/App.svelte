@@ -612,6 +612,7 @@
 							subtitle="family-photos-and-stories.example.org:8443"
 							detail="Сервер доступен"
 							card
+							top={0}
 						/>
 					</div>
 					<div class="server-state">
@@ -624,6 +625,7 @@
 								detail={preview ? 'Сервер доступен' : undefined}
 								connection={checking ? 'checking' : preview ? undefined : 'unavailable'}
 								card
+								top={0}
 							/>
 						{:else if error}<Hint>{error}</Hint>{/if}
 					</div>
