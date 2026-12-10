@@ -41,12 +41,15 @@ final class InterfaceCatalog {
             }
             String selected = data.getString("selected");
             if (!origins.contains(selected) && !(selected.isEmpty() && servers.length() == 0)) throw new IOException("Invalid selection");
-            normalizeSource();
+            // Поле source (источник страниц) снято (план 83): клиент всегда
+            // вшитый. В старых файлах поле остаётся и игнорируется; при
+            // следующей записи уходит само.
+            data.remove("source");
             // Файл переписываем только после успешной проверки: битый каталог
             // остаётся на диске как был, а не заменяется «исправленным».
             if (upgradeVersion) storage.write(data.toString());
         } else {
-            data = new JSONObject().put("version", VERSION).put("selected", "").put("source", "embedded").put("servers", new JSONArray());
+            data = new JSONObject().put("version", VERSION).put("selected", "").put("servers", new JSONArray());
             if (initial != null && !initial.trim().isEmpty()) {
                 String origin = canonical(initial);
                 data.put("selected", origin).getJSONArray("servers")
@@ -54,21 +57,6 @@ final class InterfaceCatalog {
             }
             storage.write(data.toString());
         }
-    }
-
-    /**
-     * Откуда страницы (план 50, схема Настольного, решение владельца 28.11):
-     * embedded по умолчанию — в том числе для файлов без поля; серверный режим
-     * требует выбранного сервера, как sourceLocked в Настольном.
-     */
-    synchronized String source() {
-        return "server".equals(data.optString("source")) && !data.optString("selected").isEmpty()
-                ? "server" : "embedded";
-    }
-
-    /** Чужое значение поля в файле не ломает запуск: читаем как вшитый. */
-    private void normalizeSource() throws JSONException {
-        if (!"server".equals(data.optString("source"))) data.put("source", "embedded");
     }
 
     private String canonical(String value) {
@@ -110,19 +98,15 @@ final class InterfaceCatalog {
         return next;
     }
     /**
-     * Выбор сервера из списка открывает его серверный интерфейс (как
-     * SelectServer в Настольном); он же остаётся источником данных.
+     * Выбор сервера из списка (план 83): он становится источником данных;
+     * страницы всегда вшитые из APK. Как choose, но без добавления в список.
      */
     synchronized void select(String origin) throws IOException, JSONException {
         origin = canonical(origin);
         if (!contains(origin)) throw new IOException("Unknown interface");
-        commit(snapshot().put("selected", origin).put("source", "server"));
+        commit(snapshot().put("selected", origin));
     }
 
-    /** Вшитый интерфейс из APK; выбранный сервер остаётся источником данных. */
-    synchronized void selectEmbedded() throws IOException, JSONException {
-        commit(snapshot().put("source", "embedded"));
-    }
     synchronized void remove(String origin) throws IOException, JSONException {
         origin = canonical(origin);
         if (selected().equals(origin)) throw new IOException("Selected interface");

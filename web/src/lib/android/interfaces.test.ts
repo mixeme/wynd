@@ -2,12 +2,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
 	addInterface,
 	androidInterfacesAvailable,
-	canChooseServer,
 	loadInterfaces,
 	previewInterface,
 	openStartupScreen,
 	removeInterface,
-	selectEmbeddedInterface,
 	selectInterface
 } from './interfaces';
 
@@ -85,31 +83,12 @@ describe('Android interface source protocol', () => {
 		expect(sent).toHaveLength(1);
 		expect(sent[0].op).toBe('startup');
 	});
-	it('embedded choice asks the embedded op and keeps the selected server', async () => {
-		const sent = mock({
-			catalog: { ...catalog, source: 'embedded' as const }
-		});
-		const reply = await selectEmbeddedInterface();
-		expect(sent).toHaveLength(1);
-		expect(sent[0].op).toBe('embedded');
-		expect(reply.source).toBe('embedded');
-		expect(reply.selected).toBe(catalog.selected);
-	});
-	it('server choice reports the server source of the chosen origin', async () => {
-		const sent = mock({ catalog: { ...catalog, source: 'server' as const } });
+	it('server choice selects the chosen origin as the data server', async () => {
+		const sent = mock({ catalog });
 		const reply = await selectInterface('https://home.example.org');
 		expect(sent[0].op).toBe('select');
-		expect(reply.source).toBe('server');
-	});
-	it('catalog without a source field is server mode (native before the switch)', async () => {
-		mock({ catalog });
-		const reply = await loadInterfaces();
-		expect(reply.source).toBe('server');
-	});
-	it('foreign source value in the reply is read as server mode', async () => {
-		mock({ catalog: { ...catalog, source: 'local' } });
-		const reply = await loadInterfaces();
-		expect(reply.source).toBe('server');
+		expect(sent[0].origin).toBe('https://home.example.org');
+		expect(reply.selected).toBe(catalog.selected);
 	});
 	it('times out without a correlated response', async () => {
 		vi.useFakeTimers();
@@ -118,13 +97,5 @@ describe('Android interface source protocol', () => {
 		const rejected = expect(request).rejects.toThrow('timeout');
 		await vi.advanceTimersByTimeAsync(25_000);
 		await rejected;
-	});
-	it('the selected server is clickable only while the embedded pages are open (C192)', () => {
-		const embedded = { ...catalog, source: 'embedded' as const };
-		expect(canChooseServer(embedded, catalog.selected)).toBe(true);
-		expect(canChooseServer({ ...catalog, source: 'server' as const }, catalog.selected)).toBe(
-			false
-		);
-		expect(canChooseServer(embedded, 'https://files.example.org')).toBe(true);
 	});
 });

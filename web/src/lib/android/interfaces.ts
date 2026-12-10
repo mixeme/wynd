@@ -1,4 +1,4 @@
-/** Источники интерфейса независимы от сессий; протокол только выбранного Android origin. */
+/** Серверы приложения независимы от сессий; протокол только выбранного Android origin. */
 interface InterfacePort {
 	postMessage(message: string): void;
 	onmessage: ((event: { data: string }) => void) | null;
@@ -7,11 +7,9 @@ export interface InterfaceServer {
 	origin: string;
 	name: string;
 }
-/** Откуда страницы: из APK (по умолчанию) или с сервера — схема Настольного (план 50). */
-export type InterfaceSource = 'embedded' | 'server';
+/** Выбранный сервер данных; страницы всегда вшитые из APK (план 83). */
 export interface InterfaceCatalog {
 	selected: string;
-	source: InterfaceSource;
 	servers: InterfaceServer[];
 }
 export class InterfaceError extends Error {
@@ -63,10 +61,7 @@ function catalog(value: unknown): InterfaceCatalog {
 		new Set(servers.map((item) => item.origin)).size !== servers.length
 	)
 		throw new InterfaceError('invalid');
-	// Нативная без поля source (сборки до переключения) всегда отдаёт страницы
-	// с сервера; чужое значение в ответе читаем как серверный режим.
-	const source: InterfaceSource = data.source === 'embedded' ? 'embedded' : 'server';
-	return { selected: data.selected, source, servers };
+	return { selected: data.selected, servers };
 }
 function request(op: string, value: Record<string, string> = {}): Promise<Reply> {
 	const target = port();
@@ -121,26 +116,12 @@ export async function addInterface(address: string): Promise<InterfaceCatalog> {
 export async function removeInterface(origin: string): Promise<InterfaceCatalog> {
 	return catalog((await request('remove', { origin })).catalog);
 }
+/**
+ * Выбирает сервер данных (план 83): страницы остаются вшитыми из APK,
+ * данные начинают идти с этого сервера. Оболочка перезагружает интерфейс.
+ */
 export async function selectInterface(origin: string): Promise<InterfaceCatalog> {
 	return catalog((await request('select', { origin })).catalog);
-}
-
-/**
- * Можно ли открыть страницы этого сервера. В серверном режиме выбранный
- * сервер уже открыт; во вшитом нажатие на него возвращает страницы сервера,
- * даже если он единственный в списке (C192).
- */
-export function canChooseServer(value: InterfaceCatalog, origin: string): boolean {
-	return origin !== value.selected || value.source === 'embedded';
-}
-
-/**
- * Возвращает вшитый интерфейс (план 50, решение владельца 28.11): страницы из
- * APK, выбранный сервер остаётся источником данных. Выбор сервера из списка,
- * наоборот, открывает его серверный интерфейс.
- */
-export async function selectEmbeddedInterface(): Promise<InterfaceCatalog> {
-	return catalog((await request('embedded')).catalog);
 }
 
 /**

@@ -105,60 +105,56 @@ public final class InterfaceCatalogTest {
     private static final String HOME_SERVER_FILE =
             "{\"selected\":\"https://home.example.org\",\"servers\":[{\"origin\":\"https://home.example.org\",\"name\":\"Дом\"}]}";
 
-    @Test public void sourceDefaultsToEmbeddedForFilesWithoutTheField() throws Exception {
+    @Test public void legacySourceFieldIsIgnoredAndDroppedOnRead() throws Exception {
         Memory disk = new Memory();
         disk.value = HOME_SERVER_FILE;
         InterfaceCatalog restored = new InterfaceCatalog(disk, false, "other.example.org");
-        // Решение владельца 28.11: прежние файлы читаются как вшитый интерфейс.
-        // План 71 (А-3): файл без номера — первая версия формата, при чтении
-        // он получает version и явный source; данные сервера сохраняются.
-        assertEquals("embedded", restored.source());
-        assertTrue(disk.value.contains("\"version\":1"));
-        assertTrue(disk.value.contains("\"source\":\"embedded\""));
+        // План 83: источника страниц больше нет, старый файл читается, данные
+        // сервера сохраняются, поле source снимается.
+        assertFalse(restored.snapshot().has("source"));
         assertEquals("https://home.example.org", restored.selected());
     }
 
-    @Test public void freshCatalogStoresEmbeddedSource() throws Exception {
+    @Test public void freshCatalogHasNoSourceField() throws Exception {
         Memory disk = new Memory();
         InterfaceCatalog first = new InterfaceCatalog(disk, false, "");
-        assertEquals("embedded", first.source());
-        assertTrue(disk.value.contains("\"source\":\"embedded\""));
+        assertFalse(first.snapshot().has("source"));
+        assertFalse(disk.value.contains("\"source\""));
     }
 
-    @Test public void foreignSourceValueAndServerWithoutSelectionReadAsEmbedded() throws Exception {
+    @Test public void foreignSourceValueInFileDoesNotBreakStartup() throws Exception {
         Memory disk = new Memory();
         disk.value = "{\"selected\":\"https://home.example.org\",\"source\":\"local\",\"servers\":[{\"origin\":\"https://home.example.org\",\"name\":\"Дом\"}]}";
-        assertEquals("embedded", new InterfaceCatalog(disk, false, "").source());
+        InterfaceCatalog store = new InterfaceCatalog(disk, false, "");
+        assertFalse(store.snapshot().has("source"));
+        assertEquals("https://home.example.org", store.selected());
         Memory empty = new Memory();
         empty.value = "{\"selected\":\"\",\"source\":\"server\",\"servers\":[]}";
-        assertEquals("embedded", new InterfaceCatalog(empty, false, "").source());
+        InterfaceCatalog first = new InterfaceCatalog(empty, false, "");
+        assertFalse(first.snapshot().has("source"));
+        assertEquals("", first.selected());
     }
 
-    @Test public void serverChoiceOpensServerUiAndEmbeddedKeepsDataServer() throws Exception {
+    @Test public void selectChangesOnlyTheDataServer() throws Exception {
         Memory disk = new Memory();
         InterfaceCatalog store = new InterfaceCatalog(disk, false, "home.example.org");
         store.add(server("https://files.example.org", "Файлы"));
-        assertEquals("embedded", store.source());
         store.select("files.example.org");
-        assertEquals("server", store.source());
         assertEquals("https://files.example.org", store.selected());
-        store.selectEmbedded();
-        assertEquals("embedded", store.source());
-        // Вшитый возвращает страницы из APK с тем же сервером данных.
-        assertEquals("https://files.example.org", store.selected());
+        assertFalse(store.snapshot().has("source"));
         InterfaceCatalog restored = new InterfaceCatalog(disk, false, "");
-        assertEquals("embedded", restored.source());
         assertEquals("https://files.example.org", restored.selected());
+        assertFalse(restored.snapshot().has("source"));
     }
 
-    @Test public void failedWriteDoesNotChangeSource() throws Exception {
+    @Test public void failedWriteDoesNotChangeSelection() throws Exception {
         Memory disk = new Memory();
         InterfaceCatalog store = new InterfaceCatalog(disk, false, "home.example.org");
+        store.add(server("https://files.example.org", "Файлы"));
         String before = store.snapshot().toString();
         disk.fail = true;
-        assertThrows(IOException.class, () -> store.selectEmbedded());
+        assertThrows(IOException.class, () -> store.select("files.example.org"));
         assertEquals(before, store.snapshot().toString());
-        assertEquals("embedded", store.source());
     }
 
     // А-3 (план 71): версия пишется, файл без неё читается как первая и
@@ -167,7 +163,7 @@ public final class InterfaceCatalogTest {
         Memory disk = new Memory();
         new InterfaceCatalog(disk, false, "home.example.org");
         assertEquals(1, new JSONObject(disk.value).getInt("version"));
-        disk.value = "{\"selected\":\"\",\"source\":\"embedded\",\"servers\":[]}";
+        disk.value = "{\"selected\":\"\",\"servers\":[]}";
         InterfaceCatalog legacy = new InterfaceCatalog(disk, false, null);
         assertEquals(1, legacy.snapshot().getInt("version"));
         assertEquals(1, new JSONObject(disk.value).getInt("version"));
@@ -175,7 +171,7 @@ public final class InterfaceCatalogTest {
 
     @Test public void refusesUnknownVersion() {
         Memory disk = new Memory();
-        disk.value = "{\"version\":2,\"selected\":\"\",\"source\":\"embedded\",\"servers\":[]}";
+        disk.value = "{\"version\":2,\"selected\":\"\",\"servers\":[]}";
         assertThrows(IOException.class, () -> new InterfaceCatalog(disk, false, null));
     }
 }

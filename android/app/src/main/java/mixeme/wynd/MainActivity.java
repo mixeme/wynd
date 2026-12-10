@@ -104,10 +104,10 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
         server = origin;
         localStartup = local;
         backPending = false;
-        // Вшитый клиент (план 50, схема Настольного): страницы по умолчанию
-        // отдаются из APK (решение владельца 28.11), серверный интерфейс —
-        // явный откат через «Настройки → Приложение → Интерфейс».
-        embedded = !local && BuildConfig.EMBEDDED_UI && "embedded".equals(catalog.source())
+        // Вшитый клиент (план 50; план 83 — единственный): страницы всегда
+        // отдаются из APK, серверного режима больше нет. Сервер — источник
+        // данных, как на телефоне в браузере.
+        embedded = !local && BuildConfig.EMBEDDED_UI
                 ? EmbeddedAssets.fromAssets(getAssets(), server)
                 : null;
         embeddedReset = embedded != null && embeddedNeedsReset();

@@ -11,8 +11,6 @@
 		addInterface,
 		removeInterface,
 		selectInterface,
-		selectEmbeddedInterface,
-		canChooseServer,
 		InterfaceError,
 		type InterfaceCatalog,
 		type InterfaceServer
@@ -125,7 +123,7 @@
 		}
 	}
 	async function choose(origin: string) {
-		if (busy || !data || !canChooseServer(data, origin)) return;
+		if (busy || !data || origin === data.selected) return;
 		busy = true;
 		error = '';
 		try {
@@ -135,21 +133,6 @@
 				failure instanceof InterfaceError && failure.code === 'busy'
 					? 'Сначала завершите текущее действие или отмените его.'
 					: 'Не удалось открыть сервер. Попробуйте ещё раз.';
-			busy = false;
-		}
-	}
-	/** Вшитый интерфейс из APK (план 50, решение владельца 28.11) — откат с серверного. */
-	async function chooseEmbedded() {
-		if (busy || data?.source === 'embedded') return;
-		busy = true;
-		error = '';
-		try {
-			data = await selectEmbeddedInterface();
-		} catch (failure) {
-			error =
-				failure instanceof InterfaceError && failure.code === 'busy'
-					? 'Сначала завершите текущее действие или отмените его.'
-					: 'Не удалось открыть интерфейс приложения. Попробуйте ещё раз.';
 			busy = false;
 		}
 	}
@@ -169,7 +152,7 @@
 </script>
 
 {#if adding}
-	<FormLayout shell app title="Добавить сервер интерфейса" onback={back}>
+	<FormLayout shell app title="Добавить сервер" onback={back}>
 		<Label>Адрес сервера</Label>
 		<Input
 			active
@@ -199,54 +182,30 @@
 				card
 			/>
 		{:else if checking}<Hint class="mt-8">Проверяем сервер…</Hint>{/if}
-		<Hint>Сервер появится в списке источников интерфейса. Вход и учётная запись не создаются.</Hint>
+		<Hint>Сервер появится в списке. Вход и учётная запись не создаются.</Hint>
 		{#if error}<Hint>{error}</Hint>{/if}
 		<Button
 			disabled={!preview || checking}
 			loading={busy}
 			loadingLabel="Добавляем…"
-			onclick={() => void addChecked()}>Добавить сервер интерфейса</Button
+			onclick={() => void addChecked()}>Добавить сервер</Button
 		>
 	</FormLayout>
 {:else}
-	<FormLayout shell app title="Сервер интерфейса" onback={back}>
+	<FormLayout shell app title="Сервер данных" onback={back}>
 		{#if data}
 			<Hint class="mt-16"
-				>Интерфейс открывается из приложения или с выбранного сервера. Входы и круги останутся без
-				изменений.</Hint
+				>Интерфейс всегда из приложения. Здесь выбирается сервер, с которого берутся записи, фото и
+				входы. Входы и круги останутся без изменений.</Hint
 			>
-			{#if data.source === 'embedded'}
-				<!-- План 50, схема Настольного: вшитый — основной, стоит первым. -->
-				<ServerRow
-					name="Встроенный"
-					subtitle="Интерфейс приложения"
-					detail="Сейчас открывает интерфейс"
-					variant="ok"
-				/>
-			{:else}
-				<ServerRow
-					name="Встроенный"
-					subtitle="Интерфейс приложения"
-					onclick={() => void chooseEmbedded()}
-				/>
-			{/if}
-			<Label>Серверы интерфейса</Label>
+			<Label>Серверы</Label>
 			{#each data.servers as server (server.origin)}
-				{#if server.origin === data.selected && data.source === 'embedded'}
-					<!-- С этого сервера идут данные, а страницы — вшитые: нажатие
-					     открывает его серверные страницы, даже если сервер один (C192). -->
+				{#if server.origin === data.selected}
 					<ServerRow
 						name={server.name}
 						subtitle={displayHost(server.origin)}
 						detail="Данные с этого сервера"
-						onclick={() => void choose(server.origin)}
-					/>
-				{:else if server.origin === data.selected}
-					<ServerRow
-						name={server.name}
-						subtitle={displayHost(server.origin)}
 						variant="ok"
-						onclick={() => {}}
 					/>
 				{:else}
 					<ServerRow
@@ -259,7 +218,7 @@
 				{/if}
 			{/each}
 			{#if error}<Hint class="mt-16">{error}</Hint>{/if}
-			<Button disabled={busy} onclick={openAdd}>Добавить сервер интерфейса</Button>
+			<Button disabled={busy} onclick={openAdd}>Добавить сервер</Button>
 		{:else if error}<Hint>{error}</Hint>{:else}<Loading compact />{/if}
 		{#if removeTarget}
 			<ConfirmDialog
@@ -273,8 +232,8 @@
 				}}
 			>
 				<Hint class="mb-16"
-					>Сервер исчезнет только из источников интерфейса. Вход и данные останутся. Добавить его
-					снова можно по адресу.</Hint
+					>Сервер исчезнет только из списка. Вход и данные останутся. Добавить его снова можно по
+					адресу.</Hint
 				>
 			</ConfirmDialog>
 		{/if}

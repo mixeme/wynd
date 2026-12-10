@@ -1,11 +1,7 @@
 <script lang="ts">
 	import { closePanel } from '$lib/navigation/up';
 	import { goto } from '$app/navigation';
-	import {
-		androidInterfacesAvailable,
-		loadInterfaces,
-		type InterfaceSource
-	} from '$lib/android/interfaces';
+	import { androidInterfacesAvailable } from '$lib/android/interfaces';
 	import { androidPushAvailable } from '$lib/android/push';
 	import { androidSecretsAvailable } from '$lib/android/secrets';
 	import NumberField from '$ui/forms/NumberField.svelte';
@@ -87,12 +83,11 @@
 	// Умолчание — растянуть на всё окно; выключенный переключатель оставляет
 	// принятый вид плана 76 (каркас 1060 по центру, панель 720).
 	const stretch = $derived(interfaceWidth() === 'stretch');
-	// В Android (план 50, решение владельца 28.11) режим приходит из каталога
-	// источников; настольное окно всегда вшитый (план 66, ф9).
+	// В Android интерфейс всегда вшитый (план 83); настольное окно тоже
+	// (план 66, ф9). Сервер — источник данных.
 	const androidInterfaces = androidInterfacesAvailable();
 	const sharedEntries = androidSecretsAvailable();
-	let androidSource = $state<InterfaceSource>('server');
-	const embeddedUI = $derived(desktop?.embedded === true || androidSource === 'embedded');
+	const embeddedUI = $derived(desktop?.embedded === true || androidInterfaces);
 	// Вшитый интерфейс окна (план 66, функция 9): страницы из exe, а выбранный
 	// сервер — источник данных. На страницах сервера признака нет.
 	const interfaceOrigin = desktop?.origin ?? (androidInterfaces ? window.location.origin : '');
@@ -210,16 +205,6 @@
 		}
 	}
 
-	/** Источник страниц: от него зависит вторая строка карточки интерфейса. */
-	async function loadInterfaceSource() {
-		if (!androidInterfaces) return;
-		try {
-			androidSource = (await loadInterfaces()).source;
-		} catch {
-			/* старая оболочка без поля source — серверный режим */
-		}
-	}
-
 	/**
 	 * Снимок сервера — сразу и без сети: имя и адрес push-сервера нужны
 	 * вариантам адресов. Свежий ответ придёт уже после первого кадра.
@@ -268,7 +253,6 @@
 			await loadInterfaceCard().catch(() => {});
 			await refreshInterfaceCard().catch(() => {});
 			await Promise.allSettled([
-				loadInterfaceSource(),
 				refreshCache(),
 				loadAutostart(),
 				loadLocalSettings(),
@@ -304,7 +288,7 @@
 				/>
 				{#if !desktop}
 					<SettingsRow
-						title="Сменить источник интерфейса"
+						title="Сменить сервер данных"
 						subtitle={sharedEntries
 							? 'Входы и круги останутся доступны'
 							: 'Входы и круги останутся на своих серверах'}
