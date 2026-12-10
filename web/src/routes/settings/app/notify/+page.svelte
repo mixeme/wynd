@@ -41,6 +41,7 @@
 	import SettingsRow from '$ui/data/SettingsRow.svelte';
 	import Switch from '$ui/forms/Switch.svelte';
 	import TextButton from '$ui/forms/TextButton.svelte';
+	import DangerNote from '$ui/forms/DangerNote.svelte';
 	import Button from '$ui/forms/Button.svelte';
 	import PushInstallBlock from '$ui/data/PushInstallBlock.svelte';
 	import FormLayout from '$lib/layouts/FormLayout.svelte';
@@ -651,15 +652,16 @@
 					уведомлениями». Больше расходует батарею.
 				</Hint>
 				{#if builtin?.batteryUnrestricted === false}
-					<Hint class="mt-8">
-						Телефон ограничивает работу Wynd в фоне — уведомления могут не приходить. Разрешите
-						работу без ограничений.
-						<div class="mt-8">
+					<!-- Важное, не тихое: без исключения из оптимизации уведомления
+					     могут не приходить вовсе — рамка, а не подсказка. -->
+					<DangerNote class="mt-16" label="Важно" title="Телефон ограничивает работу Wynd в фоне">
+						Уведомления могут не приходить. Разрешите работу без ограничений.
+						{#snippet action()}
 							<TextButton variant="link" onclick={() => void openBatterySettings()}
 								>Открыть настройки батареи</TextButton
 							>
-						</div>
-					</Hint>
+						{/snippet}
+					</DangerNote>
 				{/if}
 				{#if builtinError}<Hint class="mt-8">{builtinError}</Hint>{/if}
 			{/if}
