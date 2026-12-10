@@ -414,7 +414,7 @@ try {
             await until(
               () =>
                 evaluate(
-                  `document.querySelector('.server-state')?.textContent.includes(${JSON.stringify(scene === "ready" ? "Сервер доступен" : "не отвечает — проверьте адрес")})`,
+                  `document.querySelector('.server-state')?.textContent.includes(${JSON.stringify(scene === "ready" ? "Сервер доступен" : "Сервер не отвечает")})`,
                 ),
               scene,
             );

@@ -6,7 +6,6 @@
 	import { startupAvailable, startupRequest } from '$lib/android/startup';
 	import PlainLayout from '$lib/layouts/PlainLayout.svelte';
 	import FormLayout from '$lib/layouts/FormLayout.svelte';
-	import Mark from '$ui/Mark.svelte';
 	import Logo from '$ui/Logo.svelte';
 	import ScreenTitle from '$ui/forms/ScreenTitle.svelte';
 	import Label from '$ui/forms/Label.svelte';
@@ -225,7 +224,7 @@
 	<div class="server-slot" aria-live="polite" aria-busy={checking}>
 		<!-- Существующая длинная плашка плана 56 задаёт запас по высоте в обеих ширинах.
 		     Ни пустое состояние, ни ответ сервера не меняют размеры этого места.
-		     В резерве и строка подсказки: единый текст ошибки не сдвигает кнопки. -->
+		     Состояние несёт сама плашка: текста ошибки под ней нет (10.12). -->
 		<div class="server-reserve" aria-hidden="true">
 			<ServerRow
 				name="Семейный сервер на даче"
@@ -233,12 +232,10 @@
 				detail="Сервер доступен"
 				card
 			/>
-			<Hint>Сервер не отвечает — проверьте адрес</Hint>
 		</div>
 		<div class="server-state">
 			{#if serverState !== 'empty'}
 				{@render serverResponse()}
-				{#if serverState === 'failed'}<Hint>Сервер не отвечает — проверьте адрес</Hint>{/if}
 			{:else if photoError}<Hint>{photoError}</Hint>{/if}
 		</div>
 	</div>
@@ -275,7 +272,7 @@
 							></Hint
 						>
 					{:else}
-						<div class="welcome-mark"><Mark /></div>
+						<div class="welcome-logo"><Logo /></div>
 						<ScreenTitle centered style="font-size:22px;line-height:1.3;margin:0 16px 30px"
 							>Войти в Wynd</ScreenTitle
 						>

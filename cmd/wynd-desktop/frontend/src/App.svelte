@@ -5,7 +5,6 @@
 	import { decodeQrFromFile, loginLinkTarget } from '$lib/auth/links';
 	import TitleBar from '$ui/workshop/TitleBar.svelte';
 	import BackBar from '$ui/chrome/BackBar.svelte';
-	import Mark from '$ui/Mark.svelte';
 	import Logo from '$ui/Logo.svelte';
 	import ScreenTitle from '$ui/forms/ScreenTitle.svelte';
 	import Label from '$ui/forms/Label.svelte';
@@ -60,12 +59,16 @@
 	let progressTimer: ReturnType<typeof setInterval> | undefined;
 	let maximised = $state(false);
 	let address = $state('');
+	// Текст ошибок, кроме адреса: чтение QR. Отказ адреса несёт плашка,
+	// без подсказки под ней (10.12).
 	let error = $state('');
 	let checking = $state(false);
 	// Проверенный адрес (предложение единого входа): плашка над полем, два
 	// шага — как на принятом стартовом экране Android (03.12). «Дальше»
 	// только когда плашка стоит.
 	let preview = $state<CheckResult | null>(null);
+	// Адрес проверен и не ответил: плашка «Сервер не отвечает».
+	let failed = $state(false);
 	// Почта из ссылки подключения, если адрес пришёл «/?email=…» (план 72).
 	let pendingEmail = $state('');
 	// Фото с QR-кодом подключения (план 72): разбор и вход с подставленной почтой.
@@ -339,11 +342,12 @@
 		pendingEmail = pasted?.email ?? '';
 		try {
 			preview = await checkServer(pasted ? pasted.origin : address.trim());
+			failed = false;
 		} catch {
 			// Причина не различается: опечатка, нет сети, выключенный сервер и
-			// чужой сайт выглядят одинаково (ПК4). Текст — единый для всех
-			// клиентов.
-			error = 'Сервер не отвечает — проверьте адрес';
+			// чужой сайт выглядят одинаково (ПК4). Состояние несёт плашка,
+			// текста под ней нет (10.12).
+			failed = true;
 			preview = null;
 		} finally {
 			checking = false;
@@ -354,6 +358,7 @@
 	// «Проверить» (то же, что resetCheck на стартовом экране Android).
 	function resetWelcome() {
 		error = '';
+		failed = false;
 		preview = null;
 		pendingEmail = '';
 	}
@@ -366,6 +371,7 @@
 
 	async function readQrPhoto(file: File) {
 		error = '';
+		failed = false;
 		preview = null;
 		let value = '';
 		try {
@@ -383,7 +389,7 @@
 			unavailable = false;
 			iframePath = interfacePath(link ? `email=${encodeURIComponent(link.email)}` : '');
 		} catch {
-			error = 'Сервер не отвечает — проверьте адрес';
+			failed = true;
 		} finally {
 			checking = false;
 		}
@@ -590,14 +596,15 @@
 	{:else}
 		<div class="desk-content">
 			<div class="welcome">
-				<div class="welcome-mark"><Mark /></div>
+				<!-- Логотип, как на веб-входе и в оффлайн-состоянии (10.12). -->
+				<div class="welcome-logo"><Logo /></div>
 				<ScreenTitle centered style="font-size:22px;line-height:1.3;margin:0 16px 16px"
 					>Войти в Wynd</ScreenTitle
 				>
 				<!-- Плашка ответа над полем — принятая основа 03.12, как на
-				     стартовом экране Android. Место под плашку и строку
-				     подсказки зарезервировано: поле и кнопки не сдвигаются,
-				     когда приходит ответ или ошибка. -->
+				     стартовом экране Android. Место под плашку зарезервировано:
+				     поле и кнопки не сдвигаются. Состояние несёт сама плашка,
+				     текста ошибки под ней нет (10.12). -->
 				<div class="server-slot" aria-live="polite" aria-busy={checking}>
 					<div class="server-reserve" aria-hidden="true">
 						<ServerRow
@@ -606,10 +613,9 @@
 							detail="Сервер доступен"
 							card
 						/>
-						<Hint>Сервер не отвечает — проверьте адрес</Hint>
 					</div>
 					<div class="server-state">
-						{#if preview || checking || error}
+						{#if preview || checking || failed}
 							<ServerRow
 								name={preview ? preview.name : 'Сервер'}
 								subtitle={preview
@@ -619,8 +625,7 @@
 								connection={checking ? 'checking' : preview ? undefined : 'unavailable'}
 								card
 							/>
-						{/if}
-						{#if error}<Hint>{error}</Hint>{/if}
+						{:else if error}<Hint>{error}</Hint>{/if}
 					</div>
 				</div>
 				<Label>Адрес сервера или приглашение</Label>
