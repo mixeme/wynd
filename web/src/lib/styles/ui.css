@@ -1557,7 +1557,7 @@ a.resp + a.resp {
 .idc-strike {
 	text-decoration: line-through;
 	color: var(--muted);
-	font-weight: 400;
+	font-weight: 600;
 }
 .idc-time {
 	font-size: 10.5px;
