@@ -4,6 +4,7 @@
 	import { initQueueDrain } from '$lib/queue/queue';
 	import { initConnection } from '$lib/session/connection.svelte';
 	import { initPush } from '$lib/push/push';
+	import { shouldAnimateScreenTransition } from '$lib/navigation/transitions';
 	import { searchScopeChanges, noteArrival, trackSearchScope } from '$lib/journal/search-scope';
 	import { getAvatarShape, initSession, initTheme, isDark } from '$lib/session/session.svelte';
 	import { initSyncResume, startSyncForAllSessions } from '$lib/sync/sync';
@@ -78,25 +79,42 @@
 		trackSearchScope(nav.from?.url, nav.to?.url);
 	});
 	let searchTransition: ViewTransition | undefined;
+	let screenTransition: ViewTransition | undefined;
 	onNavigate((nav) => {
-		if (!document.startViewTransition || !searchScopeChanges(nav.from?.url, nav.to?.url)) return;
+		if (!document.startViewTransition) return;
+		// Системная настройка «уменьшить движение»: переход мгновенный.
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+		const from = nav.from?.url;
+		const to = nav.to?.url;
+		const search = searchScopeChanges(from, to);
+
+		// Не анимируем «виды одного экрана»: вкладки круга и поиск по кругу
+		// handled отдельным классом; изменения только в запросе (фильтры,
+		// ?post=) остаются мгновенными, чтобы не дёргать открытый экран.
+		if (!search && !shouldAnimateScreenTransition(from, to)) return;
+
+		const isSearch = search;
+		const className = isSearch ? 'search-scope-transition' : 'screen-transition';
 		return new Promise<void>((commit) => {
 			const root = document.documentElement;
-			root.classList.add('search-scope-transition');
+			root.classList.add(className);
 			try {
 				const transition = document.startViewTransition(async () => {
 					commit();
 					await nav.complete;
 					await tick();
 				});
-				searchTransition = transition;
+				if (isSearch) searchTransition = transition;
+				else screenTransition = transition;
 				void transition.updateCallbackDone.catch(() => commit());
 				const cleanup = () => {
-					if (searchTransition === transition) root.classList.remove('search-scope-transition');
+					const current = isSearch ? searchTransition : screenTransition;
+					if (current === transition) root.classList.remove(className);
 				};
 				void transition.finished.then(cleanup, cleanup);
 			} catch {
-				root.classList.remove('search-scope-transition');
+				root.classList.remove(className);
 				commit();
 			}
 		});
