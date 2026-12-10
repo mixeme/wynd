@@ -5,6 +5,7 @@
 	import { goto } from '$app/navigation';
 	import {
 		activateAndroidPushServer,
+		androidBuiltinBatterySettings,
 		androidBuiltinStatus,
 		androidPushAvailable,
 		androidPushServers,
@@ -101,6 +102,15 @@
 			builtinError = 'Не удалось изменить встроенные уведомления. Попробуйте ещё раз.';
 		} finally {
 			builtinBusy = false;
+		}
+	}
+
+	/** Системный запрос «не ограничивать батарею»; после возврата перечитываем состояние. */
+	async function openBatterySettings() {
+		try {
+			await androidBuiltinBatterySettings();
+		} catch {
+			/* прошивка не открыла настройки — подсказка остаётся */
 		}
 	}
 
@@ -529,6 +539,10 @@
 
 	const onPushChanged = () => {
 		void refreshPushState();
+		// Вернулись из системных настроек батареи — состояние могло измениться.
+		void androidBuiltinStatus()
+			.then((status) => (builtin = status))
+			.catch(() => {});
 		if (pushAwaitingAddress) void resumePushEnable();
 	};
 	onDestroy(() => {
@@ -636,6 +650,17 @@
 					Мгновенно: уведомления приходят сразу, в шторке постоянно висит строка «Wynd следит за
 					уведомлениями». Больше расходует батарею.
 				</Hint>
+				{#if builtin?.batteryUnrestricted === false}
+					<Hint class="mt-8">
+						Телефон ограничивает работу Wynd в фоне — уведомления могут не приходить. Разрешите
+						работу без ограничений.
+						<div class="mt-8">
+							<TextButton variant="link" onclick={() => void openBatterySettings()}
+								>Открыть настройки батареи</TextButton
+							>
+						</div>
+					</Hint>
+				{/if}
 				{#if builtinError}<Hint class="mt-8">{builtinError}</Hint>{/if}
 			{/if}
 		{:else if !distributorPresent}
