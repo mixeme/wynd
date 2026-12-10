@@ -1,0 +1,1683 @@
+{
+  "headBeforeRender": "6d4f86a803cdd81828e1f44742840077e331ad17",
+  "sources": {
+    "web/src/routes/dev/smoke/android-startup/+page.svelte": "67b2aacfd0a93417bd8648db27ada1c79248ecf00d0471b9d8811e90108d942e",
+    "web/src/lib/layouts/PlainLayout.svelte": "00d7623d204051c7310ebf43ed0bcdd5912cec8f07cad9c1e7bd35f66b03a64c",
+    "web/src/lib/components/forms/ScreenTitle.svelte": "b7e9f7250878bf60dbaec73084415796a709f8be7833525fda61bc0f27be6ef5",
+    "web/src/lib/components/Mark.svelte": "2b33f3c467e1142c0f1f6d72f7fb0a7191882df28bd843d66151b144a104e68f",
+    "web/src/lib/components/Logo.svelte": "f4412bc82f0fb246bdf5076e793bcd8c970a76f9c9c6360c74b38c1427dc8a67",
+    "web/src/lib/components/forms/FilePicker.svelte": "3da5a6300d87bf4b48bde3c2c50b2d090f475ba06f9806f469bc668fa393483d",
+    "web/src/lib/components/forms/QrScanner.svelte": "ba00e3fb057d1e8f2c6db2c66dcd9c6aa219a0de8feae305116a538d23db1155",
+    "web/src/routes/dev/smoke/android-interface/+page.svelte": "bb242f3d74e7b94126535ab1c3d67309910372359de60d8f78b85301df993e4f",
+    "cmd/wynd-desktop/frontend/src/App.svelte": "8b0d7d6f534c69dd6c5e05d689a92c810a0cb4660d404b95c1e672cc26a4f81c",
+    "cmd/wynd-desktop/frontend/src/app.css": "ce46fb7490ca1fa768f70dee2efce368e879fec231372cbd18fbc53cf699718a",
+    "web/src/lib/layouts/FormLayout.svelte": "db8e83d1851e28965b764b6cbfd4347b1b8776771a8c34a44e323aa92e6c3a88",
+    "web/src/lib/components/data/ServerRow.svelte": "1f46935aa1992ebbcf2fd22d184a0ef0229626d048453e1de78d75c4486e6b78",
+    "web/src/lib/components/overlays/ConfirmDialog.svelte": "f0913e825d20cb6441c1342f8ca692f0df25afa34a65eca76d82a2c21dfa80c3",
+    "web/src/lib/styles/ui.css": "41ea20cb7739aa9033e2338a73d1d129636c7185d78cd5393607ed9aee96f5ce",
+    "web/src/routes/+layout.svelte": "808b2ed2fabfd3c898ef0921d5b6478a5599fb656879cf70c3dc97bf0ce4f19d",
+    "web/src/lib/styles/tokens.css": "81a1fd4e82ce008a8ecca915be6ed2f527cbc329200060af3133d0304bf7bd63",
+    "web/src/lib/components/chrome/PhoneFrame.svelte": "fba1874c4f4d855f0a78773d14c3794c326862a6e1e27b8d662e4c46dc30b0d7",
+    "web/src/lib/components/chrome/BackBar.svelte": "b72e2b45681b77c522ed08cee800181b1703e5c59916ed2a7620f2388b8d801c",
+    "web/src/lib/components/data/Row.svelte": "901ce8a33d456c9c2ff48c23c042aa219dd1b67a2431c11d5f703f6552d08aff",
+    "web/src/lib/components/forms/Button.svelte": "d179da23be8330f2d1843538029d82aae29c78a08b411fc751b2c758f8990135",
+    "web/src/lib/components/forms/Hint.svelte": "aed91f196adfcc207f14f6d2d97683b84cf3176ce36755606ed1c0ae1001e75f",
+    "web/src/lib/components/forms/Input.svelte": "79d3bfe54d07f2f1604a2d2e278093a570784e8d3a52f07b484b30a968d2daa8",
+    "web/src/lib/components/forms/Label.svelte": "c622749171edf4bd2ff49c40cc22e9d209e7a039920f032b2d23bf02e99be425",
+    "web/src/lib/components/forms/IconButton.svelte": "1e1a69f2550feecdeb32ecdf8b4433af045a986f6f4f1e964747ca9efc6a9778",
+    "web/src/lib/components/overlays/Dialog.svelte": "c73cc1c22a46e57734648a076dcb6b11dc8ffc01dfbe603016b8d096c739b1dc",
+    "web/src/lib/components/overlays/Scrim.svelte": "022959c1f6cfcd6151d415ca61a37c79277c33582bf9c008bf240c58510e0185",
+    "scripts/render-android-interface.mjs": "8cfa4da9cba18068164e366c8b1d249880bd7ba3dab569404b83d21473a59867"
+  },
+  "captures": [
+    {
+      "name": "desktop-390-start",
+      "width": 390,
+      "height": 780,
+      "dpr": 1,
+      "overflow": false,
+      "controlsOutsideViewport": 0,
+      "feedback": null,
+      "elements": [
+        {
+          "text": "",
+          "x": 188,
+          "y": 222.078125,
+          "width": 46,
+          "height": 69.125,
+          "font": "13.5px"
+        },
+        {
+          "text": "Войти в Wynd",
+          "x": 32,
+          "y": 307.203125,
+          "width": 358,
+          "height": 28.59375,
+          "font": "22px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 32,
+          "y": 351.796875,
+          "width": 358,
+          "height": 16.671875,
+          "font": "11.5px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 32,
+          "y": 372.46875,
+          "width": 358,
+          "height": 45.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Дальше",
+          "x": 32,
+          "y": 434.03125,
+          "width": 358,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Фото с QR-кодом",
+          "x": 32,
+          "y": 499.59375,
+          "width": 358,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Ссылку из QR-кода можно вставить прямо в поле.",
+          "x": 32,
+          "y": 557.15625,
+          "width": 358,
+          "height": 18.75,
+          "font": "12.5px"
+        },
+        {
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "font": "13.3333px"
+        }
+      ],
+      "sha256": "5c7327367dc1c8ea97a60f34bc9779a2291348fdb60da8a04793eb765c2a1240"
+    },
+    {
+      "name": "desktop-390-error",
+      "width": 390,
+      "height": 780,
+      "dpr": 1,
+      "overflow": false,
+      "controlsOutsideViewport": 0,
+      "feedback": null,
+      "elements": [
+        {
+          "text": "",
+          "x": 188,
+          "y": 200.328125,
+          "width": 46,
+          "height": 69.125,
+          "font": "13.5px"
+        },
+        {
+          "text": "Войти в Wynd",
+          "x": 32,
+          "y": 285.453125,
+          "width": 358,
+          "height": 28.59375,
+          "font": "22px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 32,
+          "y": 330.046875,
+          "width": 358,
+          "height": 16.671875,
+          "font": "11.5px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 32,
+          "y": 350.71875,
+          "width": 358,
+          "height": 45.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Сервер Wynd по этому адресу не отвечает. Проверьте адрес и сеть.",
+          "x": 32,
+          "y": 404.28125,
+          "width": 358,
+          "height": 37.5,
+          "font": "12.5px"
+        },
+        {
+          "text": "Дальше",
+          "x": 32,
+          "y": 457.78125,
+          "width": 358,
+          "height": 47.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Фото с QR-кодом",
+          "x": 32,
+          "y": 521.34375,
+          "width": 358,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Ссылку из QR-кода можно вставить прямо в поле.",
+          "x": 32,
+          "y": 578.90625,
+          "width": 358,
+          "height": 18.75,
+          "font": "12.5px"
+        },
+        {
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "font": "13.3333px"
+        }
+      ],
+      "sha256": "d43e130395a55645af640427f0b1512ab171ddab790372960fd67d8e80a4f991"
+    },
+    {
+      "name": "desktop-390-offline",
+      "width": 390,
+      "height": 780,
+      "dpr": 1,
+      "overflow": false,
+      "controlsOutsideViewport": 0,
+      "feedback": null,
+      "elements": [
+        {
+          "text": "",
+          "x": 141,
+          "y": 239.09375,
+          "width": 140,
+          "height": 48,
+          "font": "13.5px"
+        },
+        {
+          "text": "Дом Ани home.example.org Сервер не отвечает",
+          "x": 32,
+          "y": 303.09375,
+          "width": 358,
+          "height": 86,
+          "font": "13.5px"
+        },
+        {
+          "text": "Проверьте сеть. Если сеть есть — сервер выключен или переехал.",
+          "x": 32,
+          "y": 403.09375,
+          "width": 358,
+          "height": 37.5,
+          "font": "12.5px"
+        },
+        {
+          "text": "Повторить",
+          "x": 32,
+          "y": 462.59375,
+          "width": 358,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Другой сервер",
+          "x": 32,
+          "y": 538.15625,
+          "width": 358,
+          "height": 20.75,
+          "font": "12.5px"
+        },
+        {
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "font": "13.3333px"
+        }
+      ],
+      "sha256": "ee34c7d99cbab8a2775de044de672cc73b7d4d5ebc625f0d80f54061088600ef"
+    },
+    {
+      "name": "android-390-start",
+      "width": 390,
+      "height": 780,
+      "dpr": 1,
+      "overflow": false,
+      "controlsOutsideViewport": 0,
+      "feedback": {
+        "height": 100,
+        "scrollHeight": 100
+      },
+      "elements": [
+        {
+          "text": "",
+          "x": 172,
+          "y": 91.796875,
+          "width": 46,
+          "height": 69.125,
+          "font": "13.5px"
+        },
+        {
+          "text": "Войти в Wynd",
+          "x": 16,
+          "y": 185.921875,
+          "width": 358,
+          "height": 28.59375,
+          "font": "22px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 16,
+          "y": 360.515625,
+          "width": 358,
+          "height": 16.671875,
+          "font": "11.5px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 16,
+          "y": 381.1875,
+          "width": 358,
+          "height": 45.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Проверить",
+          "x": 16,
+          "y": 442.75,
+          "width": 358,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Сканировать QR-код",
+          "x": 16,
+          "y": 508.3125,
+          "width": 358,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Фото с QR-кодом",
+          "x": 16,
+          "y": 573.875,
+          "width": 358,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Ссылку из QR-кода можно вставить прямо в поле.",
+          "x": 16,
+          "y": 631.4375,
+          "width": 358,
+          "height": 18.75,
+          "font": "12.5px"
+        },
+        {
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "font": "13.3333px"
+        }
+      ],
+      "sha256": "65f1f7d58748c24ff7dcd9984b8d3a3fd32784b56b5c89a58e57e9eeb8a88e4e"
+    },
+    {
+      "name": "android-390-checking",
+      "width": 390,
+      "height": 780,
+      "dpr": 1,
+      "overflow": false,
+      "controlsOutsideViewport": 0,
+      "feedback": {
+        "height": 100,
+        "scrollHeight": 100
+      },
+      "elements": [
+        {
+          "text": "",
+          "x": 172,
+          "y": 91.796875,
+          "width": 46,
+          "height": 69.125,
+          "font": "13.5px"
+        },
+        {
+          "text": "Войти в Wynd",
+          "x": 16,
+          "y": 185.921875,
+          "width": 358,
+          "height": 28.59375,
+          "font": "22px"
+        },
+        {
+          "text": "Сервер home.example.org Проверяем связь…",
+          "x": 16,
+          "y": 258.515625,
+          "width": 358,
+          "height": 86,
+          "font": "13.5px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 16,
+          "y": 360.515625,
+          "width": 358,
+          "height": 16.671875,
+          "font": "11.5px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 16,
+          "y": 381.1875,
+          "width": 358,
+          "height": 45.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Дальше",
+          "x": 16,
+          "y": 442.75,
+          "width": 358,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Сканировать QR-код",
+          "x": 16,
+          "y": 508.3125,
+          "width": 358,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Фото с QR-кодом",
+          "x": 16,
+          "y": 573.875,
+          "width": 358,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Ссылку из QR-кода можно вставить прямо в поле.",
+          "x": 16,
+          "y": 631.4375,
+          "width": 358,
+          "height": 18.75,
+          "font": "12.5px"
+        },
+        {
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "font": "13.3333px"
+        }
+      ],
+      "sha256": "5f4103bffa22c7c69f1d7e3a50afb0b2e1cfbb2880d108e409546da3e75f9f3d"
+    },
+    {
+      "name": "android-390-ready",
+      "width": 390,
+      "height": 780,
+      "dpr": 1,
+      "overflow": false,
+      "controlsOutsideViewport": 0,
+      "feedback": {
+        "height": 100,
+        "scrollHeight": 100
+      },
+      "elements": [
+        {
+          "text": "",
+          "x": 172,
+          "y": 91.796875,
+          "width": 46,
+          "height": 69.125,
+          "font": "13.5px"
+        },
+        {
+          "text": "Войти в Wynd",
+          "x": 16,
+          "y": 185.921875,
+          "width": 358,
+          "height": 28.59375,
+          "font": "22px"
+        },
+        {
+          "text": "Дом Ани home.example.org Сервер доступен",
+          "x": 16,
+          "y": 258.515625,
+          "width": 358,
+          "height": 86,
+          "font": "13.5px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 16,
+          "y": 360.515625,
+          "width": 358,
+          "height": 16.671875,
+          "font": "11.5px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 16,
+          "y": 381.1875,
+          "width": 358,
+          "height": 45.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Дальше",
+          "x": 16,
+          "y": 442.75,
+          "width": 358,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Сканировать QR-код",
+          "x": 16,
+          "y": 508.3125,
+          "width": 358,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Фото с QR-кодом",
+          "x": 16,
+          "y": 573.875,
+          "width": 358,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Ссылку из QR-кода можно вставить прямо в поле.",
+          "x": 16,
+          "y": 631.4375,
+          "width": 358,
+          "height": 18.75,
+          "font": "12.5px"
+        },
+        {
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "font": "13.3333px"
+        }
+      ],
+      "sha256": "6ad30dacd6f65628c4912c97efad3f359311d66e8c5697b94d5c14fd487657f7"
+    },
+    {
+      "name": "android-390-error",
+      "width": 390,
+      "height": 780,
+      "dpr": 1,
+      "overflow": false,
+      "controlsOutsideViewport": 0,
+      "feedback": {
+        "height": 100,
+        "scrollHeight": 100
+      },
+      "elements": [
+        {
+          "text": "",
+          "x": 172,
+          "y": 91.796875,
+          "width": 46,
+          "height": 69.125,
+          "font": "13.5px"
+        },
+        {
+          "text": "Войти в Wynd",
+          "x": 16,
+          "y": 185.921875,
+          "width": 358,
+          "height": 28.59375,
+          "font": "22px"
+        },
+        {
+          "text": "Сервер home.example.org Сервер не отвечает",
+          "x": 16,
+          "y": 258.515625,
+          "width": 358,
+          "height": 86,
+          "font": "13.5px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 16,
+          "y": 360.515625,
+          "width": 358,
+          "height": 16.671875,
+          "font": "11.5px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 16,
+          "y": 381.1875,
+          "width": 358,
+          "height": 45.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Дальше",
+          "x": 16,
+          "y": 442.75,
+          "width": 358,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Сканировать QR-код",
+          "x": 16,
+          "y": 508.3125,
+          "width": 358,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Фото с QR-кодом",
+          "x": 16,
+          "y": 573.875,
+          "width": 358,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Ссылку из QR-кода можно вставить прямо в поле.",
+          "x": 16,
+          "y": 631.4375,
+          "width": 358,
+          "height": 18.75,
+          "font": "12.5px"
+        },
+        {
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "font": "13.3333px"
+        }
+      ],
+      "sha256": "2c509d7564b2db22158da713dadfac65293b3f563fa4b9a6a0f0330837db584a"
+    },
+    {
+      "name": "android-390-long",
+      "width": 390,
+      "height": 780,
+      "dpr": 1,
+      "overflow": false,
+      "controlsOutsideViewport": 0,
+      "feedback": {
+        "height": 100,
+        "scrollHeight": 100
+      },
+      "elements": [
+        {
+          "text": "",
+          "x": 172,
+          "y": 91.796875,
+          "width": 46,
+          "height": 69.125,
+          "font": "13.5px"
+        },
+        {
+          "text": "Войти в Wynd",
+          "x": 16,
+          "y": 185.921875,
+          "width": 358,
+          "height": 28.59375,
+          "font": "22px"
+        },
+        {
+          "text": "Семейный сервер на даче family-photos-and-stories.example.org:8443 Сервер доступен",
+          "x": 16,
+          "y": 258.515625,
+          "width": 358,
+          "height": 86,
+          "font": "13.5px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 16,
+          "y": 360.515625,
+          "width": 358,
+          "height": 16.671875,
+          "font": "11.5px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 16,
+          "y": 381.1875,
+          "width": 358,
+          "height": 45.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Дальше",
+          "x": 16,
+          "y": 442.75,
+          "width": 358,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Сканировать QR-код",
+          "x": 16,
+          "y": 508.3125,
+          "width": 358,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Фото с QR-кодом",
+          "x": 16,
+          "y": 573.875,
+          "width": 358,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Ссылку из QR-кода можно вставить прямо в поле.",
+          "x": 16,
+          "y": 631.4375,
+          "width": 358,
+          "height": 18.75,
+          "font": "12.5px"
+        },
+        {
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "font": "13.3333px"
+        }
+      ],
+      "sha256": "90c371def5739e76c299448794b8acbc2258617d1542e2f1de3ce230f16f43ed"
+    },
+    {
+      "name": "android-390-offline",
+      "width": 390,
+      "height": 780,
+      "dpr": 1,
+      "overflow": false,
+      "controlsOutsideViewport": 0,
+      "feedback": null,
+      "elements": [
+        {
+          "text": "",
+          "x": 125,
+          "y": 204.09375,
+          "width": 140,
+          "height": 48,
+          "font": "13.5px"
+        },
+        {
+          "text": "Дом Ани home.example.org Сервер не отвечает",
+          "x": 16,
+          "y": 282.09375,
+          "width": 358,
+          "height": 86,
+          "font": "13.5px"
+        },
+        {
+          "text": "Проверьте сеть. Если сеть есть — сервер выключен или переехал.",
+          "x": 16,
+          "y": 382.09375,
+          "width": 358,
+          "height": 37.5,
+          "font": "12.5px"
+        },
+        {
+          "text": "Повторить",
+          "x": 16,
+          "y": 441.59375,
+          "width": 358,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Другой сервер",
+          "x": 16,
+          "y": 517.15625,
+          "width": 358,
+          "height": 20.75,
+          "font": "12.5px"
+        },
+        {
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "font": "13.3333px"
+        }
+      ],
+      "sha256": "170cb0049aa7278bd86377da1d4d43f36da6fc8ab207baa3319cdffb99f9a92c"
+    },
+    {
+      "name": "android-390-offline-checking",
+      "width": 390,
+      "height": 780,
+      "dpr": 1,
+      "overflow": false,
+      "controlsOutsideViewport": 0,
+      "feedback": null,
+      "elements": [
+        {
+          "text": "",
+          "x": 125,
+          "y": 204.09375,
+          "width": 140,
+          "height": 48,
+          "font": "13.5px"
+        },
+        {
+          "text": "Дом Ани home.example.org Проверяем связь…",
+          "x": 16,
+          "y": 282.09375,
+          "width": 358,
+          "height": 86,
+          "font": "13.5px"
+        },
+        {
+          "text": "Проверьте сеть. Если сеть есть — сервер выключен или переехал.",
+          "x": 16,
+          "y": 382.09375,
+          "width": 358,
+          "height": 37.5,
+          "font": "12.5px"
+        },
+        {
+          "text": "Повторить",
+          "x": 16,
+          "y": 441.59375,
+          "width": 358,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Другой сервер",
+          "x": 16,
+          "y": 517.15625,
+          "width": 358,
+          "height": 20.75,
+          "font": "12.5px"
+        },
+        {
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "font": "13.3333px"
+        }
+      ],
+      "sha256": "3bbf18d86822551936a732323830931fb65a824c3da2d7335a5bee5f8e3f128f"
+    },
+    {
+      "name": "desktop-360-start",
+      "width": 360,
+      "height": 640,
+      "dpr": 1,
+      "overflow": false,
+      "controlsOutsideViewport": 3,
+      "feedback": null,
+      "elements": [
+        {
+          "text": "",
+          "x": 188,
+          "y": 152.078125,
+          "width": 46,
+          "height": 69.125,
+          "font": "13.5px"
+        },
+        {
+          "text": "Войти в Wynd",
+          "x": 32,
+          "y": 237.203125,
+          "width": 358,
+          "height": 28.59375,
+          "font": "22px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 32,
+          "y": 281.796875,
+          "width": 358,
+          "height": 16.671875,
+          "font": "11.5px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 32,
+          "y": 302.46875,
+          "width": 358,
+          "height": 45.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Дальше",
+          "x": 32,
+          "y": 364.03125,
+          "width": 358,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Фото с QR-кодом",
+          "x": 32,
+          "y": 429.59375,
+          "width": 358,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Ссылку из QR-кода можно вставить прямо в поле.",
+          "x": 32,
+          "y": 487.15625,
+          "width": 358,
+          "height": 18.75,
+          "font": "12.5px"
+        },
+        {
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "font": "13.3333px"
+        }
+      ],
+      "sha256": "3d2b11d589cd298bcb466ce4f53c3373d0e054a862b8792cf2647f5c6fc5473a"
+    },
+    {
+      "name": "desktop-360-error",
+      "width": 360,
+      "height": 640,
+      "dpr": 1,
+      "overflow": false,
+      "controlsOutsideViewport": 0,
+      "feedback": null,
+      "elements": [
+        {
+          "text": "",
+          "x": 158,
+          "y": 130.328125,
+          "width": 46,
+          "height": 69.125,
+          "font": "13.5px"
+        },
+        {
+          "text": "Войти в Wynd",
+          "x": 2,
+          "y": 215.453125,
+          "width": 358,
+          "height": 28.59375,
+          "font": "22px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 2,
+          "y": 260.046875,
+          "width": 358,
+          "height": 16.671875,
+          "font": "11.5px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 2,
+          "y": 280.71875,
+          "width": 358,
+          "height": 45.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Сервер Wynd по этому адресу не отвечает. Проверьте адрес и сеть.",
+          "x": 2,
+          "y": 334.28125,
+          "width": 358,
+          "height": 37.5,
+          "font": "12.5px"
+        },
+        {
+          "text": "Дальше",
+          "x": 2,
+          "y": 387.78125,
+          "width": 358,
+          "height": 47.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Фото с QR-кодом",
+          "x": 2,
+          "y": 451.34375,
+          "width": 358,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Ссылку из QR-кода можно вставить прямо в поле.",
+          "x": 2,
+          "y": 508.90625,
+          "width": 358,
+          "height": 18.75,
+          "font": "12.5px"
+        },
+        {
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "font": "13.3333px"
+        }
+      ],
+      "sha256": "cbb38476151db6a2dc20d43a032c8d65f13f8dd84c731a64984441bf575bde1d"
+    },
+    {
+      "name": "desktop-360-offline",
+      "width": 360,
+      "height": 640,
+      "dpr": 1,
+      "overflow": false,
+      "controlsOutsideViewport": 1,
+      "feedback": null,
+      "elements": [
+        {
+          "text": "",
+          "x": 141,
+          "y": 169.09375,
+          "width": 140,
+          "height": 48,
+          "font": "13.5px"
+        },
+        {
+          "text": "Дом Ани home.example.org Сервер не отвечает",
+          "x": 32,
+          "y": 233.09375,
+          "width": 358,
+          "height": 86,
+          "font": "13.5px"
+        },
+        {
+          "text": "Проверьте сеть. Если сеть есть — сервер выключен или переехал.",
+          "x": 32,
+          "y": 333.09375,
+          "width": 358,
+          "height": 37.5,
+          "font": "12.5px"
+        },
+        {
+          "text": "Повторить",
+          "x": 32,
+          "y": 392.59375,
+          "width": 358,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Другой сервер",
+          "x": 32,
+          "y": 468.15625,
+          "width": 358,
+          "height": 20.75,
+          "font": "12.5px"
+        },
+        {
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "font": "13.3333px"
+        }
+      ],
+      "sha256": "2dd8ae292da6e145f919f03e694a5c757da17eebc03c58be4fde3ac7f56f8133"
+    },
+    {
+      "name": "android-360-start",
+      "width": 360,
+      "height": 640,
+      "dpr": 1,
+      "overflow": false,
+      "controlsOutsideViewport": 0,
+      "feedback": {
+        "height": 120,
+        "scrollHeight": 120
+      },
+      "elements": [
+        {
+          "text": "",
+          "x": 157,
+          "y": 11.796875,
+          "width": 46,
+          "height": 69.125,
+          "font": "13.5px"
+        },
+        {
+          "text": "Войти в Wynd",
+          "x": 16,
+          "y": 105.921875,
+          "width": 328,
+          "height": 28.59375,
+          "font": "22px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 16,
+          "y": 300.515625,
+          "width": 328,
+          "height": 16.671875,
+          "font": "11.5px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 16,
+          "y": 321.1875,
+          "width": 328,
+          "height": 45.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Проверить",
+          "x": 16,
+          "y": 382.75,
+          "width": 328,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Сканировать QR-код",
+          "x": 16,
+          "y": 448.3125,
+          "width": 328,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Фото с QR-кодом",
+          "x": 16,
+          "y": 513.875,
+          "width": 328,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Ссылку из QR-кода можно вставить прямо в поле.",
+          "x": 16,
+          "y": 571.4375,
+          "width": 328,
+          "height": 18.75,
+          "font": "12.5px"
+        },
+        {
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "font": "13.3333px"
+        }
+      ],
+      "sha256": "a73c2e1b2c2e7f527f2e5915d33f27ea6036bca73b34e3c9a47b0c653d3c369a"
+    },
+    {
+      "name": "android-360-checking",
+      "width": 360,
+      "height": 640,
+      "dpr": 1,
+      "overflow": false,
+      "controlsOutsideViewport": 0,
+      "feedback": {
+        "height": 120,
+        "scrollHeight": 120
+      },
+      "elements": [
+        {
+          "text": "",
+          "x": 157,
+          "y": 11.796875,
+          "width": 46,
+          "height": 69.125,
+          "font": "13.5px"
+        },
+        {
+          "text": "Войти в Wynd",
+          "x": 16,
+          "y": 105.921875,
+          "width": 328,
+          "height": 28.59375,
+          "font": "22px"
+        },
+        {
+          "text": "Сервер home.example.org Проверяем связь…",
+          "x": 16,
+          "y": 178.515625,
+          "width": 328,
+          "height": 86,
+          "font": "13.5px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 16,
+          "y": 300.515625,
+          "width": 328,
+          "height": 16.671875,
+          "font": "11.5px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 16,
+          "y": 321.1875,
+          "width": 328,
+          "height": 45.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Дальше",
+          "x": 16,
+          "y": 382.75,
+          "width": 328,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Сканировать QR-код",
+          "x": 16,
+          "y": 448.3125,
+          "width": 328,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Фото с QR-кодом",
+          "x": 16,
+          "y": 513.875,
+          "width": 328,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Ссылку из QR-кода можно вставить прямо в поле.",
+          "x": 16,
+          "y": 571.4375,
+          "width": 328,
+          "height": 18.75,
+          "font": "12.5px"
+        },
+        {
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "font": "13.3333px"
+        }
+      ],
+      "sha256": "b3e896c81abd86adc7ed8a30c80f657b12626bb6d0473effb233c51cb263ebb7"
+    },
+    {
+      "name": "android-360-ready",
+      "width": 360,
+      "height": 640,
+      "dpr": 1,
+      "overflow": false,
+      "controlsOutsideViewport": 0,
+      "feedback": {
+        "height": 120,
+        "scrollHeight": 120
+      },
+      "elements": [
+        {
+          "text": "",
+          "x": 157,
+          "y": 11.796875,
+          "width": 46,
+          "height": 69.125,
+          "font": "13.5px"
+        },
+        {
+          "text": "Войти в Wynd",
+          "x": 16,
+          "y": 105.921875,
+          "width": 328,
+          "height": 28.59375,
+          "font": "22px"
+        },
+        {
+          "text": "Дом Ани home.example.org Сервер доступен",
+          "x": 16,
+          "y": 178.515625,
+          "width": 328,
+          "height": 86,
+          "font": "13.5px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 16,
+          "y": 300.515625,
+          "width": 328,
+          "height": 16.671875,
+          "font": "11.5px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 16,
+          "y": 321.1875,
+          "width": 328,
+          "height": 45.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Дальше",
+          "x": 16,
+          "y": 382.75,
+          "width": 328,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Сканировать QR-код",
+          "x": 16,
+          "y": 448.3125,
+          "width": 328,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Фото с QR-кодом",
+          "x": 16,
+          "y": 513.875,
+          "width": 328,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Ссылку из QR-кода можно вставить прямо в поле.",
+          "x": 16,
+          "y": 571.4375,
+          "width": 328,
+          "height": 18.75,
+          "font": "12.5px"
+        },
+        {
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "font": "13.3333px"
+        }
+      ],
+      "sha256": "eb1d12dfe429b32d7b2aa36764fbaf7f9948ebb47e73fdca4e434424697ab2d3"
+    },
+    {
+      "name": "android-360-error",
+      "width": 360,
+      "height": 640,
+      "dpr": 1,
+      "overflow": false,
+      "controlsOutsideViewport": 0,
+      "feedback": {
+        "height": 120,
+        "scrollHeight": 120
+      },
+      "elements": [
+        {
+          "text": "",
+          "x": 157,
+          "y": 11.796875,
+          "width": 46,
+          "height": 69.125,
+          "font": "13.5px"
+        },
+        {
+          "text": "Войти в Wynd",
+          "x": 16,
+          "y": 105.921875,
+          "width": 328,
+          "height": 28.59375,
+          "font": "22px"
+        },
+        {
+          "text": "Сервер home.example.org Сервер не отвечает",
+          "x": 16,
+          "y": 178.515625,
+          "width": 328,
+          "height": 86,
+          "font": "13.5px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 16,
+          "y": 300.515625,
+          "width": 328,
+          "height": 16.671875,
+          "font": "11.5px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 16,
+          "y": 321.1875,
+          "width": 328,
+          "height": 45.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Дальше",
+          "x": 16,
+          "y": 382.75,
+          "width": 328,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Сканировать QR-код",
+          "x": 16,
+          "y": 448.3125,
+          "width": 328,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Фото с QR-кодом",
+          "x": 16,
+          "y": 513.875,
+          "width": 328,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Ссылку из QR-кода можно вставить прямо в поле.",
+          "x": 16,
+          "y": 571.4375,
+          "width": 328,
+          "height": 18.75,
+          "font": "12.5px"
+        },
+        {
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "font": "13.3333px"
+        }
+      ],
+      "sha256": "c14c3ffe99cba8759069eb56e4a1cfb3636c431dd6a04a94828092424aa3a03a"
+    },
+    {
+      "name": "android-360-long",
+      "width": 360,
+      "height": 640,
+      "dpr": 1,
+      "overflow": false,
+      "controlsOutsideViewport": 0,
+      "feedback": {
+        "height": 120,
+        "scrollHeight": 120
+      },
+      "elements": [
+        {
+          "text": "",
+          "x": 157,
+          "y": 11.796875,
+          "width": 46,
+          "height": 69.125,
+          "font": "13.5px"
+        },
+        {
+          "text": "Войти в Wynd",
+          "x": 16,
+          "y": 105.921875,
+          "width": 328,
+          "height": 28.59375,
+          "font": "22px"
+        },
+        {
+          "text": "Семейный сервер на даче family-photos-and-stories.example.org:8443 Сервер доступен",
+          "x": 16,
+          "y": 178.515625,
+          "width": 328,
+          "height": 106,
+          "font": "13.5px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 16,
+          "y": 300.515625,
+          "width": 328,
+          "height": 16.671875,
+          "font": "11.5px"
+        },
+        {
+          "text": "Адрес сервера или приглашение",
+          "x": 16,
+          "y": 321.1875,
+          "width": 328,
+          "height": 45.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Дальше",
+          "x": 16,
+          "y": 382.75,
+          "width": 328,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Сканировать QR-код",
+          "x": 16,
+          "y": 448.3125,
+          "width": 328,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Фото с QR-кодом",
+          "x": 16,
+          "y": 513.875,
+          "width": 328,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Ссылку из QR-кода можно вставить прямо в поле.",
+          "x": 16,
+          "y": 571.4375,
+          "width": 328,
+          "height": 18.75,
+          "font": "12.5px"
+        },
+        {
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "font": "13.3333px"
+        }
+      ],
+      "sha256": "21720a8f5dfbe9a92d6ff1e3a908ffd4901506c0699bab1932040c774cb605fc"
+    },
+    {
+      "name": "android-360-offline",
+      "width": 360,
+      "height": 640,
+      "dpr": 1,
+      "overflow": false,
+      "controlsOutsideViewport": 0,
+      "feedback": null,
+      "elements": [
+        {
+          "text": "",
+          "x": 110,
+          "y": 134.09375,
+          "width": 140,
+          "height": 48,
+          "font": "13.5px"
+        },
+        {
+          "text": "Дом Ани home.example.org Сервер не отвечает",
+          "x": 16,
+          "y": 212.09375,
+          "width": 328,
+          "height": 86,
+          "font": "13.5px"
+        },
+        {
+          "text": "Проверьте сеть. Если сеть есть — сервер выключен или переехал.",
+          "x": 16,
+          "y": 312.09375,
+          "width": 328,
+          "height": 37.5,
+          "font": "12.5px"
+        },
+        {
+          "text": "Повторить",
+          "x": 16,
+          "y": 371.59375,
+          "width": 328,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Другой сервер",
+          "x": 16,
+          "y": 447.15625,
+          "width": 328,
+          "height": 20.75,
+          "font": "12.5px"
+        },
+        {
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "font": "13.3333px"
+        }
+      ],
+      "sha256": "801f8d93c0760d0a2e3c1bc29b89316f502ee79eddb53f227e1e9d219cb4a54a"
+    },
+    {
+      "name": "android-360-offline-checking",
+      "width": 360,
+      "height": 640,
+      "dpr": 1,
+      "overflow": false,
+      "controlsOutsideViewport": 0,
+      "feedback": null,
+      "elements": [
+        {
+          "text": "",
+          "x": 110,
+          "y": 134.09375,
+          "width": 140,
+          "height": 48,
+          "font": "13.5px"
+        },
+        {
+          "text": "Дом Ани home.example.org Проверяем связь…",
+          "x": 16,
+          "y": 212.09375,
+          "width": 328,
+          "height": 86,
+          "font": "13.5px"
+        },
+        {
+          "text": "Проверьте сеть. Если сеть есть — сервер выключен или переехал.",
+          "x": 16,
+          "y": 312.09375,
+          "width": 328,
+          "height": 37.5,
+          "font": "12.5px"
+        },
+        {
+          "text": "Повторить",
+          "x": 16,
+          "y": 371.59375,
+          "width": 328,
+          "height": 49.5625,
+          "font": "13.5px"
+        },
+        {
+          "text": "Другой сервер",
+          "x": 16,
+          "y": 447.15625,
+          "width": 328,
+          "height": 20.75,
+          "font": "12.5px"
+        },
+        {
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "font": "13.3333px"
+        }
+      ],
+      "sha256": "2ebe7f78c81bd3057a1709b9d399123df6d29e7cbcd0b24ef350f07e16c94bb3"
+    }
+  ],
+  "layoutChecks": [
+    {
+      "width": 390,
+      "staticStates": [
+        "start",
+        "checking",
+        "ready",
+        "error",
+        "long"
+      ],
+      "liveTransitions": [
+        "ready to empty",
+        "empty to error",
+        "offline retry"
+      ],
+      "buttonsStable": true
+    },
+    {
+      "width": 360,
+      "staticStates": [
+        "start",
+        "checking",
+        "ready",
+        "error",
+        "long"
+      ],
+      "liveTransitions": [
+        "ready to empty",
+        "empty to error",
+        "offline retry"
+      ],
+      "buttonsStable": true
+    }
+  ],
+  "errors": []
+}
