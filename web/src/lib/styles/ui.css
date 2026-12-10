@@ -3887,6 +3887,9 @@ input.inp[type='number']::-webkit-outer-spin-button {
 	display: flex;
 	align-items: flex-start;
 }
+.justify-center {
+	justify-content: center;
+}
 .wrap {
 	flex-wrap: wrap;
 }

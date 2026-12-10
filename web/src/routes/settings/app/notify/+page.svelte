@@ -595,7 +595,7 @@
 			<Loading compact />
 		{:else if builtin.mode === 'off'}
 			<Hint class="mt-8">Приложение для доставки уведомлений на телефоне не установлено.</Hint>
-			<div class="flex flex-top gap-10 mt-8">
+			<div class="flex flex-top justify-center gap-10 mt-8">
 				<Button class="compact" onclick={() => void startInstall()}>Установить Wynd Push</Button>
 				<Button class="compact" variant="ghost" onclick={() => void setBuiltinMode('pull')}
 					>Использовать встроенные</Button
@@ -642,13 +642,12 @@
 				>
 			</ChipGroup>
 			<Hint class="mt-8">
-				{#if builtin.mode === 'fgs'}
-					Мгновенно: уведомления приходят сразу, в шторке висит строка «Wynd следит за
-					уведомлениями». Больше расходует батарею.
-				{:else}
-					Экономно: уведомления приходят с задержкой до 15 минут (не мгновенно), без постоянной
-					строки Wynd в шторке.
-				{/if}
+				Экономно: уведомления приходят с задержкой до 15 минут (не мгновенно), без постоянной строки
+				Wynd в шторке.
+			</Hint>
+			<Hint>
+				Мгновенно: уведомления приходят сразу, в шторке постоянно висит строка «Wynd следит за
+				уведомлениями». Больше расходует батарею.
 			</Hint>
 		{/if}
 		{#if builtinError}<Hint class="mt-8">{builtinError}</Hint>{/if}
