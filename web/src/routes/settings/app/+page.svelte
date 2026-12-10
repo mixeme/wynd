@@ -508,8 +508,7 @@
 		</ChipGroup>
 
 		<SectionLabel class="mt-16">Тема</SectionLabel>
-		<!-- mb-16: последний блок страницы — без него ряд прилипает к нижнему краю окна. -->
-		<ChipGroup class="mb-16">
+		<ChipGroup>
 			{#each themes as item (item.key)}
 				<Chip
 					selected={theme === item.key}
