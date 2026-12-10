@@ -30,7 +30,7 @@ describe('dayGrid', () => {
 	});
 
 	it('подпись месяца и переход через год', () => {
-		expect(monthLabel(2026, 11)).toBe('декабрь 2026');
+		expect(monthLabel(2026, 11)).toBe('Декабрь 2026');
 		expect(shiftMonth(2026, 0, -1)).toEqual([2025, 11]);
 		expect(shiftMonth(2026, 11, 1)).toEqual([2027, 0]);
 	});

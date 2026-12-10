@@ -33,7 +33,8 @@ export function firstWeekday(year: number, month: number): number {
 }
 
 export function monthLabel(year: number, month: number): string {
-	return `${MONTHS[month]} ${year}`;
+	const name = MONTHS[month] ?? '';
+	return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${year}`;
 }
 
 export function shiftMonth(year: number, month: number, delta: number): [number, number] {

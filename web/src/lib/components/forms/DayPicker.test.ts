@@ -45,10 +45,10 @@ describe('DayPicker', () => {
 			props: { value: '2026-12-09' }
 		});
 		const title = target.querySelector('.day-picker-title');
-		expect(title?.textContent?.trim()).toBe('декабрь 2026');
+		expect(title?.textContent?.trim()).toBe('Декабрь 2026');
 		target.querySelector<HTMLButtonElement>('[aria-label="Следующий месяц"]')?.click();
 		await tick();
-		expect(title?.textContent?.trim()).toBe('январь 2027');
+		expect(title?.textContent?.trim()).toBe('Январь 2027');
 		unmount(instance);
 		target.remove();
 	});
