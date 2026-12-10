@@ -228,7 +228,6 @@
 				card
 			/>
 		{/if}
-		{#if serverError}<Hint class="mt-8">{serverError}</Hint>{/if}
 		<Label class="mt-16">Почта</Label>
 		<Input
 			active
