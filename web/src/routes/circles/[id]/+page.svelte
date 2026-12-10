@@ -939,6 +939,11 @@
 							name={ev.kind === 'identity.avatar_set' || ev.kind === 'identity.avatar_cleared'
 								? ev.actor_name
 								: undefined}
+							bold={ev.kind === 'circle.renamed'
+								? ev.payload?.name
+									? `«${ev.payload.name}»`
+									: undefined
+								: ev.actor_name}
 							strikethrough={ev.kind === 'identity.renamed'
 								? ev.payload?.from
 								: ev.kind === 'circle.renamed' && ev.payload?.from

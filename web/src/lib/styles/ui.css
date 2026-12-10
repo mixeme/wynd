@@ -1547,9 +1547,12 @@ a.resp + a.resp {
 }
 .idc-text {
 	font-size: 13.5px;
-	font-weight: 600;
+	font-weight: 400;
 	color: var(--ink);
 	overflow-wrap: anywhere;
+}
+.idc-name {
+	font-weight: 600;
 }
 .idc-strike {
 	text-decoration: line-through;

@@ -27,7 +27,7 @@
 		{/snippet}
 	</PostCard>
 
-	<FeedEventCard kind="identity.avatar_set" text="Новая фотография" name="Аня" time="сегодня, 14:05" initial="А" color="#58673A" />
+	<FeedEventCard kind="identity.avatar_set" text="Новая фотография" name="Аня" bold="Аня" time="сегодня, 14:05" initial="А" color="#58673A" />
 
 	<PostCard>
 		{#snippet author()}
@@ -42,9 +42,9 @@
 		{/snippet}
 	</PostCard>
 
-	<FeedEventCard kind="identity.avatar_cleared" text="Фотография убрана" name="Петя" time="сегодня, 13:44" initial="П" color="#7c6a4a" />
+	<FeedEventCard kind="identity.avatar_cleared" text="Фотография убрана" name="Петя" bold="Петя" time="сегодня, 13:44" initial="П" color="#7c6a4a" />
 
-	<FeedEventCard kind="identity.renamed" text="Аня теперь Анна" time="вчера, 21:44" initial="А" color="#58673A" strikethrough="Аня" />
+	<FeedEventCard kind="identity.renamed" text="Аня теперь Анна" bold="Анна" time="вчера, 21:44" initial="А" color="#58673A" strikethrough="Аня" />
 
-	<FeedEventCard kind="circle.renamed" text="Круг «Семья» теперь «Дом»" time="вчера, 18:10" initial="А" color="#58673A" strikethrough="«Семья»" />
+	<FeedEventCard kind="circle.renamed" text="Круг «Семья» теперь «Дом»" bold="«Дом»" time="вчера, 18:10" initial="А" color="#58673A" strikethrough="«Семья»" />
 </CircleLayout>

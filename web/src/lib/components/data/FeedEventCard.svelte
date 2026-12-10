@@ -12,7 +12,7 @@
 		avatarUrl,
 		onavatarclick,
 		name,
-		hideKicker = false,
+		bold,
 		strikethrough,
 		class: className = '',
 		style = ''
@@ -26,8 +26,8 @@
 		onavatarclick?: () => void;
 		/** Имя лица; если задано — показывается вместо text (без дубля кикера). */
 		name?: string;
-		/** Не показывать кикер (только текст). */
-		hideKicker?: boolean;
+		/** Подстрока текста, которую выделить жирным (имя). */
+		bold?: string;
 		/** Подстрока текста, которую зачеркнуть (прежнее имя при переименовании). */
 		strikethrough?: string;
 		class?: string;
@@ -64,13 +64,28 @@
 			{/if}
 		</button>
 		<div class="idc-tx">
-			{#if !hideKicker}
-				<span class="idc-kicker">{kicker}</span>
-			{/if}
+			<span class="idc-kicker">{kicker}</span>
 			<span class="idc-text">
 				{#if strikethrough && displayText.includes(strikethrough)}
 					{@const parts = displayText.split(strikethrough)}
-					{parts[0]}<s class="idc-strike">{strikethrough}</s>{parts.slice(1).join(strikethrough)}
+					{#each parts as part, i}
+						{#if i > 0}<s class="idc-strike">{strikethrough}</s>{/if}
+						{#if bold && part.includes(bold)}
+							{@const bparts = part.split(bold)}
+							{#each bparts as bp, j}
+								{#if j > 0}<span class="idc-name">{bold}</span>{/if}
+								{bp}
+							{/each}
+						{:else}
+							{part}
+						{/if}
+					{/each}
+				{:else if bold && displayText.includes(bold)}
+					{@const bparts = displayText.split(bold)}
+					{#each bparts as bp, j}
+						{#if j > 0}<span class="idc-name">{bold}</span>{/if}
+						{bp}
+					{/each}
 				{:else}
 					{displayText}
 				{/if}
