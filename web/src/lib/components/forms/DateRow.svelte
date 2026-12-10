@@ -29,7 +29,14 @@
 </script>
 
 <div class="date-row">
-	<SettingsRow {icon} {title} subtitle={displaySubtitle} {divided} class={className} onclick={() => (open = true)} />
+	<SettingsRow
+		{icon}
+		{title}
+		subtitle={displaySubtitle}
+		{divided}
+		class={className}
+		onclick={() => (open = true)}
+	/>
 </div>
 
 {#if open}

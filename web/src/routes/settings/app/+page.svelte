@@ -402,8 +402,20 @@
 			     компактные по центру строки; .m-8-16-0 даёт отступы от края. -->
 			<div class="flex stretch gap-10 m-8-16-0">
 				<FieldDisplay mono value={downloadFolder} class="fill m-0" />
-				<div class="flex-fix flex stretch"><Button variant="ghost" class="compact m-0 nowrap flex-mid justify-center" onclick={() => void revealDownloadFolder()}>Открыть</Button></div>
-				<div class="flex-fix flex stretch"><Button variant="ghost" class="compact m-0 nowrap flex-mid justify-center" onclick={() => void pickDownloadFolder()}>Выбрать…</Button></div>
+				<div class="flex-fix flex stretch">
+					<Button
+						variant="ghost"
+						class="compact m-0 nowrap flex-mid justify-center"
+						onclick={() => void revealDownloadFolder()}>Открыть</Button
+					>
+				</div>
+				<div class="flex-fix flex stretch">
+					<Button
+						variant="ghost"
+						class="compact m-0 nowrap flex-mid justify-center"
+						onclick={() => void pickDownloadFolder()}>Выбрать…</Button
+					>
+				</div>
 			</div>
 			<SettingsRow
 				title="Спрашивать, куда сохранять"

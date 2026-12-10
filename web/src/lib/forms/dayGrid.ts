@@ -3,11 +3,28 @@
 // съезжал из-за UTC-смещения (C92-урок: даты хранятся как строки).
 export type DayCell =
 	| { kind: 'empty' }
-	| { kind: 'day'; date: string; day: number; selected: boolean; isToday: boolean; disabled: boolean };
+	| {
+			kind: 'day';
+			date: string;
+			day: number;
+			selected: boolean;
+			isToday: boolean;
+			disabled: boolean;
+	  };
 
 const MONTHS = [
-	'январь', 'февраль', 'март', 'апрель', 'май', 'июнь',
-	'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'
+	'январь',
+	'февраль',
+	'март',
+	'апрель',
+	'май',
+	'июнь',
+	'июль',
+	'август',
+	'сентябрь',
+	'октябрь',
+	'ноябрь',
+	'декабрь'
 ];
 
 export function parseISODate(s: string): Date {
@@ -65,7 +82,14 @@ export function monthGrid(
 	for (let d = 1; d <= total; d++) {
 		const date = formatISODate(new Date(year, month, d));
 		const disabled = (min !== '' && date < min) || (max !== '' && date > max);
-		out.push({ kind: 'day', date, day: d, selected: date === selected, isToday: date === today, disabled });
+		out.push({
+			kind: 'day',
+			date,
+			day: d,
+			selected: date === selected,
+			isToday: date === today,
+			disabled
+		});
 	}
 	// Кратность 7 сохраняется, но пустые недели не добавляются — иначе
 	// диалог тащит за собой пустую строку ~36 px над кнопками.

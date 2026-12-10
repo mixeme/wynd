@@ -49,49 +49,49 @@
 	const displayText = $derived(name ?? text);
 </script>
 
-	<div class="idc {className}" {style}>
-		<button
-			type="button"
-			class="idc-av"
-			disabled={!avatarUrl || !onavatarclick}
-			aria-label={avatarUrl ? 'Открыть фото крупнее' : undefined}
-			onclick={() => onavatarclick?.()}
-		>
-			{#if avatarUrl}
-				<img draggable="false" src={avatarUrl} alt="" />
+<div class="idc {className}" {style}>
+	<button
+		type="button"
+		class="idc-av"
+		disabled={!avatarUrl || !onavatarclick}
+		aria-label={avatarUrl ? 'Открыть фото крупнее' : undefined}
+		onclick={() => onavatarclick?.()}
+	>
+		{#if avatarUrl}
+			<img draggable="false" src={avatarUrl} alt="" />
+		{:else}
+			<span style:background={color}>{initial}</span>
+		{/if}
+	</button>
+	<div class="idc-tx">
+		<span class="idc-kicker">{kicker}</span>
+		<span class="idc-text">
+			{#if strikethrough && displayText.includes(strikethrough)}
+				{@const parts = displayText.split(strikethrough)}
+				{#each parts as part, i}
+					{#if i > 0}<s class="idc-strike">{strikethrough}</s>{/if}
+					{#if bold && part.includes(bold)}
+						{@const bparts = part.split(bold)}
+						{#each bparts as bp, j}
+							{#if j > 0}<span class="idc-name">{bold}</span>{/if}
+							{bp}
+						{/each}
+					{:else}
+						{part}
+					{/if}
+				{/each}
+			{:else if bold && displayText.includes(bold)}
+				{@const bparts = displayText.split(bold)}
+				{#each bparts as bp, j}
+					{#if j > 0}<span class="idc-name">{bold}</span>{/if}
+					{bp}
+				{/each}
 			{:else}
-				<span style:background={color}>{initial}</span>
+				{displayText}
 			{/if}
-		</button>
-		<div class="idc-tx">
-			<span class="idc-kicker">{kicker}</span>
-			<span class="idc-text">
-				{#if strikethrough && displayText.includes(strikethrough)}
-					{@const parts = displayText.split(strikethrough)}
-					{#each parts as part, i}
-						{#if i > 0}<s class="idc-strike">{strikethrough}</s>{/if}
-						{#if bold && part.includes(bold)}
-							{@const bparts = part.split(bold)}
-							{#each bparts as bp, j}
-								{#if j > 0}<span class="idc-name">{bold}</span>{/if}
-								{bp}
-							{/each}
-						{:else}
-							{part}
-						{/if}
-					{/each}
-				{:else if bold && displayText.includes(bold)}
-					{@const bparts = displayText.split(bold)}
-					{#each bparts as bp, j}
-						{#if j > 0}<span class="idc-name">{bold}</span>{/if}
-						{bp}
-					{/each}
-				{:else}
-					{displayText}
-				{/if}
-			</span>
-			{#if time}
-				<span class="idc-time">{time}</span>
-			{/if}
-		</div>
+		</span>
+		{#if time}
+			<span class="idc-time">{time}</span>
+		{/if}
 	</div>
+</div>
