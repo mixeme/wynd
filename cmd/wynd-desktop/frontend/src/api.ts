@@ -59,6 +59,18 @@ interface GoApp {
 	SaveBackupConfig(cfg: BackupConfig): Promise<BackupConfig>;
 	ChooseBackupFolder(): Promise<string>;
 	OpenBackupFolder(): Promise<void>;
+	// Папка загрузок (план 84): клиент зовёт эти методы из iframe.
+	DownloadConfig(): Promise<DownloadConfig>;
+	SaveDownloadConfig(cfg: DownloadConfig): Promise<DownloadConfig>;
+	ChooseDownloadFolder(): Promise<string>;
+	OpenDownloadFolder(): Promise<void>;
+	SaveDownload(target: string, suggested: string): Promise<string>;
+}
+
+/** Настройки папки загрузок окна (план 84). */
+export interface DownloadConfig {
+	folder: string;
+	ask: boolean;
 }
 
 /** Автозапуск (план 66): та же запись, что читает веб-клиент в настройках. */
@@ -98,6 +110,11 @@ const native: GoApp = {
 	SaveBackupConfig: (cfg) => Call.ByName('main.App.SaveBackupConfig', cfg),
 	ChooseBackupFolder: () => Call.ByName('main.App.ChooseBackupFolder'),
 	OpenBackupFolder: () => Call.ByName('main.App.OpenBackupFolder'),
+	DownloadConfig: () => Call.ByName('main.App.DownloadConfig'),
+	SaveDownloadConfig: (cfg) => Call.ByName('main.App.SaveDownloadConfig', cfg),
+	ChooseDownloadFolder: () => Call.ByName('main.App.ChooseDownloadFolder'),
+	OpenDownloadFolder: () => Call.ByName('main.App.OpenDownloadFolder'),
+	SaveDownload: (target, suggested) => Call.ByName('main.App.SaveDownload', target, suggested),
 };
 
 // Wails v3 не выставляет window.go, а веб-клиент сервера (и более старые

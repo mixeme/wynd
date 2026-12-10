@@ -25,6 +25,8 @@ interface DesktopDownloadsApp {
 
 function desktopApp(): DesktopDownloadsApp | undefined {
 	if (typeof window === 'undefined' || !desktopBridge()) return undefined;
+	// Оболочка выставляет window.parent.go.main.App (api.ts), в том числе
+	// методы папки загрузок: Wails v3 сам window.go не создаёт.
 	const top = window.parent as unknown as { go?: { main?: { App?: DesktopDownloadsApp } } };
 	const app = top.go?.main?.App;
 	return app && typeof app.SaveDownload === 'function' ? app : undefined;
