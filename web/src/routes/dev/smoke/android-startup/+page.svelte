@@ -274,7 +274,7 @@
 					{:else}
 						<div class="welcome-logo"><Logo /></div>
 						<ScreenTitle centered style="font-size:22px;line-height:1.3;margin:0 16px 30px"
-							>Войти в Wynd</ScreenTitle
+							>Войти</ScreenTitle
 						>
 						<!-- Плашка ответа стоит над полем адреса (слово владельца
 						     03.12): проверенное имя и адрес сервера видны первыми.

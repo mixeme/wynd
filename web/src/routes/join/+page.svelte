@@ -253,7 +253,7 @@
 				gdpr={instance?.allow_name_erasure}
 			/>
 		{/if}
-		{#if serverError}<Hint>{serverError}</Hint>{/if}
+		<!-- Состояние несёт сама плашка: текста ошибки под ней нет (10.12). -->
 		<Label>Адрес сервера</Label>
 		<Input
 			active

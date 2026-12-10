@@ -677,6 +677,38 @@ try {
     }
   }
   if (startup) {
+    // Кадры Настольного в настольном размере: окно ~900×700, форма — колонка
+    // 390 по центру.
+    await send("Emulation.setDeviceMetricsOverride", {
+      width: 900,
+      height: 700,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    for (const scene of ["start", "ready", "error"]) {
+      await navigate(`http://127.0.0.1:5179/__shell/?startupScene=${scene}`);
+      await waitElement(".welcome input");
+      if (scene !== "start") {
+        await send("Page.bringToFront");
+        await evaluate(`document.querySelector('input').focus()`);
+        await send("Input.insertText", {
+          text: scene === "ready" ? "home.example.org" : "other.example.org",
+        });
+        await sleep(100);
+        await click("Проверить");
+        await until(
+          () =>
+            evaluate(
+              `document.querySelector('.server-state')?.textContent.includes(${JSON.stringify(scene === "ready" ? "Сервер доступен" : "Сервер не отвечает")})`,
+            ),
+          scene,
+        );
+      }
+      await evaluate("document.activeElement?.blur()");
+      await capture(`desktop-900-${scene}`, 900, 700);
+    }
+  }
+  if (startup) {
     // Кадр предложения «Войти на сервер»: плашка над полем (основа 03.12).
     await send("Emulation.setDeviceMetricsOverride", {
       width: 390,
