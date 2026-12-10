@@ -595,7 +595,7 @@
 			<Loading compact />
 		{:else if builtin.mode === 'off'}
 			<Hint class="mt-8">Приложение для доставки уведомлений на телефоне не установлено.</Hint>
-			<div class="flex gap-10 mt-8">
+			<div class="flex flex-top gap-10 mt-8">
 				<Button class="compact" onclick={() => void startInstall()}>Установить Wynd Push</Button>
 				<Button class="compact" variant="ghost" onclick={() => void setBuiltinMode('pull')}
 					>Использовать встроенные</Button
