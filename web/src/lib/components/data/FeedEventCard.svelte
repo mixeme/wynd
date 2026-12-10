@@ -11,6 +11,8 @@
 		color,
 		avatarUrl,
 		onavatarclick,
+		name,
+		hideKicker = false,
 		strikethrough,
 		class: className = '',
 		style = ''
@@ -22,6 +24,10 @@
 		color?: string;
 		avatarUrl?: string;
 		onavatarclick?: () => void;
+		/** Имя лица; если задано — показывается вместо text (без дубля кикера). */
+		name?: string;
+		/** Не показывать кикер (только текст). */
+		hideKicker?: boolean;
 		/** Подстрока текста, которую зачеркнуть (прежнее имя при переименовании). */
 		strikethrough?: string;
 		class?: string;
@@ -39,34 +45,38 @@
 						? 'Переименование круга'
 						: 'Событие'
 	);
+
+	const displayText = $derived(name ?? text);
 </script>
 
 	<div class="idc {className}" {style}>
-	<button
-		type="button"
-		class="idc-av"
-		disabled={!avatarUrl || !onavatarclick}
-		aria-label={avatarUrl ? 'Открыть фото крупнее' : undefined}
-		onclick={() => onavatarclick?.()}
-	>
-		{#if avatarUrl}
-			<img draggable="false" src={avatarUrl} alt="" />
-		{:else}
-			<span style:background={color}>{initial}</span>
-		{/if}
-	</button>
-		<div class="idc-tx">
-		<span class="idc-kicker">{kicker}</span>
-		<span class="idc-text">
-			{#if strikethrough && text.includes(strikethrough)}
-				{@const parts = text.split(strikethrough)}
-				{parts[0]}<s class="idc-strike">{strikethrough}</s>{parts.slice(1).join(strikethrough)}
+		<button
+			type="button"
+			class="idc-av"
+			disabled={!avatarUrl || !onavatarclick}
+			aria-label={avatarUrl ? 'Открыть фото крупнее' : undefined}
+			onclick={() => onavatarclick?.()}
+		>
+			{#if avatarUrl}
+				<img draggable="false" src={avatarUrl} alt="" />
 			{:else}
-				{text}
+				<span style:background={color}>{initial}</span>
 			{/if}
-		</span>
-		{#if time}
-			<span class="idc-time">{time}</span>
-		{/if}
+		</button>
+		<div class="idc-tx">
+			{#if !hideKicker}
+				<span class="idc-kicker">{kicker}</span>
+			{/if}
+			<span class="idc-text">
+				{#if strikethrough && displayText.includes(strikethrough)}
+					{@const parts = displayText.split(strikethrough)}
+					{parts[0]}<s class="idc-strike">{strikethrough}</s>{parts.slice(1).join(strikethrough)}
+				{:else}
+					{displayText}
+				{/if}
+			</span>
+			{#if time}
+				<span class="idc-time">{time}</span>
+			{/if}
+		</div>
 	</div>
-</div>

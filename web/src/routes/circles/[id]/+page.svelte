@@ -936,6 +936,9 @@
 							initial={(ev.actor_name ?? '').charAt(0).toUpperCase()}
 							color={circle.colorHex}
 							{avatarUrl}
+							name={ev.kind === 'identity.avatar_set' || ev.kind === 'identity.avatar_cleared'
+								? ev.actor_name
+								: undefined}
 							strikethrough={ev.kind === 'identity.renamed'
 								? ev.payload?.from
 								: ev.kind === 'circle.renamed' && ev.payload?.from
