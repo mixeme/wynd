@@ -10,8 +10,8 @@ func summaryCircleCreated(name string) string {
 	return fmt.Sprintf("Создан круг «%s»", name)
 }
 
-func summaryCircleRenamed(name string) string {
-	return fmt.Sprintf("Круг переименован в «%s»", name)
+func summaryCircleRenamed(from, to string) string {
+	return fmt.Sprintf("Круг «%s» теперь «%s»", from, to)
 }
 
 func summaryIdentityRenamed(from, to string) string {
@@ -43,11 +43,11 @@ func summaryInviteKindChanged(kind string) string {
 }
 
 func summaryAvatarSet(name string) string {
-	return fmt.Sprintf("Новое фото: %s", name)
+	return fmt.Sprintf("Новая фотография: %s", name)
 }
 
 func summaryAvatarCleared(name string) string {
-	return fmt.Sprintf("Фото убрано: %s", name)
+	return fmt.Sprintf("Фотография убрана: %s", name)
 }
 
 // Строки с глаголом — по роду участника (план 46, A5): «Аня вступила в

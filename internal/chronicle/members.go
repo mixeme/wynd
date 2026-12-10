@@ -254,6 +254,10 @@ func (c *Chronicle) SetCircleName(ctx context.Context, circleID, actorAccountID,
 	if err != nil {
 		return err
 	}
+	var oldCircleName string
+	if err := tx.QueryRowContext(ctx, `SELECT name FROM circles WHERE id = ?`, circleID).Scan(&oldCircleName); err != nil {
+		return fmt.Errorf("read circle name: %w", err)
+	}
 
 	updated := formatTime(now)
 	if _, err := tx.ExecContext(ctx, `UPDATE circles SET name = ?, updated_at = ? WHERE id = ?`,
@@ -266,8 +270,8 @@ func (c *Chronicle) SetCircleName(ctx context.Context, circleID, actorAccountID,
 		isService:       true,
 		actorIdentityID: mem.IdentityID,
 		actorName:       actorName,
-		payload:         map[string]any{"name": name},
-		summary:         summaryCircleRenamed(name),
+		payload:         map[string]any{"name": name, "from": oldCircleName},
+		summary:         summaryCircleRenamed(oldCircleName, name),
 		now:             now,
 	}); err != nil {
 		return err

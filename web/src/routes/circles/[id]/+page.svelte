@@ -929,15 +929,18 @@
 					{@const avatarUrl = ev.actor_avatar_blob_id
 						? reading.mediaUrls[ev.actor_avatar_blob_id]
 						: undefined}
-					<FeedEventCard
-						kind={ev.kind}
-						text={ev.summary}
-						time={formatPostTime(ev.created_at)}
-						initial={(ev.actor_name ?? '').charAt(0).toUpperCase()}
-						color={circle.colorHex}
-						{avatarUrl}
-						onavatarclick={avatarUrl ? () => (eventLightboxUrl = avatarUrl) : undefined}
-					/>
+						<FeedEventCard
+							kind={ev.kind}
+							text={ev.summary}
+							time={formatPostTime(ev.created_at)}
+							initial={(ev.actor_name ?? '').charAt(0).toUpperCase()}
+							color={circle.colorHex}
+							{avatarUrl}
+							strikethrough={ev.kind === 'identity.renamed' || ev.kind === 'circle.renamed'
+								? ev.payload?.from
+								: undefined}
+							onavatarclick={avatarUrl ? () => (eventLightboxUrl = avatarUrl) : undefined}
+						/>
 				{:else}
 					<EventDivider text={ev.summary} time={formatPostTime(ev.created_at)} />
 				{/if}

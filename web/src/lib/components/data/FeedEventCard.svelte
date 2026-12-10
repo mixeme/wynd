@@ -11,6 +11,7 @@
 		color,
 		avatarUrl,
 		onavatarclick,
+		strikethrough,
 		class: className = '',
 		style = ''
 	}: {
@@ -21,15 +22,17 @@
 		color?: string;
 		avatarUrl?: string;
 		onavatarclick?: () => void;
+		/** Подстрока текста, которую зачеркнуть (прежнее имя при переименовании). */
+		strikethrough?: string;
 		class?: string;
 		style?: string;
 	} = $props();
 
 	const kicker = $derived(
 		kind === 'identity.avatar_set'
-			? 'Новое фото'
+			? 'Новая фотография'
 			: kind === 'identity.avatar_cleared'
-				? 'Фото убрано'
+				? 'Фотография убрана'
 				: kind === 'identity.renamed'
 					? 'Новое имя'
 					: kind === 'circle.renamed'
@@ -38,7 +41,7 @@
 	);
 </script>
 
-<div class="idc {className}" {style}>
+	<div class="idc {className}" {style}>
 	<button
 		type="button"
 		class="idc-av"
@@ -52,9 +55,16 @@
 			<span style:background={color}>{initial}</span>
 		{/if}
 	</button>
-	<div class="idc-tx">
+		<div class="idc-tx">
 		<span class="idc-kicker">{kicker}</span>
-		<span class="idc-text">{text}</span>
+		<span class="idc-text">
+			{#if strikethrough && text.includes(strikethrough)}
+				{@const parts = text.split(strikethrough)}
+				{parts[0]}<s class="idc-strike">{strikethrough}</s>{parts.slice(1).join(strikethrough)}
+			{:else}
+				{text}
+			{/if}
+		</span>
 		{#if time}
 			<span class="idc-time">{time}</span>
 		{/if}

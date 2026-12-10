@@ -189,7 +189,7 @@ func TestAvatarChangeGoesToFeed(t *testing.T) {
 	set("ava2", e.at(2))
 	set("", e.at(3))
 	got := lines()
-	if len(got) != 2 || got[0] != "Фото убрано: Кот" || got[1] != "Новое фото: Кот" {
+	if len(got) != 2 || got[0] != "Фотография убрана: Кот" || got[1] != "Новая фотография: Кот" {
 		t.Fatalf("строки фото: %v", got)
 	}
 }

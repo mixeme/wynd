@@ -98,14 +98,18 @@ func (c *Chronicle) PatchCircle(ctx context.Context, circleID, actorAccountID st
 		if err != nil {
 			return err
 		}
+		var oldCircleName string
+		if err := tx.QueryRowContext(ctx, `SELECT name FROM circles WHERE id = ?`, circleID).Scan(&oldCircleName); err != nil {
+			return fmt.Errorf("read circle name: %w", err)
+		}
 		if err := c.updateCircleField(ctx, tx, circleID, "name", name, updated); err != nil {
 			return err
 		}
 		if _, err := c.appendEvent(ctx, tx, appendEventInput{
 			circleID: circleID, eventType: "circle.renamed", isService: true,
 			actorIdentityID: mem.IdentityID, actorName: actorName,
-			payload: map[string]any{"name": name},
-			summary: summaryCircleRenamed(name), now: now,
+			payload: map[string]any{"name": name, "from": oldCircleName},
+			summary: summaryCircleRenamed(oldCircleName, name), now: now,
 		}); err != nil {
 			return err
 		}

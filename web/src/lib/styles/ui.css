@@ -1551,6 +1551,11 @@ a.resp + a.resp {
 	color: var(--ink);
 	overflow-wrap: anywhere;
 }
+.idc-strike {
+	text-decoration: line-through;
+	color: var(--muted);
+	font-weight: 400;
+}
 .idc-time {
 	font-size: 10.5px;
 	color: var(--muted);
