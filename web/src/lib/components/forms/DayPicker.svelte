@@ -71,11 +71,11 @@
 	<div class="day-picker">
 		<div class="day-picker-head">
 			<button type="button" class="day-picker-nav" aria-label="Предыдущий месяц" onclick={prevMonth}>
-				<Icon name="chevr" size="sm" />
+				<Icon name="back" size="sm" />
 			</button>
 			<div class="day-picker-title">{month}</div>
 			<button type="button" class="day-picker-nav" aria-label="Следующий месяц" onclick={nextMonth}>
-				<Icon name="chev" size="sm" />
+				<Icon name="chevr" size="sm" />
 			</button>
 		</div>
 		<div class="day-picker-week">

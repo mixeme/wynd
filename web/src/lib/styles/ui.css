@@ -2816,6 +2816,7 @@ img {
 	border-top: 1px solid var(--line);
 	border-radius: 18px 18px 0 0;
 	padding: 8px 0 18px;
+	z-index: 4;
 }
 .sheet .grip {
 	width: 36px;
@@ -2831,6 +2832,7 @@ img {
 	width: auto;
 	height: auto;
 	border: 0;
+	z-index: 3;
 }
 .dlg {
 	position: absolute;
@@ -2840,6 +2842,7 @@ img {
 	background: var(--card);
 	border-radius: 16px;
 	padding: 20px;
+	z-index: 4;
 }
 
 /* .ph.app растёт по контенту (лента длиннее экрана) — оверлеи внутри него
@@ -4498,12 +4501,12 @@ select {
 	color: var(--ink);
 }
 .day-picker-nav {
-	width: 32px;
-	height: 32px;
+	width: 28px;
+	height: 28px;
 	display: grid;
 	place-items: center;
 	border: none;
-	border-radius: 10px;
+	border-radius: 50%;
 	background: none;
 	color: var(--ink);
 	cursor: pointer;
