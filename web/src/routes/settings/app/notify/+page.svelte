@@ -473,6 +473,9 @@
 				}
 			}
 			await refreshInstallState().catch(() => {});
+			// Варианты адресов для смены сервера: без них строка «Сервер
+			// уведомлений» некликабельна (нет шеврона и листа выбора).
+			await loadPushOptions().catch(() => {});
 			firstFrame = true;
 			void refreshInterfaceCard();
 		})();
