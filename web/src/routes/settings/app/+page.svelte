@@ -395,17 +395,15 @@
 		{#if desktop}
 			<SectionLabel>Загрузки</SectionLabel>
 			<Hint class="mt-8 mb-8"
-				>Сюда сохраняется всё, что вы скачиваете из Wynd в окне: архивы, вложения, фото.</Hint
+				>Сюда сохраняется всё, что вы скачиваете из Wynd: архивы, вложения, фото.</Hint
 			>
-			<!-- Строка пути: поле с обычными отступами 16 (как «Папка» в «Копиях
-			     по расписанию» окна) и кнопки той же высоты справа. Своего <style>
-			     в экране быть не может (GUARD-3), поэтому строка — на готовых
-			     классах: .m-8-16-0 даёт отступы поля, .flex-mid выравнивает
-			     кнопки по центру строки. -->
+			<!-- Строка пути: поле на остаток ширины (.fill .m-0 снимает отступ
+			     поля, чтобы оно стыковалось с кнопками без пустоты), кнопки
+			     компактные по центру строки; .m-8-16-0 даёт отступы от края. -->
 			<div class="flex-mid gap-10 m-8-16-0">
 				<FieldDisplay mono value={downloadFolder} class="fill m-0" />
-				<div class="flex-fix"><Button variant="ghost" onclick={() => void revealDownloadFolder()}>Открыть</Button></div>
-				<div class="flex-fix"><Button variant="ghost" onclick={() => void pickDownloadFolder()}>Выбрать…</Button></div>
+				<div class="flex-fix"><Button variant="ghost" class="m-0" onclick={() => void revealDownloadFolder()}>Открыть</Button></div>
+				<div class="flex-fix"><Button variant="ghost" class="m-0" onclick={() => void pickDownloadFolder()}>Выбрать…</Button></div>
 			</div>
 			<SettingsRow
 				title="Спрашивать, куда сохранять"
