@@ -17,7 +17,6 @@
 	import Switch from '$ui/forms/Switch.svelte';
 	import Button from '$ui/forms/Button.svelte';
 	import FieldDisplay from '$ui/forms/FieldDisplay.svelte';
-	import Label from '$ui/forms/Label.svelte';
 	import FormLayout from '$lib/layouts/FormLayout.svelte';
 	import Loading from '$ui/Loading.svelte';
 	import { authErrorHint } from '$lib/auth/auth';
@@ -398,9 +397,13 @@
 			<Hint class="mt-8 mb-8"
 				>Сюда сохраняется всё, что вы скачиваете из Wynd в окне: архивы, вложения, фото.</Hint
 			>
-			<Label>Папка</Label>
-			<div class="flex-mid gap-10 mb-8">
-				<div class="fill"><FieldDisplay mono value={downloadFolder} /></div>
+			<!-- Строка пути: поле с обычными отступами 16 (как «Папка» в «Копиях
+			     по расписанию» окна) и кнопки той же высоты справа. Своего <style>
+			     в экране быть не может (GUARD-3), поэтому строка — на готовых
+			     классах: .m-8-16-0 даёт отступы поля, .flex-mid выравнивает
+			     кнопки по центру строки. -->
+			<div class="flex-mid gap-10 m-8-16-0">
+				<FieldDisplay mono value={downloadFolder} class="fill m-0" />
 				<div class="flex-fix"><Button variant="ghost" onclick={() => void revealDownloadFolder()}>Открыть</Button></div>
 				<div class="flex-fix"><Button variant="ghost" onclick={() => void pickDownloadFolder()}>Выбрать…</Button></div>
 			</div>
