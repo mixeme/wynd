@@ -19,6 +19,8 @@
 	import MediaTile from '$ui/data/MediaTile.svelte';
 	import EventDivider from '$ui/data/EventDivider.svelte';
 	import FeedDayCard from '$ui/data/FeedDayCard.svelte';
+	import FeedEventCard from '$ui/data/FeedEventCard.svelte';
+	import Lightbox from '$ui/overlays/Lightbox.svelte';
 	import FeedDayPromptCard from '$ui/data/FeedDayPromptCard.svelte';
 	import Button from '$ui/forms/Button.svelte';
 	import Hint from '$ui/forms/Hint.svelte';
@@ -148,6 +150,7 @@
 	);
 	let commentDraft = $state('');
 	let dayPromptDate = $state('');
+	let eventLightboxUrl = $state('');
 	let pickerPostId = $state('');
 
 	const reactionsPostId = $derived(page.url.searchParams.get('reactions'));
@@ -922,6 +925,19 @@
 						caption="{ev.day.caption} · {formatPostTime(ev.created_at)}"
 						onclick={() => openDay(ev.day!.entry_date)}
 					/>
+				{:else if ev.kind === 'identity.renamed' || ev.kind === 'identity.avatar_set' || ev.kind === 'identity.avatar_cleared' || ev.kind === 'circle.renamed'}
+					{@const avatarUrl = ev.actor_avatar_blob_id
+						? reading.mediaUrls[ev.actor_avatar_blob_id]
+						: undefined}
+					<FeedEventCard
+						kind={ev.kind}
+						text={ev.summary}
+						time={formatPostTime(ev.created_at)}
+						initial={(ev.actor_name ?? '').charAt(0).toUpperCase()}
+						color={circle.colorHex}
+						{avatarUrl}
+						onavatarclick={avatarUrl ? () => (eventLightboxUrl = avatarUrl) : undefined}
+					/>
 				{:else}
 					<EventDivider text={ev.summary} time={formatPostTime(ev.created_at)} />
 				{/if}
@@ -1106,3 +1122,11 @@
 		/>
 	{/if}
 </CircleLayout>
+
+{#if eventLightboxUrl}
+	<Lightbox fixed onclose={() => (eventLightboxUrl = '')}>
+		{#snippet media()}
+			<img draggable="false" src={eventLightboxUrl} alt="" />
+		{/snippet}
+	</Lightbox>
+{/if}

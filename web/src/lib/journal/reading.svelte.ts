@@ -61,7 +61,8 @@ export class CircleReading {
 			},
 			lastRead,
 			resolveMedia: (items) => void this.resolveMedia(items),
-			resolveDayMedia: (events) => void this.resolveDayMedia(events)
+			resolveDayMedia: (events) => void this.resolveDayMedia(events),
+			resolveEventMedia: (events) => void this.resolveEventMedia(events)
 		};
 	}
 
@@ -129,6 +130,21 @@ export class CircleReading {
 			const id = ev.day ? dayCoverTileId(ev.day) : undefined;
 			if (id && !this.mediaUrls[id]) ids.add(id);
 		}
+		await resolveMediaUrls(this.origin, [...ids], (blobId, url) => {
+			this.mediaUrls = { ...this.mediaUrls, [blobId]: url };
+		});
+	}
+
+	// Фото событий смены идентичности (82): карточка показывает лицо на момент
+	// события, по клику — крупно. Блоб берётся из события (журнал помнит своё
+	// лицо), а не из текущего аватара лица.
+	private async resolveEventMedia(events: FeedEvent[]): Promise<void> {
+		const ids = new Set<string>();
+		for (const ev of events) {
+			const id = ev.actor_avatar_blob_id;
+			if (id && !this.mediaUrls[id]) ids.add(id);
+		}
+		if (!ids.size) return;
 		await resolveMediaUrls(this.origin, [...ids], (blobId, url) => {
 			this.mediaUrls = { ...this.mediaUrls, [blobId]: url };
 		});

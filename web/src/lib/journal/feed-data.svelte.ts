@@ -20,6 +20,8 @@ export interface FeedDataDeps {
 	resolveMedia?: (items: FeedPost[]) => void;
 	/** Обложки открыток дня — в тот же словарь, что обложки записей. */
 	resolveDayMedia?: (events: FeedEvent[]) => void;
+	/** Фото событий идентичности (82): аватар лица. */
+	resolveEventMedia?: (events: FeedEvent[]) => void;
 }
 
 export class FeedData {
@@ -119,6 +121,7 @@ export class FeedData {
 		this.dividerAt = unreadDividerIndex(this.posts, this.deps.lastRead());
 		this.deps.resolveMedia?.(this.posts);
 		this.deps.resolveDayMedia?.(this.feedEvents);
+		this.deps.resolveEventMedia?.(this.feedEvents);
 	}
 
 	/** Курсор прочитанного догнал (загрузка шла параллельно проверке доступа). */

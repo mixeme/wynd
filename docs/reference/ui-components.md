@@ -233,6 +233,8 @@ SectionLabel, Avatar, EventDivider, **FeedDayPromptCard**, CircleRow, PostCard, 
 
 `FeedDayCard` — открытка дня в ленте (`button.dayc`, 3.20–3.23): `date`, `title?` (нет — на его месте дата), `hasCover` / `coverUrl` / `video`, `caption`, `onclick` (открывает день). Подложка — `--ct`, в тёмной теме `#3A2E29`; стили `.dayc` — в `ui.css`.
 
+`FeedEventCard` — карточка события смены идентичности (82, `div.idc` + `button.idc-av`): `kind` (`identity.renamed` \| `identity.avatar_set` \| `identity.avatar_cleared` \| `circle.renamed`), `text` (summary), `time?`, `initial`, `color`, `avatarUrl?`, `onavatarclick?`. Фото крупнее — через `Lightbox` на клик по аватару; карточка сама не кликабельна. Стили `.idc` — в `ui.css`.
+
 `FeedDayPromptCard` — служебная карточка в ленте (`div.post.day-prompt`): `title`, snippet текста, `primaryLabel` / `secondaryLabel`, `onprimary` / `onsecondary` (`Button` в `.rowin`). Стили `.day-prompt` и раскладка ленты (`.feed`, `.ptr`, `.empty`, `.feed-end`) — в `ui.css`.
 
 `SearchResultRow` — строка найденного (**#e2-19**): `author`, `time`, превью — либо snippet `preview`, либо по `kind` (`post` / `comment` — «· комментарий» / `day` — «день») из `snippet` с найденными словами `query` жирным (`highlightParts` из `$lib/journal/search`); миниатюра `thumb` / `thumbUrl` / `thumbVariant`.

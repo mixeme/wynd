@@ -1,6 +1,7 @@
 package api
 
 import (
+	"encoding/json"
 	"net/http"
 	"time"
 
@@ -33,12 +34,52 @@ func (s *Server) handleFeed(w http.ResponseWriter, r *http.Request) {
 		writeDomainError(w, err)
 		return
 	}
+	// Current photos of event actors — запасной путь, когда событие не несёт
+	// блоб (старое событие до 82 или у записи нет payload).
+	eventActorIDs := make([]string, 0, len(meta.Events))
+	seenActors := make(map[string]bool)
+	for _, ev := range meta.Events {
+		if ev.ActorIdentityID != "" && !seenActors[ev.ActorIdentityID] {
+			seenActors[ev.ActorIdentityID] = true
+			eventActorIDs = append(eventActorIDs, ev.ActorIdentityID)
+		}
+	}
+	eventAvatars, err := s.Chronicle.IdentityAvatarBlobIDs(r.Context(), eventActorIDs)
+	if err != nil {
+		writeDomainError(w, err)
+		return
+	}
 	events := make([]map[string]any, len(meta.Events))
 	for i, ev := range meta.Events {
 		events[i] = map[string]any{
 			"seq":        ev.Seq,
 			"summary":    ev.Summary,
 			"created_at": ev.CreatedAt.UTC().Format(time.RFC3339),
+			"kind":       ev.EventType,
+		}
+		if ev.ActorIdentityID != "" {
+			events[i]["actor_identity"] = ev.ActorIdentityID
+		}
+		if ev.ActorName != "" {
+			events[i]["actor_name"] = ev.ActorName
+		}
+		// Фото на момент события: payload.avatar_blob_id (журнал помнит своё
+		// лицо), иначе — текущее лицо. У стёртого участника payload пуст.
+		var payload map[string]any
+		if ev.Payload != "" {
+			_ = json.Unmarshal([]byte(ev.Payload), &payload)
+		}
+		avatarBlob := ""
+		if v, ok := payload["avatar_blob_id"].(string); ok && v != "" {
+			avatarBlob = v
+		} else if ev.ActorIdentityID != "" {
+			avatarBlob = eventAvatars[ev.ActorIdentityID]
+		}
+		if avatarBlob != "" {
+			events[i]["actor_avatar_blob_id"] = avatarBlob
+		}
+		if len(payload) > 0 {
+			events[i]["payload"] = payload
 		}
 		if d := ev.Day; d != nil {
 			day := map[string]any{"entry_date": d.EntryDate, "caption": d.Caption}

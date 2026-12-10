@@ -162,9 +162,9 @@ func (c *Chronicle) erasedSummary(ctx context.Context, tx *sql.Tx, ev erasableEv
 	case "member.left", "member.left_with_access":
 		return summaryMemberLeft(GenderNone, ErasedName), payload, actorErased
 	case "identity.avatar_set":
-		return summaryAvatarSet(ErasedName), payload, actorErased
+		return summaryAvatarSet(ErasedName), "{}", actorErased
 	case "identity.avatar_cleared":
-		return summaryAvatarCleared(ErasedName), payload, actorErased
+		return summaryAvatarCleared(ErasedName), "{}", actorErased
 	case "identity.renamed":
 		// В строке и в событии оба имени — и прежнее, и новое.
 		return summaryIdentityRenamed(ErasedName, ErasedName), "{}", actorErased

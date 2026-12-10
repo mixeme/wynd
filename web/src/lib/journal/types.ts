@@ -78,6 +78,16 @@ export interface FeedEvent {
 	created_at: string;
 	/** Есть у записей «назвали день» и «выбрали обложку»; старый сервер не шлёт. */
 	day?: FeedDayCard;
+	/** Вид служебного события (82): identity.renamed, identity.avatar_set, identity.avatar_cleared, circle.renamed. */
+	kind?: string;
+	/** Лицо, сделавшее событие. */
+	actor_identity?: string;
+	/** Имя лица на момент события. */
+	actor_name?: string;
+	/** Фото лица на момент события (журнал помнит своё лицо). */
+	actor_avatar_blob_id?: string;
+	/** Сырые данные события (например, from/to переименования). */
+	payload?: Record<string, any>;
 }
 
 export interface FeedPost {

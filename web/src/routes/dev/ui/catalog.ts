@@ -91,6 +91,7 @@ export const COMPONENT_MAP: CatalogGroup[] = [
 			{ component: 'EventDivider', screen: 'e3-1, e3-2', smoke: '/dev/smoke/e3-1' },
 			{ component: 'FeedDayPromptCard', screen: 'лента круга' },
 			{ component: 'FeedDayCard', screen: 'e3-20, e3-21, e3-22', smoke: '/dev/smoke/e3-20' },
+			{ component: 'FeedEventCard', screen: 'лента круга', smoke: '/dev/smoke/identity-card-variants' },
 			{ component: 'SettingsRow', screen: 'e6-2, e6-14', smoke: '/dev/smoke/e6-2' },
 			{ component: 'MemberRow', screen: 'e6-5', smoke: '/dev/smoke/e6-5' },
 			{ component: 'SearchGroupHeader', screen: 'e2-19', smoke: '/dev/smoke/e2-19' },

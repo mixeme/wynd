@@ -121,12 +121,14 @@ func (c *Chronicle) setIdentityAvatar(ctx context.Context, circleID, identityID,
 		if blobID == "" {
 			eventType, summary = "identity.avatar_cleared", summaryAvatarCleared(name)
 		}
+		payload := map[string]any{"avatar_blob_id": blobID}
 		if _, err := c.appendEvent(ctx, tx, appendEventInput{
 			circleID:        circleID,
 			eventType:       eventType,
 			isService:       true,
 			actorIdentityID: identityID,
 			actorName:       name,
+			payload:         payload,
 			summary:         summary,
 			now:             now,
 		}); err != nil {

@@ -332,6 +332,8 @@ export const BUTTON_LAYOUT_CLASSES = new Set([
 	'cpend-rm',
 	'cpend-add',
 	'cm-line',
+	// Карточка события идентичности (план 82): кликабельный аватар.
+	'idc-av',
 	// $ui/forms/SearchField (план 80, шаг 5б): свой крестик очистки поля поиска.
 	'sfield-clear',
 	// $ui/forms/DayPicker (план 80, шаг 5а; план 81): навигация и ячейки сетки.

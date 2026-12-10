@@ -487,6 +487,12 @@ type FeedEventSummary struct {
 	CreatedAt time.Time
 	// Day — открытка дня (3.20): у записей «назвали день» и «выбрали обложку».
 	Day *FeedDayCard
+	// Identity event fields (82): kind of service event, actor identity at the time,
+	// actor name at the time, and raw payload for photo resolution.
+	EventType        string
+	ActorIdentityID  string
+	ActorName        string
+	Payload          string
 }
 
 // FeedDayCard — день, каким он стал после этой записи журнала: название и
@@ -546,7 +552,7 @@ func (c *Chronicle) feedServiceEvents(ctx context.Context, circleID, accountID s
 	// включительная, как у CanReadServiceEvent.
 	rows, err := c.db.QueryContext(ctx, fmt.Sprintf(`
 		SELECT e.seq, e.summary, e.created_at, e.event_type,
-		  COALESCE(e.actor_identity_id, ''), e.actor_name,
+		  COALESCE(e.actor_identity_id, ''), e.actor_name, e.payload,
 		  COALESCE(json_extract(e.payload, '$.entry_date'), '')
 		FROM events e
 		WHERE e.circle_id = ? AND e.summary != ''
@@ -563,7 +569,7 @@ func (c *Chronicle) feedServiceEvents(ctx context.Context, circleID, accountID s
 		var ev feedEventRow
 		var created string
 		if err := rows.Scan(&ev.Seq, &ev.Summary, &created, &ev.eventType,
-			&ev.actorID, &ev.actorName, &ev.entryDate); err != nil {
+			&ev.actorID, &ev.actorName, &ev.payload, &ev.entryDate); err != nil {
 			rows.Close()
 			return nil, err
 		}
@@ -584,6 +590,10 @@ func (c *Chronicle) feedServiceEvents(ctx context.Context, circleID, accountID s
 	out := make([]FeedEventSummary, len(visible))
 	for i, ev := range visible {
 		out[i] = ev.FeedEventSummary
+		out[i].EventType = ev.eventType
+		out[i].ActorIdentityID = ev.actorID
+		out[i].ActorName = ev.actorName
+		out[i].Payload = ev.payload
 	}
 	return out, nil
 }
@@ -593,6 +603,7 @@ type feedEventRow struct {
 	eventType string
 	actorID   string
 	actorName string
+	payload   string
 	entryDate string
 }
 

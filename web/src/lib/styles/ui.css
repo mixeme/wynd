@@ -1498,6 +1498,63 @@ a.resp + a.resp {
 	color: var(--c);
 	font-weight: 600;
 }
+/* Карточка события смены идентичности (82): бумага + рамка, аватар слева.
+   Открытка дня (dayc) остаётся прежней: тон круга без рамки, обложка 16:9. */
+.idc {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 8px 14px;
+	padding: 9px 13px;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	background: var(--card);
+}
+.ph.dark .idc {
+	background: #2a2624;
+	border-color: #3a3532;
+}
+.idc-av {
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	overflow: hidden;
+	background: var(--rc, var(--c));
+	flex: 0 0 auto;
+	display: grid;
+	place-items: center;
+}
+.idc-av img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+.idc-av[disabled] {
+	cursor: default;
+	opacity: 1;
+}
+.idc-tx {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.idc-kicker {
+	font-size: 10px;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+.idc-text {
+	font-size: 13.5px;
+	font-weight: 600;
+	color: var(--ink);
+	overflow-wrap: anywhere;
+}
+.idc-time {
+	font-size: 10.5px;
+	color: var(--muted);
+}
 /* Вложения комментария (4.28–4.30): плитки, голосовое и файл — без рамки. */
 .cmedia {
 	display: flex;
