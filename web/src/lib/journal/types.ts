@@ -87,7 +87,7 @@ export interface FeedEvent {
 	/** Фото лица на момент события (журнал помнит своё лицо). */
 	actor_avatar_blob_id?: string;
 	/** Сырые данные события (например, from/to переименования). */
-	payload?: Record<string, any>;
+	payload?: { from?: string; to?: string; name?: string };
 }
 
 export interface FeedPost {
