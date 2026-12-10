@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import DayPicker from './DayPicker.svelte';
 
 describe('DayPicker', () => {
-	it('рендерит 42 ячейки и отмечает выбранный день', () => {
+	it('рендерит дни месяца и отмечает выбранный день', () => {
 		const target = document.createElement('div');
 		document.body.appendChild(target);
 		const instance = mount(DayPicker, {

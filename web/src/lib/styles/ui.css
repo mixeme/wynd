@@ -4514,6 +4514,11 @@ select {
 .day-picker-nav:hover {
 	background: var(--hover-veil);
 }
+/* Левая стрелка — зеркало правой, чтобы обе были одинакового размера
+   (иконки `back` и `chevr` имеют разные габариты в спрайте). */
+.day-picker-nav.prev .ic {
+	transform: scaleX(-1);
+}
 .day-picker-week {
 	display: grid;
 	grid-template-columns: repeat(7, 1fr);

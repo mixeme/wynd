@@ -35,12 +35,16 @@ describe('dayGrid', () => {
 		expect(shiftMonth(2026, 11, 1)).toEqual([2027, 0]);
 	});
 
-	it('сетка всегда 42 ячейки: пустые до первого дня и после последнего', () => {
+	it('сетка кратна 7 и покрывает месяц (без пустых недель)', () => {
+		// Январь 2024 — понедельник, 31 день → 5 недель (35 ячеек).
 		const cells = monthGrid(2024, 0, '', '', '', '2024-01-15');
-		expect(cells).toHaveLength(42);
+		expect(cells).toHaveLength(35);
 		expect(cells[0]).toEqual({ kind: 'day', date: '2024-01-01', day: 1, selected: false, isToday: false, disabled: false });
 		expect(cells[30]).toMatchObject({ kind: 'day', date: '2024-01-31' });
 		expect(cells[31]).toEqual({ kind: 'empty' });
+		// Март 2026 — 6 недель (42 ячейки).
+		const cells6 = monthGrid(2026, 2, '', '', '', '2026-03-01');
+		expect(cells6).toHaveLength(42);
 	});
 
 	it('выбранный и сегодняшний день отмечены', () => {

@@ -66,6 +66,8 @@ export function monthGrid(
 		const disabled = (min !== '' && date < min) || (max !== '' && date > max);
 		out.push({ kind: 'day', date, day: d, selected: date === selected, isToday: date === today, disabled });
 	}
-	while (out.length < 42) out.push({ kind: 'empty' });
+	// Кратность 7 сохраняется, но пустые недели не добавляются — иначе
+	// диалог тащит за собой пустую строку ~36 px над кнопками.
+	while (out.length % 7 !== 0) out.push({ kind: 'empty' });
 	return out;
 }
