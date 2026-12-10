@@ -1,10 +1,12 @@
 <script lang="ts">
 	import SettingsRow from '$ui/data/SettingsRow.svelte';
+	import DayPicker from '$ui/forms/DayPicker.svelte';
 	import type { IconName } from '$ui/Icon.svelte';
+	import { formatRuDate } from '$lib/forms/dayGrid';
 
-	// Строка с датой, которая открывает системный выбор дня (4.2 «Отнести к
-	// дате»; план 47, 3.7). Само поле даты скрыто под строкой: выбор открывается
-	// у неё, а не в углу экрана.
+	// Строка с датой — выбор дня своим пикером, а не системным
+	// <input type="date"> (план 80, шаг 5а; план 81). Пикер открывается
+	// поверх Scrim по нажатию на строку.
 	let {
 		value = $bindable(''),
 		title,
@@ -22,20 +24,14 @@
 		class?: string;
 	} = $props();
 
-	let input: HTMLInputElement | undefined = $state();
-
-	function open() {
-		if (!input) return;
-		try {
-			input.showPicker();
-		} catch {
-			// Старые браузеры без showPicker — выбор по клику.
-			input.click();
-		}
-	}
+	let open = $state(false);
+	const displaySubtitle = $derived(value ? formatRuDate(value) : subtitle);
 </script>
 
 <div class="date-row">
-	<input bind:this={input} type="date" bind:value class="date-pick" tabindex="-1" />
-	<SettingsRow {icon} {title} {subtitle} {divided} class={className} onclick={open} />
+	<SettingsRow {icon} {title} subtitle={displaySubtitle} {divided} class={className} onclick={() => (open = true)} />
 </div>
+
+{#if open}
+	<DayPicker bind:value label={title} ondismiss={() => (open = false)} />
+{/if}

@@ -334,6 +334,11 @@ export const BUTTON_LAYOUT_CLASSES = new Set([
 	'cm-line',
 	// $ui/forms/SearchField (план 80, шаг 5б): свой крестик очистки поля поиска.
 	'sfield-clear',
+	// $ui/forms/DayPicker (план 80, шаг 5а; план 81): навигация и ячейки сетки.
+	'day-picker-nav',
+	'day-picker-day',
+	// $ui/forms/DateRange: поле периода на базе кнопки вместо нативного input.
+	'date-range-btn',
 	// $ui/workshop (план 54): «✕» и кнопка «закрыть» в полосе заголовка окна Мастерской.
 	'ins-x',
 	'ins-tb-close',

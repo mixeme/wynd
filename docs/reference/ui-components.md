@@ -122,7 +122,7 @@ PhoneFrame, StatusBar, AppBar, CircleBar, BackBar, AdminBar, **ComposeHeader**, 
 
 ### `forms/`
 
-**Label**, **Input**, **FieldDisplay**, **TextArea**, ScreenTitle, Hint, **Button**, **Chip**, ChipGroup, Switch, ColorSwatches, CodeBox, InviteCard, **RequisitesCard**, **SearchField**, DangerZone (опц. `class`, `style`), Meter, PeopleStrip, **MentionPicker**, AddPhotoButton, DangerNote, VolumeChart, **IconButton**, **TextButton**, **EditWindowPicker**, **IdentityForm**, **NumberField**, **SizeField**, **DateRow**, **DateRange**, **FilePicker**, **QrScanner**, **GenderPicker**, **CommentMediaEdit**
+**Label**, **Input**, **FieldDisplay**, **TextArea**, ScreenTitle, Hint, **Button**, **Chip**, ChipGroup, Switch, ColorSwatches, CodeBox, InviteCard, **RequisitesCard**, **SearchField**, DangerZone (опц. `class`, `style`), Meter, PeopleStrip, **MentionPicker**, AddPhotoButton, DangerNote, VolumeChart, **IconButton**, **TextButton**, **EditWindowPicker**, **IdentityForm**, **NumberField**, **SizeField**, **DateRow**, **DateRange**, **DayPicker**, **FilePicker**, **QrScanner**, **GenderPicker**, **CommentMediaEdit**
 
 Интерактивные примитивы (фаза 1–4):
 
@@ -151,6 +151,7 @@ PhoneFrame, StatusBar, AppBar, CircleBar, BackBar, AdminBar, **ComposeHeader**, 
 `FilePicker` — скрытый выбор файлов, который открывает своя кнопка: `accept`, `multiple`, `capture`, `onfiles(files)`; экран держит его через `bind:this` и зовёт `open()`. Поле сбрасывается само — тот же файл можно выбрать снова. Опциональный `preservePhotoLocation` (по умолчанию `false`) связывает выбор фотографии записи с Android-доступом к исходным геоданным; `onerror(error)` передаёт ошибку существующей подсказке экрана. Без нативной возможности остаётся обычный выбор браузера. `CommentBar` и `CircleLayout` передают этот флаг и обработчик от ленты к её выбору фото. Оформление не меняется. Сырые `<input type="file" hidden>` на экранах не ставить.
 
 `DateRange` — период «с — по» двумя полями даты поровну (**#e2-19**, поиск в круге): `bind:from`, `bind:to`; подписи «с»/«по» внутри полей, своя стрелка вместо нативной.
+`DayPicker` — свой выбор дня (план 80, шаг 5а; план 81): сетка 7×6, навигация по месяцам, выбор одной даты; открывается в `Dialog` поверх `Scrim`; `bind:value` (`2026-10-01`), `label`, `min`/`max`, `ondismiss`/`onpick`. Используется внутри `DateRow` и `DateRange`; нативный `<input type="date">` больше не применяется в этих компонентах.
 
 `DateRow` — строка, которая открывает системный выбор дня (**#e4-2** «Отнести к дате»): `bind:value` (`2026-10-01`), `title`, `subtitle`, `icon`, `style`. Поле даты скрыто под строкой (`.date-pick`), выбор открывается у неё; без `showPicker` — по клику.
 

@@ -4416,3 +4416,102 @@ select {
 .sfield input[type='search']::-moz-search-clear-button {
 	display: none;
 }
+.day-picker-grid {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 2px;
+}
+.day-picker-empty {
+	height: 36px;
+}
+.day-picker-day {
+	height: 36px;
+	border: none;
+	border-radius: 10px;
+	background: none;
+	color: var(--ink);
+	font-size: 13.5px;
+	font-weight: 500;
+	text-align: center;
+	cursor: pointer;
+}
+.day-picker-day:hover {
+	background: var(--hover-veil);
+}
+.day-picker-day.today {
+	box-shadow: inset 0 0 0 1px var(--line);
+}
+.day-picker-day.sel {
+	background: var(--ink);
+	color: var(--paper);
+	font-weight: 600;
+}
+.day-picker-day:disabled {
+	color: var(--faint);
+	opacity: 0.4;
+	cursor: default;
+}
+.day-picker-foot {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 8px;
+}
+
+/* План 80/81: поле периода на базе кнопки вместо нативного <input type="date">. */
+.date-range-btn {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 12px 14px;
+	border: 1px solid var(--line);
+	background: var(--card);
+	border-radius: 11px;
+	font: inherit;
+	color: var(--ink);
+	text-align: left;
+	cursor: pointer;
+	outline: none;
+}
+
+/* Начало блока DayPicker (потерялось при переносе из другой копии). */
+.day-picker {
+	width: 100%;
+}
+.day-picker-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 8px;
+}
+.day-picker-title {
+	font-weight: 600;
+	font-size: 15px;
+	color: var(--ink);
+}
+.day-picker-nav {
+	width: 32px;
+	height: 32px;
+	display: grid;
+	place-items: center;
+	border: none;
+	border-radius: 10px;
+	background: none;
+	color: var(--ink);
+	cursor: pointer;
+}
+.day-picker-nav:hover {
+	background: var(--hover-veil);
+}
+.day-picker-week {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 2px;
+	margin-bottom: 4px;
+}
+.day-picker-wd {
+	text-align: center;
+	font-size: 11.5px;
+	color: var(--faint);
+	padding: 4px 0;
+}
