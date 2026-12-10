@@ -239,6 +239,21 @@
 
 {#if adding}
 	<FormLayout shell app title="Войти на сервер" onback={navigateBack}>
+		<!-- Плашка ответа над полем — та же принятая основа 03.12, что на
+		     стартовых экранах обёрток. Резерв высоты (как там) сюда не
+		     переносится: паттерн одноэкранный, сторож требует компонент $ui —
+		     открытый пункт реализации. -->
+		{#if instance || checking || serverError}
+			<ServerRow
+				name={instance ? instance.name : 'Сервер'}
+				subtitle={instance ? serverAddress : (address || serverAddress)}
+				detail={instance ? registrationCaption(instance.registration_mode) : undefined}
+				connection={checking ? 'checking' : instance ? serverConnection : 'unavailable'}
+				card
+				gdpr={instance?.allow_name_erasure}
+			/>
+		{/if}
+		{#if serverError}<Hint>{serverError}</Hint>{/if}
 		<Label>Адрес сервера</Label>
 		<Input
 			active
@@ -251,21 +266,6 @@
 			onblur={checkServer}
 			onpaste={onAddressPaste}
 		/>
-		{#if instance}
-			<ServerRow
-				name={instance.name}
-				subtitle={serverAddress}
-				detail={registrationCaption(instance.registration_mode)}
-				connection={serverConnection}
-				card
-				gdpr={instance.allow_name_erasure}
-			/>
-		{:else if checking}
-			<!-- Пока идёт проверка — та же карточка, что и после ответа: имя придёт
-			     с ним, адрес уже введён. Форма под ней не прыгает. -->
-			<ServerRow name="Сервер" subtitle={address || serverAddress} connection="checking" card />
-		{/if}
-		{#if serverError}<Hint class="mt-8">{serverError}</Hint>{/if}
 		{#if blocked}
 			<Hint class="mt-16">
 				{instance?.registration_mode === 'invite'

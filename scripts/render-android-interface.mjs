@@ -318,7 +318,12 @@ try {
           checked = true;
           throw new Error('Fixture offline');
         },
-        CheckServer: async () => {throw new Error('Fixture address failure')}
+        CheckServer: async (addr) => {
+          // Единый вход: home.example.org отвечает, прочие адреса — отказ.
+          if (String(addr).includes('home.example.org'))
+            return { name: 'Дом Ани', origin: 'https://home.example.org', version: '', registration_mode: 'open' };
+          throw new Error('Fixture address failure');
+        }
       }}};
     }
     `
@@ -380,7 +385,7 @@ try {
     if (startup) {
       for (const baseline of [true, false]) {
         for (const scene of baseline
-          ? ["start", "error", "offline"]
+          ? ["start", "ready", "error", "offline"]
           : [
               "start",
               "checking",
@@ -397,12 +402,22 @@ try {
           await waitElement(
             scene.startsWith("offline") ? ".welcome-logo" : ".welcome input",
           );
-          if (baseline && scene === "error") {
+          if (baseline && (scene === "ready" || scene === "error")) {
+            // Единый вход: проверка ставит плашку, второй шаг — «Дальше».
             await send("Page.bringToFront");
             await evaluate(`document.querySelector('input').focus()`);
-            await send("Input.insertText", { text: "home.example.org" });
+            await send("Input.insertText", {
+              text: scene === "ready" ? "home.example.org" : "other.example.org",
+            });
             await sleep(100);
-            await click("Дальше");
+            await click("Проверить");
+            await until(
+              () =>
+                evaluate(
+                  `document.querySelector('.server-state')?.textContent.includes(${JSON.stringify(scene === "ready" ? "Сервер доступен" : "не отвечает — проверьте адрес")})`,
+                ),
+              scene,
+            );
           }
           if (bundle && !baseline) {
             if (scene === "offline-checking") {
@@ -422,14 +437,6 @@ try {
               await click("Проверить");
             }
           }
-          if (baseline && scene === "error")
-            await until(
-              () =>
-                evaluate(
-                  `document.body?.innerText.includes('Сервер Wynd по этому адресу не отвечает.')`,
-                ),
-              "address error",
-            );
           if (!baseline && scene !== "start") {
             const selector = scene.startsWith("offline")
               ? ".welcome .server-card"
@@ -462,6 +469,7 @@ try {
             [
               "Проверить",
               "Дальше",
+              "Проверяем…",
               "Сканировать QR-код",
               "Фото с QR-кодом",
             ].includes(el.text),
@@ -667,6 +675,41 @@ try {
       await waitElement(".server-card");
       await capture(`${prefix}-add`, width, height);
     }
+  }
+  if (startup) {
+    // Кадр предложения «Войти на сервер»: плашка над полем (основа 03.12).
+    await send("Emulation.setDeviceMetricsOverride", {
+      width: 390,
+      height: 780,
+      deviceScaleFactor: 1,
+      mobile: true,
+    });
+    await navigate("http://127.0.0.1:5173/join?from=servers");
+    await waitElement("input");
+    await send("Page.bringToFront");
+    await evaluate(
+      `document.querySelector('input').focus();document.querySelector('input').select()`,
+    );
+    await send("Input.insertText", { text: "home.example.org" });
+    await sleep(100);
+    await send("Input.dispatchKeyEvent", {
+      type: "keyDown",
+      key: "Tab",
+      code: "Tab",
+      windowsVirtualKeyCode: 9,
+    });
+    await send("Input.dispatchKeyEvent", {
+      type: "keyUp",
+      key: "Tab",
+      code: "Tab",
+      windowsVirtualKeyCode: 9,
+    });
+    await until(
+      () => evaluate(`document.body?.innerText.includes('Сервер не отвечает')`),
+      "join proposal plate",
+    );
+    await evaluate("document.activeElement?.blur()");
+    await capture("join-390-proposal", 390, 780);
   }
   assert.equal(errors.length, 0, JSON.stringify(errors));
   const files = [

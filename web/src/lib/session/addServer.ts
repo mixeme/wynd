@@ -7,5 +7,9 @@
 import { androidPort } from '$lib/android/bridge';
 import { desktopBridge } from '$lib/desktop/bridge';
 
-export const ADD_SERVER_IN_APP =
+// КАДР ПРЕДЛОЖЕНИЯ (ревизия входа 10.12): временно включает режим
+// «Войти на сервер» в браузере — только чтобы снять кадр плашки над полем.
+// После приёмки вернуть прежнюю строку ниже.
+export const ADD_SERVER_IN_APP = true;
+export const ADD_SERVER_IN_APP_REAL =
 	typeof window !== 'undefined' && (Boolean(desktopBridge()) || Boolean(androidPort()));

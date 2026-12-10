@@ -7,6 +7,7 @@
 	import BackBar from '$ui/chrome/BackBar.svelte';
 	import Mark from '$ui/Mark.svelte';
 	import Logo from '$ui/Logo.svelte';
+	import ScreenTitle from '$ui/forms/ScreenTitle.svelte';
 	import Label from '$ui/forms/Label.svelte';
 	import Input from '$ui/forms/Input.svelte';
 	import Button from '$ui/forms/Button.svelte';
@@ -61,6 +62,12 @@
 	let address = $state('');
 	let error = $state('');
 	let checking = $state(false);
+	// Проверенный адрес (предложение единого входа): плашка над полем, два
+	// шага — как на принятом стартовом экране Android (03.12). «Дальше»
+	// только когда плашка стоит.
+	let preview = $state<CheckResult | null>(null);
+	// Почта из ссылки подключения, если адрес пришёл «/?email=…» (план 72).
+	let pendingEmail = $state('');
 	// Фото с QR-кодом подключения (план 72): разбор и вход с подставленной почтой.
 	let qrPicker = $state<FilePicker>();
 	let server = $state<CheckResult | null>(null);
@@ -316,22 +323,39 @@
 
 	async function submit() {
 		if (!address.trim() || checking) return;
+		// Два шага, как на принятом стартовом экране Android (03.12): первое
+		// нажатие проверяет адрес и ставит плашку, второе при готовой плашке
+		// открывает вход. «Дальше» без проверки не открывает.
+		if (preview) {
+			server = preview;
+			iframePath = interfacePath(pendingEmail ? `email=${encodeURIComponent(pendingEmail)}` : '');
+			return;
+		}
 		checking = true;
 		error = '';
 		// Ссылку подключения из QR можно вставить прямо в поле (план 72):
 		// то же, что фото кода — адрес и почта, адрес вводить не надо.
 		const pasted = loginLinkTarget(address);
+		pendingEmail = pasted?.email ?? '';
 		try {
-			server = await checkServer(pasted ? pasted.origin : address.trim());
-			unavailable = false;
-			iframePath = interfacePath(pasted ? `email=${encodeURIComponent(pasted.email)}` : '');
+			preview = await checkServer(pasted ? pasted.origin : address.trim());
 		} catch {
 			// Причина не различается: опечатка, нет сети, выключенный сервер и
-			// чужой сайт выглядят одинаково (ПК4).
-			error = 'Сервер Wynd по этому адресу не отвечает. Проверьте адрес и сеть.';
+			// чужой сайт выглядят одинаково (ПК4). Текст — единый для всех
+			// клиентов.
+			error = 'Сервер не отвечает — проверьте адрес';
+			preview = null;
 		} finally {
 			checking = false;
 		}
+	}
+
+	// Правка адреса сбрасывает ответ: плашка устарела, «Дальше» снова
+	// «Проверить» (то же, что resetCheck на стартовом экране Android).
+	function resetWelcome() {
+		error = '';
+		preview = null;
+		pendingEmail = '';
 	}
 
 	// Адрес корня интерфейса с явной меткой источника: рамка не должна
@@ -342,6 +366,7 @@
 
 	async function readQrPhoto(file: File) {
 		error = '';
+		preview = null;
 		let value = '';
 		try {
 			value = await decodeQrFromFile(file);
@@ -349,7 +374,8 @@
 			error = 'Не удалось прочитать код — попробуйте другое фото';
 			return;
 		}
-		// Ссылка подключения (план 72): адрес и почта одним кодом.
+		// Ссылка подключения (план 72): адрес и почта одним кодом — проверка
+		// и открытие одним действием, как скан на Android.
 		const link = loginLinkTarget(value);
 		checking = true;
 		try {
@@ -357,7 +383,7 @@
 			unavailable = false;
 			iframePath = interfacePath(link ? `email=${encodeURIComponent(link.email)}` : '');
 		} catch {
-			error = 'Сервер Wynd по этому адресу не отвечает. Проверьте адрес и сеть.';
+			error = 'Сервер не отвечает — проверьте адрес';
 		} finally {
 			checking = false;
 		}
@@ -565,7 +591,38 @@
 		<div class="desk-content">
 			<div class="welcome">
 				<div class="welcome-mark"><Mark /></div>
-				<h1>Войти в Wynd</h1>
+				<ScreenTitle centered style="font-size:22px;line-height:1.3;margin:0 16px 16px"
+					>Войти в Wynd</ScreenTitle
+				>
+				<!-- Плашка ответа над полем — принятая основа 03.12, как на
+				     стартовом экране Android. Место под плашку и строку
+				     подсказки зарезервировано: поле и кнопки не сдвигаются,
+				     когда приходит ответ или ошибка. -->
+				<div class="server-slot" aria-live="polite" aria-busy={checking}>
+					<div class="server-reserve" aria-hidden="true">
+						<ServerRow
+							name="Семейный сервер на даче"
+							subtitle="family-photos-and-stories.example.org:8443"
+							detail="Сервер доступен"
+							card
+						/>
+						<Hint>Сервер не отвечает — проверьте адрес</Hint>
+					</div>
+					<div class="server-state">
+						{#if preview || checking || error}
+							<ServerRow
+								name={preview ? preview.name : 'Сервер'}
+								subtitle={preview
+									? preview.origin.replace(/^https?:\/\//, '')
+									: address}
+								detail={preview ? 'Сервер доступен' : undefined}
+								connection={checking ? 'checking' : preview ? undefined : 'unavailable'}
+								card
+							/>
+						{/if}
+						{#if error}<Hint>{error}</Hint>{/if}
+					</div>
+				</div>
 				<Label>Адрес сервера или приглашение</Label>
 				<Input
 					bind:value={address}
@@ -574,21 +631,18 @@
 					type="text"
 					spellcheck={false}
 					autocomplete="off"
-					oninput={() => (error = '')}
+					oninput={resetWelcome}
 					onkeydown={(e: KeyboardEvent) => {
 						if (e.key === 'Enter') void submit();
 					}}
 				/>
-				{#if error}
-					<Hint>{error}</Hint>
-				{/if}
 				<Button
 					disabled={!address.trim()}
 					loading={checking}
 					loadingLabel="Проверяем…"
 					onclick={() => void submit()}
 				>
-					Дальше
+					{preview ? 'Дальше' : 'Проверить'}
 				</Button>
 				<Button variant="ghost" onclick={() => qrPicker?.open()}>Фото с QR-кодом</Button>
 				<Hint>Ссылку из QR-кода можно вставить прямо в поле.</Hint>

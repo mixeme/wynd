@@ -224,7 +224,8 @@
 {#snippet response()}
 	<div class="server-slot" aria-live="polite" aria-busy={checking}>
 		<!-- Существующая длинная плашка плана 56 задаёт запас по высоте в обеих ширинах.
-		     Ни пустое состояние, ни ответ сервера не меняют размеры этого места. -->
+		     Ни пустое состояние, ни ответ сервера не меняют размеры этого места.
+		     В резерве и строка подсказки: единый текст ошибки не сдвигает кнопки. -->
 		<div class="server-reserve" aria-hidden="true">
 			<ServerRow
 				name="Семейный сервер на даче"
@@ -232,10 +233,12 @@
 				detail="Сервер доступен"
 				card
 			/>
+			<Hint>Сервер не отвечает — проверьте адрес</Hint>
 		</div>
 		<div class="server-state">
 			{#if serverState !== 'empty'}
 				{@render serverResponse()}
+				{#if serverState === 'failed'}<Hint>Сервер не отвечает — проверьте адрес</Hint>{/if}
 			{:else if photoError}<Hint>{photoError}</Hint>{/if}
 		</div>
 	</div>
@@ -295,15 +298,16 @@
 								if (event.key === 'Enter') submit();
 							}}
 						/>
-						<!-- Подпись кнопки зависит от плашки (слово владельца
-						     03.12): без ответа сервера — «Проверить», после
-						     ответа (плашка уже стоит) — «Дальше». -->
+						<!-- Подпись кнопки по правилу 03.12: «Дальше» только когда
+						     сервер ответил; пусто, проверка и ошибка — «Проверить».
+						     Во время проверки подпись «Проверяем…». -->
 						<Button
 							style="margin-top:16px"
 							stableHeight
 							disabled={!address.trim()}
 							loading={checking}
-							onclick={submit}>{serverState === 'empty' ? 'Проверить' : 'Дальше'}</Button
+							loadingLabel="Проверяем…"
+							onclick={submit}>{serverState === 'ready' ? 'Дальше' : 'Проверить'}</Button
 						>
 						<Button
 							style="margin-top:16px"
