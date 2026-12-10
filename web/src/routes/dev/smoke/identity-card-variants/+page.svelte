@@ -44,5 +44,5 @@
 
 	<div class="hint">С зачёркиванием прежнего имени (переименование)</div>
 	<FeedEventCard kind="identity.renamed" text="Аня теперь Анна" time="вчера, 21:44" initial="А" color="#58673A" strikethrough="Аня" />
-	<FeedEventCard kind="circle.renamed" text="Круг «Семья» теперь «Дом»" time="вчера, 18:10" initial="А" color="#58673A" strikethrough="Семья" />
+	<FeedEventCard kind="circle.renamed" text="Круг «Семья» теперь «Дом»" time="вчера, 18:10" initial="А" color="#58673A" strikethrough="«Семья»" />
 </CircleLayout>

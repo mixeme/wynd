@@ -936,9 +936,11 @@
 							initial={(ev.actor_name ?? '').charAt(0).toUpperCase()}
 							color={circle.colorHex}
 							{avatarUrl}
-							strikethrough={ev.kind === 'identity.renamed' || ev.kind === 'circle.renamed'
+							strikethrough={ev.kind === 'identity.renamed'
 								? ev.payload?.from
-								: undefined}
+								: ev.kind === 'circle.renamed' && ev.payload?.from
+									? `«${ev.payload.from}»`
+									: undefined}
 							onavatarclick={avatarUrl ? () => (eventLightboxUrl = avatarUrl) : undefined}
 						/>
 				{:else}
