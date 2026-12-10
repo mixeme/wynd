@@ -15,6 +15,9 @@
 	import ServerRow from '$ui/data/ServerRow.svelte';
 	import SettingsRow from '$ui/data/SettingsRow.svelte';
 	import Switch from '$ui/forms/Switch.svelte';
+	import Button from '$ui/forms/Button.svelte';
+	import FieldDisplay from '$ui/forms/FieldDisplay.svelte';
+	import Label from '$ui/forms/Label.svelte';
 	import FormLayout from '$lib/layouts/FormLayout.svelte';
 	import Loading from '$ui/Loading.svelte';
 	import { authErrorHint } from '$lib/auth/auth';
@@ -29,6 +32,12 @@
 	import { getMediaCacheLimit, setMediaCacheLimit } from '$lib/media/objectUrl';
 	import { autostartBridge } from '$lib/desktop/autostart';
 	import { openDesktopBackups } from '$lib/desktop/servers';
+	import {
+		downloadConfig,
+		chooseDownloadFolder,
+		openDownloadFolder,
+		saveDownloadConfig
+	} from '$lib/desktop/downloads';
 	import { desktopBridge } from '$lib/desktop/bridge';
 	import { interfaceWidth, setInterfaceWidth } from '$lib/session/interfaceWidth.svelte';
 	import { splitLayout } from '$lib/session/layout.svelte';
@@ -99,6 +108,53 @@
 	let autostartStale = $state(false);
 	let autostartError = $state('');
 	const nativePush = androidPushAvailable();
+	// Папка загрузок окна (план 84): куда сохраняется скачанное из Wynd.
+	let downloadFolder = $state('');
+	let downloadAsk = $state(false);
+	let downloadError = $state('');
+
+	async function loadDownloads() {
+		if (!desktop) return;
+		try {
+			const cfg = await downloadConfig();
+			downloadFolder = cfg.folder;
+			downloadAsk = cfg.ask;
+		} catch {
+			/* старая оболочка без папки загрузок — строки нет */
+		}
+	}
+
+	async function pickDownloadFolder() {
+		downloadError = '';
+		try {
+			const path = await chooseDownloadFolder();
+			if (!path) return;
+			const cfg = await saveDownloadConfig({ folder: path, ask: downloadAsk });
+			downloadFolder = cfg.folder;
+		} catch {
+			downloadError = 'Не получилось выбрать папку.';
+		}
+	}
+
+	async function revealDownloadFolder() {
+		downloadError = '';
+		try {
+			await openDownloadFolder();
+		} catch {
+			downloadError = 'Папка ещё не выбрана.';
+		}
+	}
+
+	async function saveDownloadAsk(value: boolean) {
+		downloadAsk = value;
+		downloadError = '';
+		try {
+			await saveDownloadConfig({ folder: downloadFolder, ask: value });
+		} catch {
+			downloadAsk = !value;
+			downloadError = 'Не получилось сохранить настройку.';
+		}
+	}
 	const themes: { key: Theme; label: string }[] = [
 		{ key: 'system', label: 'Как в системе' },
 		{ key: 'light', label: 'Светлая' },
@@ -256,6 +312,7 @@
 				refreshCache(),
 				loadAutostart(),
 				loadLocalSettings(),
+				loadDownloads(),
 				loadAccountPrefs()
 			]);
 			firstFrame = true;
@@ -337,6 +394,29 @@
 		{/if}
 
 		{#if desktop}
+			<SectionLabel>Загрузки</SectionLabel>
+			<Hint class="mt-8 mb-8"
+				>Сюда сохраняется всё, что вы скачиваете из Wynd в окне: архивы, вложения, фото.</Hint
+			>
+			<Label>Папка</Label>
+			<div class="flex-mid gap-10 mb-8">
+				<div class="fill"><FieldDisplay mono value={downloadFolder} /></div>
+				<div class="flex-fix"><Button variant="ghost" onclick={() => void revealDownloadFolder()}>Открыть</Button></div>
+				<div class="flex-fix"><Button variant="ghost" onclick={() => void pickDownloadFolder()}>Выбрать…</Button></div>
+			</div>
+			<SettingsRow
+				title="Спрашивать, куда сохранять"
+				subtitle="Каждый раз открывать диалог сохранения."
+			>
+				{#snippet control()}
+					<Switch
+						checked={downloadAsk}
+						label="Спрашивать, куда сохранять"
+						onchange={(value) => void saveDownloadAsk(value)}
+					/>
+				{/snippet}
+			</SettingsRow>
+			{#if downloadError}<Hint class="mt-8">{downloadError}</Hint>{/if}
 			<SectionLabel>Копии</SectionLabel>
 			<SettingsRow
 				class="pt-2"

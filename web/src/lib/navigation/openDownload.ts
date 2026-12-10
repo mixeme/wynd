@@ -9,10 +9,18 @@
  * открывает его поверх приложения, с кнопкой «Готово».
  */
 import { androidFilesAvailable, saveAndroidDownload } from '$lib/android/files';
+import { desktopDownloadsAvailable, saveDesktopDownload } from '$lib/desktop/downloads';
 
 export function openDownload(href: string): void {
 	if (androidFilesAvailable()) {
 		void saveAndroidDownload(href).catch(() => {
+			/* Оболочка показывает ошибку сохранения. */
+		});
+		return;
+	}
+	// Окно Настольного (план 84): оболочка качает в папку загрузок Wynd.
+	if (desktopDownloadsAvailable()) {
+		void saveDesktopDownload(href).catch(() => {
 			/* Оболочка показывает ошибку сохранения. */
 		});
 		return;
@@ -34,6 +42,12 @@ export const CLOSE_AFTER_DOWNLOAD_MS = 1200;
 export async function openDownloadAfter(loadHref: () => Promise<string>): Promise<void> {
 	if (androidFilesAvailable()) {
 		await saveAndroidDownload(await loadHref());
+		return;
+	}
+	// Окно Настольного (план 84): одноразовая ссылка уходит оболочке, она
+	// качает её в папку загрузок Wynd.
+	if (desktopDownloadsAvailable()) {
+		await saveDesktopDownload(await loadHref());
 		return;
 	}
 	if (!isIosHomeScreenApp()) {

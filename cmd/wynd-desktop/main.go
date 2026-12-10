@@ -59,6 +59,10 @@ type App struct {
 	backupMu   sync.Mutex
 	backup     desktop.BackupConfig
 	secrets    *desktop.SecretsCache
+	// Папка загрузок (план 84): настройки downloads.json.
+	downloadPath string
+	downloadMu   sync.Mutex
+	download     desktop.DownloadConfig
 	// window и tray — для «крестика»: со значком в трее окно прячется,
 	// без него приложение закрывается, как раньше.
 	window application.Window
@@ -193,6 +197,146 @@ func (a *App) loadBackupConfig(path string) {
 	if json.Unmarshal(b, &cfg) == nil {
 		a.backup = cfg
 	}
+}
+
+// --- Папка загрузок (план 84) ---------------------------------------------
+//
+// Клиент при «Скачать» зовёт оболочку; она качает файл через выбранный сервер
+// и токен сессии и кладёт в свою папку — без диалога, если человек не включил
+// «Спрашивать, куда сохранять». Wails v3.1.0 не перехватывает скачивания
+// WebView2, поэтому браузерный путь окна для этих ссылок не используется.
+
+// loadDownloadConfig читает downloads.json; отсутствие файла — умолчания.
+func (a *App) loadDownloadConfig(path string) {
+	a.downloadPath = path
+	a.download = desktop.DefaultDownloadConfig()
+	cfg, err := desktop.ReadDownloadConfig(path)
+	if err == nil {
+		a.download = cfg
+	}
+}
+
+// defaultDownloadFolder — папка по умолчанию: системная «Загрузки».
+func defaultDownloadFolder() string {
+	// application.Path знает системную папку загрузок; в тестах его нет —
+	// откат на «Загрузки» в домашнем каталоге.
+	if download := application.Path(application.PathDownload); download != "" {
+		return download
+	}
+	dir, err := os.UserHomeDir()
+	if err != nil {
+		return ""
+	}
+	return filepath.Join(dir, "Downloads")
+}
+
+// DownloadConfig — текущие настройки папки загрузок для экрана.
+func (a *App) DownloadConfig() (desktop.DownloadConfig, error) {
+	a.downloadMu.Lock()
+	cfg := a.download
+	a.downloadMu.Unlock()
+	if cfg.Folder == "" {
+		cfg.Folder = defaultDownloadFolder()
+	}
+	return cfg, nil
+}
+
+// SaveDownloadConfig проверяет и сохраняет настройки; форму не подменяем
+// молча — отказ возвращается ошибкой.
+func (a *App) SaveDownloadConfig(cfg desktop.DownloadConfig) (desktop.DownloadConfig, error) {
+	norm, err := desktop.NormalizeDownloadConfig(cfg)
+	if err != nil {
+		return desktop.DownloadConfig{}, err
+	}
+	a.downloadMu.Lock()
+	a.download = norm
+	a.downloadMu.Unlock()
+	if err := desktop.WriteDownloadConfig(a.downloadPath, norm); err != nil {
+		return desktop.DownloadConfig{}, err
+	}
+	return norm, nil
+}
+
+// ChooseDownloadFolder — родной диалог выбора папки загрузок.
+func (a *App) ChooseDownloadFolder() (string, error) {
+	path, err := application.Get().Dialog.OpenFileWithOptions(&application.OpenFileDialogOptions{
+		Title:                "Папка загрузок",
+		CanChooseDirectories: true,
+		CanChooseFiles:       false,
+		CanCreateDirectories: true,
+	}).PromptForSingleSelection()
+	if err != nil {
+		if strings.Contains(strings.ToLower(err.Error()), "cancel") {
+			return "", nil
+		}
+		return "", err
+	}
+	return path, nil
+}
+
+// OpenDownloadFolder — показать папку загрузок в Проводнике.
+func (a *App) OpenDownloadFolder() error {
+	cfg, err := a.DownloadConfig()
+	if err != nil {
+		return err
+	}
+	if cfg.Folder == "" {
+		return errors.New("downloads: папка не выбрана")
+	}
+	return openFolderInFileManager(cfg.Folder)
+}
+
+// SaveDownload скачивает файл по адресу сервера и кладёт его в папку загрузок.
+// Возвращает путь сохранённого файла. При включённом «Спрашивать» сначала
+// открывается диалог сохранения; отмена — пустой путь без ошибки.
+func (a *App) SaveDownload(target, suggested string) (string, error) {
+	selected, _ := a.store.Snapshot()
+	if selected == "" {
+		return "", errors.New("downloads: сервер не выбран")
+	}
+	cfg, err := a.DownloadConfig()
+	if err != nil {
+		return "", err
+	}
+	folder := cfg.Folder
+	if cfg.Ask {
+		path, err := application.Get().Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
+			Title:                "Куда сохранить",
+			Filename:             suggested,
+			CanCreateDirectories: true,
+		}).PromptForSingleSelection()
+		if err != nil {
+			if strings.Contains(strings.ToLower(err.Error()), "cancel") {
+				return "", nil
+			}
+			return "", err
+		}
+		// Диалог уже выбрал полный путь: сохраняем точно туда, без
+		// подбора свободного имени — человек видел это имя.
+		return desktop.SaveDownloadTo(context.Background(), http.DefaultClient, selected, a.sessionToken(selected), path, target)
+	}
+	token := a.sessionToken(selected)
+	ctx, cancel := context.WithTimeout(a.ctx, 30*time.Minute)
+	defer cancel()
+	return desktop.SaveDownload(ctx, http.DefaultClient, selected, token, folder, target, suggested)
+}
+
+// sessionToken — токен сохранённой сессии сервера для скачивания.
+func (a *App) sessionToken(origin string) string {
+	if a.secrets == nil {
+		return ""
+	}
+	blob, ok := a.secrets.Get(origin)
+	if !ok {
+		return ""
+	}
+	var session struct {
+		Token string `json:"token"`
+	}
+	if json.Unmarshal(blob, &session) != nil {
+		return ""
+	}
+	return session.Token
 }
 
 // writeBackupConfig пишет настройки атомарно, через временный файл.
@@ -754,6 +898,7 @@ func main() {
 		secrets: secrets,
 	}
 	shell.loadBackupConfig(filepath.Join(base, "backups.json"))
+	shell.loadDownloadConfig(filepath.Join(base, "downloads.json"))
 	if err := shell.updateAllowed(); err != nil {
 		log.Fatal(err)
 	}
