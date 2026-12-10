@@ -598,7 +598,7 @@
 			<div class="welcome">
 				<!-- Логотип, как на веб-входе и в оффлайн-состоянии (10.12). -->
 				<div class="welcome-logo"><Logo /></div>
-				<ScreenTitle centered style="font-size:22px;line-height:1.3;margin:0 16px 16px"
+				<ScreenTitle centered style="font-size:22px;line-height:1.3;margin:0 16px 8px"
 					>Войти</ScreenTitle
 				>
 				<!-- Плашка ответа над полем — принятая основа 03.12, как на
