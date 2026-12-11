@@ -2,6 +2,7 @@
 	import { moveDestinationUrl, serverHost } from '$lib/circles/move';
 	import { spaceNotice } from '$lib/circles/space';
 	import { navigateBack } from '$lib/navigation/up';
+	import { avatarFor } from '$lib/session/avatars.svelte';
 	import PostByline from '$ui/data/PostByline.svelte';
 	import FeedEnd from '$ui/data/FeedEnd.svelte';
 	import PullRefreshBand from '$ui/data/PullRefresh.svelte';
@@ -161,7 +162,7 @@
 
 	function authorAvatarSrc(post: FeedPost): string | undefined {
 		if (post.identity_id === circle.identityId && circle.avatarUrl) return circle.avatarUrl;
-		return reading.authorAvatarUrls[post.identity_id];
+		return avatarFor(reading.origin, post.identity_id);
 	}
 
 	const soloCircle = $derived(activeMemberCount === 1);

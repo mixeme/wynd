@@ -69,6 +69,7 @@
 	} from '$lib/journal/posts';
 	import type { Comment, FeedPost, MediaSummary } from '$lib/journal/types';
 	import { downloadBlob, getMediaUrl } from '$lib/media/objectUrl';
+	import { avatarFor, ensureAvatar } from '$lib/session/avatars.svelte';
 	import { resolveMediaUrls } from '$lib/media/batch';
 	import {
 		compressAudio,
@@ -111,8 +112,6 @@
 	let post = $state<FeedPost | undefined>();
 	let coverUrl = $state('');
 	let audioCoverUrls = $state<Record<string, string>>({});
-	let postAvatarUrl = $state('');
-	let commentAvatarUrls = $state<Record<string, string>>({});
 	let loading = $state(true);
 	let error = $state('');
 	let draft = $state('');
@@ -475,27 +474,15 @@
 			}
 		}
 		audioCoverUrls = covers;
+		// Аватары — в единый кэш: лента и обсуждение показывают одно фото,
+		// а событие avatar_set обновляет его для всех (проблема 3, 11.12).
 		if (post?.author_avatar_blob_id) {
-			try {
-				postAvatarUrl = await getMediaUrl(circle.origin, post.author_avatar_blob_id);
-			} catch {
-				postAvatarUrl = '';
-			}
-		} else {
-			postAvatarUrl = '';
+			void ensureAvatar(circle.origin, post.identity_id, post.author_avatar_blob_id);
 		}
-		const avatars: Record<string, string> = {};
 		for (const comment of post?.comments ?? []) {
 			const blob = comment.author_avatar_blob_id;
-			if (blob && !avatars[comment.identity_id]) {
-				try {
-					avatars[comment.identity_id] = await getMediaUrl(circle.origin, blob);
-				} catch {
-					/* skip */
-				}
-			}
+			if (blob) void ensureAvatar(circle.origin, comment.identity_id, blob);
 		}
-		commentAvatarUrls = avatars;
 		// Снимки из комментариев — пачками поверх, нить их не ждёт.
 		const photoIds = new Set<string>();
 		for (const comment of post?.comments ?? []) {
@@ -822,7 +809,7 @@
 
 	function commentAvatarSrc(comment: Comment): string | undefined {
 		if (comment.identity_id === circle.identityId && circle.avatarUrl) return circle.avatarUrl;
-		return commentAvatarUrls[comment.identity_id];
+		return avatarFor(circle.origin, comment.identity_id);
 	}
 
 	function openReactions() {
@@ -985,7 +972,7 @@
 						color={circle.colorHex}
 						src={currentPost.identity_id === circle.identityId && circle.avatarUrl
 							? circle.avatarUrl
-							: postAvatarUrl || undefined}
+							: avatarFor(circle.origin, currentPost.identity_id)}
 						name={currentPost.author_name}
 						time={formatPostTime(currentPost.created_at)}
 						day={isAttachedToOtherDay(currentPost)

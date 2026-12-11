@@ -1,4 +1,10 @@
 import { resolveMediaUrls } from '$lib/media/batch';
+import {
+	hasAvatar,
+	rememberAvatar,
+	ensureAvatar,
+	forgetAvatar
+} from '$lib/session/avatars.svelte';
 import { FeedData, type FeedDataDeps } from './feed-data.svelte';
 import { loadFeed, loadFeedCached } from './feed';
 import {
@@ -28,8 +34,6 @@ export class CircleReading {
 	// Ход скачивания обложек и неудачи — плитка сама говорит, что происходит.
 	mediaProgress = $state<Record<string, { received: number; total: number }>>({});
 	mediaFailed = $state<Record<string, boolean>>({});
-	// Лица авторов записей: адрес по id лица.
-	authorAvatarUrls = $state<Record<string, string>>({});
 
 	constructor(origin: string, circleId: string, lastRead: () => number) {
 		this.origin = origin;
@@ -74,7 +78,7 @@ export class CircleReading {
 		const coverJobs = new Map<string, string>();
 		for (const post of feedPosts) {
 			const avatarBlob = post.author_avatar_blob_id;
-			if (avatarBlob && !this.authorAvatarUrls[post.identity_id]) {
+			if (avatarBlob && !hasAvatar(this.origin, post.identity_id, avatarBlob)) {
 				avatarJobs.set(post.identity_id, avatarBlob);
 			}
 			const cover = coverMedia(post.media);
@@ -102,7 +106,7 @@ export class CircleReading {
 		}
 		await resolveMediaUrls(this.origin, [...identitiesByBlob.keys()], (blobId, url) => {
 			for (const identityId of identitiesByBlob.get(blobId) ?? []) {
-				this.authorAvatarUrls = { ...this.authorAvatarUrls, [identityId]: url };
+				rememberAvatar(this.origin, identityId, blobId, url);
 			}
 		});
 		await resolveMediaUrls(
@@ -138,7 +142,29 @@ export class CircleReading {
 	// Фото событий смены идентичности (82): карточка показывает лицо на момент
 	// события, по клику — крупно. Блоб берётся из события (журнал помнит своё
 	// лицо), а не из текущего аватара лица.
+	// Попутно: событие avatar_set/avatar_cleared обновляет единый кэш
+	// аватаров, чтобы лента и обсуждение показывали актуальное фото.
 	private async resolveEventMedia(events: FeedEvent[]): Promise<void> {
+		// Только самое свежее событие смены аватара для каждого лица: события
+		// идут от новых к старым в feedEvents, поэтому берём первое встречное
+		// для каждой идентичности.
+		const latest = new Map<string, FeedEvent>();
+		for (const ev of events) {
+			if (
+				(ev.kind === 'identity.avatar_set' || ev.kind === 'identity.avatar_cleared') &&
+				ev.actor_identity &&
+				!latest.has(ev.actor_identity)
+			) {
+				latest.set(ev.actor_identity, ev);
+			}
+		}
+		for (const [identityId, ev] of latest) {
+			if (ev.kind === 'identity.avatar_set' && ev.actor_avatar_blob_id) {
+				void ensureAvatar(this.origin, identityId, ev.actor_avatar_blob_id);
+			} else if (ev.kind === 'identity.avatar_cleared') {
+				forgetAvatar(this.origin, identityId);
+			}
+		}
 		const ids = new Set<string>();
 		for (const ev of events) {
 			const id = ev.actor_avatar_blob_id;
