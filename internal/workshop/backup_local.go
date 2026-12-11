@@ -405,12 +405,20 @@ func LocalBackup(ctx context.Context, sess *Session, spec LocalBackupSpec, repor
 		},
 	}
 	p := runSteps(ctx, sess, Spec{Root: spec.Root}, list, report, nil)
-	if p.Failure != nil && spec.Running && spec.Site == SitePauseResume {
-		// «Остановить на время бэкапа и запустить снова»: бэкап не вышел — сайт
-		// всё равно запускаем, а не оставляем стоять до повтора. Связи нет —
-		// страница сервера скажет «не работает», там есть «Запустить».
+	if p.Failure != nil {
+		// На любом пути ошибки убираем снимок базы, который шаг снимка успел
+		// создать: иначе /opt/wynd/data/.workshop-backup лежит на сервере до
+		// следующей попытки (или навсегда), занимая место и путая следующий
+		// осмотр (находка 11.12, C233). Локальная копия (.new) остаётся —
+		// повтор продолжит с того же места.
 		layout, _ := layoutOf(Spec{Root: spec.Root})
-		_, _ = sess.Exec(ctx, layout.ComposeCommand()+"start wynd 2>&1", nil, shortTimeout)
+		_, _ = sess.Exec(ctx, "rm -rf "+ShellPath(layout.SnapshotDir())+" 2>/dev/null", nil, shortTimeout)
+		if spec.Running && spec.Site == SitePauseResume {
+			// «Остановить на время бэкапа и запустить снова»: бэкап не вышел —
+			// сайт всё равно запускаем, а не оставляем стоять до повтора. Связи
+			// нет — страница сервера скажет «не работает», там есть «Запустить».
+			_, _ = sess.Exec(ctx, layout.ComposeCommand()+"start wynd 2>&1", nil, shortTimeout)
+		}
 	}
 	return p
 }
