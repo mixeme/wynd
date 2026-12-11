@@ -248,8 +248,8 @@ final class PushBridge {
         for (String pkg : SERVER_PACKAGES) {
             if (!pkg.equals(saved) || !installedPackage(pkg)) continue;
             android.os.Bundle extras = new android.os.Bundle();
-            extras.putString("instance", instance);
-            extras.putString("address", server);
+            extras.putString("mixeme.wynd.push.extra.INSTANCE", instance);
+            extras.putString("mixeme.wynd.push.extra.ADDRESS", server);
             try {
                 android.os.Bundle bound = activity.getContentResolver().call(
                         Uri.parse("content://" + pkg + ".servers/servers"), "bind", null, extras);
@@ -343,6 +343,18 @@ final class PushBridge {
     private JSONObject startServerConfirmation(String action, JSONObject request) throws JSONException {
         String address = request.getString("address");
         if (address.isEmpty() || address.length() > 2048) throw new IllegalArgumentException("Invalid address");
+        // Per-instance move (C229): если вызывающий передаёт вход
+        // (account + origin), двигаем только его подписку, а не все Wynd.
+        String instance = "";
+        String account = request.optString("account", "");
+        String origin = request.optString("origin", "");
+        if (!account.isEmpty() && !origin.isEmpty()) {
+            try {
+                instance = registry.instance(origin, account);
+            } catch (IllegalArgumentException ignored) {
+                instance = "";
+            }
+        }
         // Подтверждение открывает только выбранный доставщик: иначе при
         // установленных release и debug адрес уходил бы чужому пакету (C203).
         String saved = UnifiedPush.getSavedDistributor(activity);
@@ -352,6 +364,7 @@ final class PushBridge {
                 activity.startActivityForResult(new Intent(action)
                         .setClassName(pkg, SERVER_ACTIVITY)
                         .putExtra(EXTRA_SERVER_ADDRESS, address)
+                        .putExtra("mixeme.wynd.push.extra.INSTANCE", instance)
                         // Свой реферер — явно: без него getReferrer() на стороне
                         // доставщика строит android-app://<свой пакет> или пакет
                         // чужого вызывающего по фолбэку, и ветка «неизвестный

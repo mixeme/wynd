@@ -296,7 +296,9 @@
 		pushServerBusy = true;
 		pushServerError = '';
 		try {
-			const result = await activateAndroidPushServer(address);
+			const sessions = await loadSessions();
+			const session = sessions.find((s) => s.origin === interfaceOrigin) ?? sessions[0];
+			const result = await activateAndroidPushServer(address, session);
 			if (!result.started) {
 				pushServerError = 'Wynd Push не открылся. Установите приложение и попробуйте снова.';
 				return false;

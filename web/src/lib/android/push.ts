@@ -124,8 +124,13 @@ export function ensureAndroidPushServer(address: string) {
 }
 
 /** Ask the deliverer to switch delivery to the address; the user confirms there. */
-export function activateAndroidPushServer(address: string) {
-	return request<{ started: boolean }>('activateServer', { address });
+export function activateAndroidPushServer(address: string, session?: SessionRecord) {
+	const args: { address: string; account?: string; origin?: string } = { address };
+	if (session) {
+		args.account = session.account_id;
+		args.origin = session.origin || window.location.origin;
+	}
+	return request<{ started: boolean }>('activateServer', args);
 }
 
 /** Ask the deliverer to open Android notification settings for itself. */
