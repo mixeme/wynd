@@ -692,14 +692,18 @@
 - **Осталось (не сделано):**
   - ~~проверка оптимизации батареи~~ — **сделано 10.12** (`5ba2ddbe`,
     исправлено `6d4f86a8`): `builtinStatus` отдаёт `batteryUnrestricted`
-    (`isIgnoringBatteryOptimizations`), операция `builtinBatterySettings` открывает
-    системный список оптимизации (прямой
-    `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` не используем — политика
-    Google Play, lint `BatteryLife`); на экране при ограниченной батарее —
-    важный блок `DangerNote` с заголовком «Телефон ограничивает работу Wynd в
-    фоне» и ссылкой «Открыть настройки батареи», состояние перечитывается при
-    возврате. Кадр `notify-state6-battery-restricted.png`; принят владельцем
-    10.12 («Принимаем»).
+    (`isIgnoringBatteryOptimizations`), операция `builtinBatterySettings` сначала
+    показывает системный диалог «Разрешить»
+    (`ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, с разрешением
+    `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, lint `BatteryLife` подавлен
+    `tools:ignore="BatteryLife"`), а при отказе прошивки — запасной список
+    (`ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`). На экране при ограниченной
+    батарее — важный блок `DangerNote` с заголовком «Телефон ограничивает
+    работу Wynd в фоне» и ссылкой «Разрешить работу в фоне», состояние
+    перечитывается при возврате (событие `wynd:android-push` + `onResume`).
+    Решение владельца 11.12: диалог «Разрешить», а не список настроек; для
+    Google Play выберем редакцию без этого разрешения при публикации. Кадр
+    `notify-state6-battery-restricted.png`; принят владельцем 10.12 («Принимаем»).
 - **автозапуск на китайских прошивках (ColorOS/MIUI)** — не сделано: отдельной
   подсказки нет, нужен живой прогон, чтобы понять формулировку и куда вести;
 - живой прогон на устройстве (OPPO — pull в Doze, FGS мгновенно,
