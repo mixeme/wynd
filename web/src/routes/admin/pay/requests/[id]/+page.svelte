@@ -201,13 +201,6 @@
 {/if}
 
 <style>
-	.cols {
-		display: flex;
-		gap: 44px;
-	}
-	.cols > div {
-		flex: 1;
-	}
 	.side {
 		display: flex;
 		flex-direction: column;

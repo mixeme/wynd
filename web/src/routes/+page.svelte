@@ -204,32 +204,30 @@
 		<div class="logo-wrap">
 			<Logo />
 		</div>
-			<ScreenTitle class="mt-16 mb-8" centered>Войти</ScreenTitle>
-			<!-- Адрес не вводится: приложение открыто с этого сервера, он и есть сервер
-		     входа. Другой сервер в окне — «Назад» к «Серверам»; в веб-приложении второй
-		     сервер пока не добавить (C69). -->
-			{#if instance}
-				<ServerRow
-					name={instance.name}
-					subtitle={serverSubtitle}
-					detail={registrationCaption(instance.registration_mode)}
-					connection={serverConnection}
-					card
-					top={0}
-					gdpr={instance.allow_name_erasure}
-				/>
-			{:else if checking || serverError}
-				<!-- Имя сервера приходит с ответом; адрес известен сразу. Три строки
-				     и в проверке, и после неё: иначе строка «Почта» прыгает вниз,
-				     когда появляется режим регистрации. -->
-				<ServerRow
-					name="Сервер"
-					subtitle={address || displayHost(origin)}
-					connection={checking ? 'checking' : 'unavailable'}
-					card
-					top={0}
-				/>
-			{/if}
+		<ScreenTitle class="mt-16" centered>Войти</ScreenTitle>
+		<!-- Адрес не вводится: приложение открыто с этого сервера, он и есть сервер
+	     входа. Другой сервер в окне — «Назад» к «Серверам»; в веб-приложении второй
+	     сервер пока не добавить (C69). -->
+		{#if instance}
+			<ServerRow
+				name={instance.name}
+				subtitle={serverSubtitle}
+				detail={registrationCaption(instance.registration_mode)}
+				connection={serverConnection}
+				card
+				gdpr={instance.allow_name_erasure}
+			/>
+		{:else if checking || serverError}
+			<!-- Имя сервера приходит с ответом; адрес известен сразу. Три строки
+			     и в проверке, и после неё: иначе строка «Почта» прыгает вниз,
+			     когда появляется режим регистрации. -->
+			<ServerRow
+				name="Сервер"
+				subtitle={address || displayHost(origin)}
+				connection={checking ? 'checking' : 'unavailable'}
+				card
+			/>
+		{/if}
 		<Label class="mt-16">Почта</Label>
 		<Input
 			active
