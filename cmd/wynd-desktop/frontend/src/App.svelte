@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { installDesktopContextMenu } from './contextmenu';
 	import FilePicker from '$ui/forms/FilePicker.svelte';
-	import { decodeQrFromFile, loginLinkTarget } from '$lib/auth/links';
+	import { decodeQrFromFile, inviteLinkTarget, loginLinkTarget } from '$lib/auth/links';
 	import TitleBar from '$ui/workshop/TitleBar.svelte';
 	import BackBar from '$ui/chrome/BackBar.svelte';
 	import Logo from '$ui/Logo.svelte';
@@ -71,6 +71,8 @@
 	let failed = $state(false);
 	// Почта из ссылки подключения, если адрес пришёл «/?email=…» (план 72).
 	let pendingEmail = $state('');
+	// Путь приглашения, если в поле вставили ссылку-приглашение (вариант A).
+	let pendingPath = $state('');
 	// Фото с QR-кодом подключения (план 72): разбор и вход с подставленной почтой.
 	let qrPicker = $state<FilePicker>();
 	let server = $state<CheckResult | null>(null);
@@ -331,17 +333,24 @@
 		// открывает вход. «Дальше» без проверки не открывает.
 		if (preview) {
 			server = preview;
-			iframePath = interfacePath(pendingEmail ? `email=${encodeURIComponent(pendingEmail)}` : '');
+			if (pendingPath) {
+				iframePath = embedPath(pendingPath);
+			} else {
+				iframePath = interfacePath(pendingEmail ? `email=${encodeURIComponent(pendingEmail)}` : '');
+			}
 			return;
 		}
 		checking = true;
 		error = '';
-		// Ссылку подключения из QR можно вставить прямо в поле (план 72):
-		// то же, что фото кода — адрес и почта, адрес вводить не надо.
-		const pasted = loginLinkTarget(address);
+		// Ссылку подключения или приглашение можно вставить прямо в поле
+		// (план 72, вариант A единого входа): адрес и путь из неё, адрес
+		// вводить не надо.
+		const invite = inviteLinkTarget(address);
+		const pasted = invite ? null : loginLinkTarget(address);
 		pendingEmail = pasted?.email ?? '';
+		pendingPath = invite?.path ?? '';
 		try {
-			preview = await checkServer(pasted ? pasted.origin : address.trim());
+			preview = await checkServer(invite ? invite.origin : pasted ? pasted.origin : address.trim());
 			failed = false;
 		} catch {
 			// Причина не различается: опечатка, нет сети, выключенный сервер и
@@ -361,12 +370,19 @@
 		failed = false;
 		preview = null;
 		pendingEmail = '';
+		pendingPath = '';
 	}
 
 	// Адрес корня интерфейса с явной меткой источника: рамка не должна
 	// угадывать источник по заголовку запроса.
 	function interfacePath(query = ''): string {
-		return query ? `/?${query}&wynd=embedded` : '/?wynd=embedded';
+		return embedPath(query ? `/?${query}` : '/');
+	}
+
+	// Вставляет метку источника в путь, уже содержащий запрос.
+	function embedPath(path: string): string {
+		const sep = path.includes('?') ? '&' : '?';
+		return `${path}${sep}wynd=embedded`;
 	}
 
 	async function readQrPhoto(file: File) {

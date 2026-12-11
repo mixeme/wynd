@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { foreignWyndLinkOrigin, inviteTarget, loginLinkTarget, parseWyndLink } from './links';
+import { foreignWyndLinkOrigin, inviteLinkTarget, inviteTarget, loginLinkTarget, parseWyndLink } from './links';
 
 describe('parseWyndLink', () => {
 	const here = 'https://home.example.org';
@@ -82,5 +82,44 @@ describe('loginLinkTarget', () => {
 		expect(loginLinkTarget('home.example.org')).toBeNull();
 		expect(loginLinkTarget('https://home.example.org/')).toBeNull();
 		expect(loginLinkTarget('https://home.example.org/invite/tok?email=a@b.c')).toBeNull();
+	});
+});
+
+// Ссылка-приглашение на любой сервер, вставленная в поле обёртки Настольного.
+describe('inviteLinkTarget', () => {
+	it('gives origin and path for an invite of any server', () => {
+		expect(inviteLinkTarget('https://home.example.org/invite/abc123')).toEqual({
+			origin: 'https://home.example.org',
+			path: '/invite/abc123'
+		});
+	});
+	it('accepts a server invite (join)', () => {
+		expect(inviteLinkTarget('https://home.example.org/join/xyz')).toEqual({
+			origin: 'https://home.example.org',
+			path: '/join/xyz'
+		});
+	});
+	it('keeps query parameters', () => {
+		expect(inviteLinkTarget('https://home.example.org/invite/abc?members=1')).toEqual({
+			origin: 'https://home.example.org',
+			path: '/invite/abc?members=1'
+		});
+	});
+	it('tolerates a trailing slash', () => {
+		expect(inviteLinkTarget('https://home.example.org/invite/abc/')).toEqual({
+			origin: 'https://home.example.org',
+			path: '/invite/abc'
+		});
+	});
+	it('accepts a foreign server — the wrapper switches to it', () => {
+		expect(inviteLinkTarget('https://other.example.org:8443/invite/tok')?.origin).toBe(
+			'https://other.example.org:8443'
+		);
+	});
+	it('ignores plain addresses, roots and unrelated paths', () => {
+		expect(inviteLinkTarget('home.example.org')).toBeNull();
+		expect(inviteLinkTarget('https://home.example.org/')).toBeNull();
+		expect(inviteLinkTarget('https://home.example.org/?email=a@b.c')).toBeNull();
+		expect(inviteLinkTarget('https://home.example.org/invite/')).toBeNull();
 	});
 });

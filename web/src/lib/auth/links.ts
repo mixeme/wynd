@@ -78,6 +78,28 @@ export function loginLinkTarget(text: string): { origin: string; email: string }
 	return null;
 }
 
+/**
+ * Ссылка-приглашение на любой сервер, вставленная в поле обёртки Настольного
+ * (план 72, вариант A единого входа): адрес и путь приглашения. В отличие от
+ * parseWyndLink чужой сервер допускается — окно переключается на него, как при
+ * вставке `/?email=`. Ссылка не содержит токена чужого сервера в логах — он
+ * уже в пути и идёт на тот сервер, который в ней указан.
+ */
+export function inviteLinkTarget(text: string): { origin: string; path: string } | null {
+	const raw = text.trim();
+	if (!raw.includes('://')) return null;
+	try {
+		const url = new URL(raw);
+		const m = url.pathname.match(/^\/(invite|join)\/[A-Za-z0-9_-]{1,512}\/?$/);
+		if (!m) return null;
+		const path = url.pathname.replace(/\/$/, '') + (url.search ?? '');
+		return { origin: url.origin, path };
+	} catch {
+		/* не ссылка */
+	}
+	return null;
+}
+
 type BarcodeDetectorLike = {
 	detect(image: ImageBitmapSource): Promise<Array<{ rawValue: string }>>;
 };
