@@ -39,7 +39,6 @@
 	const desktop = desktopBridge();
 	let rows = $state<ServerRowState[]>([]);
 	let loading = $state(true);
-	let interfaceName = $state(desktop ? displayHost(desktop.origin) : '');
 	// Сворачивание блока под карточкой сервера (план 46): по умолчанию
 	// свёрнуто, если серверов больше одного.
 	let expanded = $state<Record<string, boolean>>({});
@@ -49,9 +48,6 @@
 	function toggleExpanded(origin: string) {
 		expanded[origin] = !isExpanded(origin);
 	}
-	// Вшитый интерфейс окна (план 66, функция 9): страницы из exe, сервер —
-	// источник данных. В серверном режиме подсказка по-прежнему называет его.
-	const embeddedUI = desktop?.embedded === true;
 
 	function pluralCircles(n: number): string {
 		return plural(n, WORD.circle);
@@ -67,12 +63,7 @@
 	async function refresh() {
 		const sessions = await loadSessions();
 		if (!sessions.length && desktop) {
-			const cached = await loadServerCardCached(desktop.origin);
-			if (cached.info?.name) interfaceName = cached.info.name;
 			loading = false;
-			void loadServerCard(desktop.origin).then((card) => {
-				if (card.info?.name) interfaceName = card.info.name;
-			});
 			return;
 		}
 		// Первый кадр из локального (C100): сессии и снимки уже на устройстве,
@@ -160,11 +151,6 @@
 		<!-- Спокойная констатация, не заголовок: обычный кегль, цвет подсказки. -->
 		{#if ADD_SERVER_IN_APP}
 			<Hint centered class="mt-16 sz-15">Вы ни на одном сервере не вошли</Hint>
-			<Hint centered class="mt-16"
-				>{embeddedUI
-					? 'Интерфейс открывается из приложения.'
-					: `Интерфейс продолжит открываться с сервера «${interfaceName}».`}</Hint
-			>
 			<Button onclick={addServer}>Войти на другой сервер</Button>
 		{:else}
 			<Hint centered class="mt-16 sz-15">На этом устройстве вы ни на одном сервере</Hint>

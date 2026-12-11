@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { closePanel } from '$lib/navigation/up';
 	import { goto } from '$app/navigation';
-	import { androidInterfacesAvailable } from '$lib/android/interfaces';
-	import { androidPushAvailable } from '$lib/android/push';
-	import { androidSecretsAvailable } from '$lib/android/secrets';
+import { androidInterfacesAvailable } from '$lib/android/interfaces';
+import { androidPushAvailable } from '$lib/android/push';
+import { androidSecretsAvailable } from '$lib/android/secrets';
 	import NumberField from '$ui/forms/NumberField.svelte';
 	import { onMount } from 'svelte';
 	import { androidUpdate, setAndroidImmediate } from '$lib/android/update.svelte';
@@ -11,9 +11,8 @@
 	import ChipGroup from '$ui/forms/ChipGroup.svelte';
 	import Hint from '$ui/forms/Hint.svelte';
 	import Meter from '$ui/forms/Meter.svelte';
-	import SectionLabel from '$ui/data/SectionLabel.svelte';
-	import ServerRow from '$ui/data/ServerRow.svelte';
-	import SettingsRow from '$ui/data/SettingsRow.svelte';
+import SectionLabel from '$ui/data/SectionLabel.svelte';
+import SettingsRow from '$ui/data/SettingsRow.svelte';
 	import Switch from '$ui/forms/Switch.svelte';
 	import Button from '$ui/forms/Button.svelte';
 	import FieldDisplay from '$ui/forms/FieldDisplay.svelte';
@@ -40,8 +39,6 @@
 	import { desktopBridge } from '$lib/desktop/bridge';
 	import { interfaceWidth, setInterfaceWidth } from '$lib/session/interfaceWidth.svelte';
 	import { splitLayout } from '$lib/session/layout.svelte';
-	import { displayHost } from '$lib/auth/origin';
-	import { loadServerCard, loadServerCardCached } from '$lib/instance/serverCard';
 	import {
 		getAvatarShape,
 		loadSessions,
@@ -93,13 +90,6 @@
 	const stretch = $derived(interfaceWidth() === 'stretch');
 	// В Android интерфейс всегда вшитый (план 83); настольное окно тоже
 	// (план 66, ф9). Сервер — источник данных.
-	const androidInterfaces = androidInterfacesAvailable();
-	const sharedEntries = androidSecretsAvailable();
-	const embeddedUI = $derived(desktop?.embedded === true || androidInterfaces);
-	// Вшитый интерфейс окна (план 66, функция 9): страницы из exe, а выбранный
-	// сервер — источник данных. На страницах сервера признака нет.
-	const interfaceOrigin = desktop?.origin ?? (androidInterfaces ? window.location.origin : '');
-	let interfaceName = $state(interfaceOrigin ? displayHost(interfaceOrigin) : '');
 	// Автозапуск — только в окне для компьютера; в браузере моста нет.
 	const auto = autostartBridge();
 	let autostart = $state(false);
@@ -264,21 +254,6 @@
 	 * Снимок сервера — сразу и без сети: имя и адрес push-сервера нужны
 	 * вариантам адресов. Свежий ответ придёт уже после первого кадра.
 	 */
-	async function loadInterfaceCard() {
-		if (!interfaceOrigin) return;
-		const cached = await loadServerCardCached(interfaceOrigin);
-		if (cached.info) {
-			interfaceName = cached.info.name || displayHost(interfaceOrigin);
-		}
-	}
-
-	/** Свежая карточка: меняется только текст, число строк от сети не зависит. */
-	async function refreshInterfaceCard() {
-		if (!interfaceOrigin) return;
-		const card = await loadServerCard(interfaceOrigin);
-		interfaceName = card.info?.name || displayHost(interfaceOrigin);
-	}
-
 	/**
 	 * Настройки уведомлений аккаунта — после первого кадра: они меняют только
 	 * положения переключателей, не высоту. `ready` закрывает запись умолчаний,
@@ -305,8 +280,6 @@
 
 	onMount(() => {
 		void (async () => {
-			await loadInterfaceCard().catch(() => {});
-			await refreshInterfaceCard().catch(() => {});
 			await Promise.allSettled([
 				refreshCache(),
 				loadAutostart(),
@@ -332,28 +305,8 @@
 		     иначе «0 Б» и адрес сменяются на месте и строки ниже уезжают. -->
 		<Loading compact />
 	{:else}
-		{#if interfaceOrigin || splitLayout()}
+		{#if splitLayout() || (!desktop && androidInterfacesAvailable())}
 			<SectionLabel>Интерфейс</SectionLabel>
-			{#if interfaceOrigin}
-				<ServerRow
-					name={embeddedUI ? 'Встроенный' : interfaceName}
-					subtitle={embeddedUI ? 'Интерфейс приложения' : displayHost(interfaceOrigin)}
-					detail="Сейчас открывает интерфейс"
-					card
-					top={0}
-				/>
-				{#if !desktop}
-					<SettingsRow
-						title="Сменить сервер данных"
-						subtitle={sharedEntries
-							? 'Входы и круги останутся доступны'
-							: 'Входы и круги останутся на своих серверах'}
-						onclick={() => {
-							void goto('/settings/app/interface');
-						}}
-					/>
-				{/if}
-			{/if}
 			{#if splitLayout()}
 				<SettingsRow
 					title="Интерфейс на всю ширину"
@@ -367,6 +320,17 @@
 						/>
 					{/snippet}
 				</SettingsRow>
+			{/if}
+			{#if !desktop && androidInterfacesAvailable()}
+				<SettingsRow
+					title="Сервер данных"
+					subtitle={androidSecretsAvailable()
+						? 'Входы и круги останутся доступны'
+						: 'Входы и круги останутся на своих серверах'}
+					onclick={() => {
+						void goto('/settings/app/interface');
+					}}
+				/>
 			{/if}
 		{/if}
 		{#if auto}
