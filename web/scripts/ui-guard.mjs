@@ -689,8 +689,6 @@ export function checkInlineStyleBudget(webRoot) {
 export const STYLE_BLOCK_SCREENS = new Set([
 	'src/routes/+layout.svelte',
 	'src/routes/+page.svelte',
-	'src/routes/admin/pay/+page.svelte',
-	'src/routes/admin/pay/donate/+page.svelte',
 	'src/routes/admin/pay/requests/[id]/+page.svelte',
 	'src/routes/admin/pay/subscription/+page.svelte'
 ]);

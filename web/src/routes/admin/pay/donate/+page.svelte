@@ -110,12 +110,3 @@
 	</AdminSection>
 </AdminWideLayout>
 
-<style>
-	.cols {
-		display: flex;
-		gap: 44px;
-	}
-	.cols > div {
-		flex: 1;
-	}
-</style>
