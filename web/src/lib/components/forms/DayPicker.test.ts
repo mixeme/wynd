@@ -61,7 +61,9 @@ describe('DayPicker', () => {
 			target,
 			props: { value: '2025-01-01', onpick }
 		});
-		const todayBtn = [...target.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Сегодня');
+		const todayBtn = [...target.querySelectorAll('button')].find(
+			(b) => b.textContent?.trim() === 'Сегодня'
+		);
 		todayBtn?.click();
 		await tick();
 		expect(onpick).toHaveBeenCalledOnce();

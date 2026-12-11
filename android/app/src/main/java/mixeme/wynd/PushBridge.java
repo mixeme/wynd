@@ -106,6 +106,7 @@ final class PushBridge {
 	                        // без доставщика. Режимы: off / pull / fgs.
 	                        case "builtinStatus" -> builtinStatus();
 	                        case "builtinSetMode" -> setBuiltinMode(request.optString("mode", "off"));
+	                        case "builtinBatterySettings" -> openBatterySettings();
 	                        default -> throw new IllegalArgumentException("Unknown push operation");
                         };
                         respond(id, reply, result);
@@ -117,19 +118,55 @@ final class PushBridge {
     }
 
     /**
-     * Состояние встроенного канала (план 76): режим off/pull/fgs и разрешение
-     * на уведомления. Разрешение нужно обоим режимам — без него показ молчит.
+     * Состояние встроенного канала (план 76): режим off/pull/fgs, разрешение
+     * на уведомления и оптимизация батареи. Разрешение нужно обоим режимам —
+     * без него показ молчит; без исключения из оптимизации система может
+     * убить опрос или службу, и уведомления перестанут приходить.
      */
     private JSONObject builtinStatus() throws JSONException {
-        String mode = activity.getApplicationContext()
-                .getSharedPreferences("builtin-notify", android.content.Context.MODE_PRIVATE)
+        android.content.Context context = activity.getApplicationContext();
+        String mode = context.getSharedPreferences("builtin-notify", android.content.Context.MODE_PRIVATE)
                 .getString("mode", "off");
         boolean allowed = true;
         if (android.os.Build.VERSION.SDK_INT >= 33) {
             allowed = activity.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
                     == android.content.pm.PackageManager.PERMISSION_GRANTED;
         }
-        return new JSONObject().put("mode", mode).put("allowed", allowed);
+        return new JSONObject().put("mode", mode).put("allowed", allowed)
+                .put("batteryUnrestricted", batteryUnrestricted(context));
+    }
+
+    /**
+     * Работает ли Wynd без ограничений батареи. До Android 6 (API 23)
+     * ограничений нет — считаем разрешённым, чтобы не показывать подсказку.
+     */
+    private static boolean batteryUnrestricted(android.content.Context context) {
+        if (android.os.Build.VERSION.SDK_INT < 23) return true;
+        android.os.PowerManager power =
+                (android.os.PowerManager) context.getSystemService(android.content.Context.POWER_SERVICE);
+        return power != null && power.isIgnoringBatteryOptimizations(context.getPackageName());
+    }
+
+    /**
+     * Открыть системный список «не ограничивать батарею». Прямой запрос
+     * исключения для себя (ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS) не
+     * используем: он требует разрешения и попадает под политику Google Play
+     * (lint BatteryLife) — для уведомлений достаточно списка, где человек сам
+     * снимает ограничение с Wynd.
+     */
+    @SuppressLint("InlinedApi") // Константа вшивается при компиляции и безопасна на любом API.
+    private JSONObject openBatterySettings() throws JSONException {
+        boolean started = false;
+        if (android.os.Build.VERSION.SDK_INT >= 23) {
+            try {
+                activity.startActivity(new Intent(
+                        android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+                started = true;
+            } catch (RuntimeException ignored) {
+                /* прошивка не знает это действие — остаётся подсказка в тексте */
+            }
+        }
+        return new JSONObject().put("started", started);
     }
 
     /**

@@ -5,6 +5,7 @@
 	import { goto } from '$app/navigation';
 	import {
 		activateAndroidPushServer,
+		androidBuiltinBatterySettings,
 		androidBuiltinStatus,
 		androidPushAvailable,
 		androidPushServers,
@@ -40,6 +41,7 @@
 	import SettingsRow from '$ui/data/SettingsRow.svelte';
 	import Switch from '$ui/forms/Switch.svelte';
 	import TextButton from '$ui/forms/TextButton.svelte';
+	import DangerNote from '$ui/forms/DangerNote.svelte';
 	import Button from '$ui/forms/Button.svelte';
 	import PushInstallBlock from '$ui/data/PushInstallBlock.svelte';
 	import FormLayout from '$lib/layouts/FormLayout.svelte';
@@ -101,6 +103,15 @@
 			builtinError = 'Не удалось изменить встроенные уведомления. Попробуйте ещё раз.';
 		} finally {
 			builtinBusy = false;
+		}
+	}
+
+	/** Системный запрос «не ограничивать батарею»; после возврата перечитываем состояние. */
+	async function openBatterySettings() {
+		try {
+			await androidBuiltinBatterySettings();
+		} catch {
+			/* прошивка не открыла настройки — подсказка остаётся */
 		}
 	}
 
@@ -473,10 +484,25 @@
 				}
 			}
 			await refreshInstallState().catch(() => {});
+			// Варианты адресов для смены сервера: без них строка «Сервер
+			// уведомлений» некликабельна (нет шеврона и листа выбора).
+			await loadPushOptions().catch(() => {});
 			firstFrame = true;
 			void refreshInterfaceCard();
 		})();
 	});
+
+	/**
+	 * Один переключатель на экране: при доставщике включает UP-канал, без
+	 * доставщика — встроенный (pull). Выключение гасит и то, и другое.
+	 */
+	async function toggleNotifications(value: boolean) {
+		if (distributorPresent) {
+			await togglePush(value);
+			return;
+		}
+		await setBuiltinMode(value ? 'pull' : 'off');
+	}
 
 	async function resumePushEnable() {
 		if (pushBusy) return;
@@ -514,6 +540,10 @@
 
 	const onPushChanged = () => {
 		void refreshPushState();
+		// Вернулись из системных настроек батареи — состояние могло измениться.
+		void androidBuiltinStatus()
+			.then((status) => (builtin = status))
+			.catch(() => {});
 		if (pushAwaitingAddress) void resumePushEnable();
 	};
 	onDestroy(() => {
@@ -525,75 +555,119 @@
 <FormLayout shell app title="Уведомления" onback={closePanel}>
 	{#if !firstFrame}
 		<Loading compact />
-	{:else if distributorPresent}
-		<SettingsRow title="Уведомления на этом телефоне">
+	{:else}
+		{@const builtinOn = builtin !== null && builtin.mode !== 'off'}
+		{@const notificationsOn = distributorPresent ? pushEnabled : builtinOn}
+		<SettingsRow
+			title="Уведомления на этом телефоне"
+			subtitle={notificationsOn
+				? distributorPresent
+					? `включено · ${delivererName}`
+					: 'включено · встроенные'
+				: undefined}
+		>
 			{#snippet control()}
 				<Switch
-					bind:checked={pushEnabled}
-					disabled={pushBusy}
+					checked={notificationsOn}
+					disabled={pushBusy || builtinBusy || (!distributorPresent && !builtinOn)}
 					label="Уведомления на этом телефоне"
-					onchange={(value) => void togglePush(value)}
+					onchange={(value) => void toggleNotifications(value)}
 				/>
 			{/snippet}
 		</SettingsRow>
-		{#if pushDistributorMissing}
-			<Hint class="mt-8">
-				В этой версии приложения нет пуш-уведомлений через сервисы Google — их доставляет отдельная
-				программа. Подойдёт <a class="under" href={PUSH_RELEASES_PAGE}>Wynd Push</a> или любое
-				приложение из
-				<a class="under" href="https://unifiedpush.org/users/distributors/"
-					>списка доставщиков UnifiedPush</a
-				>: установите и включите переключатель ещё раз.
-			</Hint>
-		{:else if pushError}<Hint class="mt-8">{pushError}</Hint>{/if}
-		{#if pushMissing}<Hint class="mt-8">{missingHint}</Hint>{/if}
-		{#if pushRunning}<Hint class="mt-8">{pushRunningHint}</Hint>{/if}
-		{#if pushAwaitingAddress}<Hint class="mt-8">{pushAwaitingAddressHint}</Hint>{/if}
-		{#if pushSyncHint}<Hint class="mt-8">{pushSyncHint}</Hint>{/if}
-		{#if (pushEnabled || pushServerUnsetNotice) && !pushServerRowHidden}
-			{#if pushServerState === null}
-				<Hint class="mt-8">Не удалось прочитать настройку доставщика.</Hint>
-			{:else if pushServerInstalled}
-				<SettingsRow
-					title="Сервер уведомлений"
-					subtitle={pushCurrent ? displayHost(pushCurrent) : 'Не выбран'}
-					chevron={false}
-					opacity={pushServerBusy ? 0.6 : 1}
-				/>
-				{#if pushCurrent}
-					{#if pushOptions.length > 1}
-						<Hint class="mt-8">
-							<TextButton
-								variant="link"
-								disabled={pushServerBusy}
-								onclick={() => (choosePushOpen = true)}>Сменить сервер</TextButton
-							>
-						</Hint>
-					{/if}
-				{:else if pushServerUnsetNotice}
-					<Hint class="mt-8">{pushServerUnsetHint}</Hint>
-				{:else}
+		{#if notificationsOn}
+			{#if distributorPresent}
+				{#if pushDistributorMissing}
 					<Hint class="mt-8">
-						{#if pushOptions.length}
-							Уведомления не подключены. Можно выбрать сервер уведомлений.
-							<div class="mt-8">
-								<TextButton
-									variant="link"
-									disabled={pushServerBusy}
-									onclick={() => (choosePushOpen = true)}>Сменить сервер</TextButton
-								>
-							</div>
-						{:else}
-							Сервер не назначает адрес доставки: уведомления идут через внешний доставщик.
-						{/if}
+						В этой версии приложения нет пуш-уведомлений через сервисы Google — их доставляет
+						отдельная программа. Подойдёт <a class="under" href={PUSH_RELEASES_PAGE}>Wynd Push</a>
+						или любое приложение из
+						<a class="under" href="https://unifiedpush.org/users/distributors/"
+							>списка доставщиков UnifiedPush</a
+						>: установите и включите переключатель ещё раз.
 					</Hint>
+				{:else if pushError}<Hint class="mt-8">{pushError}</Hint>{/if}
+				{#if pushMissing}<Hint class="mt-8">{missingHint}</Hint>{/if}
+				{#if pushRunning}<Hint class="mt-8">{pushRunningHint}</Hint>{/if}
+				{#if pushAwaitingAddress}<Hint class="mt-8">{pushAwaitingAddressHint}</Hint>{/if}
+				{#if pushSyncHint}<Hint class="mt-8">{pushSyncHint}</Hint>{/if}
+				{#if (pushEnabled || pushServerUnsetNotice) && !pushServerRowHidden}
+					{#if pushServerState === null}
+						<Hint class="mt-8">Не удалось прочитать настройку доставщика.</Hint>
+					{:else if pushServerInstalled}
+						<SettingsRow
+							title="Сервер уведомлений"
+							subtitle={pushCurrent ? displayHost(pushCurrent) : 'Не выбран'}
+							chevron={false}
+							opacity={pushServerBusy ? 0.6 : 1}
+						/>
+						{#if pushCurrent}
+							{#if pushOptions.length > 1}
+								<Hint class="mt-8">
+									<TextButton
+										variant="link"
+										disabled={pushServerBusy}
+										onclick={() => (choosePushOpen = true)}>Сменить сервер</TextButton
+									>
+								</Hint>
+							{/if}
+						{:else if pushServerUnsetNotice}
+							<Hint class="mt-8">{pushServerUnsetHint}</Hint>
+						{:else}
+							<Hint class="mt-8">
+								{#if pushOptions.length}
+									Уведомления не подключены. Можно выбрать сервер уведомлений.
+									<div class="mt-8">
+										<TextButton
+											variant="link"
+											disabled={pushServerBusy}
+											onclick={() => (choosePushOpen = true)}>Сменить сервер</TextButton
+										>
+									</div>
+								{:else}
+									Сервер не назначает адрес доставки: уведомления идут через внешний доставщик.
+								{/if}
+							</Hint>
+						{/if}
+					{/if}
 				{/if}
+			{:else}
+				<ChipGroup class="mt-8">
+					<Chip
+						selected={builtin?.mode === 'pull'}
+						disabled={builtinBusy}
+						onclick={() => void setBuiltinMode('pull')}>Экономно</Chip
+					>
+					<Chip
+						selected={builtin?.mode === 'fgs'}
+						disabled={builtinBusy}
+						onclick={() => void setBuiltinMode('fgs')}>Мгновенно</Chip
+					>
+				</ChipGroup>
+				<Hint class="mt-8">
+					Экономно: уведомления приходят с задержкой до 15 минут, без постоянной строки Wynd в
+					шторке.
+				</Hint>
+				<Hint>
+					Мгновенно: уведомления приходят сразу, в шторке постоянно висит строка «Wynd следит за
+					уведомлениями». Больше расходует батарею.
+				</Hint>
+				{#if builtin?.batteryUnrestricted === false}
+					<!-- Важное, не тихое: без исключения из оптимизации уведомления
+					     могут не приходить вовсе — рамка, а не подсказка. Ссылка внутри
+					     текста: у DangerNote без title ветка action не рисуется. -->
+					<DangerNote class="mt-16" label="Телефон ограничивает работу Wynd в фоне">
+						Уведомления могут не приходить. Разрешите работу без ограничений.
+						<div class="mt-8">
+							<TextButton variant="link" onclick={() => void openBatterySettings()}
+								>Открыть настройки батареи</TextButton
+							>
+						</div>
+					</DangerNote>
+				{/if}
+				{#if builtinError}<Hint class="mt-8">{builtinError}</Hint>{/if}
 			{/if}
-		{/if}
-	{:else}
-		{#if builtin === null}
-			<Loading compact />
-		{:else if builtin.mode === 'off'}
+		{:else if !distributorPresent}
 			<Hint class="mt-8">Приложение для доставки уведомлений на телефоне не установлено.</Hint>
 			<div class="flex flex-top justify-center gap-10 mt-8">
 				<Button class="compact" onclick={() => void startInstall()}>Установить Wynd Push</Button>
@@ -618,38 +692,7 @@
 					/>
 				</div>
 			{/if}
-		{:else}
-			<SettingsRow title="Встроенные уведомления">
-				{#snippet control()}
-					<Switch
-						checked={builtin !== null && builtin.mode !== 'off'}
-						disabled={builtinBusy}
-						label="Встроенные уведомления"
-						onchange={(value) => void setBuiltinMode(value ? 'pull' : 'off')}
-					/>
-				{/snippet}
-			</SettingsRow>
-			<ChipGroup class="mt-8">
-				<Chip
-					selected={builtin.mode === 'pull'}
-					disabled={builtinBusy}
-					onclick={() => void setBuiltinMode('pull')}>Экономно</Chip
-				>
-				<Chip
-					selected={builtin.mode === 'fgs'}
-					disabled={builtinBusy}
-					onclick={() => void setBuiltinMode('fgs')}>Мгновенно</Chip
-				>
-			</ChipGroup>
-			<Hint class="mt-8">
-				Экономно: уведомления приходят с задержкой до 15 минут, без постоянной строки Wynd в шторке.
-			</Hint>
-			<Hint>
-				Мгновенно: уведомления приходят сразу, в шторке постоянно висит строка «Wynd следит за
-				уведомлениями». Больше расходует батарею.
-			</Hint>
 		{/if}
-		{#if builtinError}<Hint class="mt-8">{builtinError}</Hint>{/if}
 	{/if}
 	{#if pushServerError}<Hint class="mt-8">{pushServerError}</Hint>{/if}
 	{#if choosePushOpen}

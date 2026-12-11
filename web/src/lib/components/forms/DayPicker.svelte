@@ -67,10 +67,15 @@
 </script>
 
 <Scrim onclick={cancel} />
-<Dialog label={label} ondismiss={cancel}>
+<Dialog {label} ondismiss={cancel}>
 	<div class="day-picker">
 		<div class="day-picker-head">
-			<button type="button" class="day-picker-nav prev" aria-label="Предыдущий месяц" onclick={prevMonth}>
+			<button
+				type="button"
+				class="day-picker-nav prev"
+				aria-label="Предыдущий месяц"
+				onclick={prevMonth}
+			>
 				<Icon name="chevr" size="sm" />
 			</button>
 			<div class="day-picker-title">{month}</div>
@@ -105,7 +110,7 @@
 			<Button variant="ghost" onclick={cancel}>Отмена</Button>
 			<Button
 				onclick={() => pick(todayStr)}
-				disabled={!!min && todayStr < min || !!max && todayStr > max}>Сегодня</Button
+				disabled={(!!min && todayStr < min) || (!!max && todayStr > max)}>Сегодня</Button
 			>
 		</div>
 	</div>

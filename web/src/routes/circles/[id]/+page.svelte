@@ -929,28 +929,28 @@
 					{@const avatarUrl = ev.actor_avatar_blob_id
 						? reading.mediaUrls[ev.actor_avatar_blob_id]
 						: undefined}
-						<FeedEventCard
-							kind={ev.kind}
-							text={ev.summary}
-							time={formatPostTime(ev.created_at)}
-							initial={(ev.actor_name ?? '').charAt(0).toUpperCase()}
-							color={circle.colorHex}
-							{avatarUrl}
-							name={ev.kind === 'identity.avatar_set' || ev.kind === 'identity.avatar_cleared'
-								? ev.actor_name
+					<FeedEventCard
+						kind={ev.kind}
+						text={ev.summary}
+						time={formatPostTime(ev.created_at)}
+						initial={(ev.actor_name ?? '').charAt(0).toUpperCase()}
+						color={circle.colorHex}
+						{avatarUrl}
+						name={ev.kind === 'identity.avatar_set' || ev.kind === 'identity.avatar_cleared'
+							? ev.actor_name
+							: undefined}
+						bold={ev.kind === 'circle.renamed'
+							? ev.payload?.name
+								? `«${ev.payload.name}»`
+								: undefined
+							: ev.actor_name}
+						strikethrough={ev.kind === 'identity.renamed'
+							? ev.payload?.from
+							: ev.kind === 'circle.renamed' && ev.payload?.from
+								? `«${ev.payload.from}»`
 								: undefined}
-							bold={ev.kind === 'circle.renamed'
-								? ev.payload?.name
-									? `«${ev.payload.name}»`
-									: undefined
-								: ev.actor_name}
-							strikethrough={ev.kind === 'identity.renamed'
-								? ev.payload?.from
-								: ev.kind === 'circle.renamed' && ev.payload?.from
-									? `«${ev.payload.from}»`
-									: undefined}
-							onavatarclick={avatarUrl ? () => (eventLightboxUrl = avatarUrl) : undefined}
-						/>
+						onavatarclick={avatarUrl ? () => (eventLightboxUrl = avatarUrl) : undefined}
+					/>
 				{:else}
 					<EventDivider text={ev.summary} time={formatPostTime(ev.created_at)} />
 				{/if}

@@ -195,10 +195,12 @@ export function androidPushInstallResume() {
 	return request<AndroidPushInstall>('installResume');
 }
 
-/** Состояние встроенного канала (план 76): режим off/pull/fgs и разрешение. */
+/** Состояние встроенного канала (план 76): режим off/pull/fgs и разрешения. */
 export interface AndroidBuiltinStatus {
 	mode: 'off' | 'pull' | 'fgs';
 	allowed: boolean;
+	/** Wynd работает без ограничений батареи (иначе систему может убить службу). */
+	batteryUnrestricted?: boolean;
 }
 
 /** Текущий режим встроенного канала уведомлений. */
@@ -209,4 +211,9 @@ export function androidBuiltinStatus() {
 /** Сменить режим встроенного канала: off (выключено), pull (экономно), fgs (мгновенно). */
 export function setAndroidBuiltinMode(mode: 'off' | 'pull' | 'fgs') {
 	return request<AndroidBuiltinStatus>('builtinSetMode', { mode });
+}
+
+/** Открыть системный запрос «не ограничивать батарею» для Wynd. */
+export function androidBuiltinBatterySettings() {
+	return request<{ started: boolean }>('builtinBatterySettings');
 }

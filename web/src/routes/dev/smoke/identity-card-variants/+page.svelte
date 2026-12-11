@@ -6,10 +6,38 @@
 	import EventDivider from '$ui/data/EventDivider.svelte';
 
 	const EVENTS = [
-		{ kind: 'identity.avatar_set', text: 'Новая фотография', name: 'Аня', time: 'сегодня, 14:02', initial: 'А', color: '#58673A' },
-		{ kind: 'identity.avatar_cleared', text: 'Фотография убрана', name: 'Петя', time: 'сегодня, 13:40', initial: 'П', color: '#7c6a4a' },
-		{ kind: 'identity.renamed', text: 'Аня теперь Анна', time: 'вчера, 21:44', initial: 'А', color: '#58673A', strikethrough: 'Аня' },
-		{ kind: 'circle.renamed', text: 'Круг «Семья» теперь «Дом»', time: 'вчера, 18:10', initial: 'А', color: '#58673A', strikethrough: '«Семья»' }
+		{
+			kind: 'identity.avatar_set',
+			text: 'Новая фотография',
+			name: 'Аня',
+			time: 'сегодня, 14:02',
+			initial: 'А',
+			color: '#58673A'
+		},
+		{
+			kind: 'identity.avatar_cleared',
+			text: 'Фотография убрана',
+			name: 'Петя',
+			time: 'сегодня, 13:40',
+			initial: 'П',
+			color: '#7c6a4a'
+		},
+		{
+			kind: 'identity.renamed',
+			text: 'Аня теперь Анна',
+			time: 'вчера, 21:44',
+			initial: 'А',
+			color: '#58673A',
+			strikethrough: 'Аня'
+		},
+		{
+			kind: 'circle.renamed',
+			text: 'Круг «Семья» теперь «Дом»',
+			time: 'вчера, 18:10',
+			initial: 'А',
+			color: '#58673A',
+			strikethrough: '«Семья»'
+		}
 	];
 </script>
 
@@ -44,6 +72,20 @@
 	/>
 
 	<div class="hint">С зачёркиванием прежнего имени (переименование)</div>
-	<FeedEventCard kind="identity.renamed" text="Аня теперь Анна" time="вчера, 21:44" initial="А" color="#58673A" strikethrough="Аня" />
-	<FeedEventCard kind="circle.renamed" text="Круг «Семья» теперь «Дом»" time="вчера, 18:10" initial="А" color="#58673A" strikethrough="«Семья»" />
+	<FeedEventCard
+		kind="identity.renamed"
+		text="Аня теперь Анна"
+		time="вчера, 21:44"
+		initial="А"
+		color="#58673A"
+		strikethrough="Аня"
+	/>
+	<FeedEventCard
+		kind="circle.renamed"
+		text="Круг «Семья» теперь «Дом»"
+		time="вчера, 18:10"
+		initial="А"
+		color="#58673A"
+		strikethrough="«Семья»"
+	/>
 </CircleLayout>
