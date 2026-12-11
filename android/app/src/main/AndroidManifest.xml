@@ -28,6 +28,12 @@
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Системный диалог «Разрешить работу без ограничений батареи» (план 76).
+         Политика Google Play (lint BatteryLife) ограничивает это разрешение;
+         для сборок вне Play оно безопасно, а при публикации в Play выберем
+         редакцию без него. Запасной путь — список настроек батареи. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
+        tools:ignore="BatteryLife" />
     <queries>
         <intent>
             <action android:name="android.provider.action.PICK_IMAGES" />

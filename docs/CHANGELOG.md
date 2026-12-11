@@ -7,6 +7,8 @@
 Как вести записи — [DEVELOPMENT.md](DEVELOPMENT.md#changelog-и-version).
 
 ## [Unreleased]
+### Изменено
+- Встроенный канал (план 76): ссылка «Разрешить работу в фоне» открывает системный диалог «Разрешить» (`ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), а не список настроек батареи; при отказе прошивки — запасной список. Разрешение `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` добавлено (для Google Play выберем редакцию без него).
 
 ## [0.73.0] — 2026-12-11
 

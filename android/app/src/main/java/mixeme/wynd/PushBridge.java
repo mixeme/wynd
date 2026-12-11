@@ -30,6 +30,7 @@ import java.util.Collections;
 final class PushBridge {
     static final int PERMISSION_REQUEST = 4106;
     static final int SERVER_CONFIRM_REQUEST = 4107;
+    static final int BATTERY_REQUEST = 4108;
     private static final String ACTION_ENSURE_SERVER = "mixeme.wynd.push.action.ENSURE_SERVER";
     private static final String ACTION_ACTIVATE_SERVER = "mixeme.wynd.push.action.ACTIVATE_SERVER";
     private static final String EXTRA_SERVER_ADDRESS = "mixeme.wynd.push.extra.ADDRESS";
@@ -45,6 +46,7 @@ final class PushBridge {
     private Runnable afterPermission;
     private boolean enabling;
     private boolean destroyed;
+    private boolean batterySettingsOpen;
 
     PushBridge(Activity activity, WebView web, ServerOrigin origin) {
         this.activity = activity;
@@ -148,25 +150,49 @@ final class PushBridge {
     }
 
     /**
-     * Открыть системный список «не ограничивать батарею». Прямой запрос
-     * исключения для себя (ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS) не
-     * используем: он требует разрешения и попадает под политику Google Play
-     * (lint BatteryLife) — для уведомлений достаточно списка, где человек сам
-     * снимает ограничение с Wynd.
+     * Системный запрос «Разрешить Wynd работать без ограничений батареи».
+     * Сначала показываем системный диалог с кнопкой «Разрешить»
+     * (ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS): он сразу возвращает
+     * результат и понятен пользователю. Если прошивка не умеет этот диалог
+     * или отклоняет запрос (SecurityException без разрешения), откатываемся
+     * к списку настроек батареи — там человек снимает ограничение вручную.
+     * Разрешение REQUEST_IGNORE_BATTERY_OPTIMIZATIONS попадает под политику
+     * Google Play (lint BatteryLife); для сборок вне Play оно безопасно, а
+     * для Play выберем редакцию без него.
      */
-    @SuppressLint("InlinedApi") // Константа вшивается при компиляции и безопасна на любом API.
+    @SuppressLint({"InlinedApi", "BatteryLife"})
     private JSONObject openBatterySettings() throws JSONException {
-        boolean started = false;
-        if (android.os.Build.VERSION.SDK_INT >= 23) {
-            try {
-                activity.startActivity(new Intent(
-                        android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
-                started = true;
-            } catch (RuntimeException ignored) {
-                /* прошивка не знает это действие — остаётся подсказка в тексте */
-            }
+        android.content.Context context = activity.getApplicationContext();
+        if (!supportsBatteryDialog(android.os.Build.VERSION.SDK_INT)) {
+            return new JSONObject().put("started", false).put("requested", "none");
         }
-        return new JSONObject().put("started", started);
+        if (batteryUnrestricted(context)) {
+            // Уже без ограничений — диалог не нужен, состояние свежее.
+            return new JSONObject().put("started", false).put("requested", "already");
+        }
+        // 1. Системный диалог «Разрешить».
+        try {
+            android.content.Intent intent = new android.content.Intent(
+                    android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                    .setData(android.net.Uri.parse("package:" + context.getPackageName()));
+            activity.startActivityForResult(intent, BATTERY_REQUEST);
+            batterySettingsOpen = true;
+            return new JSONObject().put("started", true).put("requested", "dialog");
+        } catch (android.content.ActivityNotFoundException | SecurityException ignored) {
+            /* прошивка не знает диалог или отклонила запрос — пробуем список */
+        } catch (RuntimeException ignored) {
+            /* прочие сбои прошивки — пробуем список */
+        }
+        // 2. Запасной путь: список «не ограничивать батарею».
+        try {
+            activity.startActivity(new android.content.Intent(
+                    android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+            batterySettingsOpen = true;
+            return new JSONObject().put("started", true).put("requested", "list");
+        } catch (RuntimeException ignored) {
+            /* прошивка не знает это действие — остаётся подсказка в тексте */
+        }
+        return new JSONObject().put("started", false).put("requested", "none");
     }
 
     /**
@@ -472,6 +498,28 @@ final class PushBridge {
         } catch (RuntimeException ignored) {
             /* На некоторых прошивках/версиях Android Activity может не найтись. */
         }
+    }
+
+    void batteryResult() {
+        if (!batterySettingsOpen) return;
+        batterySettingsOpen = false;
+        changed();
+    }
+
+    /**
+     * Граница: системный диалог «Разрешить» доступен с Android 6 (API 23).
+     * Вынесено отдельным методом ради тестируемой границы.
+     */
+    static boolean supportsBatteryDialog(int sdk) {
+        return sdk >= 23;
+    }
+
+    /**
+     * URI, который передаётся в ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+     * чтобы диалог открывался сразу для Wynd, а не для произвольного пакета.
+     */
+    static String batteryRequestUri(String packageName) {
+        return "package:" + packageName;
     }
 
     static void changed() {

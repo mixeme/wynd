@@ -580,6 +580,8 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
         resumePage();
         UpdateController.get(this).resume(this);
         PushInstallController.get(this).resume(this);
+        // Вернулись из системного диалога/списка батареи — перечитываем состояние.
+        if (push != null) push.batteryResult();
     }
 
     private void resumePage() {
@@ -661,6 +663,7 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
         if (requestCode == MediaChromeClient.FILE_REQUEST && media != null) media.filesReturned(resultCode, data);
         if (requestCode == FileExports.SAVE_REQUEST && exports != null) exports.returned(resultCode, data);
         if (requestCode == PushBridge.SERVER_CONFIRM_REQUEST && push != null) push.serverResult();
+        if (requestCode == PushBridge.BATTERY_REQUEST && push != null) push.batteryResult();
     }
 
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {

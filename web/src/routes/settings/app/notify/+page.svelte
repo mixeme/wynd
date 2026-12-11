@@ -662,7 +662,7 @@
 						Уведомления могут не приходить. Разрешите работу без ограничений.
 						<div class="mt-8">
 							<TextButton variant="link" onclick={() => void openBatterySettings()}
-								>Открыть настройки батареи</TextButton
+									>Разрешить работу в фоне</TextButton
 							>
 						</div>
 					</DangerNote>

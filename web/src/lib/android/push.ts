@@ -220,5 +220,9 @@ export function setAndroidBuiltinMode(mode: 'off' | 'pull' | 'fgs') {
 
 /** Открыть системный запрос «не ограничивать батарею» для Wynd. */
 export function androidBuiltinBatterySettings() {
-	return request<{ started: boolean }>('builtinBatterySettings');
+	return request<{
+		started: boolean;
+		/** Что именно открылось: диалог «Разрешить», список настроек, «уже разрешено» или ничего. */
+		requested: 'dialog' | 'list' | 'already' | 'none';
+	}>('builtinBatterySettings');
 }
