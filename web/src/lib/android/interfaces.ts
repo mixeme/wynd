@@ -1,4 +1,4 @@
-/** Серверы приложения независимы от сессий; протокол только выбранного Android origin. */
+/** Протокол только встроенного стартового экрана (ввод адреса сервера). */
 interface InterfacePort {
 	postMessage(message: string): void;
 	onmessage: ((event: { data: string }) => void) | null;
@@ -7,19 +7,14 @@ export interface InterfaceServer {
 	origin: string;
 	name: string;
 }
-/** Выбранный сервер данных; страницы всегда вшитые из APK (план 83). */
-export interface InterfaceCatalog {
-	selected: string;
-	servers: InterfaceServer[];
-}
 export class InterfaceError extends Error {
 	constructor(readonly code: string) {
 		super(`Interface request: ${code}`);
 	}
 }
 interface Reply {
-	catalog?: unknown;
-	preview?: unknown;
+	// Ответ стартового экрана не используется; протокол сохраняется для
+	// совместимости со старыми оболочками.
 }
 let sequence = 0;
 const connections = new WeakMap<
@@ -40,28 +35,6 @@ function port(): InterfacePort | undefined {
 }
 export function androidInterfacesAvailable(): boolean {
 	return !!port();
-}
-function server(value: unknown): InterfaceServer {
-	if (!value || typeof value !== 'object') throw new InterfaceError('invalid');
-	const item = value as InterfaceServer;
-	if (typeof item.origin !== 'string' || typeof item.name !== 'string' || item.name.length > 512)
-		throw new InterfaceError('invalid');
-	const url = new URL(item.origin);
-	if (!['http:', 'https:'].includes(url.protocol) || url.origin !== item.origin)
-		throw new InterfaceError('invalid');
-	return { origin: item.origin, name: item.name };
-}
-function catalog(value: unknown): InterfaceCatalog {
-	if (!value || typeof value !== 'object') throw new InterfaceError('invalid');
-	const data = value as InterfaceCatalog;
-	if (!Array.isArray(data.servers) || data.servers.length > 32) throw new InterfaceError('invalid');
-	const servers = data.servers.map(server);
-	if (
-		!servers.some((item) => item.origin === data.selected) ||
-		new Set(servers.map((item) => item.origin)).size !== servers.length
-	)
-		throw new InterfaceError('invalid');
-	return { selected: data.selected, servers };
 }
 function request(op: string, value: Record<string, string> = {}): Promise<Reply> {
 	const target = port();
@@ -103,25 +76,6 @@ function request(op: string, value: Record<string, string> = {}): Promise<Reply>
 			reject(error instanceof Error ? error : new InterfaceError('failed'));
 		}
 	});
-}
-export async function loadInterfaces(): Promise<InterfaceCatalog> {
-	return catalog((await request('list')).catalog);
-}
-export async function previewInterface(address: string): Promise<InterfaceServer> {
-	return server((await request('preview', { address })).preview);
-}
-export async function addInterface(address: string): Promise<InterfaceCatalog> {
-	return catalog((await request('add', { address })).catalog);
-}
-export async function removeInterface(origin: string): Promise<InterfaceCatalog> {
-	return catalog((await request('remove', { origin })).catalog);
-}
-/**
- * Выбирает сервер данных (план 83): страницы остаются вшитыми из APK,
- * данные начинают идти с этого сервера. Оболочка перезагружает интерфейс.
- */
-export async function selectInterface(origin: string): Promise<InterfaceCatalog> {
-	return catalog((await request('select', { origin })).catalog);
 }
 
 /**

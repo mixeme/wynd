@@ -1,9 +1,7 @@
 <script lang="ts">
 	import { closePanel } from '$lib/navigation/up';
 	import { goto } from '$app/navigation';
-import { androidInterfacesAvailable } from '$lib/android/interfaces';
 import { androidPushAvailable } from '$lib/android/push';
-import { androidSecretsAvailable } from '$lib/android/secrets';
 	import NumberField from '$ui/forms/NumberField.svelte';
 	import { onMount } from 'svelte';
 	import { androidUpdate, setAndroidImmediate } from '$lib/android/update.svelte';
@@ -305,33 +303,20 @@ import SettingsRow from '$ui/data/SettingsRow.svelte';
 		     иначе «0 Б» и адрес сменяются на месте и строки ниже уезжают. -->
 		<Loading compact />
 	{:else}
-		{#if splitLayout() || (!desktop && androidInterfacesAvailable())}
+		{#if splitLayout()}
 			<SectionLabel>Интерфейс</SectionLabel>
-			{#if splitLayout()}
-				<SettingsRow
-					title="Интерфейс на всю ширину"
-					subtitle="Выключите — содержимое встанет читаемой колонкой по центру."
-				>
-					{#snippet control()}
-						<Switch
-							checked={stretch}
-							label="Интерфейс на всю ширину"
-							onchange={(value) => void setInterfaceWidth(value ? 'stretch' : 'readable')}
-						/>
-					{/snippet}
-				</SettingsRow>
-			{/if}
-			{#if !desktop && androidInterfacesAvailable()}
-				<SettingsRow
-					title="Сервер данных"
-					subtitle={androidSecretsAvailable()
-						? 'Входы и круги останутся доступны'
-						: 'Входы и круги останутся на своих серверах'}
-					onclick={() => {
-						void goto('/settings/app/interface');
-					}}
-				/>
-			{/if}
+			<SettingsRow
+				title="Интерфейс на всю ширину"
+				subtitle="Выключите — содержимое встанет читаемой колонкой по центру."
+			>
+				{#snippet control()}
+					<Switch
+						checked={stretch}
+						label="Интерфейс на всю ширину"
+						onchange={(value) => void setInterfaceWidth(value ? 'stretch' : 'readable')}
+					/>
+				{/snippet}
+			</SettingsRow>
 		{/if}
 		{#if auto}
 			<SectionLabel>Запуск</SectionLabel>
