@@ -30,6 +30,8 @@ import java.util.Collections;
 final class PushBridge {
     static final int PERMISSION_REQUEST = 4106;
     static final int SERVER_CONFIRM_REQUEST = 4107;
+    /** Сколько ждём ответа доставщика при включении, прежде чем сбросить залипший флаг. */
+    static final long ENABLE_BUSY_TIMEOUT_MS = 90_000L;
     static final int BATTERY_REQUEST = 4108;
     private static final String ACTION_ENSURE_SERVER = "mixeme.wynd.push.action.ENSURE_SERVER";
     private static final String ACTION_ACTIVATE_SERVER = "mixeme.wynd.push.action.ACTIVATE_SERVER";
@@ -45,6 +47,7 @@ final class PushBridge {
     private final PushRegistry registry;
     private Runnable afterPermission;
     private boolean enabling;
+    private long enablingAt;
     private boolean destroyed;
     private boolean batterySettingsOpen;
 
@@ -428,17 +431,40 @@ final class PushBridge {
     }
 
     private void enable(int id, JavaScriptReplyProxy reply) {
-        if (enabling || !activity.hasWindowFocus()) { respond(id, reply, null); return; }
+        long now = System.currentTimeMillis();
+        // Залипший флаг (закрытый диалог выбора доставщика или сбой колбэка)
+        // не должен убивать кнопку навсегда: сбрасываем его, когда срок истёк.
+        if (enabling && enableBusyExpired(now, enablingAt, ENABLE_BUSY_TIMEOUT_MS)) {
+            enabling = false;
+        }
+        // Окно не в фокусе — системный запрос разрешения не покажется;
+        // честно возвращаем статус, чтобы веб перечитал состояние, а не
+        // молчал (иначе кнопка «Включить» выглядит мёртвой).
+        if (!activity.hasWindowFocus()) {
+            try { respond(id, reply, status("")); } catch (JSONException ignored) { respond(id, reply, null); }
+            return;
+        }
+        if (enabling) { respond(id, reply, null); return; }
         enabling = true;
+        enablingAt = now;
+        final int watchdogId = id;
+        final JavaScriptReplyProxy watchdogReply = reply;
+        // Сторож: если колбэк доставщика так и не пришёл, освобождаем кнопку.
+        activity.getWindow().getDecorView().postDelayed(() -> {
+            if (enabling && enableBusyExpired(System.currentTimeMillis(), enablingAt, ENABLE_BUSY_TIMEOUT_MS)) {
+                completeEnable(watchdogId, watchdogReply, "distributor");
+            }
+        }, ENABLE_BUSY_TIMEOUT_MS + 1000);
         Runnable chooseDistributor = () -> {
-            if (!trusted()) return;
+            if (!trusted() || !enabling) { enabling = false; return; }
             if (!registry.allowed()) {
                 completeEnable(id, reply, "permission");
                 return;
             }
             try {
                 UnifiedPush.tryUseCurrentOrDefaultDistributor(activity, success -> {
-                    if (trusted() && success) registry.setEnabled(true);
+                    if (!trusted() || !enabling) return kotlin.Unit.INSTANCE;
+                    if (success) registry.setEnabled(true);
                     completeEnable(id, reply, success ? "" : "distributor");
                     return kotlin.Unit.INSTANCE;
                 });
@@ -484,6 +510,7 @@ final class PushBridge {
     void destroy() {
         destroyed = true;
         afterPermission = null;
+        enabling = false;
         if (current.get() == this) current.clear();
     }
 
@@ -504,6 +531,15 @@ final class PushBridge {
         if (!batterySettingsOpen) return;
         batterySettingsOpen = false;
         changed();
+    }
+
+    /**
+     * Истёк ли срок ожидания ответа доставщика: кнопка включения не должна
+     * оставаться залипшей, если колбэк UnifiedPush не пришёл (например,
+     * человек закрыл диалог выбора доставщика).
+     */
+    static boolean enableBusyExpired(long now, long startedAt, long timeoutMs) {
+        return now - startedAt >= timeoutMs;
     }
 
     /**

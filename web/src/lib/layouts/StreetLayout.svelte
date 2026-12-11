@@ -37,6 +37,7 @@
 		setAndroidPushEnabled,
 		type AndroidPushAttention
 	} from '$lib/push/push';
+	import { syncFailureHint } from '$lib/push/feedback';
 	import { PUSH_RELEASES_PAGE } from '$lib/push/install';
 	import { androidUpdate } from '$lib/android/update.svelte';
 	import HintBanner from '$ui/data/HintBanner.svelte';
@@ -114,6 +115,8 @@
 	let pwaHint = $state(showPwaHint());
 	// Причина, по которой уведомления не работают (шаг 9 плана 76).
 	let pushAttention = $state<AndroidPushAttention>(null);
+	let pushBusy = $state(false);
+	let pushHint = $state('');
 	// Системного окна установки нет (Firefox, Safari) — показываем шаги меню.
 	let installHelp = $state(false);
 	// Отметка последнего длинного нажатия: клик в её хвосте — часть того же
@@ -217,14 +220,22 @@
 		const reason = pushAttention;
 		if (!reason) return;
 		if (reason === 'disabled') {
+			if (pushBusy) return;
+			pushBusy = true;
+			pushHint = '';
 			try {
 				const result = await setAndroidPushEnabled(true);
 				if (result.enabled && result.sync?.anyRegistered) {
 					pushAttention = null;
 					return;
 				}
+				if (result.sync?.failures?.length) {
+					pushHint = syncFailureHint(result.sync.failures, result.sync.anyRegistered, 'Wynd Push');
+				}
 			} catch {
 				/* Ниже перечитаем состояние — баннер объяснит, что осталось. */
+			} finally {
+				pushBusy = false;
 			}
 			await refreshPushBanner();
 			return;
@@ -831,10 +842,13 @@
 			{#if pushAttention}
 				<PushBanner
 					reason={pushAttention}
+					busy={pushBusy}
+					hint={pushHint}
 					onAction={() => void handlePushAction()}
 					onLater={() => {
 						dismissAndroidPushBanner();
 						pushAttention = null;
+						pushHint = '';
 					}}
 				/>
 			{/if}
