@@ -180,8 +180,11 @@ echo "@free $(df -Pk ` + l.shellRoot() + ` | tail -n 1)"`
 func (l Layout) SnapshotDir() string { return path.Join(l.Data(), ".workshop-backup") }
 
 // BackupListScript — файлы установки для копии на компьютер, кроме копий и
-// живой базы; база приходит из снимка.
+// живой базы; база приходит из снимка. Служебный файл блокировки копии Wynd
+// (.wynd-backup.lock) исключён и в папке установки, и в снимке: он
+// транзитный, исчезает к моменту скачивания, и cat по нему ронял всю копию
+// под «Связь прервалась».
 func (l Layout) BackupListScript() string {
-	return `cd ` + l.shellRoot() + ` && find . \( -path ./backups -o -path ./data/backups -o -path ./data/.workshop-copy -o -path ./data/.workshop-backup -o -path ./src \) -prune -o -type f ! -path './data/wynd.db*' -printf '%s\t%P\n'
-cd ` + ShellPath(l.SnapshotDir()) + ` && find . -type f -printf '%s\tdata/%P\n'`
+	return `cd ` + l.shellRoot() + ` && find . \( -path ./backups -o -path ./data/backups -o -path ./data/.workshop-copy -o -path ./data/.workshop-backup -o -path ./src \) -prune -o -type f ! -name '.wynd-backup.lock' ! -path './data/wynd.db*' -printf '%s\t%P\n'
+cd ` + ShellPath(l.SnapshotDir()) + ` && find . -type f ! -name '.wynd-backup.lock' -printf '%s\tdata/%P\n'`
 }

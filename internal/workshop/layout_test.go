@@ -58,8 +58,8 @@ echo "@free $(df -Pk ` + installDir + ` | tail -n 1)"`
 		t.Fatalf("скрипт состояния изменился:\n%s", got)
 	}
 
-	wantList := `cd ` + installDir + ` && find . \( -path ./backups -o -path ./data/backups -o -path ./data/.workshop-copy -o -path ./data/.workshop-backup -o -path ./src \) -prune -o -type f ! -path './data/wynd.db*' -printf '%s\t%P\n'
-cd ` + snapshotDir + ` && find . -type f -printf '%s\tdata/%P\n'`
+	wantList := `cd ` + installDir + ` && find . \( -path ./backups -o -path ./data/backups -o -path ./data/.workshop-copy -o -path ./data/.workshop-backup -o -path ./src \) -prune -o -type f ! -name '.wynd-backup.lock' ! -path './data/wynd.db*' -printf '%s\t%P\n'
+cd ` + snapshotDir + ` && find . -type f ! -name '.wynd-backup.lock' -printf '%s\tdata/%P\n'`
 	if got := DefaultLayout().BackupListScript(); got != wantList {
 		t.Fatalf("список копии изменился:\n%s", got)
 	}
