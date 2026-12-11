@@ -14,6 +14,7 @@
 		link = false,
 		opacity,
 		selected = false,
+		expanded,
 		class: className = '',
 		style = '',
 		leading,
@@ -26,6 +27,8 @@
 		opacity?: number;
 		/** Открытый раздел в левой колонке (план 76): подложка и `aria-current`. */
 		selected?: boolean;
+		/** Свернуто/развернуто — для кнопок-плашек (aria-expanded). */
+		expanded?: boolean;
 		class?: string;
 		style?: string;
 		leading?: Snippet;
@@ -48,6 +51,7 @@
 		class="row2 {className}"
 		class:sel={selected}
 		aria-current={selected ? 'page' : undefined}
+		aria-expanded={expanded}
 		style:opacity
 		{style}
 		{onclick}
