@@ -3950,11 +3950,14 @@ input.inp[type='number']::-webkit-outer-spin-button {
 }
 .fld.compact {
 	/* компактное поле в строке с кнопкой (папка загрузок, план 84): той же
-	   высоты, что .btn.compact рядом, — 8/12 по вертикали и горизонтали. */
+	   высоты, что .btn.compact рядом, — 8/12 по вертикали и горизонтали.
+	   min-height держит высоту, когда значение пусто (нет пути в конфиге или
+	   сбой bridge): иначе поле сжимается до одной строки без текста. */
 	margin: 0;
 	padding: 8px 12px;
 	font-size: 12.5px;
 	border-radius: 10px;
+	min-height: 36px;
 }
 .mx-0 {
 	margin-left: 0;
