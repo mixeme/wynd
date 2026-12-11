@@ -54,8 +54,9 @@
 
 ## Образ и развёртывание
 
-- Образ — авто по `paths:[VERSION]` или ручной `workflow_dispatch` с `publish=true`; проверить прогон `Image` и что серверная часть эквивалентна коммиту выпуска.
-- Деплой на оба стенда (`wynd.mixfed.ru`, `wynd2.mixfed.ru`) — бэкап БД, `docker compose pull` → `up -d`, проверка `GET /api/v1/instance` = 0.73.0, `/sw.js` 200, журнал `schema version: 4`, пуш `push.wynd2.mixfed.ru/v1/health` 200. Выполняет владелец.
+- Образ `ghcr.io/mixeme/wynd:0.73.0` собран вручную (`workflow_dispatch`, publish=true) на main-коммите `56ab9324`, job `publish` — success (run 48668123139, 7m32s). Авто-сборка по `paths:[VERSION]` не сработала: первый VERSION-коммит `ee46da9b` был красным (prettier) — см. «Грабли».
+- **wynd.mixfed.ru (wynd1):** бэкап `/opt/wynd/data/backups/pre-0.73.0-20261211-033212` (VACUUM INTO, 0.72.0); `compose.yaml` image → 0.73.0; `docker compose up -d`; контейнер healthy; `GET /api/v1/instance` — **0.73.0**; `/sw.js` — 200 (25574 байт); журнал `schema version: 4`; `push.wynd.mixfed.ru/v1/health` — 200. Публично — 0.73.0.
+- **wynd2.mixfed.ru (wynd2):** бэкап `/opt/wynd/data/backups/pre-0.73.0-20261211-063730` (через `docker exec wynd-wynd-1 wynd backup`, каталог выровнен chown 100:101); image → 0.73.0, pull, up -d; `GET /api/v1/instance` — **0.73.0**; `/sw.js` — 200; `push.wynd2.mixfed.ru/v1/health` — 200. Публично — 0.73.0.
 - Откат — образом 0.72.0; миграций нет.
 
 ## Черновики, ждущие подписи владельца
@@ -67,6 +68,7 @@
 ## Решения
 
 - Принято: состав сервер + Настольный + Android; Push/Мастерская/«Подпись» без выпуска (Push — нет коммитов; Мастерская и «Подпись» — без изменений номера).
+- Принято: порядок тега — только после зелёного CI-прогона на SHA коммита. Параллельный пуш и локальные ворота (`scripts	est.bat`) остаются (ускорение выпуска), но тег не ставится сразу после push; лишний ручной dispatch Android не делать, если push-прогон уже success.
 - Отклонено: пустышка для Push, Мастерской, «Подписи» — правило `/release` запрещает выпуск без заметных изменений.
 
 ## Грабли
@@ -74,6 +76,7 @@
 - `main` отстал от Gitea на 44 коммита (параллельные сессии) — синхронизирован rebase'ом локальных 11 коммитов на origin/main; патч-идентичные коммиты git пропустил сам. Незакоммиченные остатки (staged downloads-кадры, untracked form-body-pad) оказались байт-в-байт копиями уже landed на Gitea — удалены до rebase.
 - Ворота падали трижды: (1) сторож Мастерской — интерфейс изменился после её сборки 0.5.8 (пересборка `build-workshop.bat`); (2) prettier-хвосты в 12 файлах (форматирование); (3) eslint `no-explicit-any` в `web/src/lib/journal/types.ts` (`Record<string, any>` → `{ from?; to?; name? }`); (4) после форматирования — новый отпечаток интерфейса, повторная пересборка обоих окон.
 - CI Android по тегу не стартовал автоматически (известная грабля) — запущен вручную `gh workflow run android.yaml --ref android-v0.1.25`.
+- Теги поставлены в 22:50, когда Server/Desktop checks на коммите 56ab9324 уже были зелёными, но Android-прогон по тегу ещё шёл; дублирующий ручной dispatch упал на «Release already exists» (push-прогон уже создал черновик). Урок: не спешить ставить тег — дождаться зелёного CI на SHA.
 - CRLF: `embedded-interface.json` и `news/notes.ts` в рабочей копии имеют LF, в репозитории — CRLF (предупреждения git, не блокируют).
 
 ## Что проверить после подписи и публикации
