@@ -13,6 +13,7 @@
 	import { logoutSession } from '$lib/auth/auth';
 	import { displayHost } from '$lib/auth/origin';
 	import { loadSessions, removeSession } from '$lib/session/session.svelte';
+	import { serverBlockExpandedDefault } from '$lib/session/serversCollapse';
 	import type { SessionRecord } from '$lib/idb/db';
 	import { formatSessionDay } from '$lib/format/time';
 	import { stopSync } from '$lib/sync/sync';
@@ -39,6 +40,15 @@
 	let rows = $state<ServerRowState[]>([]);
 	let loading = $state(true);
 	let interfaceName = $state(desktop ? displayHost(desktop.origin) : '');
+	// Сворачивание блока под карточкой сервера (план 46): по умолчанию
+	// свёрнуто, если серверов больше одного.
+	let expanded = $state<Record<string, boolean>>({});
+	function isExpanded(origin: string): boolean {
+		return expanded[origin] ?? (rows.length === 1);
+	}
+	function toggleExpanded(origin: string) {
+		expanded[origin] = !isExpanded(origin);
+	}
 	// Вшитый интерфейс окна (план 66, функция 9): страницы из exe, сервер —
 	// источник данных. В серверном режиме подсказка по-прежнему называет его.
 	const embeddedUI = desktop?.embedded === true;
@@ -171,43 +181,47 @@
 				gdpr={row.gdpr}
 				connection={row.card.connection}
 				top={i === 0 ? 10 : 26}
+				expanded={isExpanded(row.session.origin)}
+				onclick={() => toggleExpanded(row.session.origin)}
 			/>
-			<SettingsRow
-				icon="mail"
-				title={row.session.email}
-				subtitle={accountSubtitle(row.session, row.circles)}
-				chevron={false}
-			/>
-			<SettingsRow icon="edit" title="Сменить почту" onclick={() => changeEmail(row)} />
-			<!-- 7.18: круг приезжает на тот сервер, под которым стоит строка. -->
-			<SettingsRow
-				icon="download"
-				title="Принять круг"
-				onclick={() =>
-					goto(`/settings/servers/accept?origin=${encodeURIComponent(row.session.origin)}`)}
-			/>
-			<!-- Быстрое подключение нового устройства: QR с адресом и почтой (план 72). -->
-			<SettingsRow
-				icon="qr"
-				title="Подключить устройство"
-				onclick={() =>
-					goto(`/settings/servers/connect?origin=${encodeURIComponent(row.session.origin)}`)}
-			/>
-			<!-- Сессии учётной записи на этом сервере (план 72). -->
-			<SettingsRow
-				icon="key"
-				title="Активные сессии"
-				onclick={() =>
-					goto(`/settings/servers/sessions?origin=${encodeURIComponent(row.session.origin)}`)}
-			/>
-			<SettingsRow
-				icon="out"
-				title="Выйти на этом устройстве"
-				chevron={false}
-				onclick={() => void logout(row.session.origin)}
-			/>
-			<!-- Уходят с одного сервера: строка под каждым (7.13). -->
-			<SettingsRow icon="trash" title="Уйти с сервера насовсем" onclick={() => leave(row)} />
+			{#if isExpanded(row.session.origin)}
+				<SettingsRow
+					icon="mail"
+					title={row.session.email}
+					subtitle={accountSubtitle(row.session, row.circles)}
+					chevron={false}
+				/>
+				<SettingsRow icon="edit" title="Сменить почту" onclick={() => changeEmail(row)} />
+				<!-- 7.18: круг приезжает на тот сервер, под которым стоит строка. -->
+				<SettingsRow
+					icon="download"
+					title="Принять круг"
+					onclick={() =>
+						goto(`/settings/servers/accept?origin=${encodeURIComponent(row.session.origin)}`)}
+				/>
+				<!-- Быстрое подключение нового устройства: QR с адресом и почтой (план 72). -->
+				<SettingsRow
+					icon="qr"
+					title="Подключить устройство"
+					onclick={() =>
+						goto(`/settings/servers/connect?origin=${encodeURIComponent(row.session.origin)}`)}
+				/>
+				<!-- Сессии учётной записи на этом сервере (план 72). -->
+				<SettingsRow
+					icon="key"
+					title="Активные сессии"
+					onclick={() =>
+						goto(`/settings/servers/sessions?origin=${encodeURIComponent(row.session.origin)}`)}
+				/>
+				<SettingsRow
+					icon="out"
+					title="Выйти на этом устройстве"
+					chevron={false}
+					onclick={() => void logout(row.session.origin)}
+				/>
+				<!-- Уходят с одного сервера: строка под каждым (7.13). -->
+				<SettingsRow icon="trash" title="Уйти с сервера насовсем" onclick={() => leave(row)} />
+			{/if}
 		{/each}
 		<Hint class="mt-16">
 			Общего профиля на все серверы нет: каждый сервер — отдельное место, даже с той же почтой.

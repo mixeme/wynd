@@ -2007,6 +2007,12 @@ textarea.ta {
 		transform: translateY(0);
 	}
 }
+/* Снимки root по умолчанию смешиваются в режиме plus-lighter: перекрытие
+   двух светлых поверхностей (карточки, поля дат) даёт более светлые
+   «полосы» на стыке. normal убирает это сложение — кросс-фейд остаётся. */
+.screen-transition::view-transition-image-pair(root) {
+	mix-blend-mode: normal;
+}
 @media (prefers-reduced-motion: reduce) {
 	.screen-transition::view-transition-old(root),
 	.screen-transition::view-transition-new(root) {
@@ -4547,7 +4553,7 @@ select {
 	width: 100%;
 	box-sizing: border-box;
 	margin: 0;
-	padding: 12px 14px;
+	padding: 12px 44px 12px 14px;
 	border: 1px solid var(--line);
 	background: var(--card);
 	border-radius: 11px;
@@ -4556,6 +4562,12 @@ select {
 	text-align: left;
 	cursor: pointer;
 	outline: none;
+}
+/* Пустое значение не должно сжимать кнопку: строчная высота нулевого
+   <span> даёт нулевую высоту строки, и поле «с»/«по» становилось ниже
+   заполненного (план 46, C92). Невидимый пробел держит высоту. */
+.date-range-value:empty::after {
+	content: '\00a0';
 }
 
 /* Начало блока DayPicker (потерялось при переносе из другой копии). */
