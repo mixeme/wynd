@@ -1,4 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+// Узкий экран (splitLayout false) — поведение по умолчанию.
+vi.mock('$lib/session/layout.svelte', () => ({
+	splitLayout: () => false,
+	layoutMode: () => 'phone',
+	initLayoutMode: () => () => {}
+}));
+
 import { isCircleTabPath, shouldAnimateScreenTransition } from './transitions';
 
 describe('shouldAnimateScreenTransition', () => {
@@ -32,9 +40,32 @@ describe('shouldAnimateScreenTransition', () => {
 		).toBe(false);
 	});
 
-	it('анимирует переход между разными кругами', () => {
+	it('анимирует переход между разными кругами (узкий экран)', () => {
 		expect(
 			shouldAnimateScreenTransition({ pathname: '/circles/abc' }, { pathname: '/circles/xyz' })
+		).toBe(true);
+	});
+});
+
+describe('shouldAnimateScreenTransition (широкий интерфейс)', () => {
+	vi.resetModules();
+	vi.doMock('$lib/session/layout.svelte', () => ({
+		splitLayout: () => true,
+		layoutMode: () => 'full',
+		initLayoutMode: () => () => {}
+	}));
+
+	it('не анимирует смену круга — список слева остаётся на месте', async () => {
+		const mod = await import('./transitions');
+		expect(
+			mod.shouldAnimateScreenTransition({ pathname: '/circles/abc' }, { pathname: '/circles/xyz' })
+		).toBe(false);
+	});
+
+	it('анимирует переход на другой экран', async () => {
+		const mod = await import('./transitions');
+		expect(
+			mod.shouldAnimateScreenTransition({ pathname: '/circles/abc' }, { pathname: '/settings' })
 		).toBe(true);
 	});
 });
