@@ -397,23 +397,19 @@
 			<Hint class="mt-8 mb-8"
 				>Сюда сохраняется всё, что вы скачиваете из Wynd: архивы, вложения, фото.</Hint
 			>
-			<!-- Строка пути: поле на остаток ширины (.fill .m-0 снимает отступ
-			     поля, чтобы оно стыковалось с кнопками без пустоты), кнопки
-			     компактные по центру строки; .m-8-16-0 даёт отступы от края. -->
-			<div class="flex stretch gap-10 m-8-16-0">
-				<FieldDisplay mono value={downloadFolder} class="fill m-0" />
-				<div class="flex-fix flex stretch">
-					<Button
-						variant="ghost"
-						class="compact m-0 nowrap flex-mid justify-center"
-						onclick={() => void revealDownloadFolder()}>Открыть</Button
+			<!-- Строка пути: компактное поле (.fld.compact — той же высоты, что
+			     кнопка) на остаток ширины (.fill), кнопки .compact по содержимому;
+			     .m-8-16-0 даёт отступы строки от края. -->
+			<div class="flex-mid gap-10 m-8-16-0">
+				<FieldDisplay mono value={downloadFolder} class="fill compact" />
+				<div class="flex-fix">
+					<Button variant="ghost" class="compact nowrap" onclick={() => void revealDownloadFolder()}
+						>Открыть</Button
 					>
 				</div>
-				<div class="flex-fix flex stretch">
-					<Button
-						variant="ghost"
-						class="compact m-0 nowrap flex-mid justify-center"
-						onclick={() => void pickDownloadFolder()}>Выбрать…</Button
+				<div class="flex-fix">
+					<Button variant="ghost" class="compact nowrap" onclick={() => void pickDownloadFolder()}
+						>Выбрать…</Button
 					>
 				</div>
 			</div>
