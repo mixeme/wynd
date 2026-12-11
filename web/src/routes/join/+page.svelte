@@ -281,7 +281,9 @@
 				bind:value={email}
 				onkeydown={enterSubmit(onSubmit)}
 			/>
-			<Button {loading} onclick={onSubmit}>Войти</Button>
+			<!-- То же действие, что «Получить код» на остальных формах входа:
+			     закрыт приём новых, но своя учётка входит почтой. -->
+			<Button {loading} onclick={onSubmit}>Получить код</Button>
 		{:else}
 			<Label class="mt-16">Почта</Label>
 			<Input
@@ -325,7 +327,7 @@
 		{/if}
 	</FormLayout>
 {:else}
-	<FormLayout shell app title="Без приглашения" onback={navigateBack}>
+		<FormLayout shell app title="Регистрация" onback={navigateBack}>
 		{#if !ready}
 			<!-- режим ещё не известен: пусто, а не форма, которая сменится -->
 		{:else if !instance && serverError}
@@ -381,8 +383,10 @@
 				доверяете его администратору.
 			</Hint>
 		{/if}
-		{#if error || serverError}
-			<Hint class="mt-8">{error || serverError}</Hint>
+		<!-- Состояние сервера несёт карточка («Сервер не отвечает»,
+		     «Сервер устарел»); подсказка — только ошибки формы и отправки. -->
+		{#if error}
+			<Hint class="mt-8">{error}</Hint>
 		{/if}
 	</FormLayout>
 {/if}
