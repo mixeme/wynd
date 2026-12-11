@@ -21,6 +21,7 @@
 	} from '$lib/android/push';
 	import { PUSH_RELEASES_PAGE, installView, type PushInstallView } from '$lib/push/install';
 	import { isPushServerUnset, pushServerToActivate } from '$lib/push/select';
+	import { syncFailureHint as syncFailedHint } from '$lib/push/feedback';
 	import {
 		androidPushCurrentServer,
 		androidPushHasRegistration,
@@ -375,48 +376,6 @@
 		}
 	}
 
-	function syncFailedHint(
-		failures: AndroidSyncFailure[],
-		anyRegistered: boolean,
-		deliverer: string
-	): string {
-		if (!failures.length) return '';
-		const server = failures.filter((failure) => failure.kind === 'server');
-		const bridge = failures.filter((failure) => failure.kind === 'bridge');
-		const serverHosts = server.map((failure) => failure.host).join(', ');
-		const bridgeHosts = bridge.map((failure) => failure.host).join(', ');
-		if (!anyRegistered) {
-			if (server.length && !bridge.length) {
-				const reason =
-					server.length === 1
-						? `сервер ${serverHosts} не ответил`
-						: `не ответили серверы ${serverHosts}`;
-				return `Не удалось настроить уведомления: ${reason}. Проверьте связь и включите переключатель ещё раз.`;
-			}
-			if (bridge.length && !server.length) {
-				return `Не удалось настроить уведомления: ${deliverer} не смог создать подписку. Проверьте приложение и включите переключатель ещё раз.`;
-			}
-			return `Не удалось настроить уведомления. Проверьте связь и приложение ${deliverer}, затем включите переключатель ещё раз.`;
-		}
-		const retry =
-			'Остальные серверы настроены; чтобы повторить, выключите и включите переключатель ещё раз.';
-		if (server.length && !bridge.length) {
-			const reason =
-				server.length === 1
-					? `сервер ${serverHosts} не ответил`
-					: `не ответили серверы ${serverHosts}`;
-			return `Не удалось настроить уведомления: ${reason}. ${retry}`;
-		}
-		if (bridge.length && !server.length) {
-			const reason =
-				bridge.length === 1
-					? `${deliverer} не смог создать подписку для сервера ${bridgeHosts}`
-					: `${deliverer} не смог создать подписки для серверов ${bridgeHosts}`;
-			return `Не удалось настроить уведомления: ${reason}. ${retry}`;
-		}
-		return `Не удалось настроить уведомления: не ответили серверы ${serverHosts}; ${deliverer} не смог создать подписку для сервера ${bridgeHosts}. ${retry}`;
-	}
-
 	async function activatePushServerIfNeeded(): Promise<boolean> {
 		const address = pushServerToActivate(pushServer, pushServerState);
 		if (!address || pushServerBusy) return false;
@@ -662,7 +621,7 @@
 						Уведомления могут не приходить. Разрешите работу без ограничений.
 						<div class="mt-8">
 							<TextButton variant="link" onclick={() => void openBatterySettings()}
-									>Разрешить работу в фоне</TextButton
+								>Разрешить работу в фоне</TextButton
 							>
 						</div>
 					</DangerNote>

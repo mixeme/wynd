@@ -8,12 +8,16 @@
 	let {
 		reason,
 		onAction,
-		onLater
+		onLater,
+		busy = false,
+		hint = ''
 	}: {
 		/** 'disabled' | 'permission' | 'distributor' | 'server' */
 		reason: string;
 		onAction: () => void;
 		onLater: () => void;
+		busy?: boolean;
+		hint?: string;
 	} = $props();
 
 	// Тексты утверждены владельцем 03.12 (вариант 1 — краткий).
@@ -49,9 +53,12 @@
 		<div class="pay-banner-muted">{t.line}</div>
 	</div>
 	<div class="push-banner-actions">
-		<Button onclick={() => onAction()}>{t.action}</Button>
+		<Button onclick={() => onAction()} loading={busy} disabled={busy}>{t.action}</Button>
 		<TextButton onclick={() => onLater()}>Позже</TextButton>
 	</div>
+	{#if hint}
+		<div class="push-banner-muted push-banner-hint">{hint}</div>
+	{/if}
 </div>
 
 <style>
@@ -81,5 +88,9 @@
 		padding: 8px 12px;
 		font-size: 12.5px;
 		border-radius: 10px;
+	}
+	.push-banner-hint {
+		flex: 1 1 100%;
+		margin-top: 6px;
 	}
 </style>
