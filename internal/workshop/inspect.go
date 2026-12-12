@@ -125,6 +125,7 @@ echo '## ports'; ss -H -ltnp 2>/dev/null
 echo '## addr'; ip -4 -o addr show scope global 2>/dev/null
 echo '## git'; git --version 2>/dev/null
 echo '## wynd'; ls -d ` + ShellPath(l.Compose()) + ` /etc/wynd 2>/dev/null
+echo '## wyndmark'; if [ -f ` + ShellPath(l.Compose()) + ` ] && grep -qF ` + shQuote(installMark) + ` ` + ShellPath(l.Compose()) + ` 2>/dev/null; then echo yes; fi
 echo '## certbot'; command -v certbot 2>/dev/null
 echo '## certrenew'; for f in /etc/letsencrypt/renewal/*.conf; do
   [ -e "$f" ] || continue
@@ -274,12 +275,19 @@ func ParseInspectionAt(out, user string, now time.Time, l Layout) Report {
 	case len(sec["wynd"]) == 0:
 	case len(sec["wyndup"]) == 0 && strings.Join(sec["wynd"], "\n") == l.Compose():
 		// Убран с оставленными данными: папка /opt/wynd есть, контейнера нет.
-		add(Finding{
-			ID:    "wynd",
-			Level: LevelNote,
-			Text:  "Wynd на этом сервере не запущен, его данные на месте",
-			Plan:  "поставим снова с ними",
-		})
+		// C232: «свои» данные узнаются по метке установщика в compose.yaml —
+		// чужой compose без метки не называется данными Wynd и не предлагается
+		// «поставить снова с ними».
+		if len(sec["wyndmark"]) > 0 {
+			add(Finding{
+				ID:    "wynd",
+				Level: LevelNote,
+				Text:  "Wynd на этом сервере не запущен, его данные на месте",
+				Plan:  "поставим снова с ними",
+			})
+		} else {
+			add(Finding{ID: "wyndelse", Level: LevelNote, Text: "Wynd на этом сервере поставлен не Мастерской"})
+		}
 	default:
 		add(Finding{
 			ID:    "wynd",
