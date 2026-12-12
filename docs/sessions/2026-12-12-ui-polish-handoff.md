@@ -39,3 +39,10 @@
 - Чужие артефакты (worktree других сессий) не трогал.
 - Временные профили Edge в `Temp` (edge-cdp) не удалились (busy) — можно убрать руками.
 - Dev-сервер 5173 и сервер 7676 не убивались в этой сессии (чужие/служебные).
+
+## Чужие правки (не тронуты)
+
+При завершении в рабочем дереве основной копии обнаружены незакоммиченные правки
+других сессий: `VERSION`, `docs/CHANGELOG.md`, `docs/plans/46-open-questions-and-debt.plan.md`,
+`internal/api/openapi-admin.yaml`, `internal/api/openapi-participant.yaml`. Они не мои,
+не коммитились. Два чужих worktree (`dev/wynd-*`) тоже не трогались.
