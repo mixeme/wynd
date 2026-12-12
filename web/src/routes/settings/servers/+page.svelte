@@ -43,7 +43,7 @@
 	// свёрнуто, если серверов больше одного.
 	let expanded = $state<Record<string, boolean>>({});
 	function isExpanded(origin: string): boolean {
-		return expanded[origin] ?? (rows.length === 1);
+		return expanded[origin] ?? serverBlockExpandedDefault(rows.length);
 	}
 	function toggleExpanded(origin: string) {
 		expanded[origin] = !isExpanded(origin);

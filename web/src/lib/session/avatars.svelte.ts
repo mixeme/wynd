@@ -37,7 +37,12 @@ export function hasAvatar(origin: string, identityId: string, blobId: string): b
 	return entry?.blobId === blobId;
 }
 
-export function rememberAvatar(origin: string, identityId: string, blobId: string, url: string): void {
+export function rememberAvatar(
+	origin: string,
+	identityId: string,
+	blobId: string,
+	url: string
+): void {
 	if (!identityId || !blobId || !url) return;
 	const k = key(origin, identityId);
 	entries = { ...entries, [k]: { blobId, url } };

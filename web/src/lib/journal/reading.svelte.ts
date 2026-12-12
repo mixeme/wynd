@@ -1,10 +1,5 @@
 import { resolveMediaUrls } from '$lib/media/batch';
-import {
-	hasAvatar,
-	rememberAvatar,
-	ensureAvatar,
-	forgetAvatar
-} from '$lib/session/avatars.svelte';
+import { hasAvatar, rememberAvatar, ensureAvatar, forgetAvatar } from '$lib/session/avatars.svelte';
 import { FeedData, type FeedDataDeps } from './feed-data.svelte';
 import { loadFeed, loadFeedCached } from './feed';
 import {

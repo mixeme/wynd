@@ -12,10 +12,7 @@ export class InterfaceError extends Error {
 		super(`Interface request: ${code}`);
 	}
 }
-interface Reply {
-	// Ответ стартового экрана не используется; протокол сохраняется для
-	// совместимости со старыми оболочками.
-}
+type Reply = Record<string, unknown>; // Ответ стартового экрана не используется; протокол сохраняется для совместимости со старыми оболочками.
 let sequence = 0;
 const connections = new WeakMap<
 	InterfacePort,

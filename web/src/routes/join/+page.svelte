@@ -246,7 +246,7 @@
 		{#if instance || checking || serverError}
 			<ServerRow
 				name={instance ? instance.name : 'Сервер'}
-				subtitle={instance ? serverAddress : (address || serverAddress)}
+				subtitle={instance ? serverAddress : address || serverAddress}
 				detail={instance ? registrationCaption(instance.registration_mode) : undefined}
 				connection={checking ? 'checking' : instance ? serverConnection : 'unavailable'}
 				card
@@ -327,7 +327,7 @@
 		{/if}
 	</FormLayout>
 {:else}
-		<FormLayout shell app title="Регистрация" onback={navigateBack}>
+	<FormLayout shell app title="Регистрация" onback={navigateBack}>
 		{#if !ready}
 			<!-- режим ещё не известен: пусто, а не форма, которая сменится -->
 		{:else if !instance && serverError}

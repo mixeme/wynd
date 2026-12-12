@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { closePanel } from '$lib/navigation/up';
 	import { goto } from '$app/navigation';
-import { androidPushAvailable } from '$lib/android/push';
+	import { androidPushAvailable } from '$lib/android/push';
 	import NumberField from '$ui/forms/NumberField.svelte';
 	import { onMount } from 'svelte';
 	import { androidUpdate, setAndroidImmediate } from '$lib/android/update.svelte';
@@ -9,8 +9,8 @@ import { androidPushAvailable } from '$lib/android/push';
 	import ChipGroup from '$ui/forms/ChipGroup.svelte';
 	import Hint from '$ui/forms/Hint.svelte';
 	import Meter from '$ui/forms/Meter.svelte';
-import SectionLabel from '$ui/data/SectionLabel.svelte';
-import SettingsRow from '$ui/data/SettingsRow.svelte';
+	import SectionLabel from '$ui/data/SectionLabel.svelte';
+	import SettingsRow from '$ui/data/SettingsRow.svelte';
 	import Switch from '$ui/forms/Switch.svelte';
 	import Button from '$ui/forms/Button.svelte';
 	import FieldDisplay from '$ui/forms/FieldDisplay.svelte';

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { foreignWyndLinkOrigin, inviteLinkTarget, inviteTarget, loginLinkTarget, parseWyndLink } from './links';
+import {
+	foreignWyndLinkOrigin,
+	inviteLinkTarget,
+	inviteTarget,
+	loginLinkTarget,
+	parseWyndLink
+} from './links';
 
 describe('parseWyndLink', () => {
 	const here = 'https://home.example.org';

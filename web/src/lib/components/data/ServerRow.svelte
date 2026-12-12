@@ -34,11 +34,11 @@
 		 * имена и фото (9.4). Свойство сервера — стоит везде, где виден сервер.
 		 */
 		gdpr?: boolean;
-	/** Верхний отступ карточки, px: 0 — сразу под подписью поля («Сервер» на 1.1). */
-	top?: number;
-	/** Раскрыта ли плашка: шеврон вниз/вправо (для сервера на «Серверах»). */
-	expanded?: boolean;
-	onclick?: () => void;
+		/** Верхний отступ карточки, px: 0 — сразу под подписью поля («Сервер» на 1.1). */
+		top?: number;
+		/** Раскрыта ли плашка: шеврон вниз/вправо (для сервера на «Серверах»). */
+		expanded?: boolean;
+		onclick?: () => void;
 		/** Отдельное подтверждение удаления неактивного источника, план 62 / Android 50. */
 		onremove?: () => void;
 		removeDisabled?: boolean;
@@ -67,7 +67,12 @@
 </script>
 
 {#snippet row()}
-	<Row {onclick} class={card ? `server-card ${className}`.trim() : className} style={rowStyle} expanded={expanded}>
+	<Row
+		{onclick}
+		class={card ? `server-card ${className}`.trim() : className}
+		style={rowStyle}
+		{expanded}
+	>
 		{#snippet leading()}<Icon name="cloud" />{/snippet}
 		{#snippet main()}
 			<div style="font-weight:600;line-height:20px;overflow-wrap:anywhere">
@@ -80,10 +85,10 @@
 				<div class="sub" style="line-height:20px">{caption}</div>
 			{/if}
 		{/snippet}
-	{#snippet trailing()}
-		{#if expanded !== undefined}
-			<Icon name={expanded ? 'chev' : 'chevr'} size="sm" />
-		{:else if variant === 'select'}
+		{#snippet trailing()}
+			{#if expanded !== undefined}
+				<Icon name={expanded ? 'chev' : 'chevr'} size="sm" />
+			{:else if variant === 'select'}
 				<Icon name="chevr" size="sm" />
 			{:else if variant === 'ok'}
 				<span class="st ok"><Icon name="check" /></span>

@@ -351,11 +351,6 @@
 		max-width: 100%;
 		padding-bottom: 38px;
 	}
-	.welcome-mark {
-		width: 46px;
-		margin: 0 auto 25px;
-		color: var(--terracotta);
-	}
 	.welcome-logo {
 		width: 140px;
 		margin: 0 auto 30px;
