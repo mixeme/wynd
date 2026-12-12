@@ -17,6 +17,15 @@
 - Остаток пункта: локальный чужой прокси (nginx/Apache на той же машине) и старые профили при обновлении/переезде; права копий.
 - На компьютере оставлен живой бэкап стенда: `C:/Users/Микс/Documents/Бэкапы Wynd/wynd2.mixfed.ru` (435 МБ) — можно удалить после проверки.
 
+## Дополнение 12.12 (пункты 1-5)
+
+- **Снимок окна удаления закрыт**: [remove-5v.png](../testing/workshop-remove-window-2026-12-12/remove-5v.png) (свой Caddy, 0.5.8) и [c70-8-dialog.png](../testing/workshop-c211-repeat-2026-12-11/c70-8-dialog.png) (C70.8). План 45 обновлён (`c8ae9209`). Протокол — [workshop-remove-window-2026-12-12](../testing/workshop-remove-window-2026-12-12/README.md).
+- **C233 сделан**: очистка снимка `.workshop-backup` на ошибке бэкапа (`14d72ffe`, `f8047add`, слито `34a55924`).
+- **C71 на установке**: найден C234 — на экране ошибки установки нет «Полного вывода сборки»/«Загрузить начала», хотя текст ошибки на них ссылается; хвост 256 КБ. Протокол — [c71-install-tail-2026-12-12](../testing/c71-install-tail-2026-12-12/README.md), коммит `9a35dd07`.
+- **Права копий при переезде**: код-аудит `move.go`/`move_stage.go` (tar -p, --numeric-owner, chmod a-s, .wynd-install, installMark, moveMark, ключи 600), тесты зелёные. Полный двухмашинный переезд не выполнен — нет второго свободного сервера (wynd2 — стенд 0.73.0, wynd3 — чистый). Живой отказ при переезде не выполнялся (исправлено в протоколе `workshop-closeout-2026-12-12`, `c52793f2`).
+- **C167**: заблокирован — Linux-машина mix@172.20.9.11 доступна по SSH, но GUI WebKitGTK не запускается без X11/Wayland; `--smoke-test` только проверяет запуск. Код-проверка зелёная (`TestWorkshopRemoveProfileSkipsVaultWithoutRememberOrKeys`, `TestCallKeyringGivesUpAndThenSkips`). Остаётся за владельцем/устройством.
+- Локальный бэкап стенда оставлен: `C:/Users/Микс/Documents/Бэкапы Wynd/wynd2.mixfed.ru` (435 МБ) — можно удалить после проверки.
+
 ## Открыто и дальше
 
 1. ~~Несовместимый Compose~~ — закрыт 11.12 ([протокол](../testing/workshop-incompatible-compose-2026-12-11/README.md)); осталось: старые профили/Caddy/чужой прокси, проход безопасности.
