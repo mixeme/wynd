@@ -1461,6 +1461,9 @@
 			<Button variant="ghost" onclick={() => void p.attempt(p.toServer)}>К серверам</Button>
 		</FootBar>
 	{:else if p.screen === 'install' && p.progress?.failure}
+		<!-- C234: при ошибке сборки образа показываем «Полный вывод сборки» и догрузку начала,
+		     как на экране обновления; для других шагов — прежние «подробности». -->
+		{@const installImageFail = p.progress.failure.step === 'image'}
 		<h2>{p.progress.failure.message}</h2>
 		<p class="ins-sub">{p.progress.failure.advice}</p>
 		{#if p.progress.steps?.some((s) => s.status === 'done')}
@@ -1472,11 +1475,32 @@
 			<FootBar>
 				<Button variant="colored" onclick={() => void p.attempt(() => p.install())}>Повторить</Button>
 				<Button variant="ghost" onclick={() => (p.askRollback = true)}>Откатить установку</Button>
-				<TextButton class="link under" onclick={() => (p.showLog = !p.showLog)}>подробности</TextButton>
+				<TextButton class="link under" onclick={() => (p.showLog = !p.showLog)}
+					>{p.showLog
+						? 'Скрыть вывод сборки'
+						: installImageFail
+							? 'Полный вывод сборки'
+							: 'подробности'}</TextButton
+				>
 			</FootBar>
 		{/if}
 		{#if p.showLog}
-			<CommandLog text={p.logText} />
+			{#if installImageFail}
+				{#if p.logTruncated && !p.logStartShown}
+					<div class="ins-log-head mt-16">
+						<TextButton
+							class="link under"
+							disabled={p.logLoading}
+							onclick={() => void p.loadEarlierBuildLog()}
+							>{p.logLoading ? 'Загружаем начало…' : 'Загрузить начало'}</TextButton
+						>
+					</div>
+				{/if}
+				{#if p.logError}<Hint class="mt-8">{p.logError}</Hint>{/if}
+				<CommandLog text={p.shownBuildLog || p.logText} />
+			{:else}
+				<CommandLog text={p.logText} />
+			{/if}
 		{/if}
 	{:else if p.screen === 'install'}
 		<h2>Ставим</h2>
