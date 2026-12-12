@@ -9,7 +9,7 @@
 
 - Экран: `web/src/routes/settings/app/+page.svelte` — раздел «Приложение»
   общих настроек.
-- План: [76-wide-sections](../../plans/76-wide-sections.plan.md), раздел
+- План: план 76, раздел
   «Общие настройки»; утверждённый широкий кадр
   [`settings-app.png`](../wide-sections-2026-11-27/settings-app.png)
   (коммит `74b257c4`, приёмка 27.11).

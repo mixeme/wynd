@@ -81,7 +81,7 @@
    > - One deliberate difference from the React Native template: `web/node_modules` is in `scanignore`, not `scandelete`, because the scanner runs before the build and the Vite build needs the esbuild/rollup binaries; they are not shipped in the APK.
    >
    > About users: there are no real users yet, so we are not claiming that exception. We understand the 3-month requirement. Which date should we aim for — 2026-12-25 (three months from the project's first commit) or 2026-02-16 (three months from the Android client's first commit)? Or would you prefer that we come back once the app has users? Before resubmitting we will also add phone screenshots and a fastlane changelog, and follow `Default.md` exactly; please point out anything else that should be fixed.
-5. **Слежение.** F-Droid — единственный магазинный канал: RuStore закрыт 25.11.2026 решением владельца из-за юридических и политических рисков ([план 72](72-rustore.plan.md)).  Очередь ревью f-droid.org — периодический присмотр; вопросы ревьюеров фиксировать здесь. Свой подписанный F-Droid-репозиторий не делаем, пока главный репозиторий не отказал и владелец не попросит.
+5. **Слежение.** F-Droid — единственный магазинный канал: RuStore закрыт 25.11.2026 решением владельца из-за юридических и политических рисков (план 72).  Очередь ревью f-droid.org — периодический присмотр; вопросы ревьюеров фиксировать здесь. Свой подписанный F-Droid-репозиторий не делаем, пока главный репозиторий не отказал и владелец не попросит.
 
 Выполнение не обязано идти строго по номерам, но 1–2 раньше 3–4; подача (4) — после вшивания интерфейса.
 
