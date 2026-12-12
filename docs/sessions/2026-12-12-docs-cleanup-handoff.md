@@ -3,7 +3,7 @@
 ## Сделано
 
 - Удалены 147 передач сессий ноября 2026, кроме 8 защищённых (на которые есть ссылки из живых документов): `2026-11-05-c71-approval`, `2026-11-20-android-ui`, `2026-11-21-squash-release`, `2026-11-23-c123-android-multiserver`, `2026-11-23-oppo-push-heavy`, `2026-11-23-signer-scroll`, `2026-11-24-grid-tab-delay`, `2026-11-29-acceptance-c70-c176`.
-- Удалены 5 закрытых планов: 72-rustore, 75-wide-circles, 76-wide-sections, 77-update-bar, 81-date-picker-gap. Ссылки в живых документах (CHANGELOG, ROADMAP, план 67, pending-device-checks, release-0.56.0 и др.) заменены на номер плана; пометка «(удалён, история git)» убрана — номер остаётся.
+- Удалены 5 закрытых планов: 72-rustore, 75-wide-circles, 76-wide-sections, 77-update-bar, 81-date-picker-gap. Ссылки в живых документах (CHANGELOG, ROADMAP, план 67, pending-device-checks, release-0.56.0 и др.) заменены на номер плана; пометка «(история git)» убрана — номер остаётся.
 - `docs/reference/ops-notes.md`: добавлен раздел «История и удалённые документы» — как восстанавливать, правило сверки на потери.
 - Память не менялась (указатель на ops-notes уже был).
 
