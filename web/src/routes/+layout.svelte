@@ -38,7 +38,7 @@
 	} from '$lib/desktop/drop.svelte';
 	import { pwaInfo } from 'virtual:pwa-info';
 	import { initAndroidUpdates } from '$lib/android/update.svelte';
-	import { postAndroidAppearance } from '$lib/android/appearance';
+	import { applyAppearance } from '$lib/android/appearance';
 	import { incomingShareAvailable, peekIncomingShare } from '$lib/android/shares';
 	import { androidPort } from '$lib/android/bridge';
 	import { captureInstallPrompt } from '$lib/pwa/install';
@@ -80,6 +80,11 @@
 	});
 	let searchTransition: ViewTransition | undefined;
 	let screenTransition: ViewTransition | undefined;
+	/** Цвет строки состояния и панели навигации текущего экрана. */
+	function statusAppearance(): { status: string; navigation: string } {
+		const navigation = isDark() ? '#211E1C' : '#F4F0E9';
+		return { status: statusColorOverride() ?? navigation, navigation };
+	}
 	onNavigate((nav) => {
 		if (!document.startViewTransition) return;
 		// Системная настройка «уменьшить движение»: переход мгновенный.
@@ -108,10 +113,22 @@
 				if (isSearch) searchTransition = transition;
 				else screenTransition = transition;
 				void transition.updateCallbackDone.catch(() => commit());
-				const cleanup = () => {
-					const current = isSearch ? searchTransition : screenTransition;
-					if (current === transition) root.classList.remove(className);
-				};
+					const cleanup = () => {
+						const current = isSearch ? searchTransition : screenTransition;
+						if (current === transition) {
+							root.classList.remove(className);
+							// Новый кадр уже на экране: отдаём его цвет
+							// строке состояния. Иначе цвет уходил в момент
+							// подмены DOM, когда виден был старый кадр
+							// (12.12).
+							if (isSearch) searchTransition = undefined;
+							else screenTransition = undefined;
+							if (!screenTransition && !searchTransition) {
+								const appearance = statusAppearance();
+								applyAppearance(appearance.status, appearance.navigation);
+							}
+						}
+					};
 				void transition.finished.then(cleanup, cleanup);
 			} catch {
 				root.classList.remove(className);
@@ -151,12 +168,15 @@
 		document.documentElement.classList.toggle('dark', isDark());
 		// Форма аватаров (A16): стили в ui.css по body[data-avatars].
 		document.body.dataset.avatars = getAvatarShape();
-		// Строка состояния установленного приложения — в цвет фона темы (SW-4).
-		// Метка стоит в app.html: так её видит и Vivaldi при запуске.
-		const navigationColor = isDark() ? '#211E1C' : '#F4F0E9';
-		const statusColor = statusColorOverride() ?? navigationColor;
-		document.querySelector('meta[name="theme-color"]')?.setAttribute('content', statusColor);
-		postAndroidAppearance(statusColor, navigationColor);
+		// Строка состояния установленного приложения — в цвет текущего экрана
+		// (SW-4). Метка стоит в app.html: так её видит и Vivaldi при запуске.
+		const appearance = statusAppearance();
+		// Пока идёт вью-переход, на экране ещё старый кадр: применять цвет
+		// сейчас — значит перекрасить строку состояния раньше страницы
+		// (12.12, видео владельца). Цвет применит cleanup перехода, когда
+		// новый кадр уже на месте; здесь только подписка на стек экранов.
+		if (screenTransition || searchTransition) return;
+		applyAppearance(appearance.status, appearance.navigation);
 	});
 
 	// Ширина интерфейса на широком экране (C213, план 82): по умолчанию
