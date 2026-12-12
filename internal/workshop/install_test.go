@@ -946,7 +946,7 @@ func TestWizardRemovesFoundWynd(t *testing.T) {
 		t.Fatalf("на чистом сервере убирать нечего: %+v", res)
 	}
 
-	installed := cleanUbuntu + "## wynd\n" + installDir + "/compose.yaml\n"
+	installed := cleanUbuntu + "## wynd\n" + installDir + "/compose.yaml\n## wyndmark\nyes\n"
 	host.running = true
 	srv.handler = func(command string, stdin []byte) (string, int) {
 		if command == inspectScriptAt(DefaultLayout()) {

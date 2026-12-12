@@ -488,7 +488,11 @@ func TestParseInspectionFindings(t *testing.T) {
 		{"два веб-сервера", "ports",
 			"LISTEN 0 511 0.0.0.0:80 0.0.0.0:* users:((\"nginx\",pid=1,fd=6))\nLISTEN 0 511 0.0.0.0:443 0.0.0.0:* users:((\"caddy\",pid=3,fd=6))\n",
 			"ports", LevelBlock, "На этот сервер Мастерская не поставит Wynd"},
-		{"wynd убран, данные оставлены", "wynd", "/opt/wynd/compose.yaml\n", "wynd", LevelNote, "Wynd на этом сервере не запущен, его данные на месте"},
+		{"wynd убран, данные оставлены", "wynd", "/opt/wynd/compose.yaml\n## wyndmark\nyes\n", "wynd", LevelNote, "Wynd на этом сервере не запущен, его данные на месте"},
+		// C232: чужой compose.yaml без метки установщика не называется
+		// «данными Wynd на месте» — осмотр относит его к ветке «поставлен
+		// не Мастерской», чтобы не предлагать установку поверх чужого.
+		{"чужой compose без метки", "wynd", "/opt/wynd/compose.yaml\n", "wyndelse", LevelNote, "Wynd на этом сервере поставлен не Мастерской"},
 		{"wynd уже стоит", "wynd", "/opt/wynd/compose.yaml\n## wyndup\n3f2a9c1b7d4e\n", "wynd", LevelNote, "Wynd на этом сервере уже стоит"},
 		{"wynd без docker", "wynd", "/etc/wynd\n", "wynd", LevelNote, "Wynd на этом сервере уже стоит"},
 	}
@@ -501,7 +505,7 @@ func TestParseInspectionFindings(t *testing.T) {
 		if f.Level == LevelBlock && f.Advice == "" {
 			t.Errorf("%s: помеха без совета, что делать", c.name)
 		}
-		if f.Level == LevelNote && f.Plan == "" {
+		if f.Level == LevelNote && f.Plan == "" && f.ID != "wyndelse" {
 			t.Errorf("%s: замечание без того, что с ним сделаем", c.name)
 		}
 	}
