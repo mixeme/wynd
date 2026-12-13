@@ -2020,8 +2020,8 @@ textarea.ta {
 		animation: screen-out calc(var(--anim-screen-dur) / 2) ease-in both;
 	}
 	.screen-transition::view-transition-new(root) {
-		animation: screen-in calc(var(--anim-screen-dur) / 2) calc(var(--anim-screen-dur) / 2)
-			ease-out both;
+		animation: screen-in calc(var(--anim-screen-dur) / 2) calc(var(--anim-screen-dur) / 2) ease-out
+			both;
 	}
 }
 /* Снимки root по умолчанию смешиваются в режиме plus-lighter: перекрытие

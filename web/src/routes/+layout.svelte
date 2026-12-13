@@ -113,22 +113,22 @@
 				if (isSearch) searchTransition = transition;
 				else screenTransition = transition;
 				void transition.updateCallbackDone.catch(() => commit());
-					const cleanup = () => {
-						const current = isSearch ? searchTransition : screenTransition;
-						if (current === transition) {
-							root.classList.remove(className);
-							// Новый кадр уже на экране: отдаём его цвет
-							// строке состояния. Иначе цвет уходил в момент
-							// подмены DOM, когда виден был старый кадр
-							// (12.12).
-							if (isSearch) searchTransition = undefined;
-							else screenTransition = undefined;
-							if (!screenTransition && !searchTransition) {
-								const appearance = statusAppearance();
-								applyAppearance(appearance.status, appearance.navigation);
-							}
+				const cleanup = () => {
+					const current = isSearch ? searchTransition : screenTransition;
+					if (current === transition) {
+						root.classList.remove(className);
+						// Новый кадр уже на экране: отдаём его цвет
+						// строке состояния. Иначе цвет уходил в момент
+						// подмены DOM, когда виден был старый кадр
+						// (12.12).
+						if (isSearch) searchTransition = undefined;
+						else screenTransition = undefined;
+						if (!screenTransition && !searchTransition) {
+							const appearance = statusAppearance();
+							applyAppearance(appearance.status, appearance.navigation);
 						}
-					};
+					}
+				};
 				void transition.finished.then(cleanup, cleanup);
 			} catch {
 				root.classList.remove(className);
