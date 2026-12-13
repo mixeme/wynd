@@ -135,7 +135,7 @@
   `docs/frames/2026-12-04-sheet` форка, коммиты `721fafcb`, `fd64210c`,
   `2fb539e2`, `6f2ece76`).
   Вариации дожимаются на этой основе.
-- **Передача:** [2026-12-04-wynd-push-redesign-handoff](../sessions/2026-12-04-wynd-push-redesign-handoff.md).
+- Передача: история git (2026-12-04-wynd-push-redesign-handoff).
 
 ### Листы действий (04.12.2026)
 
