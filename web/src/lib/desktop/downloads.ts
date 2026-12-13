@@ -6,7 +6,7 @@
 // Wails v3.1.0 не перехватывает скачивания WebView2, поэтому браузерный путь
 // окна для этих ссылок не используется. В браузере, PWA и Android моста нет —
 // там скачивание прежнее.
-import { desktopBridge } from './bridge';
+import { desktopBridge, desktopApiBase } from './bridge';
 
 export interface DownloadConfig {
 	/** Куда сохранять; пусто — системная папка загрузок. */
@@ -32,6 +32,20 @@ function desktopApp(): DesktopDownloadsApp | undefined {
 	return app && typeof app.SaveDownload === 'function' ? app : undefined;
 }
 
+/**
+ * В окне запросы идут через локальный порт оболочки (apiBase), а SaveDownload
+ * проверяет адрес против выбранного сервера. Возвращаем относительный путь
+ * (или адрес выбранного сервера), чтобы оболочка приняла ссылку.
+ */
+export function resolveDownloadTarget(target: string): string {
+	const apiBase = desktopApiBase();
+	if (apiBase && target.startsWith(apiBase)) {
+		const relative = target.slice(apiBase.length);
+		return relative || target;
+	}
+	return target;
+}
+
 /** Окно Настольного с методом скачивания: ссылки идут через оболочку. */
 export function desktopDownloadsAvailable(): boolean {
 	return desktopApp() !== undefined;
@@ -45,7 +59,7 @@ export function desktopDownloadsAvailable(): boolean {
 export async function saveDesktopDownload(target: string, suggested = ''): Promise<string> {
 	const app = desktopApp();
 	if (!app) throw new Error('desktop downloads unavailable');
-	return app.SaveDownload(target, suggested);
+	return app.SaveDownload(resolveDownloadTarget(target), suggested);
 }
 
 /** Настройки папки загрузок; в браузере — умолчание. */
