@@ -1134,7 +1134,11 @@
 		<h2>{p.progress.failure.message}</h2>
 		{#if p.progress.failure.advice}<Notice>{p.progress.failure.advice}</Notice>{/if}
 		<FootBar>
-			<Button variant="colored" onclick={() => void p.attempt(() => p.startMove())}>Повторить</Button>
+			<!-- C236: повтор перечитывает план — по пометке на старом сервере
+			     продолжаем с места остановки, а не переносим второй раз. -->
+			<Button variant="colored" loading={p.mBusy} onclick={() => void p.attempt(() => p.retryMove())}
+				>Повторить</Button
+			>
 			<Button
 				variant="ghost"
 				loading={p.mBusy}
