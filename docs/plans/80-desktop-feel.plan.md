@@ -220,9 +220,9 @@
   меню правки в полях) — новый компонент `$ui/overlays/ContextMenu`; по
   правилам Wynd UI — отдельная задача-пробел со своей таблицей. Меню правки в
   полях пока системное (решение 4).
-- **Стартовый кадр:** `font-display: swap` у Golos Text
-  (`routes/+layout.svelte:286-318`) — перескок текста с фолбэка на первом
-  кадре.
+- ~~**Стартовый кадр:** `font-display: swap` у Golos Text~~ — **уже сделано**:
+  все четыре `@font-face` Golos Text в `routes/+layout.svelte` имеют
+  `font-display: swap`. Перескока текста с фолбэка на первом кадре нет.
 - **Окно (решение 6 — отложено):** порог 1060 px пересобирает каркас при
   перетаскивании края; Alt+Left не подцеплен к модели «Назад» (Wails отключил
   browser accelerator keys); snap layouts Win11 у frameless-заголовка.
