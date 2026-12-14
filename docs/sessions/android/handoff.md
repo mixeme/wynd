@@ -2,6 +2,12 @@
 
 Категория «Wynd Android» (android). Append-only.
 
+## 2026-12-14 — C238 исправлен (нормализация адреса сервера)
+
+Ветка `android-c238` (worktree `dev/wynd-android-c238`): `28b862a6` — `ServerOrigin.parse` снимает внутренние пробелы и приводит адрес к нижнему регистру до `URI`; `StartupTarget.parse` убирает пробелы только в authority (`stripAuthoritySpaces`) — путь, токен приглашения и почта остаются как набраны, токен с пробелом внутри отклоняется, а не чинится; `bff164a4` — плашка стартового экрана считает host по той же нормализации (иначе `new URL` с пробелами в authority даёт пустой host). Тесты: `ServerOriginTest.stripsInnerSpacesAndLowersCaseFromTypedAddress`, `StartupTargetTest.stripsAuthoritySpacesBeforeParsing`. Ворота: Android unit оба flavor (`standard`, `fdroid`) зелёные, `svelte-check` 0/0, vitest `startup.test.ts`/`links.test.ts` 26/26. Свежая копия без `node_modules` — `prepareStartupSync` падал на `@sveltejs/kit`; лечится `npm ci` в `web/`.
+
+Открыто: живой повтор на realme (SwiftKey, «Wynd. Mixfed. Ru» → проверка и вход) после выпуска APK; план 46 C238 — ждёт выпуска. План 83 §3.а: смена сервера данных не проверяема (один сервер), старые `interface-servers.json` с `source` не проверялись. Сессия realme сброшена ошибочным тапом — вход восстанавливает владелец.
+
 ## 2026-12-14 — живой прогон плана 83 §3.а на realme (частично)
 
 Протокол: `docs/testing/live-2026-12-13-realme/README.md` (категория device-checks). realme RMX3085, Wynd 0.1.26, вшитый 0.74.0: вшитый открывается, экрана источника нет, «Назад к вводу адреса» работает; смена сервера данных не проверяема (один сервер). Найден дефект C238 (адрес с пробелами/заглавными не нормализуется, план 46). Прогон прерван ошибочным тапом — сессия realme сброшена, вход восстанавливает владелец (код на почту). Открытый вопрос плана (старые `interface-servers.json` с `source`) на прогоне не проверялся.
