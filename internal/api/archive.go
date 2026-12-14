@@ -104,6 +104,11 @@ func (s *Server) handleCircleDetail(w http.ResponseWriter, r *http.Request) {
 		writeDomainError(w, err)
 		return
 	}
+	circleAvatarBlobID, err := s.Chronicle.CircleAvatarBlobID(r.Context(), circleID)
+	if err != nil {
+		writeDomainError(w, err)
+		return
+	}
 	identityName, err := s.Chronicle.ResolveIdentityName(r.Context(), mem.IdentityID)
 	if err != nil {
 		writeDomainError(w, err)
@@ -135,6 +140,10 @@ func (s *Server) handleCircleDetail(w http.ResponseWriter, r *http.Request) {
 	}
 	if avatarBlobID != "" {
 		out["avatar_blob_id"] = avatarBlobID
+	}
+	// Фото круга (C239) — отдельное поле: avatar_blob_id здесь — фото лица.
+	if circleAvatarBlobID != "" {
+		out["circle_avatar_blob_id"] = circleAvatarBlobID
 	}
 	if banner != nil {
 		out["archive_cycle"] = banner

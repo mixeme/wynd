@@ -32,7 +32,7 @@ const ArchiveFormatVersion = 3
 // менялись только content_fts и его триггеры.
 // Схема 4 — журнал сигналов уведомлений (план 76, миграция 0004); таблицы
 // круга не менялись.
-var ReviveSchemaVersions = []int{1, 2, 3, 4}
+var ReviveSchemaVersions = []int{1, 2, 3, 4, 5}
 
 // ReviveSchemaKnown — оживляет ли сервер архив такой разметки и схемы.
 func ReviveSchemaKnown(formatVersion, schema int) bool {

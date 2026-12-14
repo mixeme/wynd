@@ -6,6 +6,9 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"time"
+
+	"gitea.mixdep.ru/mix/wynd/internal/xtime"
 )
 
 // ServeInfo is returned for blob download handlers.
@@ -91,6 +94,7 @@ func (s *Store) CanAccessBlob(ctx context.Context, accountID, blobID string) (bo
 		return true, nil
 	}
 	var n int
+	now := xtime.Format(time.Now().UTC())
 	err = s.db.QueryRowContext(ctx, `
 		SELECT COUNT(*) FROM post_media pm
 		JOIN posts p ON p.id = pm.post_id AND p.deleted = 0
@@ -123,6 +127,20 @@ func (s *Store) CanAccessBlob(ctx context.Context, accountID, blobID string) (bo
 		      AND (cs.ended_at IS NULL OR c.created_at < cs.ended_at)
 		  )
 	`, accountID, blobID).Scan(&n)
+	if err != nil {
+		return false, err
+	}
+	if n > 0 {
+		return true, nil
+	}
+	err = s.db.QueryRowContext(ctx, `
+		SELECT COUNT(*) FROM circles c
+		JOIN memberships m ON m.circle_id = c.id AND m.account_id = ?
+		JOIN membership_spans ms ON ms.membership_id = m.id AND ms.can_read = 1
+		WHERE c.avatar_blob_id = ?
+		  AND ms.started_at <= ?
+		  AND (ms.ended_at IS NULL OR ms.ended_at > ?)
+	`, accountID, blobID, now, now).Scan(&n)
 	if err != nil {
 		return false, err
 	}

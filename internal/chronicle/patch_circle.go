@@ -15,6 +15,7 @@ type PatchCircleInput struct {
 	Color             *string
 	InviteWho         *string
 	InviteKindDefault *string
+	AvatarBlobID      *string // nil = omit; pointer to "" = clear
 }
 
 // PatchCircle применяет все изменения настроек круга одной транзакцией.
@@ -61,7 +62,7 @@ func (c *Chronicle) PatchCircle(ctx context.Context, circleID, actorAccountID st
 		return ErrInvalid
 	}
 	if in.Name == nil && in.EditWindow == nil && in.Color == nil &&
-		in.InviteWho == nil && in.InviteKindDefault == nil {
+		in.InviteWho == nil && in.InviteKindDefault == nil && in.AvatarBlobID == nil {
 		return nil
 	}
 
@@ -79,13 +80,15 @@ func (c *Chronicle) PatchCircle(ctx context.Context, circleID, actorAccountID st
 	}
 	updated := formatTime(now)
 
-	// 3. Нынешние значения цвета и приглашений — чтобы повтор того же значения
-	// не плодил служебные строки (тот же принцип, что у SetMemberCanSettings).
+	// 3. Нынешние значения цвета, приглашений и фото — чтобы повтор того же
+	// значения не плодил служебные строки (тот же принцип, что у
+	// SetMemberCanSettings).
 	var curColor, curWho, curKind string
-	if in.Color != nil || in.InviteWho != nil || in.InviteKindDefault != nil {
+	var curAvatar sql.NullString
+	if in.Color != nil || in.InviteWho != nil || in.InviteKindDefault != nil || in.AvatarBlobID != nil {
 		if err := tx.QueryRowContext(ctx, `
-			SELECT color, invite_who, invite_kind_default FROM circles WHERE id = ?
-		`, circleID).Scan(&curColor, &curWho, &curKind); err != nil {
+			SELECT color, invite_who, invite_kind_default, avatar_blob_id FROM circles WHERE id = ?
+		`, circleID).Scan(&curColor, &curWho, &curKind, &curAvatar); err != nil {
 			if err == sql.ErrNoRows {
 				return ErrNotFound
 			}
@@ -179,6 +182,40 @@ func (c *Chronicle) PatchCircle(ctx context.Context, circleID, actorAccountID st
 			summary: summaryInviteKindChanged(kind), now: now,
 		}); err != nil {
 			return err
+		}
+	}
+	if in.AvatarBlobID != nil {
+		blobID := strings.TrimSpace(*in.AvatarBlobID)
+		if blobID != curAvatar.String {
+			actorName, err := c.identityName(ctx, tx, mem.IdentityID)
+			if err != nil {
+				return err
+			}
+			var arg any
+			if blobID == "" {
+				arg = nil
+			} else {
+				arg = blobID
+			}
+			if _, err := tx.ExecContext(ctx, `
+				UPDATE circles SET avatar_blob_id = ?, updated_at = ? WHERE id = ?
+			`, arg, updated, circleID); err != nil {
+				return fmt.Errorf("update circle avatar: %w", err)
+			}
+			eventType := "circle.avatar_set"
+			summary := summaryCircleAvatarSet()
+			if blobID == "" {
+				eventType = "circle.avatar_cleared"
+				summary = summaryCircleAvatarCleared()
+			}
+			if _, err := c.appendEvent(ctx, tx, appendEventInput{
+				circleID: circleID, eventType: eventType, isService: true,
+				actorIdentityID: mem.IdentityID, actorName: actorName,
+				payload: map[string]any{"avatar_blob_id": blobID},
+				summary: summary, now: now,
+			}); err != nil {
+				return err
+			}
 		}
 	}
 	return tx.Commit()
