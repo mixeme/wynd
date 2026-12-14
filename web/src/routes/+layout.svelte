@@ -5,6 +5,7 @@
 	import { initConnection } from '$lib/session/connection.svelte';
 	import { initPush } from '$lib/push/push';
 	import { shouldAnimateScreenTransition } from '$lib/navigation/transitions';
+import { navigateBack } from '$lib/navigation/up';
 	import { searchScopeChanges, noteArrival, trackSearchScope } from '$lib/journal/search-scope';
 	import { getAvatarShape, initSession, initTheme, isDark } from '$lib/session/session.svelte';
 	import { initSyncResume, startSyncForAllSessions } from '$lib/sync/sync';
@@ -66,6 +67,22 @@
 	// (план 80, шаг 1а): строки, кнопки и пустое место меню не показывают.
 	// В браузере, PWA и Android обработчик ничего не подавляет.
 	onMount(() => installDesktopContextMenu());
+
+	// Alt+Left → «Назад» (план 80, решение 6): в окне Настольного
+	// browser accelerator keys отключены Wails, поэтому шагаем сами через
+	// модель «Назад». В браузере/PWA не перехватываем — там Alt+Left
+	// делает сам браузер.
+	onMount(() => {
+		if (!desktopBridge()) return;
+		const onKey = (e: KeyboardEvent) => {
+			if (e.altKey && e.key === 'ArrowLeft') {
+				e.preventDefault();
+				void navigateBack();
+			}
+		};
+		window.addEventListener('keydown', onKey);
+		return () => window.removeEventListener('keydown', onKey);
+	});
 
 	// «Назад» на уровень вверх и системной кнопкой (план 46, C13).
 	beforeNavigate((nav) => {
