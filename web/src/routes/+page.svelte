@@ -124,7 +124,7 @@
 
 	async function onSubmit() {
 		error = '';
-		if (!instance) return;
+		if (!canSendCode) return;
 		const trimmed = email.trim();
 		if (!trimmed) {
 			error = 'Введите почту';
@@ -136,12 +136,13 @@
 		}
 		loading = true;
 		try {
+			const known = instance;
 			const pending = {
 				origin,
 				email: trimmed,
 				flow: 'login' as const,
-				instanceName: instance.name,
-				codeDelivery: instance.code_delivery ?? 'mail'
+				instanceName: known?.name,
+				codeDelivery: known?.code_delivery ?? 'mail'
 			};
 			await sendAuthCode(pending);
 			savePendingAuth({ ...pending, codeSentAt: Date.now() });
@@ -156,6 +157,14 @@
 	// Только адрес: галочка уже говорит, что сервер на связи. «принимает вход»
 	// читалось непонятно.
 	const serverSubtitle = $derived(instance ? address : '');
+
+	// Код просит только сервер, который ответил по делу. Имя сервера приходит
+	// и из снимка в кеше (C100): при недоступном сервере `instance` заполнен, и
+	// по одному ему кнопка стояла тёмной под плашкой «Сервер не отвечает»
+	// (C240). «Устарел» (C123) тоже не пускает: вход с этого адреса не откроется.
+	const canSendCode = $derived(
+		instance !== undefined && serverConnection !== 'unavailable' && serverConnection !== 'outdated'
+	);
 
 	// Назад с экрана входа — к вводу адреса сервера (план 50). В окне — экран
 	// оболочки «Войти в Wynd» с прежним адресом, в Android — стартовый экран
@@ -237,7 +246,7 @@
 			onkeydown={enterSubmit(onSubmit)}
 		/>
 		<Hint>Пришлём код для входа. Пароля нет.</Hint>
-		<Button {loading} disabled={!instance} onclick={onSubmit}>Получить код</Button>
+		<Button {loading} disabled={!canSendCode} onclick={onSubmit}>Получить код</Button>
 		<!-- Без приглашения — только на открытом сервере: иначе дверь вела в тупик.
 		     Каждая ссылка — своей строкой с промежутком: вплотную в них промахивались. -->
 		{#if instance?.registration_mode === 'open'}
