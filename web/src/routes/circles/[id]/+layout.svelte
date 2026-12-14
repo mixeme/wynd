@@ -84,6 +84,8 @@
 		identityInitial: circleInitial(seed?.identityName ?? ''),
 		avatarBlobId: '',
 		avatarUrl: '',
+		circlePhotoBlobId: '',
+		circlePhotoUrl: '',
 		editWindowSec: undefined,
 		lastReadSeq: seed?.lastReadSeq ?? 0,
 		archiveCycle: undefined,
@@ -139,6 +141,16 @@
 		}
 	}
 
+	async function loadCirclePhotoUrl(origin: string, blobId?: string) {
+		if (blobId) {
+			ctx.circlePhotoBlobId = blobId;
+			ctx.circlePhotoUrl = await getMediaUrl(origin, blobId);
+		} else {
+			ctx.circlePhotoBlobId = '';
+			ctx.circlePhotoUrl = '';
+		}
+	}
+
 	async function refreshMeta() {
 		if (!ctx.circleId) return;
 		const { origin, circleId: id } = ctx;
@@ -169,6 +181,7 @@
 				await setCircleIdentity(origin, id, serverName);
 			}
 			if (seq === loadSeq && id === circleId) await loadAvatarUrl(origin, detail.avatar_blob_id);
+		if (seq === loadSeq && id === circleId) await loadCirclePhotoUrl(origin, detail.circle_avatar_blob_id);
 		} catch {
 			/* offline */
 		}
@@ -259,8 +272,9 @@
 		let sharePlace = false;
 		let hasOthers = true;
 		let responsesUnread = 0;
-		let avatarBlobId: string | undefined;
-		let serverIdentityName = '';
+	let avatarBlobId: string | undefined;
+	let circlePhotoBlobId: string | undefined;
+	let serverIdentityName = '';
 		if (detail) {
 			if (detail.archive_cycle?.active) archiveCycle = detail.archive_cycle;
 			identityId = detail.identity_id ?? '';
@@ -268,7 +282,8 @@
 			sharePlace = detail.share_place ?? true;
 			hasOthers = detail.has_others ?? true;
 			responsesUnread = detail.responses_unread ?? 0;
-			avatarBlobId = detail.avatar_blob_id;
+				avatarBlobId = detail.avatar_blob_id;
+				circlePhotoBlobId = detail.circle_avatar_blob_id;
 			serverIdentityName = detail.identity_name?.trim() ?? '';
 		}
 
@@ -310,6 +325,13 @@
 			loadAvatarUrl(resolved, avatarBlobId).catch(() => {
 				ctx.avatarBlobId = '';
 				ctx.avatarUrl = '';
+			});
+		}
+		// Фото круга (C239) — так же, после первого кадра.
+		if (circlePhotoBlobId) {
+			loadCirclePhotoUrl(resolved, circlePhotoBlobId).catch(() => {
+				ctx.circlePhotoBlobId = '';
+				ctx.circlePhotoUrl = '';
 			});
 		}
 		return true;

@@ -43,7 +43,11 @@
 					? 'Новое имя'
 					: kind === 'circle.renamed'
 						? 'Переименование круга'
-						: 'Событие'
+						: kind === 'circle.avatar_set'
+							? 'Фотография круга'
+							: kind === 'circle.avatar_cleared'
+								? 'Фотография круга убрана'
+								: 'Событие'
 	);
 
 	const displayText = $derived(name ?? text);

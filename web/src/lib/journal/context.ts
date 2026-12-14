@@ -15,6 +15,9 @@ export interface CircleContext {
 	identityInitial: string;
 	avatarBlobId: string;
 	avatarUrl: string;
+	/** Фото самого круга (C239): blob и URL. */
+	circlePhotoBlobId: string;
+	circlePhotoUrl: string;
 	editWindowSec: number | null | undefined;
 	lastReadSeq: number;
 	archiveCycle?: ArchiveCycle;

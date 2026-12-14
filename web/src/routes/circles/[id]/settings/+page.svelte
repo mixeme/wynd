@@ -5,6 +5,10 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { getContext, onMount } from 'svelte';
+	import Avatar from '$ui/data/Avatar.svelte';
+	import TextButton from '$ui/forms/TextButton.svelte';
+	import FilePicker from '$ui/forms/FilePicker.svelte';
+	import AvatarCrop from '$ui/overlays/AvatarCrop.svelte';
 	import Chip from '$ui/forms/Chip.svelte';
 	import ChipGroup from '$ui/forms/ChipGroup.svelte';
 	import ColorSwatches from '$ui/forms/ColorSwatches.svelte';
@@ -43,6 +47,9 @@
 	import { formatBytes } from '$lib/format/bytes';
 	import { formatCutoffDate, formatSessionDay, pluralPeople, pluralPosts } from '$lib/format/time';
 	import { CIRCLE_CTX, type CircleContext } from '$lib/journal/context';
+	import { getMediaUrl, revokeMediaUrl, seedMediaUrl } from '$lib/media/objectUrl';
+	import { uploadBlob } from '$lib/journal/posts';
+	import type { CroppedImage } from '$lib/media/crop';
 	import { resolveMediaUrls } from '$lib/media/batch';
 	import { setCircleColor, circleInitial } from '$lib/circles/meta';
 	import type { CircleColor } from '$lib/theme/colors';
@@ -67,6 +74,10 @@
 	let inviteKindDefault = $state<'single' | 'multi'>('single');
 	let members = $state<MemberInfo[]>([]);
 	let avatarUrls = $state<Record<string, string>>({});
+	let circlePhotoUrl = $state('');
+	let photoBlobId = $state('');
+	let cropFile = $state<File | undefined>();
+	let photoPicker: FilePicker | undefined = $state();
 	let usedBytes = $state(0);
 	let quotaBytes = $state<number | undefined>();
 	// Место владельцу видно и без квоты (сервер без лимита): занято и вход в
@@ -111,6 +122,17 @@
 		return avatarUrls[m.identity_id];
 	}
 
+	async function loadCirclePhoto(blobId?: string) {
+		if (blobId) {
+			if (blobId !== photoBlobId) revokeMediaUrl(circle.origin, blobId);
+			circlePhotoUrl = await getMediaUrl(circle.origin, blobId);
+			photoBlobId = blobId;
+		} else {
+			circlePhotoUrl = '';
+			photoBlobId = '';
+		}
+	}
+
 	async function loadAvatars(list: MemberInfo[]) {
 		const byBlob = new Map<string, string[]>();
 		for (const m of list) {
@@ -153,11 +175,12 @@
 				customHours = parsed;
 			}
 		}
-		canSettings = settings.can_settings ?? false;
-		isOwner = settings.is_owner ?? false;
-		inviteWho = settings.invite_who ?? 'all';
-		inviteKindDefault = settings.invite_kind_default ?? 'single';
-		members = list;
+			canSettings = settings.can_settings ?? false;
+			isOwner = settings.is_owner ?? false;
+			inviteWho = settings.invite_who ?? 'all';
+			inviteKindDefault = settings.invite_kind_default ?? 'single';
+			members = list;
+			void loadCirclePhoto(settings.circle_avatar_blob_id);
 	}
 
 	/**
@@ -185,9 +208,10 @@
 				const bundle = await loadSettingsBundleCached(circle.origin, circle.circleId);
 				if (!bundle) return undefined;
 				return () => {
-					applySettings(bundle.settings, bundle.members);
-					applyExtras(bundle);
-					void loadAvatars(bundle.members.filter((m) => m.status === 'active').slice(0, 3));
+						applySettings(bundle.settings, bundle.members);
+						applyExtras(bundle);
+						void loadAvatars(bundle.members.filter((m) => m.status === 'active').slice(0, 3));
+						void loadCirclePhoto(bundle.settings.circle_avatar_blob_id);
 				};
 			}
 		);
@@ -240,6 +264,46 @@
 		if (c === appliedColor) return;
 		void onColorChange(c);
 	});
+
+	async function onCropDone(crop: CroppedImage) {
+		try {
+			const blobId = await uploadBlob(circle.origin, crop);
+			await patchCircle(circle.origin, circle.circleId, { avatar_blob_id: blobId });
+			circlePhotoUrl = seedMediaUrl(circle.origin, blobId, crop.data, crop.type);
+			photoBlobId = blobId;
+			circle.circlePhotoBlobId = blobId;
+			circle.circlePhotoUrl = circlePhotoUrl;
+			cropFile = undefined;
+		} catch (err) {
+			throw new Error(authErrorHint(err));
+		}
+	}
+
+	function onPhotoSelected(file: File) {
+		if (file.type && !file.type.startsWith('image/')) {
+			error = 'Нужно фото';
+			return;
+		}
+		error = '';
+		cropFile = file;
+	}
+
+	function onCropCancel() {
+		cropFile = undefined;
+	}
+
+	async function clearPhoto() {
+		try {
+			if (photoBlobId) revokeMediaUrl(circle.origin, photoBlobId);
+			await patchCircle(circle.origin, circle.circleId, { avatar_blob_id: '' });
+			circlePhotoUrl = '';
+			photoBlobId = '';
+			circle.circlePhotoBlobId = '';
+			circle.circlePhotoUrl = '';
+		} catch (err) {
+			error = authErrorHint(err);
+		}
+	}
 
 	async function saveName() {
 		if (!canSettings) return;
@@ -452,8 +516,18 @@
 	{:else if error}
 		<Hint class="gutter">{error}</Hint>
 	{:else}
-		{#if errorHint}<Hint class="gutter">{errorHint}</Hint>{/if}
-		<Label>Название</Label>
+			{#if errorHint}<Hint class="gutter">{errorHint}</Hint>{/if}
+			<Avatar initial={circleInitial(circle.name)} color={circle.colorHex} src={circlePhotoUrl} size="lg" />
+			<Hint centered class="mt-8">
+				<TextButton onclick={() => photoPicker?.open()}>сменить фото</TextButton>
+			</Hint>
+			{#if circlePhotoUrl}
+				<Hint class="mt-8" centered>
+					<TextButton onclick={() => void clearPhoto()}>убрать фото</TextButton>
+				</Hint>
+			{/if}
+			<FilePicker bind:this={photoPicker} accept="image/*" onfiles={([file]) => onPhotoSelected(file)} />
+			<Label class="mt-16">Название</Label>
 		{#if canSettings}
 			<Input active bind:value={name} onchange={() => void saveName()} />
 			{#if nameHint}
@@ -648,4 +722,8 @@
 			<Hint class="mt-8">{deleteError}</Hint>
 		{/if}
 	</ConfirmDialog>
+{/if}
+
+{#if cropFile}
+	<AvatarCrop file={cropFile} color={circle.color} ondone={onCropDone} oncancel={onCropCancel} />
 {/if}
