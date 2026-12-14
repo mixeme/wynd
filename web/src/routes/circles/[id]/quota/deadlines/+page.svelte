@@ -8,7 +8,7 @@
 	import ChipGroup from '$ui/forms/ChipGroup.svelte';
 	import DangerNote from '$ui/forms/DangerNote.svelte';
 	import Hint from '$ui/forms/Hint.svelte';
-	import Input from '$ui/forms/Input.svelte';
+import DayPicker from '$ui/forms/DayPicker.svelte';
 	import Label from '$ui/forms/Label.svelte';
 	import SettingsRow from '$ui/data/SettingsRow.svelte';
 	import FormLayout from '$lib/layouts/FormLayout.svelte';
@@ -22,6 +22,7 @@
 	} from '$lib/circles/settings';
 	import { formatBytes } from '$lib/format/bytes';
 	import { formatCutoffDate, formatEntryDate } from '$lib/format/time';
+import { formatRuDate } from '$lib/forms/dayGrid';
 	import { CIRCLE_CTX, type CircleContext } from '$lib/journal/context';
 
 	const circle = getContext<CircleContext>(CIRCLE_CTX);
@@ -30,7 +31,7 @@
 	const cycle = $derived(circle.archiveCycle);
 	const activeCycle = $derived(Boolean(cycle?.active));
 
-	let cutoffDate = $state(
+let cutoffDate = $state(
 		circle.archiveCycle?.active && circle.archiveCycle.cutoff_date
 			? circle.archiveCycle.cutoff_date
 			: (page.url.searchParams.get('cutoff') ?? '')
@@ -40,6 +41,8 @@
 			? circle.archiveCycle.deadline.slice(0, 10)
 			: ''
 	);
+	let cutoffOpen = $state(false);
+	let deadlineOpen = $state(false);
 	let reminderSec = $state(
 		circle.archiveCycle?.active
 			? (circle.archiveCycle.reminder_before_sec ?? REMINDER_OPTIONS[1].sec)
@@ -147,16 +150,39 @@
 		/>
 		<Hint>Кто-то уже скачал архив — эту дату не сдвинуть.</Hint>
 	{:else}
-		<Input
-			active
-			type="date"
-			bind:value={cutoffDate}
-			onchange={() => void loadCutoffStats(cutoffDate)}
-		/>
+		<button
+			type="button"
+			class="fld act"
+			onclick={() => (cutoffOpen = true)}
+		>
+			{cutoffDate ? formatRuDate(cutoffDate) : 'выберите дату'}
+		</button>
+		{#if cutoffOpen}
+			<DayPicker
+				bind:value={cutoffDate}
+				label="Архивировать всё до"
+				onpick={() => void loadCutoffStats(cutoffDate)}
+				ondismiss={() => (cutoffOpen = false)}
+			/>
+		{/if}
 		<Hint>Пока никто не скачал архив, эту дату можно сдвинуть.</Hint>
 	{/if}
 	<Label>Скачать до</Label>
-	<Input active type="date" min={minDeadline()} bind:value={deadline} />
+	<button
+		type="button"
+		class="fld act"
+		onclick={() => (deadlineOpen = true)}
+	>
+		{deadline ? formatRuDate(deadline) : 'выберите дату'}
+	</button>
+	{#if deadlineOpen}
+		<DayPicker
+			bind:value={deadline}
+			label="Скачать до"
+			min={minDeadline()}
+			ondismiss={() => (deadlineOpen = false)}
+		/>
+	{/if}
 	<Hint>Срок можно сдвинуть в любой момент.</Hint>
 	<Label>Напомнить письмом</Label>
 	<ChipGroup>
