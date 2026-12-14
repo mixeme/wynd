@@ -42,6 +42,9 @@ func (s *Server) handleListCircles(w http.ResponseWriter, r *http.Request) {
 			"unread":        c.Unread,
 			"last_read_seq": c.LastReadSeq,
 		}
+		if c.AvatarBlobID != "" {
+			item["circle_avatar_blob_id"] = c.AvatarBlobID
+		}
 		if c.LastSummary != "" && c.LastAt != nil {
 			item["last_summary"] = c.LastSummary
 			item["last_at"] = c.LastAt.UTC().Format(time.RFC3339)

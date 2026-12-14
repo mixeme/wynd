@@ -693,6 +693,13 @@ html.wide-readable .ph.app.split .split-main > .ph {
 	font-size: 17px;
 	font-weight: 600;
 	flex: 0 0 auto;
+	overflow: hidden;
+}
+.r .sq > img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
 }
 .r .m {
 	flex: 1;
@@ -3061,6 +3068,13 @@ body.wide .dlg {
 	font-size: 17px;
 	font-weight: 600;
 	flex: 0 0 auto;
+	overflow: hidden;
+}
+.r .sq > img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
 }
 .icard .n {
 	font-weight: 600;
