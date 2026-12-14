@@ -83,9 +83,24 @@ import ServerPlate from '$ui/data/ServerPlate.svelte';
 					: 'Сервер'
 	);
 	const serverHost = $derived.by(() => {
+		// C238: SwiftKey вставляет пробелы и поднимает регистр. Плашка показывает
+		// host так, как его разберёт мост: пробелы убраны в authority, регистр
+		// приведён; путь и запрос (токен приглашения, почта) не трогаются.
 		const value = address.trim();
+		const scheme = value.indexOf('://');
+		const start = scheme < 0 ? 0 : scheme + 3;
+		let end = value.length;
+		for (let i = start; i < value.length; i++) {
+			const c = value[i];
+			if (c === '/' || c === '?' || c === '#') {
+				end = i;
+				break;
+			}
+		}
+		const authority = value.slice(start, end).replace(/\s+/g, '').toLowerCase();
+		const normalized = value.slice(0, start) + authority + value.slice(end);
 		try {
-			return new URL(value.includes('://') ? value : `https://${value}`).host;
+			return new URL(normalized.includes('://') ? normalized : `https://${normalized}`).host;
 		} catch {
 			return '';
 		}
