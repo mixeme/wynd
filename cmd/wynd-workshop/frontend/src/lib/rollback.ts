@@ -30,6 +30,22 @@ export function removeWarning(input: {
 	return `Без галочки папка ${input.root} останется как есть.`;
 }
 
+/** Каталог, который называть человеку в окне удаления и отката (C130, C237).
+ * Известная установка — из осмотра; неудавшаяся установка — каталог, выбранный
+ * перед ней (осмотр до установки его ещё не знает, иначе окно назвало бы
+ * /opt/wynd); иначе — прежний каталог по умолчанию. */
+export function shownRoot(input: {
+	knownRoot: string;
+	installRoot: string;
+	installed: boolean;
+}): string {
+	const known = input.knownRoot.trim();
+	if (known) return known;
+	const chosen = input.installRoot.trim();
+	if (chosen && !input.installed) return chosen;
+	return '/opt/wynd';
+}
+
 /** Кадр 5д: что именно помешало, знаем по проверке до удаления и после него. */
 export function staleNote(proxyName: string, stale: RollbackResult['stale']): string {
 	if (!stale || !proxyName) return '';

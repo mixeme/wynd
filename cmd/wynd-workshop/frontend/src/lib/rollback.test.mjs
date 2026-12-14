@@ -14,7 +14,7 @@ const bundled = await build({
 	format: 'esm',
 	write: false
 });
-const { certNote, staleNote, removalNote, removeWarning } = await import(
+const { certNote, staleNote, removalNote, removeWarning, shownRoot } = await import(
 	'data:text/javascript;base64,' + Buffer.from(bundled.outputFiles[0].text).toString('base64')
 );
 
@@ -141,4 +141,16 @@ test('removing without dropped data behind a foreign proxy keeps data but never 
 		text,
 		'Wynd с сервера убран, его данные оставлены. Docker и Caddy остались. Файл сайта site.conf остался — его ставили не мы. Сертификат сайта отозван.'
 	);
+});
+
+test('shownRoot names the chosen directory of a failed install, not /opt/wynd (C237)', () => {
+	// Неудавшаяся установка: осмотр до неё корня не знает — называем выбранный.
+	assert.equal(shownRoot({ knownRoot: '', installRoot: '/srv/wynd-c130', installed: false }), '/srv/wynd-c130');
+	// Известная установка: каталог из осмотра главнее поля формы (C130).
+	assert.equal(shownRoot({ knownRoot: '/srv/wynd', installRoot: '/opt/wynd', installed: true }), '/srv/wynd');
+	// Ничего не выбрано — прежний каталог по умолчанию.
+	assert.equal(shownRoot({ knownRoot: '', installRoot: '', installed: false }), '/opt/wynd');
+	assert.equal(shownRoot({ knownRoot: '  ', installRoot: '  ', installed: true }), '/opt/wynd');
+	// Установленный Wynd без известного корня: поле формы не подменяет осмотр.
+	assert.equal(shownRoot({ knownRoot: '', installRoot: '/srv/wynd', installed: true }), '/opt/wynd');
 });

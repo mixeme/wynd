@@ -27,7 +27,7 @@ import {
 import { logTail, nextLogChunk } from './buildlog';
 import { noRoom } from './display';
 import { rawSections } from '../raw';
-import { removalNote } from './rollback';
+import { removalNote, shownRoot } from './rollback';
 
 export type Screen =
 	| 'offline'
@@ -133,8 +133,6 @@ export class Panel {
 	knownRoot = $derived(
 		this.inspection?.report.root || this.profile.last_check?.root || this.profile.root || ''
 	);
-	// actualRoot — что называть человеку: известный каталог или прежний /opt/wynd.
-	actualRoot = $derived(this.knownRoot || '/opt/wynd');
 	// Режим C70 в профиле: установка за веб-сервером на другой машине. По нему
 	// окно удаления говорит свои слова (кадр C70.8), а после перезапуска и
 	// смены профиля возвращает экран ожидания сайта (C70.4).
@@ -206,6 +204,15 @@ export class Panel {
 	upTo = $state('');
 
 	st = $derived(this.page?.state);
+	// actualRoot — что называть человеку: известный каталог, каталог неудавшейся
+	// установки или прежний /opt/wynd (C130, C237).
+	actualRoot = $derived(
+		shownRoot({
+			knownRoot: this.knownRoot,
+			installRoot: this.installRoot,
+			installed: Boolean(this.st?.installed)
+		})
+	);
 	uplanNoRoom = $derived(noRoom(this.page));
 
 	// --- Сервер уведомлений (план 76) ---
