@@ -2,6 +2,10 @@
 
 Категория «Wynd Android» (android). Append-only.
 
+## 2026-12-14 — видео с дефектом анимации восстановлено (продолжение)
+
+Видео владельца из прерванной сессии найдено в кэше ZCode (`video-cache/sess_d7ff4e4f`): двойная экспозиция на переходе «Хронология ↔ Обсуждение» на OPPO (0.1.26, вшитый 0.74.0). Кадры — `docs/testing/anim-discussion-transition-2026-12-14/`. Проверка тегов: правка 12.12 (`575783a0`, merge `8b21290c`) слита после тега `v0.74.0` — в android-v0.1.26 её нет (в тегах только `v0.74.1`/`desktop-v0.5.27`), на выпущенной сборке дефект ожидаем. Правка системная (класс-level CSS для всех узких переходов), новый дефект не заводился; запись в плане 86 п.2, живой повтор — §8a после следующего выпуска Android. Второе видео (мигание «Получить код») — C240, заведено параллельной сессией.
+
 ## 2026-12-14 — C238 исправлен (нормализация адреса сервера)
 
 Ветка `android-c238` (worktree `dev/wynd-android-c238`): `28b862a6` — `ServerOrigin.parse` снимает внутренние пробелы и приводит адрес к нижнему регистру до `URI`; `StartupTarget.parse` убирает пробелы только в authority (`stripAuthoritySpaces`) — путь, токен приглашения и почта остаются как набраны, токен с пробелом внутри отклоняется, а не чинится; `bff164a4` — плашка стартового экрана считает host по той же нормализации (иначе `new URL` с пробелами в authority даёт пустой host). Тесты: `ServerOriginTest.stripsInnerSpacesAndLowersCaseFromTypedAddress`, `StartupTargetTest.stripsAuthoritySpacesBeforeParsing`. Ворота: Android unit оба flavor (`standard`, `fdroid`) зелёные, `svelte-check` 0/0, vitest `startup.test.ts`/`links.test.ts` 26/26. Свежая копия без `node_modules` — `prepareStartupSync` падал на `@sveltejs/kit`; лечится `npm ci` в `web/`.
