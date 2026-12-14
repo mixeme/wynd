@@ -23,7 +23,12 @@ final class ServerOrigin {
     static ServerOrigin parse(String raw, boolean debugLoopback) {
         if (raw == null) throw new IllegalArgumentException("Invalid server address");
         try {
-            String address = raw.trim();
+            // C238: клавиатура (SwiftKey) вставляет пробелы после точек и
+            // поднимает регистр («Wynd. Mixfed. Ru»). Пробел в authority —
+            // Illegal character в URI, а в WebView тот же адрес кодируется
+            // как %20; сервера с таким именем нет. Убираем внутренние
+            // пробелы и приводим адрес к нижнему регистру до разбора.
+            String address = raw.trim().replaceAll("\\s+", "").toLowerCase(Locale.ROOT);
             if (!address.contains("://")) address = "https://" + address;
             URI uri = new URI(address);
             if (!isWebAddress(uri) || (uri.getRawPath() != null

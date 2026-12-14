@@ -22,6 +22,10 @@ final class StartupTarget {
         }
         String address = input.trim();
         if (!address.contains("://")) address = "https://" + address;
+        // C238: клавиатура вставляет пробелы после точек («Wynd. Mixfed. Ru»),
+        // а URI такой authority не разбирает. Пробелы убираются только в
+        // authority: путь и токен приглашения остаются как есть.
+        address = stripAuthoritySpaces(address);
         try {
             URI uri = new URI(address);
             if (uri.getRawAuthority() == null || uri.getRawFragment() != null) {
@@ -52,6 +56,24 @@ final class StartupTarget {
     /** Цель того же сервера — вход с подставленной почтой (план 72). */
     static StartupTarget withEmail(StartupTarget target, String email) {
         return new StartupTarget(target.origin, loginPath(email));
+    }
+
+    /**
+     * Пробелы только в authority (C238): «https://Wynd. Mixfed. Ru/invite/a»
+     * → «https://Wynd.Mixfed.Ru/invite/a». Вне authority строка не меняется —
+     * токен приглашения и почта в запросе остаются как набраны.
+     */
+    static String stripAuthoritySpaces(String address) {
+        int scheme = address.indexOf("://");
+        if (scheme < 0) return address;
+        int start = scheme + 3;
+        int end = address.length();
+        for (int i = start; i < address.length(); i++) {
+            char c = address.charAt(i);
+            if (c == '/' || c == '?' || c == '#') { end = i; break; }
+        }
+        String authority = address.substring(start, end).replaceAll("\\s+", "");
+        return address.substring(0, start) + authority + address.substring(end);
     }
 
     /** «/?email=…» только с одной валидной почтой; прочее — отказ. */

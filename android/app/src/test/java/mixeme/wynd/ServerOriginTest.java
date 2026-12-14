@@ -11,6 +11,13 @@ public final class ServerOriginTest {
         assertEquals("https://home.example.org:8443/", ServerOrigin.parse("https://home.example.org:8443", false).url());
     }
 
+    /** C238: SwiftKey вставляет пробелы после точек и поднимает регистр. */
+    @Test public void stripsInnerSpacesAndLowersCaseFromTypedAddress() {
+        assertEquals("https://wynd.mixfed.ru/", ServerOrigin.parse("Wynd. Mixfed. Ru", false).url());
+        assertEquals("https://wynd.mixfed.ru/", ServerOrigin.parse(" wynd . mixfed . ru ", false).url());
+        assertEquals("https://home.example.org/", ServerOrigin.parse("https://Home .Example.ORG", false).url());
+    }
+
     @Test public void allowsOnlySameSchemeHostAndEffectivePort() {
         ServerOrigin server = ServerOrigin.parse("https://home.example.org", false);
         assertTrue(server.contains("https://HOME.example.org:443/circles/1?tab=days#post"));
@@ -27,9 +34,12 @@ public final class ServerOriginTest {
                 "https://home.example.org#fragment", "https://home.example.org:",
                 "https://home.example.org:0", "https://home.example.org:65536",
                 "file:///data/local/tmp/test.html", "javascript:alert(1)",
-                "https://home.example.org\\@evil.org", "https://ho me.example.org" }) {
+                "https://home.example.org\\@evil.org" }) {
             assertThrows(address, IllegalArgumentException.class, () -> ServerOrigin.parse(address, true));
         }
+        // C238: пробелы убираются, поэтому «ho me.example.org» теперь
+        // разбирается как home.example.org, а не отклоняется.
+        assertEquals("https://home.example.org/", ServerOrigin.parse("ho me.example.org", true).url());
     }
 
     @Test public void permitsCleartextOnlyForExplicitDebugLoopback() {

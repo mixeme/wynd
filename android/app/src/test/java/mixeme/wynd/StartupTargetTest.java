@@ -10,6 +10,18 @@ public final class StartupTargetTest {
         assertEquals("/", target.path());
         assertEquals(target.origin().url(), target.url());
     }
+    /** C238: пробелы SwiftKey в authority не ломают адрес и приглашение. */
+    @Test public void stripsAuthoritySpacesBeforeParsing() {
+        StartupTarget target = StartupTarget.parse("Wynd. Mixfed. Ru", false);
+        assertEquals("https://wynd.mixfed.ru/", target.origin().url());
+        assertEquals("/", target.path());
+        StartupTarget invite = StartupTarget.parse("https://Home.Example.ORG/invite/OwnToken_123", false);
+        assertEquals("https://home.example.org/", invite.origin().url());
+        assertEquals("/invite/OwnToken_123", invite.path());
+        // Токен с пробелом внутри не является токеном — отклоняется, не чинится.
+        assertThrows(IllegalArgumentException.class,
+                () -> StartupTarget.parse("https://home.example.org/invite/Own Token", false));
+    }
     @Test public void separatesInvitationTokenFromTheOriginUsedForChecking() {
         StartupTarget target = StartupTarget.parse("https://home.example.org/invite/OwnToken_123?members=1", false);
         assertEquals("https://home.example.org/", target.origin().url());
