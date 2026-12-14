@@ -14,6 +14,7 @@
 	import TextButton from '$ui/forms/TextButton.svelte';
 	import Hint from '$ui/forms/Hint.svelte';
 	import ServerRow from '$ui/data/ServerRow.svelte';
+import ServerPlate from '$ui/data/ServerPlate.svelte';
 	import FilePicker from '$ui/forms/FilePicker.svelte';
 	import QrScanner from '$ui/forms/QrScanner.svelte';
 	import { decodeQrFromFile, loginLinkTarget } from '$lib/auth/links';
@@ -224,25 +225,20 @@
 {/snippet}
 
 {#snippet response()}
-	<div class="server-slot" aria-live="polite" aria-busy={checking}>
-		<!-- Существующая длинная плашка плана 56 задаёт запас по высоте в обеих ширинах.
-		     Ни пустое состояние, ни ответ сервера не меняют размеры этого места.
-		     Состояние несёт сама плашка: текста ошибки под ней нет (10.12). -->
-		<div class="server-reserve" aria-hidden="true">
-			<ServerRow
-				name="Семейный сервер на даче"
-				subtitle="family-photos-and-stories.example.org:8443"
-				detail="Сервер доступен"
-				card
-				top={0}
-			/>
-		</div>
-		<div class="server-state">
-			{#if serverState !== 'empty'}
-				{@render serverResponse()}
-			{:else if photoError}<Hint>{photoError}</Hint>{/if}
-		</div>
-	</div>
+	<ServerPlate
+		state={serverState === 'empty'
+			? 'empty'
+			: serverState === 'checking'
+				? 'checking'
+				: serverState === 'ready'
+					? 'ready'
+					: 'unavailable'}
+		name={serverName}
+		subtitle={serverHost}
+		detail="Сервер доступен"
+	>
+		{#if photoError}<Hint>{photoError}</Hint>{/if}
+	</ServerPlate>
 {/snippet}
 
 <div class="preview">
@@ -356,16 +352,4 @@
 		margin: 0 auto 30px;
 		color: var(--ink);
 	}
-	.server-slot {
-		position: relative;
-	}
-	.server-reserve {
-		visibility: hidden;
-		overflow: hidden;
-	}
-	.server-state {
-		position: absolute;
-		inset: 0;
-		overflow: auto;
-	}
-</style>
+	</style>

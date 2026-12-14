@@ -186,7 +186,7 @@ Guard: `npm run check:ui` — экран = существующие `$ui` + `$li
 
 ### `data/`
 
-SectionLabel, Avatar, EventDivider, **FeedDayPromptCard**, CircleRow, PostCard, **ReactionBar**, **CommentPreview**, **CommentRow**, **ReactionListRow**, **SettingsRow**, MemberRow, SearchGroupHeader, **SearchResultRow**, **ServerRow**, FoldHeader, **GroupFoldCard**, AttachmentRow, PhotoPlaceholder, PhotoGrid, **MediaTile**, **HintBanner**, **MapBadge**, **MapPostSheet**, MonthLabel, DayCard, DayGrid, DayHeader, EntryDateMark, ArchiveBanner, **PayStreetBanner**, **MentionText**, **AttachmentList**, **QrCode**, **InviteLinkCard**, **EmptyState**, **PullRefresh**, **FeedEnd**, **ResponseEntry**, **PostRef**, **PostByline**, **BylineParts**, **PeekMemberList**, **AboutFooter**, **CirclePlace**, **PayTermPicker**, **PushInstallBlock**
+SectionLabel, Avatar, EventDivider, **FeedDayPromptCard**, CircleRow, PostCard, **ReactionBar**, **CommentPreview**, **CommentRow**, **ReactionListRow**, **SettingsRow**, MemberRow, SearchGroupHeader, **SearchResultRow**, **ServerRow**, **ServerPlate**, FoldHeader, **GroupFoldCard**, AttachmentRow, PhotoPlaceholder, PhotoGrid, **MediaTile**, **HintBanner**, **MapBadge**, **MapPostSheet**, MonthLabel, DayCard, DayGrid, DayHeader, EntryDateMark, ArchiveBanner, **PayStreetBanner**, **MentionText**, **AttachmentList**, **QrCode**, **InviteLinkCard**, **EmptyState**, **PullRefresh**, **FeedEnd**, **ResponseEntry**, **PostRef**, **PostByline**, **BylineParts**, **PeekMemberList**, **AboutFooter**, **CirclePlace**, **PayTermPicker**, **PushInstallBlock**
 
 `PushInstallBlock` — установка Wynd Push из приложения (план 76, этап B; кадры `docs/testing/push-stage-b-install-2026-12-06`): `state` `install` \| `download` \| `verify` \| `permission` \| `incomplete` \| `cancelled` \| `noNetwork` \| `noRelease` \| `badFile` \| `installer`, `version` и `percent` для скачивания; `onInstall` / `onRetry` / `onSettings`, `githubHref` — настоящая ссылка на выпуски (в WebView жест открывает браузер). Скачивание с полосой `Meter` и процентами, кнопки компактные справа, как у баннера уведомлений. `incomplete` — §63: вернулись из системного установщика, пакет не появился; «Установка не завершилась. Можно повторить.» (согласовано 07.12).
 
@@ -284,6 +284,8 @@ SectionLabel, Avatar, EventDivider, **FeedDayPromptCard**, CircleRow, PostCard, 
 ### Плашка сервера
 
 `ServerRow`: `name` — имя, `subtitle` — адрес, `detail` — необязательные сведения третьей строкой. Межстрочный шаг 20 px; длинный адрес переносится. При неизвестном имени адрес показывается один раз. `card` имеет одну ширину с действием и без. `variant="select"` — рабочий переход, `ok` — выбранный сервер в списке; закрытая регистрация не является предупреждением.
+
+`ServerPlate` (план 85): плашка ответа сервера с резервом высоты — держит место под карточку `ServerRow`, чтобы поле ниже не прыгало. `state` `empty` \| `checking` \| `ready` \| `unavailable` \| `outdated`; `name`, `subtitle`, `detail`, `gdpr`, `top={0}` по умолчанию. Слот children — только для ошибок формы (не для состояния сервера). `aria-live="polite"`, `aria-busy` при проверке.`
 
 `onremove` — отдельный крестик у неактивного источника интерфейса (планы 62 и 50),
 `removeDisabled` блокирует его на время действия. Крестик — соседняя кнопка,

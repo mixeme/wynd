@@ -51,6 +51,7 @@
 	import SearchResultRow from '$ui/data/SearchResultRow.svelte';
 	import SectionLabel from '$ui/data/SectionLabel.svelte';
 	import ServerRow from '$ui/data/ServerRow.svelte';
+import ServerPlate from '$ui/data/ServerPlate.svelte';
 	import SettingsRow from '$ui/data/SettingsRow.svelte';
 	import AddPhotoButton from '$ui/forms/AddPhotoButton.svelte';
 	import Button from '$ui/forms/Button.svelte';
@@ -712,6 +713,15 @@
 					<ServerRow name="Дом Ани" subtitle="home.example.org" variant="select" card />
 					<ServerRow name="У Славы" subtitle="slava.example.org" variant="ok" />
 					<ServerRow name="Закрытый" subtitle="closed.example.org" detail="Регистрация закрыта" />
+				</PhoneFrame>
+			</figure>
+			<figure>
+				<figcaption>ServerPlate · вход (план 85)</figcaption>
+				<PhoneFrame height="300px">
+					<StatusBar />
+					<ServerPlate state="ready" name="Дом Ани" subtitle="home.example.org" detail="Сервер доступен" />
+					<ServerPlate state="checking" name="Сервер" subtitle="home.example.org" />
+					<ServerPlate state="unavailable" name="Сервер" subtitle="home.example.org" />
 				</PhoneFrame>
 			</figure>
 			<figure>

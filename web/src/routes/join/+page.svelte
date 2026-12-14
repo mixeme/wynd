@@ -9,6 +9,7 @@
 	import Input from '$ui/forms/Input.svelte';
 	import Label from '$ui/forms/Label.svelte';
 	import ServerRow from '$ui/data/ServerRow.svelte';
+import ServerPlate from '$ui/data/ServerPlate.svelte';
 	import FormLayout from '$lib/layouts/FormLayout.svelte';
 	import { enterSubmit } from '$lib/a11y/enter';
 	import { addressErrorHint, flowForJoin, sendAuthCode, type InstanceInfo } from '$lib/auth/auth';
@@ -240,19 +241,15 @@
 {#if adding}
 	<FormLayout shell app title="Войти на сервер" onback={navigateBack}>
 		<!-- Плашка ответа над полем — та же принятая основа 03.12, что на
-		     стартовых экранах обёрток. Резерв высоты (как там) сюда не
-		     переносится: паттерн одноэкранный, сторож требует компонент $ui —
-		     открытый пункт реализации. -->
-		{#if instance || checking || serverError}
-			<ServerRow
-				name={instance ? instance.name : 'Сервер'}
-				subtitle={instance ? serverAddress : address || serverAddress}
-				detail={instance ? registrationCaption(instance.registration_mode) : undefined}
-				connection={checking ? 'checking' : instance ? serverConnection : 'unavailable'}
-				card
-				gdpr={instance?.allow_name_erasure}
-			/>
-		{/if}
+		     стартовых экранах обёрток. Резерв высоты теперь несёт ServerPlate
+		     (план 85): поле и кнопки не прыгают при появлении состояния. -->
+		<ServerPlate
+			state={checking ? 'checking' : instance ? 'ready' : serverError ? 'unavailable' : 'empty'}
+			name={instance ? instance.name : 'Сервер'}
+			subtitle={instance ? serverAddress : address || serverAddress}
+			detail={instance ? registrationCaption(instance.registration_mode) : undefined}
+			gdpr={instance?.allow_name_erasure}
+		/>
 		<!-- Состояние несёт сама плашка: текста ошибки под ней нет (10.12). -->
 		<Label>Адрес сервера</Label>
 		<Input

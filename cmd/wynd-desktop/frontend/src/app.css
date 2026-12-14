@@ -175,22 +175,11 @@ body {
 	margin: 0 16px 16px;
 }
 /* Плашка ответа над полем (предложение единого входа): резерв высоты
-   держит поле и кнопки на месте, состояние живёт поверх. */
-.server-slot {
-	position: relative;
-}
-.server-reserve {
-	visibility: hidden;
-	overflow: hidden;
-}
-.server-state {
-	position: absolute;
-	inset: 0;
-	overflow: auto;
-}
+   держит поле и кнопки на месте, состояние живёт поверх. Вынесено в
+   компонент $ui/data/ServerPlate.svelte (план 85). */
 .welcome .btn {
-	margin-top: 16px;
-}
+		margin-top: 16px;
+	}
 
 @media (max-width: 650px) {
 	.desk-content {

@@ -13,6 +13,7 @@
 	import Hint from '$ui/forms/Hint.svelte';
 	import TextButton from '$ui/forms/TextButton.svelte';
 	import ServerRow from '$ui/data/ServerRow.svelte';
+import ServerPlate from '$ui/data/ServerPlate.svelte';
 	import Chip from '$ui/forms/Chip.svelte';
 	import ChipGroup from '$ui/forms/ChipGroup.svelte';
 	import FieldDisplay from '$ui/forms/FieldDisplay.svelte';
@@ -621,31 +622,14 @@
 				     стартовом экране Android. Место под плашку зарезервировано:
 				     поле и кнопки не сдвигаются. Состояние несёт сама плашка,
 				     текста ошибки под ней нет (10.12). -->
-				<div class="server-slot" aria-live="polite" aria-busy={checking}>
-					<div class="server-reserve" aria-hidden="true">
-						<ServerRow
-							name="Семейный сервер на даче"
-							subtitle="family-photos-and-stories.example.org:8443"
-							detail="Сервер доступен"
-							card
-							top={0}
-						/>
-					</div>
-					<div class="server-state">
-						{#if preview || checking || failed}
-							<ServerRow
-								name={preview ? preview.name : 'Сервер'}
-								subtitle={preview
-									? preview.origin.replace(/^https?:\/\//, '')
-									: address}
-								detail={preview ? 'Сервер доступен' : undefined}
-								connection={checking ? 'checking' : preview ? undefined : 'unavailable'}
-								card
-								top={0}
-							/>
-						{:else if error}<Hint>{error}</Hint>{/if}
-					</div>
-				</div>
+				<ServerPlate
+					state={preview ? 'ready' : checking ? 'checking' : failed ? 'unavailable' : 'empty'}
+					name={preview ? preview.name : 'Сервер'}
+					subtitle={preview ? preview.origin.replace(/^https?:\/\//, '') : address}
+					detail={preview ? 'Сервер доступен' : undefined}
+				>
+					{#if error}<Hint>{error}</Hint>{/if}
+				</ServerPlate>
 				<Label>Адрес сервера или приглашение</Label>
 				<Input
 					bind:value={address}

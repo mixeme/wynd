@@ -107,3 +107,24 @@ echo done
 
 ### Состояние дерева
 HEAD — `8fe3cb01`; ветка `desktop-live-1412`; незакоммичено — нет (дерево чистое, временные правки откачены, артефакты сборки удалены); стенды/процессы — остановлены (`wynd-desktop.exe`, `wynd.exe`); локальные данные — `C:\Users\…\AppData\Local\Temp\wynd-local-data` (можно удалить); профиль WebView2 — `webview.bak-1412` (можно удалить).
+
+## 2026-12-14 — план 85 (ServerPlate): библиотека + миграция smoke/desktop/join
+
+Ветка `ui-serverplate-85`, HEAD `fdcf4fec`.
+
+### Сделано
+- Компонент `$ui/data/ServerPlate.svelte` создан: плашка ответа сервера с резервом высоты, `state` `empty|checking|ready|unavailable|outdated`, `aria-live="polite"`, слот для ошибок формы.
+- Добавлен в каталог `/dev/ui` (`catalog.ts`, `+page.svelte`) и справочник `docs/reference/ui-components.md`.
+- Миграция на ServerPlate:
+  - `web/src/routes/dev/smoke/android-startup/+page.svelte` (удалены локальные `.server-slot`/`.server-reserve`/`.server-state`).
+  - `cmd/wynd-desktop/frontend/src/App.svelte` + `app.css` (удалены локальные классы).
+  - `web/src/routes/join/+page.svelte` (блок «Войти на сервер» — теперь с резервом высоты).
+- Ворота: `svelte-check` — 0 ошибок, `check:ui` — OK, `npm ci` + `svelte-kit sync` — OK.
+
+### Открыто и дальше
+1. Визуальная приёмка по протоколу (кадры из реального рендера — smoke-страница и `/join`, зазор 8 px, без текста под плашкой).
+2. Обновить статус плана 85 в `docs/plans/desktop/index.md` → «библиотека и миграция сделаны, ждут приёмки».
+3. Блок регистрации в `/join` оставлен на `ServerRow` без резерва — там карточка появляется только при данных и не вызывает прыжков.
+
+### Состояние дерева
+HEAD — `fdcf4fec`; ветка `ui-serverplate-85`; незакоммичено — нет; стенды/процессы — не запускались.

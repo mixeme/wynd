@@ -101,6 +101,7 @@ export const COMPONENT_MAP: CatalogGroup[] = [
 			{ component: 'SearchGroupHeader', screen: 'e2-19', smoke: '/dev/smoke/e2-19' },
 			{ component: 'SearchResultRow', screen: 'e2-19', smoke: '/dev/smoke/e2-19' },
 			{ component: 'ServerRow', screen: 'e1-7, e1-2, e2-14, e2-15', smoke: '/dev/smoke/e2-14' },
+			{ component: 'ServerPlate', screen: 'план 85 (пробел Wynd UI)', smoke: '/dev/smoke/android-startup' },
 			{ component: 'FoldHeader', screen: 'e4-17' },
 			{ component: 'GroupFoldCard', screen: 'e2-13' },
 			{ component: 'AttachmentRow', screen: 'e4-29, e4-6' },
