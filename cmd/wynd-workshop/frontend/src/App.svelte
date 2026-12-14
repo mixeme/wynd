@@ -330,11 +330,6 @@
 					loadingLabel="Подключаемся…"
 					disabled={Boolean(profile.reserved_by)}
 					onclick={() => void p.attempt(p.connect)}>{p.failure ? 'Повторить' : 'Подключиться'}</Button
-				><Button
-					variant="ghost"
-					class="ins-push"
-					disabled={p.occupied || p.moving || Boolean(profile.reserved_by)}
-					onclick={onedit}>Изменить доступ</Button
 				></FootBar
 			>
 		{/if}
