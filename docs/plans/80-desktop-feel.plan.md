@@ -243,9 +243,11 @@
 - ~~**Стартовый кадр:** `font-display: swap` у Golos Text~~ — **уже сделано**:
   все четыре `@font-face` Golos Text в `routes/+layout.svelte` имеют
   `font-display: swap`. Перескока текста с фолбэка на первом кадре нет.
-- **Окно (решение 6 — отложено):** Alt+Left не подцеплен к модели «Назад»
-  (Wails отключил browser accelerator keys); snap layouts Win11 у frameless-
-  заголовка. Порог 1060 уже работает через CSS media query + layoutMode().
+- **Окно (решение 6 — отложено):** ~~Alt+Left~~ **сделан и пройден 15.12**
+  (обработчик в корневом `+layout.svelte`, только в окне; живой прогон —
+  [live-2026-12-15-desktop](../testing/live-2026-12-15-desktop/README.md));
+  snap layouts Win11 у frameless-заголовка — C241 (план 46). Порог 1060 уже
+  работает через CSS media query + layoutMode().
 
 ## Не ломать
 
