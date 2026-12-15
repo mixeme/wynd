@@ -3,6 +3,7 @@
 
 	let {
 		initial,
+		avatarSrc,
 		name,
 		preview,
 		time,
@@ -30,6 +31,7 @@
 		style = ''
 	}: {
 		initial: string;
+		avatarSrc?: string;
 		name: string;
 		preview: string;
 		time: string;
@@ -68,7 +70,9 @@
      нажимаемая); с onclick строка — <button> с жестами длинного нажатия,
      без — <div> (план 42, UI-5). -->
 {#snippet inner()}
-	<div class="sq">{initial}</div>
+	<div class="sq">
+		{#if avatarSrc}<img draggable="false" src={avatarSrc} alt="" />{:else}{initial}{/if}
+	</div>
 	<div class="m">
 		<div class="n">{name}</div>
 		{#if closed}

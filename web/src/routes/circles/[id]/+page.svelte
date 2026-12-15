@@ -927,10 +927,14 @@
 						caption="{ev.day.caption} · {formatPostTime(ev.created_at)}"
 						onclick={() => openDay(ev.day!.entry_date)}
 					/>
-				{:else if ev.kind === 'identity.renamed' || ev.kind === 'identity.avatar_set' || ev.kind === 'identity.avatar_cleared' || ev.kind === 'circle.renamed'}
-					{@const avatarUrl = ev.actor_avatar_blob_id
-						? reading.mediaUrls[ev.actor_avatar_blob_id]
-						: undefined}
+				{:else if ev.kind === 'identity.renamed' || ev.kind === 'identity.avatar_set' || ev.kind === 'identity.avatar_cleared' || ev.kind === 'circle.renamed' || ev.kind === 'circle.avatar_set' || ev.kind === 'circle.avatar_cleared'}
+					{@const avatarUrl =
+						ev.kind === 'circle.avatar_set' || ev.kind === 'circle.avatar_cleared'
+							? circle.circlePhotoUrl ||
+								(ev.actor_avatar_blob_id ? reading.mediaUrls[ev.actor_avatar_blob_id] : undefined)
+							: ev.actor_avatar_blob_id
+								? reading.mediaUrls[ev.actor_avatar_blob_id]
+								: undefined}
 					<FeedEventCard
 						kind={ev.kind}
 						text={ev.summary}
@@ -938,14 +942,23 @@
 						initial={(ev.actor_name ?? '').charAt(0).toUpperCase()}
 						color={circle.colorHex}
 						{avatarUrl}
-						name={ev.kind === 'identity.avatar_set' || ev.kind === 'identity.avatar_cleared'
+						name={ev.kind === 'identity.avatar_set' ||
+						ev.kind === 'identity.avatar_cleared' ||
+						ev.kind === 'circle.avatar_set' ||
+						ev.kind === 'circle.avatar_cleared'
 							? ev.actor_name
 							: undefined}
 						bold={ev.kind === 'circle.renamed'
 							? ev.payload?.name
 								? `«${ev.payload.name}»`
 								: undefined
-							: ev.actor_name}
+							: ev.kind === 'identity.renamed' ||
+								  ev.kind === 'identity.avatar_set' ||
+								  ev.kind === 'identity.avatar_cleared' ||
+								  ev.kind === 'circle.avatar_set' ||
+								  ev.kind === 'circle.avatar_cleared'
+								? ev.actor_name
+								: undefined}
 						strikethrough={ev.kind === 'identity.renamed'
 							? ev.payload?.from
 							: ev.kind === 'circle.renamed' && ev.payload?.from

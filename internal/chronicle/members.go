@@ -311,6 +311,22 @@ func (c *Chronicle) CircleColor(ctx context.Context, circleID string) (string, e
 	return color, nil
 }
 
+// CircleAvatarBlobID returns the circle photo blob id or empty string (C239).
+func (c *Chronicle) CircleAvatarBlobID(ctx context.Context, circleID string) (string, error) {
+	var blobID sql.NullString
+	err := c.db.QueryRowContext(ctx, `SELECT avatar_blob_id FROM circles WHERE id = ?`, circleID).Scan(&blobID)
+	if err == sql.ErrNoRows {
+		return "", ErrNotFound
+	}
+	if err != nil {
+		return "", err
+	}
+	if blobID.Valid {
+		return blobID.String, nil
+	}
+	return "", nil
+}
+
 // DeleteCircle removes a circle and all its data. Owner only; name must match.
 // Возвращает блобы круга: каскад снимает post_media, обложки и лица, а файлы
 // освобождает вызывающий после коммита (BLB-4).
@@ -384,7 +400,10 @@ func (c *Chronicle) circleBlobIDsTx(ctx context.Context, tx *sql.Tx, circleID st
 		SELECT avatar_blob_id FROM identity_names
 		 WHERE avatar_blob_id IS NOT NULL
 		   AND identity_id IN (SELECT id FROM identities WHERE circle_id = ?)
-	`, circleID, circleID, circleID, circleID, circleID, circleID, circleID)
+		UNION
+		SELECT avatar_blob_id FROM circles
+		 WHERE avatar_blob_id IS NOT NULL AND avatar_blob_id != '' AND id = ?
+	`, circleID, circleID, circleID, circleID, circleID, circleID, circleID, circleID)
 	if err != nil {
 		return nil, err
 	}

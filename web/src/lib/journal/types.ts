@@ -158,7 +158,8 @@ export interface CircleDetail {
 	identity_id?: string;
 	identity_name?: string;
 	avatar_blob_id?: string;
-	/** «Место со снимков» — личная настройка в круге, одна на все устройства. */
+	/** Фото круга (C239). */
+	circle_avatar_blob_id?: string;
 	share_place?: boolean;
 	/** Был ли в круге кто-то ещё: в круге из одного нет вкладки «Отклики». */
 	has_others?: boolean;

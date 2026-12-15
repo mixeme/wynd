@@ -243,6 +243,11 @@ body {
 .ins-win.ins-servers .ins-pane > .ins-profile-tools {
   font-size: 12px;
   gap: var(--sp-2) 16px;
+  /* Ряд ссылок в прокручиваемой панели не сжимается: при переполнении flex
+     сплющивал его в ноль, и ссылки «Изменить доступ» дорисовывались у самого
+     края окна (владелец, 14.12). Как в Настольном (резерв прокрутки), ряд
+     уезжает под сгиб целиком и виден при прокрутке вниз. */
+  flex-shrink: 0;
 }
 .ins-win.ins-servers .ins-pane > .ins-foot + .ins-profile-tools {
   margin-top: var(--sp-2);

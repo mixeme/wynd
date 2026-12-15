@@ -9,7 +9,7 @@
 	import Input from '$ui/forms/Input.svelte';
 	import Label from '$ui/forms/Label.svelte';
 	import ServerRow from '$ui/data/ServerRow.svelte';
-import ServerPlate from '$ui/data/ServerPlate.svelte';
+	import ServerPlate from '$ui/data/ServerPlate.svelte';
 	import FormLayout from '$lib/layouts/FormLayout.svelte';
 	import { enterSubmit } from '$lib/a11y/enter';
 	import { addressErrorHint, flowForJoin, sendAuthCode, type InstanceInfo } from '$lib/auth/auth';
@@ -57,6 +57,14 @@ import ServerPlate from '$ui/data/ServerPlate.svelte';
 	// кругов, и путь обратно терялся.
 
 	const blocked = $derived(instance ? instance.registration_mode !== 'open' : false);
+
+	// Код просит только сервер, который ответил по делу. Имя сервера приходит
+	// и из снимка в кеше (C100): при недоступном сервере `instance` заполнен, и
+	// по одному ему кнопка стояла тёмной под плашкой «Сервер не отвечает»
+	// (C240). «Устарел» (C123) тоже не пускает: вход с этого адреса не откроется.
+	const canSendCode = $derived(
+		instance !== undefined && serverConnection !== 'unavailable' && serverConnection !== 'outdated'
+	);
 
 	async function checkServer() {
 		const generation = ++checkGeneration;
@@ -202,7 +210,8 @@ import ServerPlate from '$ui/data/ServerPlate.svelte';
 
 	async function onSubmit() {
 		error = '';
-		if (!instance) return;
+		// Проверка состояния — не только у кнопки: Enter в поле идёт сюда же.
+		if (!instance || serverConnection === 'unavailable' || serverConnection === 'outdated') return;
 		const trimmed = email.trim();
 		if (!trimmed) {
 			error = 'Введите почту';
@@ -214,7 +223,9 @@ import ServerPlate from '$ui/data/ServerPlate.svelte';
 		}
 		// Сервер новых не принимает — но своя учётка на нём входит почтой
 		// (план 46, C4): закрыт приём новых, а не вход своих.
-		const joinFlow = flowForJoin(instance.registration_mode, false);
+		const known = instance;
+		if (!known) return;
+		const joinFlow = flowForJoin(known.registration_mode, false);
 		const flow = joinFlow === 'closed' ? 'login' : joinFlow;
 		loading = true;
 		try {
@@ -222,8 +233,8 @@ import ServerPlate from '$ui/data/ServerPlate.svelte';
 				origin,
 				email: trimmed,
 				flow,
-				instanceName: instance.name,
-				codeDelivery: instance.code_delivery ?? 'mail'
+				instanceName: known.name,
+				codeDelivery: known.code_delivery ?? 'mail'
 			};
 			await sendAuthCode(pending);
 			savePendingAuth({ ...pending, codeSentAt: Date.now() });
@@ -291,7 +302,7 @@ import ServerPlate from '$ui/data/ServerPlate.svelte';
 				onkeydown={enterSubmit(onSubmit)}
 			/>
 			<Hint>Пришлём код для входа. Пароля нет.</Hint>
-			<Button {loading} disabled={!instance} onclick={onSubmit}>Получить код</Button>
+			<Button {loading} disabled={!canSendCode} onclick={onSubmit}>Получить код</Button>
 			<Hint>
 				Сервер хранит данные незашифрованными. Выбирайте сервер, которому доверяете, или
 				<a class="under" href={sourceUrl(origin)}>запустите свой</a>.
@@ -374,7 +385,7 @@ import ServerPlate from '$ui/data/ServerPlate.svelte';
 				onkeydown={enterSubmit(onSubmit)}
 			/>
 			<Hint>Пришлём код для входа. Пароля нет.</Hint>
-			<Button {loading} disabled={!instance} onclick={onSubmit}>Получить код</Button>
+			<Button {loading} disabled={!canSendCode} onclick={onSubmit}>Получить код</Button>
 			<Hint>
 				Сервер хранит данные незашифрованными. Присоединение к этому серверу означает, что вы
 				доверяете его администратору.

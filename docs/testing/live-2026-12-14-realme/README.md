@@ -40,8 +40,11 @@
 - Системная тёмная (`cmd uimode night yes`): «Night mode: yes», экран тёмный (снимок `night.png`).
 - Лист «Сменить сервер» не проверен: один сервер у входа (pushOptions.length ≤ 1) — кнопка «Сменить сервер» не показывается. Как 08.12 realme. Ограничение, не дефект.
 
-### §8a screenrecord — НЕДОСТУПЕН
-- `/system/bin/screenrecord` на realme Android 13 (ColorOS): `Permission denied` при ls, команда `inaccessible or not found`. Закрыть как tool-unavailable на обеих устройствах (ColorOS).
+### §8a screenrecord — ЧАСТИЧНО (уточнение после замечания владельца)
+- `adb shell screenrecord` на realme Android 13 (ColorOS) недоступен: бинарь `/system/bin/screenrecord` — `Permission denied`, команда `inaccessible or not found`; приложение `com.oplus.screenrecorder` требует signature-разрешение `oplus.permission.OPLUS_COMPONENT_SAFE` и через adb не запускается.
+- Но **само устройство запись экрана умеет**: ColorOS Screen Recorder (`com.oplus.screenrecorder`) доступен вручную — через панель быстрых настроек / жест / длинное нажатие питания. То есть видео для §8a (анимация переходов) снять можно, но **только руками владельца**, не автоматизацией через adb.
+- Итог: автоматизированная запись через adb на realme невозможна; ручная запись через OS-рекордер — возможна. То же для OPPO ColorOS 7 (Android 10): `screenrecord` недоступен через adb, но OS-рекордер у ColorOS есть.
+- §8a остаётся открытым до ручного прогона владельцем (или до появления устройства, где `adb shell screenrecord` работает).
 
 ### §56 первый кадр — ЧАСТИЧНО
 - Холодный старт Wynd после включения уведомлений: улица без баннера «Нужно приложение Wynd Push» (баннер снят). Повторы после смены темы и на медленном мосту не делались.

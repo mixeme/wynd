@@ -27,6 +27,7 @@
 	import type { Snippet } from 'svelte';
 
 	const circleCtx = getContext<CircleContext | undefined>(CIRCLE_CTX);
+	const circleAvatarSrc = $derived(circleCtx?.circlePhotoUrl ?? '');
 
 	let {
 		color,
@@ -200,6 +201,7 @@
 		{identity}
 		{avatar}
 		{avatarSrc}
+		{circleAvatarSrc}
 		{tabs}
 		{atTab}
 		{circleId}

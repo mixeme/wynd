@@ -165,6 +165,10 @@ func (c *Chronicle) erasedSummary(ctx context.Context, tx *sql.Tx, ev erasableEv
 		return summaryAvatarSet(ErasedName), "{}", actorErased
 	case "identity.avatar_cleared":
 		return summaryAvatarCleared(ErasedName), "{}", actorErased
+	case "circle.avatar_set":
+		return summaryCircleAvatarSet(), "{}", actorErased
+	case "circle.avatar_cleared":
+		return summaryCircleAvatarCleared(), "{}", actorErased
 	case "identity.renamed":
 		// В строке и в событии оба имени — и прежнее, и новое.
 		return summaryIdentityRenamed(ErasedName, ErasedName), "{}", actorErased

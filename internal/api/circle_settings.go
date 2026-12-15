@@ -106,6 +106,7 @@ type patchCircleBody struct {
 	Color             *string `json:"color"`
 	InviteWho         *string `json:"invite_who"`
 	InviteKindDefault *string `json:"invite_kind_default"`
+	AvatarBlobID      *string `json:"avatar_blob_id"`
 }
 
 func (s *Server) handlePatchCircle(w http.ResponseWriter, r *http.Request) {
@@ -120,11 +121,18 @@ func (s *Server) handlePatchCircle(w http.ResponseWriter, r *http.Request) {
 	}
 	// Один вызов домена: значения проверяются до первой записи, изменения
 	// применяются одной транзакцией (QLT-3).
+	if body.AvatarBlobID != nil && *body.AvatarBlobID != "" {
+		if err := s.Blobs.ValidateOwnedComplete(r.Context(), sess.AccountID, []string{*body.AvatarBlobID}); err != nil {
+			writeDomainError(w, err)
+			return
+		}
+	}
 	in := chronicle.PatchCircleInput{
 		Name:              body.Name,
 		Color:             body.Color,
 		InviteWho:         body.InviteWho,
 		InviteKindDefault: body.InviteKindDefault,
+		AvatarBlobID:      body.AvatarBlobID,
 	}
 	if body.EditWindowSec != nil {
 		in.EditWindow = &chronicle.EditWindow{Seconds: body.EditWindowSec}

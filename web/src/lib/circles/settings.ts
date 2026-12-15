@@ -259,6 +259,7 @@ export async function patchCircle(
 		color?: CircleColor;
 		invite_who?: 'all' | 'owner';
 		invite_kind_default?: 'single' | 'multi';
+		avatar_blob_id?: string;
 	}
 ): Promise<void> {
 	await apiJson(origin, `/circles/${circleId}`, {

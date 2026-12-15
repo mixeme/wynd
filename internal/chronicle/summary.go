@@ -28,6 +28,15 @@ func summaryCircleColorChanged() string {
 	return "Цвет круга изменён"
 }
 
+// Фото круга (C239) — тоже строка о самом круге, без имён.
+func summaryCircleAvatarSet() string {
+	return "Фотография круга обновлена"
+}
+
+func summaryCircleAvatarCleared() string {
+	return "Фотография круга убрана"
+}
+
 func summaryInviteWhoChanged(who string) string {
 	if who == "owner" {
 		return "Создавать приглашения: только владелец"

@@ -10,10 +10,11 @@ import (
 
 // CircleSummary is a circle row for the participant list.
 type CircleSummary struct {
-	ID          string
-	Name        string
-	Color       string
-	Status      MembershipStatus
+	ID             string
+	Name           string
+	Color          string
+	AvatarBlobID   string
+	Status         MembershipStatus
 	Unread      int
 	LastReadSeq int64
 	LastSummary string
@@ -28,7 +29,7 @@ type lastVisibleEvent struct {
 // ListAccountCircles returns circles the account belongs to with unread counts.
 func (c *Chronicle) ListAccountCircles(ctx context.Context, accountID string) ([]CircleSummary, error) {
 	rows, err := c.db.QueryContext(ctx, `
-		SELECT c.id, c.name, c.color, m.status
+		SELECT c.id, c.name, c.color, c.avatar_blob_id, m.status
 		FROM memberships m
 		JOIN circles c ON c.id = m.circle_id
 		WHERE m.account_id = ?
@@ -42,10 +43,14 @@ func (c *Chronicle) ListAccountCircles(ctx context.Context, accountID string) ([
 	for rows.Next() {
 		var s CircleSummary
 		var status string
-		if err := rows.Scan(&s.ID, &s.Name, &s.Color, &status); err != nil {
+		var avatar sql.NullString
+		if err := rows.Scan(&s.ID, &s.Name, &s.Color, &avatar, &status); err != nil {
 			return nil, err
 		}
 		s.Status = MembershipStatus(status)
+		if avatar.Valid {
+			s.AvatarBlobID = avatar.String
+		}
 		out = append(out, s)
 	}
 	if err := rows.Err(); err != nil {

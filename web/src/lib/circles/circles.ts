@@ -3,6 +3,7 @@ import { dropParticipantSession, isSessionRejected } from '$lib/session/session.
 import { listGroups, listSessions, type SessionRecord } from '$lib/idb/db';
 import { invalidateSnapshots } from '$lib/idb/db';
 import { readCachedSnapshot, writeCachedSnapshot } from '$lib/api/snapshots';
+import { getMediaUrl } from '$lib/media/objectUrl';
 import { getCircleMeta, setCircleColor, circleInitial } from './meta';
 import { CIRCLE_COLORS, type CircleColor } from '$lib/theme/colors';
 import { formatPostTime } from '$lib/format/time';
@@ -37,6 +38,7 @@ export interface CircleListItem {
 	id: string;
 	name: string;
 	color?: string;
+	circle_avatar_blob_id?: string;
 	status: string;
 	unread: number;
 	last_read_seq: number;
@@ -93,6 +95,8 @@ export interface StreetCircle {
 	pinnedAt: number;
 	color: string;
 	initial: string;
+	avatarBlobId?: string;
+	avatarUrl?: string;
 	preview: string;
 	time: string;
 	/** Время последнего события — порядок на улице (RFC 3339, пусто — событий нет). */
@@ -306,11 +310,21 @@ async function buildStreet(
 				circle.id,
 				circle.color
 			);
+			let avatarUrl = '';
+			if (circle.circle_avatar_blob_id) {
+				try {
+					avatarUrl = await getMediaUrl(session.origin, circle.circle_avatar_blob_id);
+				} catch {
+					avatarUrl = '';
+				}
+			}
 			const row: StreetCircle = {
 				origin: session.origin,
 				instanceName: session.name,
 				id: circle.id,
 				name: circle.name,
+				avatarBlobId: circle.circle_avatar_blob_id,
+				avatarUrl,
 				unread: circle.status === 'left_with_access' ? 0 : circle.unread,
 				pinned: pinnedAt > 0,
 				pinnedAt,

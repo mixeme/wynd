@@ -3,7 +3,8 @@ import {
 	androidUpdate,
 	androidUpdateNote,
 	applyAndroidUpdate,
-	androidDownloadPercent
+	androidDownloadPercent,
+	initAndroidUpdates
 } from './update.svelte';
 
 function baseStatus(): Record<string, unknown> {
@@ -135,5 +136,31 @@ describe('Android обновление', () => {
 		expect(androidUpdateNote()).toBe('не удалось проверить — попробуйте ещё раз');
 		androidUpdate.available = true;
 		expect(androidUpdateNote()).toBe('не удалось обновить — попробуйте позже');
+	});
+
+	it('версию приложения подвалу отдаёт и сборка без обновлений (fdroid)', async () => {
+		androidUpdate.version = '';
+		const port = (window as unknown as { __wyndAndroid: ReturnType<typeof fakePort> })
+			.__wyndAndroid;
+		const stop = initAndroidUpdates();
+		await vi.advanceTimersByTimeAsync(0);
+		port.reply('status', { ...baseStatus(), capabilities: { updates: false, developmentUpdateBypass: false } });
+		await vi.advanceTimersByTimeAsync(0);
+		expect(androidUpdate.version).toBe('0.1.14');
+		// Строки обновления остаются скрытыми: обновления выключены.
+		expect(androidUpdate.supported).toBe(false);
+		stop();
+	});
+
+	it('версия не принимается от моста другого протокола', async () => {
+		androidUpdate.version = '';
+		const port = (window as unknown as { __wyndAndroid: ReturnType<typeof fakePort> })
+			.__wyndAndroid;
+		const stop = initAndroidUpdates();
+		await vi.advanceTimersByTimeAsync(0);
+		port.reply('status', { ...baseStatus(), protocol: 2 });
+		await vi.advanceTimersByTimeAsync(0);
+		expect(androidUpdate.version).toBe('');
+		stop();
 	});
 });

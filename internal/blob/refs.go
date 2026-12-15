@@ -32,6 +32,7 @@ var referencingTables = []struct {
 	{table: "day_covers", where: "blob_id = %s AND deleted = 0"},
 	{table: "days", where: "cover_blob_id = %s"},
 	{table: "identity_names", where: "avatar_blob_id = %s AND erased_at IS NULL"},
+	{table: "circles", where: "avatar_blob_id = %s"},
 	{table: "pay_requests", where: "blob_id = %s", payScreenshot: true},
 	{table: "move_snapshot_blobs", where: "blob_id = %s"},
 }

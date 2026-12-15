@@ -205,7 +205,7 @@ SectionLabel, Avatar, EventDivider, **FeedDayPromptCard**, CircleRow, PostCard, 
 
 `PeekMemberList` — «Кто уже здесь» до входа (**#e1-4**): `members` из приглашения или заявки; строки `MemberRow`, цвета по порядку.
 
-`AboutFooter` — подвал «Wynd x.y · AGPL-3.0 · исходный код · лицензии» (настройки приложения, панель): `wrap` — ссылки второй строкой, `class` — отступ. Адрес исходников экран загружает сам (`loadSourceUrl`).
+`AboutFooter` — подвал «Wynd x.y · AGPL-3.0 · исходный код · лицензии» (настройки приложения, панель): `wrap` — ссылки второй строкой, `class` — отступ. Адрес исходников экран загружает сам (`loadSourceUrl`). В Android и Настольном после версии интерфейса стоит сегмент версии оболочки — «приложение 0.1.27» / «приложение 0.5.28» (15.12): Android берёт `androidUpdate.version` из моста, Настольный — `desktopVersion()` (`$lib/desktop/version.svelte`); до ответа моста и в браузере/PWA сегмента нет.
 
 `PostByline` — левая часть шапки карточки записи, для snippet `author` у `PostCard`: аватар (`initial`, `color`, `src`), `name`, `time`, опц. `icon` перед временем (часы у записи в очереди), опц. `day` — день записи строкой под временем (экран записи, где справа правка и обложка). `time` — всегда когда внесли (`formatPostTime`), день записи — отдельно значком календаря (C49). Справа в шапке ленты — `EntryDateMark` (`label`, `icon`: `day` — к какому дню). `BylineParts` — «Аня · 20 октября, 17:37 · [календарь] 28 сентября» одной строкой (`parts` из `postBylineParts` / `lightboxCaption`): шапка альбома (`subtitle` у `CircleLayout` и `CircleBar` принимает snippet), подпись `Lightbox` (`caption` — тоже), время в `MapPostSheet` (опц. `day`).
 
