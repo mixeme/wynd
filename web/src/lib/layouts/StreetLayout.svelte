@@ -964,7 +964,7 @@
 							{@const door = doorRowActions(circle)}
 							<CircleRow
 								initial={circle.initial}
-							avatarSrc={circle.avatarUrl}
+								avatarSrc={circle.avatarUrl}
 								name={circle.name}
 								preview={circle.preview}
 								silent={silentHost(circle)}

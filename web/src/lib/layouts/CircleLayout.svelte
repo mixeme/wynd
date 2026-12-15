@@ -201,7 +201,7 @@
 		{identity}
 		{avatar}
 		{avatarSrc}
-		circleAvatarSrc={circleAvatarSrc}
+		{circleAvatarSrc}
 		{tabs}
 		{atTab}
 		{circleId}

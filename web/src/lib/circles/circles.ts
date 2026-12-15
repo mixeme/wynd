@@ -312,7 +312,11 @@ async function buildStreet(
 			);
 			let avatarUrl = '';
 			if (circle.circle_avatar_blob_id) {
-				try { avatarUrl = await getMediaUrl(session.origin, circle.circle_avatar_blob_id); } catch { avatarUrl = ''; }
+				try {
+					avatarUrl = await getMediaUrl(session.origin, circle.circle_avatar_blob_id);
+				} catch {
+					avatarUrl = '';
+				}
 			}
 			const row: StreetCircle = {
 				origin: session.origin,

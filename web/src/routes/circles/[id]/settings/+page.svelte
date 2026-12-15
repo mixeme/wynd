@@ -175,12 +175,12 @@
 				customHours = parsed;
 			}
 		}
-			canSettings = settings.can_settings ?? false;
-			isOwner = settings.is_owner ?? false;
-			inviteWho = settings.invite_who ?? 'all';
-			inviteKindDefault = settings.invite_kind_default ?? 'single';
-			members = list;
-			void loadCirclePhoto(settings.circle_avatar_blob_id);
+		canSettings = settings.can_settings ?? false;
+		isOwner = settings.is_owner ?? false;
+		inviteWho = settings.invite_who ?? 'all';
+		inviteKindDefault = settings.invite_kind_default ?? 'single';
+		members = list;
+		void loadCirclePhoto(settings.circle_avatar_blob_id);
 	}
 
 	/**
@@ -208,10 +208,10 @@
 				const bundle = await loadSettingsBundleCached(circle.origin, circle.circleId);
 				if (!bundle) return undefined;
 				return () => {
-						applySettings(bundle.settings, bundle.members);
-						applyExtras(bundle);
-						void loadAvatars(bundle.members.filter((m) => m.status === 'active').slice(0, 3));
-						void loadCirclePhoto(bundle.settings.circle_avatar_blob_id);
+					applySettings(bundle.settings, bundle.members);
+					applyExtras(bundle);
+					void loadAvatars(bundle.members.filter((m) => m.status === 'active').slice(0, 3));
+					void loadCirclePhoto(bundle.settings.circle_avatar_blob_id);
 				};
 			}
 		);
@@ -516,18 +516,27 @@
 	{:else if error}
 		<Hint class="gutter">{error}</Hint>
 	{:else}
-			{#if errorHint}<Hint class="gutter">{errorHint}</Hint>{/if}
-			<Avatar initial={circleInitial(circle.name)} color={circle.colorHex} src={circlePhotoUrl} size="lg" />
-			<Hint centered class="mt-8">
-				<TextButton onclick={() => photoPicker?.open()}>сменить фото</TextButton>
+		{#if errorHint}<Hint class="gutter">{errorHint}</Hint>{/if}
+		<Avatar
+			initial={circleInitial(circle.name)}
+			color={circle.colorHex}
+			src={circlePhotoUrl}
+			size="lg"
+		/>
+		<Hint centered class="mt-8">
+			<TextButton onclick={() => photoPicker?.open()}>сменить фото</TextButton>
+		</Hint>
+		{#if circlePhotoUrl}
+			<Hint class="mt-8" centered>
+				<TextButton onclick={() => void clearPhoto()}>убрать фото</TextButton>
 			</Hint>
-			{#if circlePhotoUrl}
-				<Hint class="mt-8" centered>
-					<TextButton onclick={() => void clearPhoto()}>убрать фото</TextButton>
-				</Hint>
-			{/if}
-			<FilePicker bind:this={photoPicker} accept="image/*" onfiles={([file]) => onPhotoSelected(file)} />
-			<Label class="mt-16">Название</Label>
+		{/if}
+		<FilePicker
+			bind:this={photoPicker}
+			accept="image/*"
+			onfiles={([file]) => onPhotoSelected(file)}
+		/>
+		<Label class="mt-16">Название</Label>
 		{#if canSettings}
 			<Input active bind:value={name} onchange={() => void saveName()} />
 			{#if nameHint}

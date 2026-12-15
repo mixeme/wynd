@@ -139,7 +139,11 @@
 				placeholder={searchPlaceholder!}
 			/>
 		{:else}
-			{#if circleAvatarSrc}<Avatar initial={title.charAt(0).toUpperCase()} src={circleAvatarSrc} style="width:24px;height:24px;font-size:11px;margin-right:6px" />{/if}<span class="t">{title}</span>
+			{#if circleAvatarSrc}<Avatar
+					initial={title.charAt(0).toUpperCase()}
+					src={circleAvatarSrc}
+					style="width:24px;height:24px;font-size:11px;margin-right:6px"
+				/>{/if}<span class="t">{title}</span>
 			{#if onsearch}
 				<span class="sp"></span>
 				<IconButton name="search" label="Поиск" onclick={() => onsearch()} />

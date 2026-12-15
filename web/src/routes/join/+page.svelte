@@ -9,7 +9,7 @@
 	import Input from '$ui/forms/Input.svelte';
 	import Label from '$ui/forms/Label.svelte';
 	import ServerRow from '$ui/data/ServerRow.svelte';
-import ServerPlate from '$ui/data/ServerPlate.svelte';
+	import ServerPlate from '$ui/data/ServerPlate.svelte';
 	import FormLayout from '$lib/layouts/FormLayout.svelte';
 	import { enterSubmit } from '$lib/a11y/enter';
 	import { addressErrorHint, flowForJoin, sendAuthCode, type InstanceInfo } from '$lib/auth/auth';

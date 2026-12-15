@@ -14,7 +14,7 @@
 	import TextButton from '$ui/forms/TextButton.svelte';
 	import Hint from '$ui/forms/Hint.svelte';
 	import ServerRow from '$ui/data/ServerRow.svelte';
-import ServerPlate from '$ui/data/ServerPlate.svelte';
+	import ServerPlate from '$ui/data/ServerPlate.svelte';
 	import FilePicker from '$ui/forms/FilePicker.svelte';
 	import QrScanner from '$ui/forms/QrScanner.svelte';
 	import { decodeQrFromFile, loginLinkTarget } from '$lib/auth/links';
@@ -367,4 +367,4 @@ import ServerPlate from '$ui/data/ServerPlate.svelte';
 		margin: 0 auto 30px;
 		color: var(--ink);
 	}
-	</style>
+</style>
