@@ -23,6 +23,13 @@ export interface NewsEntry {
 
 export const NEWS: NewsEntry[] = [
 	{
+		version: '0.75',
+		date: '2026-12-15',
+		items: [
+			'Фотография круга — в настройках, ленте и шапке круга'
+		]
+	},
+	{
 		version: '0.74',
 		date: '2026-12-12',
 		items: [
