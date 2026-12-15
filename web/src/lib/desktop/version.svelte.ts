@@ -8,15 +8,25 @@ export function desktopVersion(): string {
 	return version;
 }
 
-/** Читает версию оболочки один раз; без моста ничего не делает. */
-export function loadDesktopVersion(): void {
-	if (typeof window === 'undefined' || version) return;
-	const top = window.parent as unknown as {
-		go?: { main?: { App?: { Version(): Promise<string> } } };
-	};
+interface DesktopVersionApp {
+	Version(): Promise<string>;
+}
+
+/** Метод версии оболочки из window.parent; нет моста — undefined. */
+export function desktopVersionApp(): DesktopVersionApp | undefined {
+	if (typeof window === 'undefined') return undefined;
+	const top = window.parent as unknown as { go?: { main?: { App?: DesktopVersionApp } } };
 	const app = top.go?.main?.App;
-	if (!app || typeof app.Version !== 'function') return;
-	app.Version()
+	return app && typeof app.Version === 'function' ? app : undefined;
+}
+
+/** Читает версию оболочки один раз; без моста и после ответа — ничего. */
+export function loadDesktopVersion(): void {
+	if (version) return;
+	const app = desktopVersionApp();
+	if (!app) return;
+	app
+		.Version()
 		.then((found) => {
 			if (typeof found === 'string' && found) version = found;
 		})
