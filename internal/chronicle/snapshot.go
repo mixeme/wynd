@@ -48,6 +48,9 @@ func (c *Chronicle) ListAccountCircles(ctx context.Context, accountID string) ([
 			return nil, err
 		}
 		s.Status = MembershipStatus(status)
+		if avatar.Valid {
+			s.AvatarBlobID = avatar.String
+		}
 		out = append(out, s)
 	}
 	if err := rows.Err(); err != nil {
