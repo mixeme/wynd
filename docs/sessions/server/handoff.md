@@ -49,3 +49,25 @@ HEAD — `bd411734` (main). Изменения: `docs/plans/46-open-questions-an
 - Admin push test API возвращает `push_no_subscriptions` — у админского аккаунта нет push-подписки; для теста нужен endpoint конкретного устройства.
 - Кириллица в Bash-выводе искажается (CP866 mojibake) — тексты читать через Read.
 EOF
+## 2026-12-14 — ощущение десктопа и анимации (категория Wynd Сервер)
+
+### Сделано
+- Категория: Wynd Сервер. Ветка `server-ui-feel` (worktree `dev/wynd-server-ui-feel`).
+- Миграция оставшихся полей с нативного `<input type="date">` на `DayPicker` (план 80, шаг 5а): `admin/pay/donate`, `quota/deadlines` (два поля), `quota/cleanup`. Нативный date-инпут больше не используется в проекте. `ui-guard.mjs` обновлён (RAW_ROUTE_BUTTON_ALLOW).
+- План 80: `font-display: swap` помечен сделанным (уже во всех `@font-face`); порог 1060 помечен реализованным (CSS media query + `layoutMode()`).
+- Новый компонент `$ui/overlays/ContextMenu.svelte` + smoke-страница `/dev/ctx-menu` (задача-пробел плана 80).
+- Коммиты: `3db8fccc` (миграция), `7ff34098` (документация 5а), `bbcb2e6c` (font-display), `79fb93b6` (порог 1060), `6cabac36` (ContextMenu).
+- Ворота: `npm run check` 0 ошибок/предупреждений, `npm run check:ui` OK.
+
+### Открыто и дальше
+- Живые прогоны плана 80: 1в (правый щелчок на реальном окне), Ctrl+A (4), DayPicker на реальном окне, 3г (кадры «во время загрузки»/«после») — §7 реестра `docs/testing/pending-device-checks.md`.
+- `Alt+Left → «Назад»` и snap layouts Win11 у frameless-заголовка — отдельная задача на Wails-оболочку (решение 6).
+- Встраивание `ContextMenu` в боевые экраны и кадры настоящего рендера — ждут утверждения владельца по протоколу.
+- §8a (анимации) — живой прогон строки состояния на realme/планшете с 0.74.1+.
+
+### Решения
+- Категория «Wynd Сервер» принята владельцем для задач «ощущение десктопа и анимации».
+- Кодовые хвосты (миграция date-инпутов) выполнены; живые прогоны — за владельцем/устройствами.
+
+### Состояние дерева
+HEAD — `6cabac36` (server-ui-feel). Worktree: `dev/wynd-server-ui-feel`. Незакоммичено: нет. Стенды: не затронуты.

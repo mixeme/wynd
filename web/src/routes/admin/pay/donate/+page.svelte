@@ -7,11 +7,13 @@
 	import Loading from '$ui/Loading.svelte';
 	import Icon from '$ui/Icon.svelte';
 	import Input from '$ui/forms/Input.svelte';
+import DayPicker from '$ui/forms/DayPicker.svelte';
 	import SectionLabel from '$ui/data/SectionLabel.svelte';
 	import TextArea from '$ui/forms/TextArea.svelte';
 	import TextButton from '$ui/forms/TextButton.svelte';
 	import AdminWideLayout from '$lib/layouts/AdminWideLayout.svelte';
 	import { authErrorHint } from '$lib/auth/auth';
+import { formatRuDate } from '$lib/forms/dayGrid';
 	import {
 		fetchPayDonate,
 		savePayDonate,
@@ -22,10 +24,11 @@
 	let settings = $state<PayDonateSettings | undefined>();
 	let server = $state('');
 	let error = $state('');
-	let loading = $state(true);
+let loading = $state(true);
 	let ready = $state(false);
 	let lastSaved = '';
 	let persistTimer: ReturnType<typeof setTimeout> | undefined;
+	let untilOpen = $state(false);
 
 	async function persist() {
 		if (!settings) return;
@@ -91,7 +94,20 @@
 					</SwitchRow>
 					<div class="flex-mid gap-10 mt-16">
 						<span class="sz-12">До</span>
-						<Input admin type="date" class="w180" bind:value={settings.until} />
+						<button
+							type="button"
+							class="inp w180"
+							onclick={() => (untilOpen = true)}
+						>
+							{settings.until ? formatRuDate(settings.until) : 'без срока'}
+						</button>
+						{#if untilOpen}
+							<DayPicker
+								bind:value={settings.until}
+								label="Баннер до"
+								ondismiss={() => (untilOpen = false)}
+							/>
+						{/if}
 						<!-- Поле даты на телефоне не очищается — срок снимает своя ссылка. -->
 						{#if settings.until}
 							<TextButton class="sz-12" onclick={() => settings && (settings.until = '')}

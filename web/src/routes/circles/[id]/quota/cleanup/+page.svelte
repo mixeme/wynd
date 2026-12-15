@@ -7,8 +7,8 @@
 	import Button from '$ui/forms/Button.svelte';
 	import Hint from '$ui/forms/Hint.svelte';
 	import Loading from '$ui/Loading.svelte';
-	import Input from '$ui/forms/Input.svelte';
-	import Label from '$ui/forms/Label.svelte';
+import Label from '$ui/forms/Label.svelte';
+import DayPicker from '$ui/forms/DayPicker.svelte';
 	import VolumeChart from '$ui/forms/VolumeChart.svelte';
 	import FormLayout from '$lib/layouts/FormLayout.svelte';
 	import { authErrorHint } from '$lib/auth/auth';
@@ -18,6 +18,7 @@
 	import { formatBytes } from '$lib/format/bytes';
 	import { WORD, plural } from '$lib/format/plural';
 	import { formatCutoffDate, formatEntryDate } from '$lib/format/time';
+import { formatRuDate } from '$lib/forms/dayGrid';
 	import { CIRCLE_CTX, type CircleContext } from '$lib/journal/context';
 	import { localDayOf } from '$lib/journal/present';
 
@@ -38,6 +39,7 @@
 	let error = $state('');
 	let forbidden = $state(false);
 	let loading = $state(true);
+let cutoffOpen = $state(false);
 
 	// The instance may run without a storage limit: the API then omits quota_bytes.
 	const capped = $derived(quotaBytes > 0);
@@ -180,12 +182,21 @@
 			oncutoff={onChartCutoff}
 		/>
 		<Label class="mt-16">Архивировать всё до</Label>
-		<Input
-			active
-			type="date"
+	<button
+		type="button"
+		class="fld act"
+		onclick={() => (cutoffOpen = true)}
+	>
+		{cutoffDate ? formatRuDate(cutoffDate) : 'выберите дату'}
+	</button>
+	{#if cutoffOpen}
+		<DayPicker
 			bind:value={cutoffDate}
-			onchange={() => void onCutoffChange(cutoffDate)}
+			label="Архивировать всё до"
+			onpick={() => void onCutoffChange(cutoffDate)}
+			ondismiss={() => (cutoffOpen = false)}
 		/>
+	{/if}
 		{#if nothingBefore}
 			<!-- Отсечка раньше первой записи — архивировать нечего (владелец, 2026-10-23). -->
 			<Hint>До этой даты записей нет — выберите дату позже.</Hint>
