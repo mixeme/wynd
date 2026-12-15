@@ -12,6 +12,7 @@
 	import AttachmentList from '$ui/data/AttachmentList.svelte';
 	import ConfirmDialog from '$ui/overlays/ConfirmDialog.svelte';
 	import MentionText from '$ui/data/MentionText.svelte';
+	import { pageOrigin } from '$lib/desktop/bridge';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { getContext, onDestroy, onMount, tick } from 'svelte';
@@ -1007,6 +1008,8 @@
 					onclick={() => openPost(post.id)}
 					headerRight={isBackdated(post) ? postDate : undefined}
 					text={post.body ? postText : undefined}
+					copyTextValue={post.body || undefined}
+					copyLink={`${pageOrigin()}/circles/${circle.circleId}?post=${post.id}`}
 					media={coverMedia(post.media) || attachmentMedia(post.media).length
 						? postMedia
 						: undefined}

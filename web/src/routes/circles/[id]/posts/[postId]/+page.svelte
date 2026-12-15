@@ -8,6 +8,7 @@
 	import ReactionsSheet from '$ui/overlays/ReactionsSheet.svelte';
 	import AttachmentList from '$ui/data/AttachmentList.svelte';
 	import MentionText from '$ui/data/MentionText.svelte';
+	import { pageOrigin } from '$lib/desktop/bridge';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { getContext, onDestroy, onMount, tick } from 'svelte';
@@ -964,6 +965,8 @@
 				class="mt-8"
 				headerRight={postHeaderRight}
 				text={currentPost.body ? postText : undefined}
+				copyTextValue={currentPost.body || undefined}
+				copyLink={`${pageOrigin()}/circles/${circle.circleId}?post=${currentPost.id}`}
 				media={attachmentMedia(currentPost.media).length ? postMedia : undefined}
 			>
 				{#snippet author()}
@@ -1021,6 +1024,7 @@
 						name={comment.author_name}
 						color={circle.colorHex}
 						src={commentAvatarSrc(comment)}
+						copyTextValue={comment.body || undefined}
 						onedit={canEditComment(comment) && editingCommentId !== comment.id
 							? () => startEditComment(comment)
 							: undefined}

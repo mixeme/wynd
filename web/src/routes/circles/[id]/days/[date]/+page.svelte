@@ -4,6 +4,7 @@
 	import PullRefreshBand from '$ui/data/PullRefresh.svelte';
 	import { PullRefresh } from '$lib/gestures/pullRefresh.svelte';
 	import MentionText from '$ui/data/MentionText.svelte';
+	import { pageOrigin } from '$lib/desktop/bridge';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { getContext, onDestroy, onMount } from 'svelte';
@@ -371,6 +372,8 @@
 				<PostCard
 					onclick={() => openPost(post.id)}
 					text={post.body ? postText : undefined}
+					copyTextValue={post.body || undefined}
+					copyLink={`${pageOrigin()}/circles/${circle.circleId}?post=${post.id}`}
 					media={coverMedia(post.media) || attachmentMedia(post.media).length
 						? postMedia
 						: undefined}
