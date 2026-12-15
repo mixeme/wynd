@@ -1,4 +1,4 @@
-export const AVATAR_OUTPUT_PX = 512;
+export const AVATAR_OUTPUT_PX = 1024;
 export const AVATAR_JPEG_QUALITY = 0.85;
 
 export interface CropViewport {

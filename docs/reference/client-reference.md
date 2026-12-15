@@ -100,7 +100,7 @@ Tailwind, shadcn-svelte, axios, tanstack-query, Dexie, redux/zustand, date-fns/d
 ### Загрузка
 
 - Чанки API, **1 MiB**. EXIF через `exifr` → `entry_date`, `captured_at`.
-- Аватар: клиентский кадр, JPEG 512×512 quality 0.85 (`media/crop.ts`). Не `compressImage` (лимит постов 2048).
+- Аватар: клиентский кадр, JPEG 1024×1024 quality 0.85 (`media/crop.ts`). Не `compressImage` (лимит постов 2048).
 - Видео: клиентский encode (`media/compress.ts` + `video-encode.ts`), WebCodecs через `mediabunny`. Пороги 9.10: короткая сторона ≤ `video_max_height` (1080p), битрейт `video_bitrate_kbps`. Выход — MP4 (H.264, если браузер умеет). Нет WebCodecs или срыв — файл как есть. Сервер ffmpeg не ставит.
 - Звук: `audio-encode.ts` — AAC в MP4 (`.m4a`) с битрейтом `audio_bitrate_kbps`. Нет своего AAC — WASM-кодировщик; нет декодера (WebCodecs) — звук читает Web Audio `decodeAudioData` и кусками по 10 с идёт в `AudioBufferSource`. Срыв — файл как есть, «Новая запись» называет причину.
 - Экран не гаснет, пока идёт сжатие на 4.2 или слив очереди (`media/wake-lock.ts`, Screen Wake Lock): держателей несколько, блокировка одна, после возврата на вкладку берётся заново. Без API — молча без неё. Большое видео (`isLargeVideo`: от 20 МБ или от 45 с) — строка «Не сворачивайте приложение, пока видео сжимается».
