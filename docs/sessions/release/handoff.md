@@ -28,3 +28,16 @@
 
 Состояние дерева: HEAD — `bd411734` (main), чистое; стенды — оба на 0.74.1; dist/wynd-desktop.exe 0.5.27, dist/wynd-workshop.exe 0.5.9. Временных файлов нет.
 EOF
+## 2026-12-15 — выпуск 0.75.0
+
+Сервер 0.75.0 (схема 5), Мастерская 0.5.10, Android 0.1.27, Настольный 0.5.28. Wynd Push 0.1.11 и «Подпись» 0.6.5 — без изменения (коммитов после `push-v0.1.11` нет). Коммиты: `8c28e84d` (версии), `859503ea` (prettier-фикс), `ec2c8907` (маркеры интерфейса), `0ccce17c` (фиксы CI). Теги на `0ccce17c`: `v0.75.0`, `desktop-v0.5.28`, `workshop-v0.5.10`, `android-v0.1.27` — Gitea и GitHub. Ворота: `scripts\test.bat` OK (два прогона); CI на `0ccce17c` — Server/Desktop checks/Android success; Image `49500646144` (ручной dispatch, publish=true) — success; клиентские по тегам (ручной dispatch) — success. Протокол: `docs/testing/release-0.75.0-2026-12-15.md`. Деплой: оба стенда 0.75.0, healthy, schema 5, `/sw.js` 200, push health 200; бэкапы pre-0.75.0-2026-12-15 сняты.
+
+Что вошло: фотография круга (C239, миграция 0005 `circles.avatar_blob_id`), фикс `CircleSummary` (avatar_blob_id после Scan), C240 (кнопка «Получить код» гаснет при недоступном сервере), ServerPlate (план 85), Мастерская C236/C237 + панель доступа, Android C238 (нормализация адреса). Откат — образом 0.74.1 с восстановлением бэкапа (схема 5 → 4).
+
+Открыто: подпись и публикация трёх черновиков владельцем (`desktop-v0.5.28`, `workshop-v0.5.10`, `android-v0.1.27`); живые прогоны — §8a, C238, C239, C236/C237, накопленные §45/§50/§55/§58/§59/§60 (реестр `docs/testing/pending-device-checks.md`).
+
+Решения: состав согласован владельцем («Поднять»); строка «Что нового» — «Фотография круга» (не «фото»); Настольный поднимается из-за ServerPlate. Смешанный коммит `7e7c9fff` (выпускные файлы уехали в чужой коммит device-checks) разъезжен force-push'ем с согласия владельца: `ef278e05` + `8c28e84d`, дерево идентично (`d7eff9a0`).
+
+Грабли: зеркало GitHub зависло на `b54ce97c` (14.12 19:12) — CI не запускался, разблокировано явным `git push github main`; тег в обычном push не запустил клиентские CI (известная) — ручной `gh workflow run`; Image по `paths:[VERSION]` не срабатывает на коммитах после bump — ручной dispatch; release-bump не пишет whatsnew окон/Android — `TestWhatsNew` и тесты store (схема 4 vs 5) поймали в CI до тега; Vitest unhandled rejection в `move.test.ts` (fake-indexeddb) — шум, не падение.
+
+Состояние дерева: HEAD — `0ccce17c` (main), чистое; стенды — оба на 0.75.0; dist/wynd-desktop.exe 0.5.28, dist/wynd-workshop.exe 0.5.10. Временных файлов нет.
