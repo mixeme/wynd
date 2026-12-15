@@ -274,6 +274,7 @@
 			circle.circlePhotoBlobId = blobId;
 			circle.circlePhotoUrl = circlePhotoUrl;
 			cropFile = undefined;
+			await circle.refresh();
 		} catch (err) {
 			throw new Error(authErrorHint(err));
 		}
@@ -300,6 +301,7 @@
 			photoBlobId = '';
 			circle.circlePhotoBlobId = '';
 			circle.circlePhotoUrl = '';
+			await circle.refresh();
 		} catch (err) {
 			error = authErrorHint(err);
 		}
