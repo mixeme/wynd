@@ -129,7 +129,12 @@ export function initAndroidUpdates(): () => void {
 		try {
 			const status = await androidRequest('status');
 			if (stopped) return;
-			if (status.protocol !== 1 || !status.capabilities?.updates) return;
+			if (status.protocol !== 1) return;
+			// Версию приложения подвал показывает и там, где обновления
+			// выключены (fdroid): capabilities проверяем только для строк
+			// обновления.
+			androidUpdate.version = status.version;
+			if (!status.capabilities?.updates) return;
 			androidUpdate.supported = true;
 			accept(status);
 			if (!status.ready && !status.installing && Date.now() - lastCheck >= 15 * 60_000) {
