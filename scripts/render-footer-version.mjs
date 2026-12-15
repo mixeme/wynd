@@ -194,7 +194,7 @@ try {
 			`android footer ${theme}`
 		);
 		const both = await evaluate(
-			`document.body?.innerText.includes('настольный 0.5.28')`
+			`document.body?.innerText.includes('приложение 0.5.28')`
 		);
 		assert.equal(both, false, `android frame shows desktop segment: ${theme}`);
 		await capture(`android-settings-${theme}`, 390, 780);
@@ -215,7 +215,7 @@ try {
 		await until(
 			() =>
 				evaluate(
-					`document.body?.innerText.includes('настольный 0.5.28')`
+					`document.body?.innerText.includes('приложение 0.5.28')`
 				),
 			`desktop footer ${theme}`
 		);
