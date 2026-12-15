@@ -183,13 +183,29 @@ HEAD — `07e723f6`; ветка `plan80-live-1412`; незакоммичено �
 - Протокол: `docs/testing/live-2026-12-15-desktop/README.md` (11 кадров).
 - Реестр §7 и план 80 обновлены; индекс категории — тоже.
 
+### Дополнение 15.12 — ПК-браузер Edge и C241
+
+- **Edge 159 (CDP 9334, 1200×800, fine pointer) — пройден:** строка круга →
+  «Закрепить», плюс → «Новый круг/Новая группа/Присоединиться», заголовок
+  группы «Коллеги» → «Переименовать/Удалить группу» (все `prevented=true`),
+  пустое место → меню браузера (`prevented=false`). Кадры `edge-*.png`.
+- **Rate limit входа обходится инжекцией сессии в IndexedDB** (store
+  `sessions`, keyPath `origin`) — код входа не нужен.
+- **C241 заведён** (план 46): snap layouts Win11 у frameless-заголовка.
+  Найдена опция Wails v3.1.0 `NonClientRegionSupport` (по умолчанию false,
+  `webview_window_options.go:392`) — включает нативный non-client hit-testing
+  WebView2 и `app-region: drag`; проверить совместимость с
+  `WebView2CompositionHosting` (C194). Если не решает — следить за v3.2, как
+  C210/PR #6566.
+
 ### Открыто и дальше
-1. **ПК-браузеры** (Edge/Chrome) — правый щелчок живьём; вход rate-limited.
+1. **Chrome** — правый щелчок (Edge подтвердил; код общий).
 2. **ContextMenu** — компонент готов, но `/dev/ctx-menu` в production-сборке
    даёт 404 (`routes/dev/+layout.ts`); живой прогон — после встраивания в
    боевые экраны.
 3. **3г** — кадры «во время загрузки»/«после» (визуально не воспроизведены).
-4. **Snap layouts Win11** — Wails v3 не даёт публичного API для frameless.
+4. **C241** — snap layouts: попробовать `NonClientRegionSupport`, иначе ждать
+   Wails v3.2.
 
 ### Грабли
 - `Input.dispatchKeyEvent` без `modifiers` теряет `altKey` — Alt+Left даёт
