@@ -2,6 +2,15 @@
 
 Категория «Wynd Android» (android). Append-only.
 
+## 2026-12-16 — аватары 1024px @ 0.85, обновление ленты/шапки после смены фото круга
+
+Ветка `avatar-unify-1024` (worktree `dev/wynd-avatar-unify`): два коммита:
+
+1. `37c47cff` — fix: лента и шапка после смены фото круга (C239). `onCropDone`/`clearPhoto` в настройках круга вызывали `circle.refresh()` → `loadMeta` → `loadCirclePhotoUrl`, так шапка (`CircleBar`/`CircleLayout`) и лента (`FeedEventCard` событие `circle.avatar_set`) подхватывают новое фото сразу при возврате в круг (путь `/circles/[id]` не меняется, макет не перемонтируется).
+2. `6825555b` — avatar: unify to 1024px @ 0.85 quality. `AVATAR_OUTPUT_PX` 512→1024 (`web/src/lib/media/crop.ts`); аудио-обложка quality 0.8→0.85 (`web/src/lib/media/audioTags.ts`); тесты `crop.test.ts` и доку `docs/reference/client-reference.md` обновлены; CHANGELOG `Unreleased` пополнен.
+
+Ворота: `npm ci && npm run check && npm run lint && npm run test` — зелёные (web/media тесты 79/79, сборка OK). Android unit тесты не троганы (код общий web/desktop/android — `media/crop.ts` используется в PWA/desktop/android).
+
 ## 2026-12-14 — видео с дефектом анимации восстановлено (продолжение)
 
 Видео владельца из прерванной сессии найдено в кэше ZCode (`video-cache/sess_d7ff4e4f`): двойная экспозиция на переходе «Хронология ↔ Обсуждение» на OPPO (0.1.26, вшитый 0.74.0). Кадры — `docs/testing/anim-discussion-transition-2026-12-14/`. Проверка тегов: правка 12.12 (`575783a0`, merge `8b21290c`) слита после тега `v0.74.0` — в android-v0.1.26 её нет (в тегах только `v0.74.1`/`desktop-v0.5.27`), на выпущенной сборке дефект ожидаем. Правка системная (класс-level CSS для всех узких переходов), новый дефект не заводился; запись в плане 86 п.2, живой повтор — §8a после следующего выпуска Android. Второе видео (мигание «Получить код») — C240, заведено параллельной сессией.
