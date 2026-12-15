@@ -35,6 +35,15 @@
 
 Грабли: Play Защита на OPPO блокирует наши APK («Вредоносное приложение заблокировано» → «Подробнее» → текст «Все равно установить»); `pm install` из shell отвергается (`INSTALL_FAILED_VERIFICATION_FAILURE`), работает `adb install -r` + выбор в UI; `uiautomator dump` не видит WebView; VPN (Paper VPN) может быть включён на планшете.
 
+## 2026-12-15 — OPPO CPH1931: тестовый пуш через админ-API wynd2 (Push 0.1.11)
+
+Протокол: `docs/testing/live-2026-12-15-oppo/README.md`. Обновлён реестр (`pending-device-checks.md`: §58, C231, C241) и план 46 (C241 заведён).
+
+- OPPO CPH1931 (Android 10, Wynd 0.1.26, Push 0.1.11): доставка через `POST /api/v1/admin/push/test` (SendTestTo) на endpoint из БД сервера wynd2 (`push_subscriptions`, аккаунт `wynd@dev.mixdep.ru`) — `200 {"status":"ok"}`. Сообщение дошло: системное уведомление `mixeme.wynd` (channel journal, tag `<hash>::test`) с расшифрованным текстом «Проверка уведомлений Wynd / Если вы видите это сообщение, push-уведомления работают.» — клиент Wynd (WyndPushService) получил расшифрованный сигнал. §58 «приход уведомления в список без перезахода» — ПРОЙДЕНО (3 уведомления в списке Wynd Push). §58 «несколько серверов — адрес в строке» — корректно (1 distinct сервер у входа). Старая подписка (08.12) вернула `502 push_failed` — ntfy отклонил delivery.
+- **C231 — НЕ ЗАКРЫТ на 0.1.11 (C241 заведён):** экран «Уведомления приложения» Wynd Push показывает сырые кракозябры (base64 от ciphertext) вместо расшифрованного сигнала — ntfy не расшифровывает webpush на up-топике, Wynd Push не имеет кода расшифровки (grep aes128gcm/KeyPair — пусто), список показывает сырьё из БД. Фикс C231 (`SignalText.kt`) рассчитал на base64 от JSON — не работает для self-hosted up-топика.
+- Путь доставки тест-пуша через админ-API (`SendTestTo` + endpoint из БД сервера) **работает** и может использоваться для будущих живых проверок C231/C221.
+- Грабли: uiautomator dump на экране `AppNotificationsActivity` (Compose) возвращает пустой документ — снимать через `screencap`; logcat по mixeme.wynd.push возвращается с задержкой; `SendTestTo` на старой подписке (08.12) → `502 push_failed`; использовать только свежие подписки.
+
 ## Планы категории
 
 См. `docs/plans/device-checks/index.md`. Открытые проверки ведутся по реестру `docs/testing/pending-device-checks.md` (§1–§66). План 58 (ревью кода/безопасности/оставшиеся проверки) — открыт, срезы ревью записаны 4 ноября, перенесённые ручные проверки.
