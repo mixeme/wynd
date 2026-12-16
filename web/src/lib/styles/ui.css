@@ -1989,14 +1989,8 @@ textarea.ta {
    каркас слева, меняется только содержимое) — прямой кросс-фейд:
    одинаковые пиксели (список кругов) остаются на месте, меняется только
    то, что отличается. Никакого сдвига — иначе «дёргается» общий список
-   (11.12, план 86 п. 2).
-
-   Узкая раскладка (телефон): общего каркаса у экранов нет (шапка и
-   список разные), поэтому прямой кросс-фейд показывает оба экрана сразу
-   — «двойная экспозиция» (12.12). Вместо неё — переход через холст:
-   старый кадр растворяется в цвет страницы, затем новый проявляется из
-   него. Снимки лежат в ::view-transition-image-pair; его фон — тот же
-   холст, чтобы живая страница не просвечивала в момент «провала». */
+   (11.12, план 86 п. 2). Узкая раскладка — горизонтальный сдвиг, см.
+   медиазапрос ниже. */
 .screen-transition::view-transition-old(root) {
 	animation: screen-out var(--anim-screen-dur) ease-out both;
 }
@@ -2020,15 +2014,62 @@ textarea.ta {
 	}
 }
 @media (max-width: 1059.98px) {
-	.screen-transition::view-transition-image-pair(root) {
-		background: var(--anim-screen-bg);
-	}
-	.screen-transition::view-transition-old(root) {
-		animation: screen-out calc(var(--anim-screen-dur) / 2) ease-in both;
-	}
+	/* Узкая раскладка (телефон): общего каркаса у экранов нет (шапка и
+	   список разные), поэтому кросс-фейд показывал оба экрана сразу —
+	   «двойная экспозиция» (12.12). 16.12 владелец выбрал вместо холста
+	   горизонтальный сдвиг: новый экран въезжает сбоку, старый уезжает в
+	   противоположную сторону (как переходы экранов в Wynd Push). Сторона
+	   задаётся классами `screen-forward` / `screen-back` в корневом макете:
+	   вперёд — новый справа, «Назад» — новый слева. */
+	.screen-transition::view-transition-old(root),
 	.screen-transition::view-transition-new(root) {
-		animation: screen-in calc(var(--anim-screen-dur) / 2) calc(var(--anim-screen-dur) / 2) ease-out
-			both;
+		animation-duration: var(--anim-slide-dur);
+		animation-timing-function: var(--anim-slide-ease);
+		animation-fill-mode: both;
+	}
+	.screen-transition.screen-forward::view-transition-old(root) {
+		animation-name: screen-out-left;
+	}
+	.screen-transition.screen-forward::view-transition-new(root) {
+		animation-name: screen-in-right;
+	}
+	.screen-transition.screen-back::view-transition-old(root) {
+		animation-name: screen-out-right;
+	}
+	.screen-transition.screen-back::view-transition-new(root) {
+		animation-name: screen-in-left;
+	}
+}
+@keyframes screen-out-left {
+	from {
+		transform: translateX(0);
+	}
+	to {
+		transform: translateX(-100%);
+	}
+}
+@keyframes screen-in-right {
+	from {
+		transform: translateX(100%);
+	}
+	to {
+		transform: translateX(0);
+	}
+}
+@keyframes screen-out-right {
+	from {
+		transform: translateX(0);
+	}
+	to {
+		transform: translateX(100%);
+	}
+}
+@keyframes screen-in-left {
+	from {
+		transform: translateX(-100%);
+	}
+	to {
+		transform: translateX(0);
 	}
 }
 /* Снимки root по умолчанию смешиваются в режиме plus-lighter: перекрытие

@@ -5,7 +5,7 @@
 	import { initConnection } from '$lib/session/connection.svelte';
 	import { initPush } from '$lib/push/push';
 	import { shouldAnimateScreenTransition } from '$lib/navigation/transitions';
-import { navigateBack } from '$lib/navigation/up';
+	import { navigateBack } from '$lib/navigation/up';
 	import { searchScopeChanges, noteArrival, trackSearchScope } from '$lib/journal/search-scope';
 	import { getAvatarShape, initSession, initTheme, isDark } from '$lib/session/session.svelte';
 	import { initSyncResume, startSyncForAllSessions } from '$lib/sync/sync';
@@ -20,6 +20,7 @@ import { navigateBack } from '$lib/navigation/up';
 	import { afterNavigate, beforeNavigate, goto, onNavigate } from '$app/navigation';
 	import {
 		armBackGuard,
+		consumeBackMark,
 		handleAndroidBack,
 		interceptHistoryBack,
 		recordArrival
@@ -103,6 +104,10 @@ import { navigateBack } from '$lib/navigation/up';
 		return { status: statusColorOverride() ?? navigation, navigation };
 	}
 	onNavigate((nav) => {
+		// Отметка «назад» живёт до следующего перехода: снимаем её здесь,
+		// даже если переход окажется мгновенным, — иначе она пережила бы
+		// до следующего экрана и перевернула бы его сдвиг.
+		const backMark = consumeBackMark();
 		if (!document.startViewTransition) return;
 		// Системная настройка «уменьшить движение»: переход мгновенный.
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -118,9 +123,18 @@ import { navigateBack } from '$lib/navigation/up';
 
 		const isSearch = search;
 		const className = isSearch ? 'search-scope-transition' : 'screen-transition';
+		// План 82 (16.12): на узкой раскладке экраны сдвигаются по горизонтали.
+		// Вперёд — новый экран въезжает справа, «Назад» — слева. «Назад» — это
+		// и шаг по истории (popstate), и подъём с заменой записи (gotoUp):
+		// первый виден в nav.type, второй — в отметке navigateBack.
+		const slideBack = !isSearch && (nav.type === 'popstate' || backMark);
+		const slideClass = slideBack ? 'screen-back' : 'screen-forward';
 		return new Promise<void>((commit) => {
 			const root = document.documentElement;
 			root.classList.add(className);
+			// Сторону ставим всегда (кроме поиска): без класса сдвига узкая
+			// раскладка осталась бы на кросс-фейде из базового правила.
+			if (!isSearch) root.classList.add(slideClass);
 			try {
 				const transition = document.startViewTransition(async () => {
 					commit();
@@ -133,7 +147,7 @@ import { navigateBack } from '$lib/navigation/up';
 				const cleanup = () => {
 					const current = isSearch ? searchTransition : screenTransition;
 					if (current === transition) {
-						root.classList.remove(className);
+						root.classList.remove(className, slideClass);
 						// Новый кадр уже на экране: отдаём его цвет
 						// строке состояния. Иначе цвет уходил в момент
 						// подмены DOM, когда виден был старый кадр
@@ -148,7 +162,7 @@ import { navigateBack } from '$lib/navigation/up';
 				};
 				void transition.finished.then(cleanup, cleanup);
 			} catch {
-				root.classList.remove(className);
+				root.classList.remove(className, slideClass);
 				commit();
 			}
 		});
