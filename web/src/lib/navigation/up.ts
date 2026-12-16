@@ -77,6 +77,7 @@ export function resetHistoryMapForTests(): void {
 	docEntries.clear();
 	lastSeenIndex = undefined;
 	guardIndex = undefined;
+	lastActionBack = false;
 }
 
 // SvelteKit 3 (C176, 29.11) переложил все служебные поля записи истории в
@@ -303,6 +304,25 @@ function settingsSectionInSplit(url: URL): boolean {
 // Шаг назад сделал сам goUp — его не перехватываем.
 let ownBack = false;
 
+// Последнее действие было «назад» (план 82, 16.12): анимация перехода на
+// узкой раскладке сдвигает экраны в сторону истории. Ставят его и шаг по
+// истории (popstate), и подъём с заменой записи (gotoUp) — второй по
+// nav.type выглядит как обычный переход, поэтому отметка отдельная.
+// Читает и сбрасывает корневой макет в onNavigate.
+let lastActionBack = false;
+
+/** Следующий переход — «назад» (шаг по истории или подъём вверх). */
+export function markBack(): void {
+	lastActionBack = true;
+}
+
+/** Был ли последний переход «назад»; чтение сбрасывает отметку. */
+export function consumeBackMark(): boolean {
+	const was = lastActionBack;
+	lastActionBack = false;
+	return was;
+}
+
 /**
  * Родитель по адресу — одна таблица на всё приложение. Экраны больше не
  * передают своего родителя: иначе каждый новый экран — новая забытая строка,
@@ -456,6 +476,7 @@ function behindTarget(i: number | undefined, url: URL, here: string): number | u
  * доводит до цели и сохраняет правило «пройденное не переоткрывается».
  */
 function stepBack(i: number, target: number): Promise<void> {
+	markBack();
 	const dist = i - target;
 	if (dist <= 0) return Promise.resolve();
 	if (dist === 1) {
@@ -477,6 +498,7 @@ function stepBack(i: number, target: number): Promise<void> {
  * закрытая «Сохранить», не переоткрывается.
  */
 async function gotoUp(parent: string): Promise<void> {
+	markBack();
 	const i = historyIndex();
 	if (i !== undefined) {
 		let changed = false;
@@ -580,6 +602,7 @@ export function goUp(parent: string): Promise<void> {
 	const i = historyIndex();
 	if (previousEntry() === target && canGoBackTo(i !== undefined ? i - 1 : undefined)) {
 		ownBack = true;
+		markBack();
 		history.back();
 		return Promise.resolve();
 	}

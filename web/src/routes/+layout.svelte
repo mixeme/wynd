@@ -20,6 +20,7 @@
 	import { afterNavigate, beforeNavigate, goto, onNavigate } from '$app/navigation';
 	import {
 		armBackGuard,
+		consumeBackMark,
 		handleAndroidBack,
 		interceptHistoryBack,
 		recordArrival
@@ -103,6 +104,10 @@
 		return { status: statusColorOverride() ?? navigation, navigation };
 	}
 	onNavigate((nav) => {
+		// Отметка «назад» живёт до следующего перехода: снимаем её здесь,
+		// даже если переход окажется мгновенным, — иначе она пережила бы
+		// до следующего экрана и перевернула бы его сдвиг.
+		const backMark = consumeBackMark();
 		if (!document.startViewTransition) return;
 		// Системная настройка «уменьшить движение»: переход мгновенный.
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -119,9 +124,10 @@
 		const isSearch = search;
 		const className = isSearch ? 'search-scope-transition' : 'screen-transition';
 		// План 82 (16.12): на узкой раскладке экраны сдвигаются по горизонтали.
-		// Вперёд — новый экран въезжает справа, «Назад» — слева. Шаг по истории
-		// (popstate) — всегда «назад»; обычный переход — «вперёд».
-		const slideBack = !isSearch && nav.type === 'popstate';
+		// Вперёд — новый экран въезжает справа, «Назад» — слева. «Назад» — это
+		// и шаг по истории (popstate), и подъём с заменой записи (gotoUp):
+		// первый виден в nav.type, второй — в отметке navigateBack.
+		const slideBack = !isSearch && (nav.type === 'popstate' || backMark);
 		const slideClass = slideBack ? 'screen-back' : 'screen-forward';
 		return new Promise<void>((commit) => {
 			const root = document.documentElement;

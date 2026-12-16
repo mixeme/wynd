@@ -20,6 +20,7 @@ import {
 	armStreetGuard,
 	blockedHomeBack,
 	closePanel,
+	consumeBackMark,
 	dismissOverlay,
 	goUp,
 	handleAndroidBack,
@@ -1076,5 +1077,43 @@ describe('«Назад» с памятью источника (C216, C217)', () 
 		expect(back).not.toHaveBeenCalled();
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/settings', { replaceState: true });
 		back.mockRestore();
+	});
+});
+
+// План 82 (16.12): на узкой раскладке экраны сдвигаются по горизонтали, и
+// сторона зависит от того, «назад» это или «вперёд». Шаг по истории виден в
+// nav.type (popstate), а подъём с заменой записи — нет: он обычный goto,
+// поэтому «назад» отмечается в самом модуле навигации.
+describe('отметка «назад» для анимации перехода', () => {
+	it('подъём с заменой записи отмечает переход как «назад»', async () => {
+		consumeBackMark();
+		push('/circles/c1/days/2026-11-09');
+		await navigateBack();
+		expect(vi.mocked(goto)).toHaveBeenCalledWith('/circles/c1/days', { replaceState: true });
+		expect(consumeBackMark()).toBe(true);
+	});
+
+	it('шаг по истории отмечает переход как «назад»', async () => {
+		consumeBackMark();
+		const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+		push('/circles/c2');
+		push('/circles/c2/posts/p2/album');
+		void navigateBack();
+		expect(back).toHaveBeenCalledTimes(1);
+		expect(consumeBackMark()).toBe(true);
+		back.mockRestore();
+	});
+
+	it('обычный переход вперёд отметки не ставит', () => {
+		consumeBackMark();
+		push('/circles/c3');
+		expect(consumeBackMark()).toBe(false);
+	});
+
+	it('отметка одноразовая: второй переход считается «вперёд»', async () => {
+		push('/circles/c4/days/2026-11-09');
+		await navigateBack();
+		expect(consumeBackMark()).toBe(true);
+		expect(consumeBackMark()).toBe(false);
 	});
 });
