@@ -132,7 +132,9 @@
 		return new Promise<void>((commit) => {
 			const root = document.documentElement;
 			root.classList.add(className);
-			if (slideBack) root.classList.add(slideClass);
+			// Сторону ставим всегда (кроме поиска): без класса сдвига узкая
+			// раскладка осталась бы на кросс-фейде из базового правила.
+			if (!isSearch) root.classList.add(slideClass);
 			try {
 				const transition = document.startViewTransition(async () => {
 					commit();
