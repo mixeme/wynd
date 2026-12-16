@@ -5,7 +5,7 @@
 	import { initConnection } from '$lib/session/connection.svelte';
 	import { initPush } from '$lib/push/push';
 	import { shouldAnimateScreenTransition } from '$lib/navigation/transitions';
-import { navigateBack } from '$lib/navigation/up';
+	import { navigateBack } from '$lib/navigation/up';
 	import { searchScopeChanges, noteArrival, trackSearchScope } from '$lib/journal/search-scope';
 	import { getAvatarShape, initSession, initTheme, isDark } from '$lib/session/session.svelte';
 	import { initSyncResume, startSyncForAllSessions } from '$lib/sync/sync';
@@ -118,9 +118,15 @@ import { navigateBack } from '$lib/navigation/up';
 
 		const isSearch = search;
 		const className = isSearch ? 'search-scope-transition' : 'screen-transition';
+		// План 82 (16.12): на узкой раскладке экраны сдвигаются по горизонтали.
+		// Вперёд — новый экран въезжает справа, «Назад» — слева. Шаг по истории
+		// (popstate) — всегда «назад»; обычный переход — «вперёд».
+		const slideBack = !isSearch && nav.type === 'popstate';
+		const slideClass = slideBack ? 'screen-back' : 'screen-forward';
 		return new Promise<void>((commit) => {
 			const root = document.documentElement;
 			root.classList.add(className);
+			if (slideBack) root.classList.add(slideClass);
 			try {
 				const transition = document.startViewTransition(async () => {
 					commit();
@@ -133,7 +139,7 @@ import { navigateBack } from '$lib/navigation/up';
 				const cleanup = () => {
 					const current = isSearch ? searchTransition : screenTransition;
 					if (current === transition) {
-						root.classList.remove(className);
+						root.classList.remove(className, slideClass);
 						// Новый кадр уже на экране: отдаём его цвет
 						// строке состояния. Иначе цвет уходил в момент
 						// подмены DOM, когда виден был старый кадр
@@ -148,7 +154,7 @@ import { navigateBack } from '$lib/navigation/up';
 				};
 				void transition.finished.then(cleanup, cleanup);
 			} catch {
-				root.classList.remove(className);
+				root.classList.remove(className, slideClass);
 				commit();
 			}
 		});
