@@ -8,6 +8,7 @@
 	import Loading from '$ui/Loading.svelte';
 	import ServerRow from '$ui/data/ServerRow.svelte';
 	import SettingsRow from '$ui/data/SettingsRow.svelte';
+	import CollapsibleRows from '$ui/data/CollapsibleRows.svelte';
 	import FormLayout from '$lib/layouts/FormLayout.svelte';
 	import Button from '$ui/forms/Button.svelte';
 	import { logoutSession } from '$lib/auth/auth';
@@ -42,6 +43,8 @@
 	// Сворачивание блока под карточкой сервера (план 46): по умолчанию
 	// свёрнуто, если серверов больше одного.
 	let expanded = $state<Record<string, boolean>>({});
+	// План 82, шаг 2: строки под карточкой не снимаются из DOM при сворачивании —
+	// иначе слайд по высоте нечем анимировать. Видимость — класс .open.
 	function isExpanded(origin: string): boolean {
 		return expanded[origin] ?? serverBlockExpandedDefault(rows.length);
 	}
@@ -170,44 +173,47 @@
 				expanded={isExpanded(row.session.origin)}
 				onclick={() => toggleExpanded(row.session.origin)}
 			/>
-			{#if isExpanded(row.session.origin)}
-				<SettingsRow
-					icon="mail"
-					title={row.session.email}
-					subtitle={accountSubtitle(row.session, row.circles)}
-					chevron={false}
-				/>
-				<SettingsRow icon="edit" title="Сменить почту" onclick={() => changeEmail(row)} />
-				<!-- 7.18: круг приезжает на тот сервер, под которым стоит строка. -->
-				<SettingsRow
-					icon="download"
-					title="Принять круг"
-					onclick={() =>
-						goto(`/settings/servers/accept?origin=${encodeURIComponent(row.session.origin)}`)}
-				/>
-				<!-- Быстрое подключение нового устройства: QR с адресом и почтой (план 72). -->
-				<SettingsRow
-					icon="qr"
-					title="Подключить устройство"
-					onclick={() =>
-						goto(`/settings/servers/connect?origin=${encodeURIComponent(row.session.origin)}`)}
-				/>
-				<!-- Сессии учётной записи на этом сервере (план 72). -->
-				<SettingsRow
-					icon="key"
-					title="Активные сессии"
-					onclick={() =>
-						goto(`/settings/servers/sessions?origin=${encodeURIComponent(row.session.origin)}`)}
-				/>
-				<SettingsRow
-					icon="out"
-					title="Выйти на этом устройстве"
-					chevron={false}
-					onclick={() => void logout(row.session.origin)}
-				/>
-				<!-- Уходят с одного сервера: строка под каждым (7.13). -->
-				<SettingsRow icon="trash" title="Уйти с сервера насовсем" onclick={() => leave(row)} />
-			{/if}
+			<!-- План 82, шаг 2: строки под карточкой раскрываются слайдом по
+			     высоте (grid 0fr → 1fr), а не прыжком. Вкладки и оверлеи
+			     сюда не входят. -->
+			<CollapsibleRows open={isExpanded(row.session.origin)}>
+						<SettingsRow
+							icon="mail"
+							title={row.session.email}
+							subtitle={accountSubtitle(row.session, row.circles)}
+							chevron={false}
+						/>
+						<SettingsRow icon="edit" title="Сменить почту" onclick={() => changeEmail(row)} />
+						<!-- 7.18: круг приезжает на тот сервер, под которым стоит строка. -->
+						<SettingsRow
+							icon="download"
+							title="Принять круг"
+							onclick={() =>
+								goto(`/settings/servers/accept?origin=${encodeURIComponent(row.session.origin)}`)}
+						/>
+						<!-- Быстрое подключение нового устройства: QR с адресом и почтой (план 72). -->
+						<SettingsRow
+							icon="qr"
+							title="Подключить устройство"
+							onclick={() =>
+								goto(`/settings/servers/connect?origin=${encodeURIComponent(row.session.origin)}`)}
+						/>
+						<!-- Сессии учётной записи на этом сервере (план 72). -->
+						<SettingsRow
+							icon="key"
+							title="Активные сессии"
+							onclick={() =>
+								goto(`/settings/servers/sessions?origin=${encodeURIComponent(row.session.origin)}`)}
+						/>
+						<SettingsRow
+							icon="out"
+							title="Выйти на этом устройстве"
+							chevron={false}
+							onclick={() => void logout(row.session.origin)}
+						/>
+						<!-- Уходят с одного сервера: строка под каждым (7.13). -->
+						<SettingsRow icon="trash" title="Уйти с сервера насовсем" onclick={() => leave(row)} />
+			</CollapsibleRows>
 		{/each}
 		<Hint class="mt-16">
 			Общего профиля на все серверы нет: каждый сервер — отдельное место, даже с той же почтой.

@@ -344,7 +344,10 @@ export const BUTTON_LAYOUT_CLASSES = new Set([
 	// $ui/workshop (план 54): «✕» и кнопка «закрыть» в полосе заголовка окна Мастерской.
 	'ins-x',
 	'ins-tb-close',
-	'ins-server-entry'
+	'ins-server-entry',
+	// $ui/overlays/ContextMenu (план 80, шаг 1): подложка-закрывашка и пункты меню.
+	'ctx-backdrop',
+	'ctx-item'
 ]);
 
 export const BUTTON_TEXT_CLASSES = new Set([

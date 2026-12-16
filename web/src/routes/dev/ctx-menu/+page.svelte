@@ -1,6 +1,6 @@
 <script lang="ts">
 	import PhoneFrame from '$ui/chrome/PhoneFrame.svelte';
-	import ContextMenu from '$lib/components/overlays/ContextMenu.svelte';
+	import ContextMenu from '$ui/overlays/ContextMenu.svelte';
 	import PostCard from '$ui/data/PostCard.svelte';
 
 	// Smoke-страница контекстного меню (план 80, шаг 1): меню живёт поверх
