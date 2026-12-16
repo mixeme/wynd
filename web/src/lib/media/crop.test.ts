@@ -110,11 +110,11 @@ describe('pinchCropTransform', () => {
 
 describe('renderAvatarCrop', () => {
 	it('exports avatar output size and JPEG quality', () => {
-		expect(AVATAR_OUTPUT_PX).toBe(512);
+		expect(AVATAR_OUTPUT_PX).toBe(1024);
 		expect(AVATAR_JPEG_QUALITY).toBe(0.85);
 	});
 
-	it('draws the crop onto a 512 JPEG canvas', async () => {
+	it('draws the crop onto a 1024 JPEG canvas', async () => {
 		const { renderAvatarCrop } = await import('./crop');
 		const drawn: number[] = [];
 		const ctx = {
@@ -140,7 +140,7 @@ describe('renderAvatarCrop', () => {
 
 		const t = initialCropTransform(800, 800, viewport);
 		const data = await renderAvatarCrop({ width: 800, height: 800 } as ImageBitmap, viewport, t);
-		expect(drawn).toEqual([0, 0, 800, 800, 0, 0, 512, 512]);
+		expect(drawn).toEqual([0, 0, 800, 800, 0, 0, 1024, 1024]);
 		expect(data.byteLength).toBeGreaterThan(0);
 		getContext.mockRestore();
 		toBlob.mockRestore();

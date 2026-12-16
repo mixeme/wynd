@@ -64,7 +64,7 @@ async function coverJpeg(data: Uint8Array, mime: string): Promise<ArrayBuffer | 
 		ctx.drawImage(bitmap, 0, 0, width, height);
 		bitmap.close();
 		const jpeg = await new Promise<Blob | null>((resolve) =>
-			canvas.toBlob(resolve, 'image/jpeg', 0.8)
+			canvas.toBlob(resolve, 'image/jpeg', 0.85)
 		);
 		if (!jpeg) return;
 		return jpeg.arrayBuffer();
