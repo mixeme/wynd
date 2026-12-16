@@ -13,9 +13,10 @@
 [desktop-feel-selection-2026-12-10](../testing/desktop-feel-selection-2026-12-10/README.md),
 загрузка/после
 [loading-frames-2026-12-15](../testing/loading-frames-2026-12-15/README.md).
-Впереди: поле ввода в Vivaldi (шаг 1в, остаток).
+Впереди: snap layouts — C241 (план 87, Б.2); перетаскивание фото живьём закрыто
+в Vivaldi 16.12 (`draggable=false` подтверждён).
 Холодный вход в круг — решён 15.12 (вариант А: заставка допустима, шапка —
-тоже данные). Snap layouts — C241 (план 46).
+тоже данные). Snap layouts — C241 (план 87, Б.2).
 **Обновлено:** 2026-12-15.
 **Экран / макет:** все экраны клиента.
 **Площадка:** все клиенты — браузер, PWA, окно «Wynd Настольный», Android.
@@ -124,8 +125,9 @@
       меню приложения, пустое место — меню браузера).
       **Vivaldi 8.3 (Chromium 159) проверен 16.12** — замена Chrome, согласована
       владельцем: те же три элемента `prevented=true` с меню приложения,
-      пустое место `prevented=false`; ввод настоящий `Input.dispatchMouseEvent`.
-      Поле ввода в Vivaldi не проверено (на улочке полей нет).
+      пустое место и поле ввода (`textarea` в compose) `prevented=false`;
+      ввод настоящий `Input.dispatchMouseEvent`. Перетаскивание фото:
+      `draggable=false` на настоящей записи с фотографией.
       [Протокол 15.12](../testing/live-2026-12-15-desktop/README.md),
       [протокол Vivaldi 16.12](../testing/vivaldi-rightclick-2026-12-16/README.md).
 
@@ -254,7 +256,7 @@
 - **Окно (решение 6 — отложено):** ~~Alt+Left~~ **сделан и пройден 15.12**
   (обработчик в корневом `+layout.svelte`, только в окне; живой прогон —
   [live-2026-12-15-desktop](../testing/live-2026-12-15-desktop/README.md));
-  snap layouts Win11 у frameless-заголовка — C241 (план 46). Порог 1060 уже
+  snap layouts Win11 у frameless-заголовка — C241 (план 87, Б.2). Порог 1060 уже
   работает через CSS media query + layoutMode().
 
 ## Не ломать
