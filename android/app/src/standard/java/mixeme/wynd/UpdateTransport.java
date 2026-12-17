@@ -69,15 +69,20 @@ final class UpdateTransport {
                 }
                 if (status != 200) throw new IOException("Update HTTP error");
                 responseTimeMillis = connection.getHeaderFieldDate("Date", -1);
-                if (connection.getContentLength() > limit) throw new IOException("Update response too large");
+                // -1 — размер не сообщён (chunked): тогда total 0, и страница
+                // показывает «скачиваем…» без процентов.
+                long total = Math.max(0, (long) connection.getContentLength());
+                if (total > limit) throw new IOException("Update response too large");
                 try (InputStream input = connection.getInputStream()) {
                     byte[] buffer = new byte[32768];
                     long count = 0;
+                    if (progress != null) progress.update(0, total);
                     int read;
                     while ((read = input.read(buffer)) != -1) {
                         count += read;
                         if (count > limit) throw new IOException("Update response too large");
                         out.write(buffer, 0, read);
+                        if (progress != null) progress.update(count, total);
                     }
                 }
                 return;

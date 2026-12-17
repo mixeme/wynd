@@ -44,6 +44,41 @@ public final class UpdateTransportTest {
         } finally { Files.deleteIfExists(apk.toPath()); Files.deleteIfExists(directory.toPath()); }
     }
 
+    /** Страница опрашивает status(): без этих вызовов прогресс всегда 0/0. */
+    @Test public void reportsDownloadProgressWithKnownSize() throws Exception {
+        File directory = Files.createTempDirectory("wynd-update-progress-").toFile();
+        File apk = new File(directory, "candidate.apk");
+        StringBuilder body = new StringBuilder();
+        for (int i = 0; i < 8; i++) body.append("0123456789abcdef");
+        java.util.List<long[]> steps = new java.util.ArrayList<>();
+        try (TestServer server = new TestServer("200 OK", "Content-Length: 128\r\n", body.toString())) {
+            UpdateTransport transport = new UpdateTransport(true, server.origin());
+            transport.download(server.origin(), apk, 1L << 20,
+                    (done, total) -> steps.add(new long[] { done, total }));
+            assertEquals(128L, Files.size(apk.toPath()));
+        } finally { Files.deleteIfExists(apk.toPath()); Files.deleteIfExists(directory.toPath()); }
+        assertFalse(steps.isEmpty());
+        for (long[] step : steps) assertEquals(128L, step[1]);
+        long[] last = steps.get(steps.size() - 1);
+        assertEquals(128L, last[0]);
+    }
+
+    /** Размер не сообщён: total 0, проценты не выдумываются. */
+    @Test public void reportsUnknownSizeAsZero() throws Exception {
+        File directory = Files.createTempDirectory("wynd-update-progress-").toFile();
+        File apk = new File(directory, "candidate.apk");
+        java.util.List<long[]> steps = new java.util.ArrayList<>();
+        try (TestServer server = new TestServer("200 OK", "Transfer-Encoding: chunked\r\n",
+                "10\r\naaaaaaaaaaaaaaaa\r\n0\r\n\r\n")) {
+            UpdateTransport transport = new UpdateTransport(true, server.origin());
+            transport.download(server.origin(), apk, 1L << 20,
+                    (done, total) -> steps.add(new long[] { done, total }));
+        } finally { Files.deleteIfExists(apk.toPath()); Files.deleteIfExists(directory.toPath()); }
+        assertFalse(steps.isEmpty());
+        for (long[] step : steps) assertEquals(0L, step[1]);
+        assertEquals(16L, steps.get(steps.size() - 1)[0]);
+    }
+
     @Test public void rejectsRedirectBeforeContactingForeignHost() throws Exception {
         try (TestServer server = new TestServer("302 Found", "Location: https://not-a-wynd-update.invalid/apk\r\nContent-Length: 0\r\n", "")) {
             UpdateTransport transport = new UpdateTransport(true, server.origin());
