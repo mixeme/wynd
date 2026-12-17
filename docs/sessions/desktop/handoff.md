@@ -245,3 +245,21 @@ Vite и Edge остановлены, `%TEMP%` очищен.
 Ветка `anim-wide` от `d0950be1`; после записи передачи — worktree и ветка
 удалены, сервер 7678 и окно остановлены, `%TEMP%\wide-run` и
 `tmp-anim-shots` удалены; CDP-правка `platform_windows.go` откачена.
+
+## 2026-12-18 — сдвиг «В ленте» назад, а не вперёд (веб)
+
+Ветка `anim-feed-slide` (worktree `dev/wynd-anim-feed-slide`), коммит `a8a06084`, влит в main.
+
+Дефект владельца: нажатие «В ленте» в шапке обсуждения сдвигало влево (как «вперёд»), а по смыслу — подъём к родителю (круг), как «Назад», должен сдвигать вправо.
+
+Причина: `openInFeed` в `web/src/routes/circles/[id]/posts/[postId]/+page.svelte` делал обычный `goto`, а backward-сдвиг (`screen-back`, вправо) в `web/src/routes/+layout.svelte:130` ставится только при `popstate` или флаге `markBack()` из `web/src/lib/navigation/up.ts`.
+
+Сделано: `markBack()` перед `goto` в `openInFeed`. Аудит всех `goto` в обсуждении и круге — другие переходы ведут вниз (композиция, альбом) или на тот же экран (реакции, replaceState), backward-сдвиг им не уместен, корректировок не требует.
+
+Проверки: `svelte-check` 0/0, `vitest lib/navigation/up.test.ts` — 79/79 зелёно (сторож `openInFeed` обновлён под `markBack`). Визуальная проверка на устройстве не выполнялась — нет рендера под рукой; направление задаётся классами `screen-back`/`screen-forward` в корневом макете, логика проверена тестами.
+
+Открыто: живой прогон анимации на устройстве — с выпуском клиента.
+
+### Грабли
+- Гitea push из worktree падал с `Failed to authenticate user` со второй попытки той же командой прошёл (ops-notes).
+- Worktree не удаляется `git worktree remove` (Permission denied) — ветка удалена, каталог остаётся в `dev/` (в `.gitignore`, не виден в `git status`).
