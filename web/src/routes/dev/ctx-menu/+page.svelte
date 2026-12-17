@@ -33,7 +33,11 @@
 	let darkY = $state(0);
 	let lastPicked = $state('');
 
-	function opener(open: (v: boolean) => void, setX: (v: number) => void, setY: (v: number) => void) {
+	function opener(
+		open: (v: boolean) => void,
+		setX: (v: number) => void,
+		setY: (v: number) => void
+	) {
 		return (e: MouseEvent) => {
 			e.preventDefault();
 			setX(e.clientX);
@@ -58,8 +62,16 @@
 						{#each posts as post (post.who)}
 							<PostCard
 								oncontextmenu={theme.dark
-									? opener((v) => (darkOpen = v), (v) => (darkX = v), (v) => (darkY = v))
-									: opener((v) => (lightOpen = v), (v) => (lightX = v), (v) => (lightY = v))}
+									? opener(
+											(v) => (darkOpen = v),
+											(v) => (darkX = v),
+											(v) => (darkY = v)
+										)
+									: opener(
+											(v) => (lightOpen = v),
+											(v) => (lightX = v),
+											(v) => (lightY = v)
+										)}
 							>
 								{#snippet author()}
 									<span class="who">{post.who}</span>

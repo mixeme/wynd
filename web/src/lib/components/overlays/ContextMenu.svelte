@@ -43,9 +43,7 @@
 	let menuEl = $state<HTMLDivElement | null>(null);
 	let measured = $state({ width: 0, height: 0 });
 
-	const height = $derived(
-		measured.height || items.length * ESTIMATED_ITEM_HEIGHT + 8
-	);
+	const height = $derived(measured.height || items.length * ESTIMATED_ITEM_HEIGHT + 8);
 	const width = $derived(measured.width || ESTIMATED_WIDTH);
 
 	// Меню не выходит за вьюпорт: у правого и нижнего края растёт влево/вверх.

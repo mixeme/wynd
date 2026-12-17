@@ -24,8 +24,8 @@
 </script>
 
 <Hint centered class={className}>
-	Wynd {appVersion}{#if androidUpdate.version}{' · приложение '}{androidUpdate.version}{/if}{#if
-		desktopVersion()}{' · приложение '}{desktopVersion()}{/if} · AGPL-3.0{#if wrap}<br />{:else}{' · '}{/if}
+	Wynd {appVersion}{#if androidUpdate.version}{' · приложение '}{androidUpdate.version}{/if}{#if desktopVersion()}{' · приложение '}{desktopVersion()}{/if}
+	· AGPL-3.0{#if wrap}<br />{:else}{' · '}{/if}
 	<a class="under" href={sourceUrl()}>исходный код</a> ·
 	<a class="under" href="/THIRD_PARTY_LICENSES.txt">лицензии компонентов</a>
 </Hint>

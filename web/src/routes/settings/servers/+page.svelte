@@ -177,42 +177,42 @@
 			     высоте (grid 0fr → 1fr), а не прыжком. Вкладки и оверлеи
 			     сюда не входят. -->
 			<CollapsibleRows open={isExpanded(row.session.origin)}>
-						<SettingsRow
-							icon="mail"
-							title={row.session.email}
-							subtitle={accountSubtitle(row.session, row.circles)}
-							chevron={false}
-						/>
-						<SettingsRow icon="edit" title="Сменить почту" onclick={() => changeEmail(row)} />
-						<!-- 7.18: круг приезжает на тот сервер, под которым стоит строка. -->
-						<SettingsRow
-							icon="download"
-							title="Принять круг"
-							onclick={() =>
-								goto(`/settings/servers/accept?origin=${encodeURIComponent(row.session.origin)}`)}
-						/>
-						<!-- Быстрое подключение нового устройства: QR с адресом и почтой (план 72). -->
-						<SettingsRow
-							icon="qr"
-							title="Подключить устройство"
-							onclick={() =>
-								goto(`/settings/servers/connect?origin=${encodeURIComponent(row.session.origin)}`)}
-						/>
-						<!-- Сессии учётной записи на этом сервере (план 72). -->
-						<SettingsRow
-							icon="key"
-							title="Активные сессии"
-							onclick={() =>
-								goto(`/settings/servers/sessions?origin=${encodeURIComponent(row.session.origin)}`)}
-						/>
-						<SettingsRow
-							icon="out"
-							title="Выйти на этом устройстве"
-							chevron={false}
-							onclick={() => void logout(row.session.origin)}
-						/>
-						<!-- Уходят с одного сервера: строка под каждым (7.13). -->
-						<SettingsRow icon="trash" title="Уйти с сервера насовсем" onclick={() => leave(row)} />
+				<SettingsRow
+					icon="mail"
+					title={row.session.email}
+					subtitle={accountSubtitle(row.session, row.circles)}
+					chevron={false}
+				/>
+				<SettingsRow icon="edit" title="Сменить почту" onclick={() => changeEmail(row)} />
+				<!-- 7.18: круг приезжает на тот сервер, под которым стоит строка. -->
+				<SettingsRow
+					icon="download"
+					title="Принять круг"
+					onclick={() =>
+						goto(`/settings/servers/accept?origin=${encodeURIComponent(row.session.origin)}`)}
+				/>
+				<!-- Быстрое подключение нового устройства: QR с адресом и почтой (план 72). -->
+				<SettingsRow
+					icon="qr"
+					title="Подключить устройство"
+					onclick={() =>
+						goto(`/settings/servers/connect?origin=${encodeURIComponent(row.session.origin)}`)}
+				/>
+				<!-- Сессии учётной записи на этом сервере (план 72). -->
+				<SettingsRow
+					icon="key"
+					title="Активные сессии"
+					onclick={() =>
+						goto(`/settings/servers/sessions?origin=${encodeURIComponent(row.session.origin)}`)}
+				/>
+				<SettingsRow
+					icon="out"
+					title="Выйти на этом устройстве"
+					chevron={false}
+					onclick={() => void logout(row.session.origin)}
+				/>
+				<!-- Уходят с одного сервера: строка под каждым (7.13). -->
+				<SettingsRow icon="trash" title="Уйти с сервера насовсем" onclick={() => leave(row)} />
 			</CollapsibleRows>
 		{/each}
 		<Hint class="mt-16">

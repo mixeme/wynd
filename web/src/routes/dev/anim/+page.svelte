@@ -21,8 +21,8 @@
 <div class="smoke-wrap">
 	<h3>Внутриэкранные анимации — smoke</h3>
 	<p class="mt-8">
-		Лист, диалог и строки под карточкой сервера появляются за --anim-dur (160 мс);
-		reduce-motion гасит. Нажмите кнопку, чтобы повторить.
+		Лист, диалог и строки под карточкой сервера появляются за --anim-dur (160 мс); reduce-motion
+		гасит. Нажмите кнопку, чтобы повторить.
 	</p>
 
 	<div class="frames">
@@ -40,7 +40,12 @@
 							onclick={() => (rowsOpen = !rowsOpen)}
 						/>
 						<CollapsibleRows open={rowsOpen}>
-							<SettingsRow icon="mail" title="anya@example.org" subtitle="3 круга" chevron={false} />
+							<SettingsRow
+								icon="mail"
+								title="anya@example.org"
+								subtitle="3 круга"
+								chevron={false}
+							/>
 							<SettingsRow icon="edit" title="Сменить почту" />
 							<SettingsRow icon="key" title="Активные сессии" />
 						</CollapsibleRows>

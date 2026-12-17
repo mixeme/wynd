@@ -144,7 +144,10 @@ describe('Android обновление', () => {
 			.__wyndAndroid;
 		const stop = initAndroidUpdates();
 		await vi.advanceTimersByTimeAsync(0);
-		port.reply('status', { ...baseStatus(), capabilities: { updates: false, developmentUpdateBypass: false } });
+		port.reply('status', {
+			...baseStatus(),
+			capabilities: { updates: false, developmentUpdateBypass: false }
+		});
 		await vi.advanceTimersByTimeAsync(0);
 		expect(androidUpdate.version).toBe('0.1.14');
 		// Строки обновления остаются скрытыми: обновления выключены.

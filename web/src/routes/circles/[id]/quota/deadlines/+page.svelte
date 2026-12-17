@@ -8,7 +8,7 @@
 	import ChipGroup from '$ui/forms/ChipGroup.svelte';
 	import DangerNote from '$ui/forms/DangerNote.svelte';
 	import Hint from '$ui/forms/Hint.svelte';
-import DayPicker from '$ui/forms/DayPicker.svelte';
+	import DayPicker from '$ui/forms/DayPicker.svelte';
 	import Label from '$ui/forms/Label.svelte';
 	import SettingsRow from '$ui/data/SettingsRow.svelte';
 	import FormLayout from '$lib/layouts/FormLayout.svelte';
@@ -22,7 +22,7 @@ import DayPicker from '$ui/forms/DayPicker.svelte';
 	} from '$lib/circles/settings';
 	import { formatBytes } from '$lib/format/bytes';
 	import { formatCutoffDate, formatEntryDate } from '$lib/format/time';
-import { formatRuDate } from '$lib/forms/dayGrid';
+	import { formatRuDate } from '$lib/forms/dayGrid';
 	import { CIRCLE_CTX, type CircleContext } from '$lib/journal/context';
 
 	const circle = getContext<CircleContext>(CIRCLE_CTX);
@@ -31,7 +31,7 @@ import { formatRuDate } from '$lib/forms/dayGrid';
 	const cycle = $derived(circle.archiveCycle);
 	const activeCycle = $derived(Boolean(cycle?.active));
 
-let cutoffDate = $state(
+	let cutoffDate = $state(
 		circle.archiveCycle?.active && circle.archiveCycle.cutoff_date
 			? circle.archiveCycle.cutoff_date
 			: (page.url.searchParams.get('cutoff') ?? '')
@@ -150,11 +150,7 @@ let cutoffDate = $state(
 		/>
 		<Hint>Кто-то уже скачал архив — эту дату не сдвинуть.</Hint>
 	{:else}
-		<button
-			type="button"
-			class="fld act"
-			onclick={() => (cutoffOpen = true)}
-		>
+		<button type="button" class="fld act" onclick={() => (cutoffOpen = true)}>
 			{cutoffDate ? formatRuDate(cutoffDate) : 'выберите дату'}
 		</button>
 		{#if cutoffOpen}
@@ -168,11 +164,7 @@ let cutoffDate = $state(
 		<Hint>Пока никто не скачал архив, эту дату можно сдвинуть.</Hint>
 	{/if}
 	<Label>Скачать до</Label>
-	<button
-		type="button"
-		class="fld act"
-		onclick={() => (deadlineOpen = true)}
-	>
+	<button type="button" class="fld act" onclick={() => (deadlineOpen = true)}>
 		{deadline ? formatRuDate(deadline) : 'выберите дату'}
 	</button>
 	{#if deadlineOpen}

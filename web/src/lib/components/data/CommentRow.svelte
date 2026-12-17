@@ -54,7 +54,13 @@
 	}
 </script>
 
-<div class="cmt {className}" class:q={queued} {style} role="presentation" oncontextmenu={onContextMenu}>
+<div
+	class="cmt {className}"
+	class:q={queued}
+	{style}
+	role="presentation"
+	oncontextmenu={onContextMenu}
+>
 	<Avatar {initial} {color} {src} />
 	<div class="g">
 		<div class="who">

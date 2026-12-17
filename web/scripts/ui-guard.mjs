@@ -547,35 +547,38 @@ export function classTokens(value) {
  * здесь — нарушение (ревью 02.12, № 7).
  */
 export const RAW_ROUTE_BUTTON_ALLOW = new Map([
-[
-			'src/routes/admin/pay/requests/[id]/+page.svelte',
-			{
-				buttons: 1,
-				reason:
-					'снимок заявки: нужен библиотечный media primitive; отдельный план «пробел Wynd UI» ещё не заведён'
-			}
-		],
-		[
-			'src/routes/admin/pay/donate/+page.svelte',
-			{
-				buttons: 1,
-				reason: 'поле даты «до» на базе DayPicker (план 80, шаг 5а); замена нативного <input type="date">'
-			}
-		],
-		[
-			'src/routes/circles/[id]/quota/cleanup/+page.svelte',
-			{
-				buttons: 1,
-				reason: 'поле даты отсечки на базе DayPicker (план 80, шаг 5а); замена нативного <input type="date">'
-			}
-		],
-		[
-			'src/routes/circles/[id]/quota/deadlines/+page.svelte',
-			{
-				buttons: 2,
-				reason: 'поля дат отсечки и срока на базе DayPicker (план 80, шаг 5а); замена нативного <input type="date">'
-			}
-		]
+	[
+		'src/routes/admin/pay/requests/[id]/+page.svelte',
+		{
+			buttons: 1,
+			reason:
+				'снимок заявки: нужен библиотечный media primitive; отдельный план «пробел Wynd UI» ещё не заведён'
+		}
+	],
+	[
+		'src/routes/admin/pay/donate/+page.svelte',
+		{
+			buttons: 1,
+			reason:
+				'поле даты «до» на базе DayPicker (план 80, шаг 5а); замена нативного <input type="date">'
+		}
+	],
+	[
+		'src/routes/circles/[id]/quota/cleanup/+page.svelte',
+		{
+			buttons: 1,
+			reason:
+				'поле даты отсечки на базе DayPicker (план 80, шаг 5а); замена нативного <input type="date">'
+		}
+	],
+	[
+		'src/routes/circles/[id]/quota/deadlines/+page.svelte',
+		{
+			buttons: 2,
+			reason:
+				'поля дат отсечки и срока на базе DayPicker (план 80, шаг 5а); замена нативного <input type="date">'
+		}
+	]
 ]);
 
 /** Сырые классы в экранах: тег (или `*` — любой), классы, только боевые экраны. */
