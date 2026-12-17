@@ -2,12 +2,6 @@
 
 Категория «Wynd Сервер» (server). Append-only, одна запись на сессию, новые — в конец.
 
-## 2026-12-12 — выпуск 0.74.0 (сервер)
-
-Влито в main: сервер 0.74.0 на обоих стендах (wynd.mixfed.ru, wynd2.mixfed.ru), healthy, schema 4. Тег `v0.74.0`. Ворота `scripts\test.bat` зелёные. Протокол: `docs/testing/release-0.74.0-2026-12-12.md`.
-
-Открыто: подпись черновиков (desktop-v0.5.26, android-v0.1.26, workshop-v0.5.9, push-v0.1.10) — за владельцем («Wynd Подпись»); живые прогоны по реестру.
-
 ## Планы категории
 
 См. `docs/plans/server/index.md`. Открытые: 43 (расхождения документов и кода — A3 отложена владельцем), 71 (снятие отработавших миграций — В-2/В-3/А-1 после проверки наших устройств), 79 (Wynd на Raspberry Pi дома за Apache — ждёт RPi 4 и домашний Apache). План 70 (README/OPERATOR.md) — ждёт прочтения владельца. Сквозные планы 46 (технический долг) и 68 (продуктовые задачи) живут в корне `docs/plans/`.
@@ -48,6 +42,7 @@ HEAD — `bd411734` (main). Изменения: `docs/plans/46-open-questions-an
 - `screenrecord` недоступен на ColorOS (§8a видео не снять).
 - Admin push test API возвращает `push_no_subscriptions` — у админского аккаунта нет push-подписки; для теста нужен endpoint конкретного устройства.
 - Кириллица в Bash-выводе искажается (CP866 mojibake) — тексты читать через Read.
+
 ## 2026-12-14 — ощущение десктопа и анимации (категория Wynd Сервер)
 
 ### Сделано
@@ -96,6 +91,7 @@ HEAD — `6cabac36` (server-ui-feel). Worktree: `dev/wynd-server-ui-feel`. Не�
 - `ReviveSchemaVersions` (`internal/chronicle/revive.go`) нужно расширять при каждой новой схеме БД: иначе оживление и перенос отвергают архив свежего сервера с `archive_invalid` (поймал `TestReviveCountsArchiveTextAgainstQuota`).
 - Правя `summary.go`, не перезаписать существующие функции: `summaryCircleColorChanged` был случайно заменён новыми — восстановлен.
 - Кириллица в Bash-выводе искажается (CP866 mojibake) — тексты читать через Read; для HTTP-вызовов с русскими телами использовать python (`sys.stdout.reconfigure(encoding='utf-8')`), curl с `-d` из Git Bash ломает UTF-8.
+
 ## 2026-12-15 — фото круга везде (улочка и шапка)
 
 **Категория:** Wynd Сервер. **Worktree:** `dev/wynd-circle-photo-everywhere`, ветка `circle-photo-everywhere`.
@@ -113,4 +109,3 @@ HEAD — `6cabac36` (server-ui-feel). Worktree: `dev/wynd-server-ui-feel`. Не�
 - **C239** — закрыт полностью (фото в настройках, ленте, улочке, шапке).
 - **§45 C206**, **§55/§58/§59/§60**, **§8a** — живые прогоны.
 - **План 70**, **план 71**, **C210** — как ранее.
-

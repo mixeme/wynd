@@ -7,5 +7,5 @@
 История выпусков: CHANGELOG (`docs/CHANGELOG.md`), протоколы `docs/testing/release-*.md`,
 теги `v*`, `desktop-v*`, `android-v*`, `workshop-v*`, `push-v*`.
 
-Последний выпуск: 0.74.0 (12.12) — см. `docs/sessions/release/handoff.md`.
+Последний выпуск: 0.76.0 (17.12) — см. `docs/sessions/release/handoff.md`.
 EOF
