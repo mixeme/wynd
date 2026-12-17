@@ -51,7 +51,7 @@ EOF
 - Отпечатки вшитого интерфейса обоих окон пересобраны и обновлены: Настольный (`cmd/wynd-desktop/embedded-interface.json`, 500 файлов) и Мастерская (`cmd/wynd-workshop/embedded-interface.json`, 198 файлов) — с prettier-правкой и устранением ошибки ESLint (неиспользуемый импорт `Input` в `web/src/routes/admin/pay/donate/+page.svelte`) одним коммитом `dab70a91`.
 - Гейт `scripts\test.bat` зелёный: web check 0/0, check:ui OK (12 approved, 0 pending), `check:desktop-embed` OK (500), `check:workshop-embed` OK (198), lint/prettier OK, Vitest прошёл, build OK, Go vet/test OK, production-сборки трёх окон OK (`[test] OK`).
 - Клиентские коммиты запушены в main (`530ec9b7`). Теги `desktop-v0.5.29`, `workshop-v0.5.11`, `android-v0.1.28` на `530ec9b7`, запушены в Gitea.
-- Образ сервера 0.76.0 запущен на сборку в GitHub Actions (прогон 49992244424, `workflow_dispatch`, publish=true), статус unknown — Gates (server-gates) + publish amd64/arm64, imagetools.
+- Образ сервера 0.76.0 собран и опубликован (прогон 49992244424, `workflow_dispatch`, publish=true — success). Метки `0.76.0-amd64`, `0.76.0-arm64`, `0.76.0`, `latest` в ghcr.io/mixeme/wynd.
 
 ### Что вошло (см. docs/CHANGELOG.md, раздел [0.76.0])
 - Подвал «О приложении» показывает версию оболочки: «приложение X» в Android и Настольном; в браузере и PWA подвал прежний.
