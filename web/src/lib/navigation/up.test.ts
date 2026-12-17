@@ -1005,13 +1005,17 @@ describe('«Назад» с памятью источника (C216, C217)', () 
 		).toBe(true);
 	});
 
-	it('кнопка «В ленте» открывает ленту с заменой записи — сторож решения', () => {
+	it('кнопка «В ленте» открывает ленту с заменой записи и сдвигом назад — сторож решения', () => {
 		const page = readFileSync(
 			join(process.cwd(), 'src/routes/circles/[id]/posts/[postId]/+page.svelte'),
 			'utf8'
 		);
-		expect(page).toMatch(
-			/function openInFeed\(\) \{\s*goto\([^\n]*\?post=\$\{encodeURIComponent\(postId\)\}`, \{ replaceState: true \}\)/
+		// «В ленте» — подъём к родителю: отметка «назад» ставится до перехода,
+		// иначе переход выглядит вперёд и узкая раскладка сдвигает его влево (18.12).
+		const body = page.match(/function openInFeed\(\) \{([\s\S]*?)\n\t\}/)?.[1];
+		expect(body, 'openInFeed не найдена').toBeTruthy();
+		expect(body).toMatch(
+			/markBack\(\);[\s\S]*?goto\([^\n]*\?post=\$\{encodeURIComponent\(postId\)\}`, \{ replaceState: true \}\)/
 		);
 	});
 

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { spaceNotice } from '$lib/circles/space';
-	import { navigateBack } from '$lib/navigation/up';
+	import { navigateBack, markBack } from '$lib/navigation/up';
 	import { ctrlEnterSubmit } from '$lib/a11y/enter';
 	import PostByline from '$ui/data/PostByline.svelte';
 	import PullRefreshBand from '$ui/data/PullRefresh.svelte';
@@ -559,6 +559,8 @@
 	// «Назад» из неё идёт дальше — туда, откуда открыли обсуждение, а при заходе
 	// по уведомлению — на улочку. Обсуждение снова открывается тапом по карточке.
 	function openInFeed() {
+		// «В ленте» — подъём к родителю (круг), как «Назад»: сдвиг вправо.
+		markBack();
 		goto(`/circles/${circle.circleId}?post=${encodeURIComponent(postId)}`, { replaceState: true });
 	}
 
