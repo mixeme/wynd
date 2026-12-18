@@ -35,10 +35,11 @@ EOF
 
 ### Код Мастерской (без стенда)
 
-- [ ] **Владелец `/data`.** Проверить владельца `/data` по фактическому `User` образа (`docker inspect --format '{{.Config.User}}'`) и `chown -R` при расхождении (на wynd данные скопированы с uid `991:991`, контейнер падал на `mkdir /data/keys` и `open /data/wynd.db`).
-- [ ] **Точечная копия сертификатов.** Копировать только `live/<домен>`, `archive/<домен>`, `renewal/<домен>.conf` своих доменов; не тащить чужие `renewal-hooks` (caddy-хуки приносят `no such service: caddy`); хуки Caddy от прошлой установки убрать.
-- [ ] **certbot.timer на цели.** На чистом сервере Мастерская должна ставить и включать таймер, иначе продление не запускается.
-- [ ] **Push при переезде.** Переносить оба vhosta (`wynd.conf`, `push.conf`) и `push.yaml`/`ntfy.yml`; `WYND_PUSH_SERVER` в compose — на новый адрес push (на wynd3 сделано вручную).
+- [x] **Владелец `/data`.** `dataOwnerCmd(image, data)` в `move_stage.go`, вызывается после `placeCmd` при переезде — данные выравниваются по fakticheskomu `User` образа, иначе контейнер падал на `991:991` вместо `100:101` (commit `workspace-cert-copy`).
+- [x] **certbot.timer на цели.** `systemctl enable --now certbot.timer` в `certbotScript` (commit `workspace-cert-copy`).
+- [x] **Push при переезде.** `PushDomain`/`PushCache` в `MoveSpec`, передаются в `filesStep` при переезде только данных (commit `4c3de9c4`).
+- [x] **Свободная сеть Docker на цели.** `proxyNetworkCheck` + `networkConflict` в `proxy.go`; вызов в шаге «Запуск» установки за чужим прокси — диапазон `172.30.76.0/24` проверяется перед `compose up` (commit `workspace-cert-copy`).
+- [ ] **Точечная копия сертификатов.** В текущих путях Мастерской не применимо — переезд папки везёт Caddy вместе с сертификатами, переезд только данных ставит свой Caddy и получает новый сертификат. Нужна только для ручного переезда на чужой прокси — отдельная задача с кадрами, не эта.
 
 ### Живой прогон (требует двух стендов)
 

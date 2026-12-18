@@ -12,6 +12,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"path"
 	"strings"
 	"sync"
 	"time"
@@ -1534,6 +1535,21 @@ func startStep(spec Spec) step {
 		id:    "start",
 		title: "Запуск",
 		do: func(ctx context.Context, r *Run) error {
+			// За чужим прокси Wynd живёт в сети 172.30.76.0/24: если диапазон
+			// занят чужой сетью Docker, compose не поднимется — говорим об этом
+			// до запуска (находка переезда 2026-12-17).
+			if spec.Proxy != "" || spec.Mode == ModeExternalProxy {
+				out, err := r.must(ctx, proxyNetworkCheck, shortTimeout)
+				if err != nil {
+					return err
+				}
+				if name := networkConflict(out, path.Base(r.layout.Root())); name != "" {
+					return &StepError{
+						Message: "Сеть Docker для связи с прокси занята",
+						Advice:  "Диапазон " + proxySubnet + " уже использует сеть «" + name + "». Удалите чужую сеть или выберите другой сервер и нажмите «Повторить».",
+					}
+				}
+			}
 			if spec.Proxy == "" {
 				r.note("скачиваем веб-сервер и запускаем")
 			}

@@ -393,3 +393,16 @@ func TestCertbotScriptEnablesTimer(t *testing.T) {
 		t.Fatalf("не трогаем чужие файлы сертификатов: %s", certbotScript)
 	}
 }
+
+// networkConflict: свой проект не конфликт, чужой — есть.
+func TestNetworkConflict(t *testing.T) {
+	if got := networkConflict("wynd|docker-net\n", "wynd"); got != "" {
+		t.Fatalf("свой проект не конфликт: %q", got)
+	}
+	if got := networkConflict("wynd|docker-net\nother|chuzhaia-net\n", "wynd"); got != "chuzhaia-net" {
+		t.Fatalf("чужой конфликт: %q", got)
+	}
+	if got := networkConflict("", "wynd"); got != "" {
+		t.Fatalf("пустой вывод — нет конфликта: %q", got)
+	}
+}

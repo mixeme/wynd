@@ -97,6 +97,8 @@ func (h *fakeHost) handle(command string, stdin []byte) (string, int) {
 		change()
 		h.synced = true
 		return "", 0
+	case command == proxyNetworkCheck:
+		return "", 0
 	case command == dockerReady:
 		return "", exit(!h.docker)
 	case command == dockerScript:

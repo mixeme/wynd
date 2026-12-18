@@ -497,6 +497,36 @@ if command -v systemctl >/dev/null 2>&1; then
   systemctl enable --now certbot.timer >/dev/null 2>&1 || true
 fi`
 
+// proxySubnet — сеть Docker, через которую хост-прокси дотягивается до контейнера
+// Wynd (compose.own-proxy.yaml, deploy). Другой диапазон на цели — konflikt.
+const proxySubnet = "172.30.76.0/24"
+const proxyGateway = "172.30.76.1"
+
+// proxyNetworkCheck — какие сети Docker уже занимают диапазон прокси.
+// Выводит «проект|имя» по одной строке; пусто — диапазон свободен.
+const proxyNetworkCheck = `docker network ls -q 2>/dev/null | while read -r n; do
+  sub=$(docker network inspect -f '{{range .IPAM.Config}}{{.Subnet}} {{end}}' "$n" 2>/dev/null)
+  case " $sub " in
+    *" ` + proxySubnet + ` "*)
+      proj=$(docker network inspect -f '{{index .Labels "com.docker.compose.project"}}' "$n" 2>/dev/null)
+      echo "$proj|$n"
+      ;;
+  esac
+done`
+
+// networkConflict возвращает имя чужой сети, занявшей диапазон прокси.
+// Своя сеть (тот же проект) не считается конфликтом.
+func networkConflict(out, project string) string {
+	for _, line := range strings.Split(strings.ReplaceAll(out, "\r\n", "\n"), "\n") {
+		proj, name, ok := strings.Cut(strings.TrimSpace(line), "|")
+		if !ok || name == "" || proj == project {
+			continue
+		}
+		return name
+	}
+	return ""
+}
+
 // certbotWait — certbot, который ждёт своей очереди. Запускать его можно по
 // одному, а плановое продление держит замок до восьми минут: перед работой оно
 // выжидает случайное время (проба 2026-10-10: и выпуск, и отзыв отвечали
