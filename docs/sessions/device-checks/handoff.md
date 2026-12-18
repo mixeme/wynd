@@ -62,7 +62,7 @@ HEAD — main (`b568424b`), совпадает с `origin/main` после пу�
 ## 2026-12-18 (дополнение) — wynd2 жив, версия 0.76.0
 
 ### Правка к предыдущей записи
-«Вандаланymuspush» выбран вместо «Push»? Не используйте… — уточнение: предыдущая запись ссылалась на устаревшую информацию о том, что `wynd2` пуст. На 18.12 `wynd2` жив: `curl https://wynd2.mixfed.ru/api/v1/instance` — `version: 0.76.0`, `push_server: https://push.wynd2.mixfed.ru`, `bootstrapped: true`; контейнер `wynd-wynd-1` (ghcr.io/mixeme/wynd:0.76.0) healthy 29 часов.
+Уточнение к записи 18.12: предыдущая запись ссылалась на устаревшую информацию о том, что `wynd2` пуст. На 18.12 `wynd2` жив: `curl https://wynd2.mixfed.ru/api/v1/instance` — `version: 0.76.0`, `push_server: https://push.wynd2.mixfed.ru`, `bootstrapped: true`; контейнер `wynd-wynd-1` (ghcr.io/mixeme/wynd:0.76.0) healthy 29 часов.
 
 ### Почему §59/§60 «два входа» не прогоняется без владельца
 - Аккаунтов на wynd2 нет, кроме `admin@wynd.local` (проверено через sqlite, только чтение).
