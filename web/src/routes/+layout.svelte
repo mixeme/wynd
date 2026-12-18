@@ -108,10 +108,8 @@
 		// даже если переход окажется мгновенным, — иначе она пережила бы
 		// до следующего экрана и перевернула бы его сдвиг.
 		const backMark = consumeBackMark();
-		if (!document.startViewTransition) return;
 		// Системная настройка «уменьшить движение»: переход мгновенный.
-		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
+		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		const from = nav.from?.url;
 		const to = nav.to?.url;
 		const search = searchScopeChanges(from, to);
@@ -129,6 +127,21 @@
 		// первый виден в nav.type, второй — в отметке navigateBack.
 		const slideBack = !isSearch && (nav.type === 'popstate' || backMark);
 		const slideClass = slideBack ? 'screen-back' : 'screen-forward';
+		const narrowSlide =
+			!isSearch &&
+			!reducedMotion &&
+			typeof window.matchMedia === 'function' &&
+			window.matchMedia('(max-width: 1059.98px)').matches;
+		if (!document.startViewTransition) {
+			// Без View Transitions API (Android 14 и ниже): смена экрана
+			// мгновенная, нет vt-finished, в cleanup не попасть. Переливаем
+			// цвет строки состояния сразу, в такт приезду экрана, иначе будет
+			// резкий скачок цвета (дефект мигания 17.12).
+			const appearance = statusAppearance();
+			applyAppearance(appearance.status, appearance.navigation, narrowSlide ? 240 : 0);
+			return;
+		}
+		if (reducedMotion) return;
 		return new Promise<void>((commit) => {
 			const root = document.documentElement;
 			root.classList.add(className);
@@ -136,36 +149,54 @@
 			// раскладка осталась бы на кросс-фейде из базового правила.
 			if (!isSearch) root.classList.add(slideClass);
 			try {
+				// Узкая раскладка: новый экран въезжает сдвигом за
+				// --anim-slide-dur (240 мс). Цвет строки состояния
+				// переливаем в такт этому слайду — стартует, когда новый
+				// кадр уже встал, и длительностью в слайд. Иначе цвет
+				// скачит отдельным щелчком после приезда экрана — дефект
+				// мигания (видео 17.12). На широкой кросс-фейд без сдвига:
+				// цвет ставит cleanup, как раньше (13.12).
 				const transition = document.startViewTransition(async () => {
 					commit();
 					await nav.complete;
 					await tick();
-				});
-				if (isSearch) searchTransition = transition;
-				else screenTransition = transition;
-				void transition.updateCallbackDone.catch(() => commit());
-				const cleanup = () => {
-					const current = isSearch ? searchTransition : screenTransition;
-					if (current === transition) {
-						root.classList.remove(className, slideClass);
-						// Новый кадр уже на экране: отдаём его цвет
-						// строке состояния. Иначе цвет уходил в момент
-						// подмены DOM, когда виден был старый кадр
-						// (12.12).
-						if (isSearch) searchTransition = undefined;
-						else screenTransition = undefined;
-						if (!screenTransition && !searchTransition) {
-							const appearance = statusAppearance();
-							applyAppearance(appearance.status, appearance.navigation);
-						}
+					if (narrowSlide) {
+						const appearance = statusAppearance();
+						applyAppearance(appearance.status, appearance.navigation, 240);
 					}
-				};
-				void transition.finished.then(cleanup, cleanup);
-			} catch {
-				root.classList.remove(className, slideClass);
-				commit();
-			}
-		});
+				});
+					if (isSearch) searchTransition = transition;
+					else screenTransition = transition;
+					void transition.updateCallbackDone.catch(() => commit());
+					const cleanup = () => {
+						const current = isSearch ? searchTransition : screenTransition;
+						if (current === transition) {
+							root.classList.remove(className, slideClass);
+							// Новый кадр уже на экране: отдаём его цвет
+							// строке состояния. Иначе цвет уходил в момент
+							// подмены DOM, когда виден был старый кадр
+							// (12.12).
+							if (isSearch) searchTransition = undefined;
+							else screenTransition = undefined;
+							if (!screenTransition && !searchTransition) {
+								const appearance = statusAppearance();
+								// У узкой раскладки цвет уже перелит в колбэке
+								// перехода в такт слайду — повторно не шлём,
+								// иначе duration=0 отменит анимацию. Для широких
+								// (кросс-фейд) и без перехода — мгновенно (dur=0),
+								// как в 13.12.
+								if (!narrowSlide) {
+									applyAppearance(appearance.status, appearance.navigation, 0);
+								}
+							}
+						}
+					};
+					void transition.finished.then(cleanup, cleanup);
+				} catch {
+					root.classList.remove(className, slideClass);
+					commit();
+				}
+			});
 	});
 	afterNavigate((nav) => {
 		if (!nav.to) return;

@@ -24,7 +24,11 @@ final class AppearanceBridge {
                         JSONObject request = new JSONObject(raw);
                         String status = request.getString("status"), navigation = request.getString("navigation");
                         if (!BarColors.valid(status) || !BarColors.valid(navigation)) return;
-                        bars.colors(status, navigation);
+                        // Длительность перелива (мс) от веб-страницы: переливаем
+                        // цвет строки состояния в такт слайду экрана, а не ставим
+                        // скачком. Ноль — сразу (старый механизм).
+                        long durationMs = request.optLong("duration", 0);
+                        bars.colors(status, navigation, durationMs);
                         reply.postMessage(bars.state().toString());
                     } catch (JSONException | RuntimeException ignored) { /* Некорректный цвет или ушедшая страница. */ }
                 });
