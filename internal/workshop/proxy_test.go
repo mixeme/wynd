@@ -379,3 +379,17 @@ func TestApacheSiteMatchesDeployTemplate(t *testing.T) {
 		t.Fatalf("откат за Apache: %s", drop)
 	}
 }
+
+// certbot: на чистом сервере должен включать таймер продления
+// (находка переезда 2026-12-17).
+func TestCertbotScriptEnablesTimer(t *testing.T) {
+	if !strings.Contains(certbotScript, "systemctl enable --now certbot.timer") {
+		t.Fatalf("нет включения certbot.timer: %s", certbotScript)
+	}
+	if !strings.Contains(certbotScript, "apt-get") || !strings.Contains(certbotScript, "certbot") {
+		t.Fatalf("не ставит certbot: %s", certbotScript)
+	}
+	if strings.Contains(certbotScript, "chown -R") {
+		t.Fatalf("не трогаем чужие файлы сертификатов: %s", certbotScript)
+	}
+}

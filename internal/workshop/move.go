@@ -71,6 +71,11 @@ type MoveSpec struct {
 	// Root — каталог установки на старом сервере (план «другой каталог»);
 	// пусто — /opt/wynd.
 	Root string
+	// PushDomain — сервер уведомлений старого сервера, если был. Переносится
+	// вместе с push.yaml/ntfy.yml; WYND_PUSH_SERVER в compose — новый адрес.
+	PushDomain string
+	// PushCache — срок хранения сообщений пуша старого сервера.
+	PushCache string
 	// NewRoot — каталог на новом сервере; пусто — как на старом. Переезд
 	// папки целиком переносит её вместе с именем, поэтому имя каталога должно
 	// совпадать: /opt/wynd → /srv/wynd можно, /opt/wynd → /srv/wynd2 нет.
@@ -194,7 +199,7 @@ func moveSteps(old *Session, spec MoveSpec) []step {
 		sendTar = spec.Foreign.sendTar()
 	}
 	stopOld, _, markAt := oldControl(spec.Foreign, oldLayout)
-	files := filesStep(Spec{Domain: spec.Domain, Version: spec.Version, Image: spec.Image, Root: spec.newRoot()})
+	files := filesStep(Spec{Domain: spec.Domain, Version: spec.Version, Image: spec.Image, Root: spec.newRoot(), PushDomain: spec.PushDomain, PushCache: spec.PushCache})
 	return []step{
 		// Чужую непустую папку на новом не заливаем архивом: проверка та же,
 		// что у установки (C185).
@@ -262,6 +267,12 @@ func moveSteps(old *Session, spec MoveSpec) []step {
 					var placeErr error
 					placed, placeErr = r.must(ctx, stage.placeCmd(), imageTimeout)
 					pullErr = placeErr
+				}
+				if pullErr == nil && spec.Image != nil {
+					// Данные приехали со своим uid/gid; контейнер запускается
+					// от пользователя образа. Находка переезда 2026-12-17:
+					// без выравнивания контейнер падал на /data/keys.
+					_, pullErr = r.must(ctx, dataOwnerCmd(spec.Image.Ref(spec.Version), layout.Data()), imageTimeout)
 				}
 				// Ключ — с обоих серверов, даже если перенос не вышел.
 				_, _ = onOld(ctx, r, old, "sed -i '/ "+moveKeyLabel+"$/d' /root/.ssh/authorized_keys", shortTimeout)

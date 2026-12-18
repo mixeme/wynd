@@ -63,6 +63,26 @@ const (
 	stageBusy      = "WYND_MOVE_BUSY"
 )
 
+// dataOwnerCmd выравнивает владельца данных по образу: данные приезжают со
+// старого сервера со своими uid/gid, а контейнер запускается от пользователя
+// образа. Находка живого переезда 2026-12-17: данные принадлежали 991:991, а
+// образ работает от wynd (100:101) — контейнер падал на mkdir /data/keys.
+//
+// Config.User образа может быть числом или именем. Имя на хосте может и не
+// существовать, поэтому разрешаем его внутри образа (id -u/id -g); если образ
+// не даёт оболочку — откатываемся на wyndOwner, как у установки.
+func dataOwnerCmd(image, data string) string {
+	img, dir := shQuote(image), ShellPath(data)
+	return `u=$(docker image inspect ` + img + ` --format '{{.Config.User}}' 2>/dev/null)
+case "$u" in
+  ""|*[!0-9:]*)
+    u=$(docker run --rm -u 0 --entrypoint sh ` + img + ` -c 'id -u "$1":$(id -g "$1")' sh "$u" 2>/dev/null) || u=` + wyndOwner + `
+    ;;
+esac
+[ -n "$u" ] || u=` + wyndOwner + `
+chown -R "$u" ` + dir
+}
+
 // placeCmd проверяет распакованное и ставит на место. Отказ — с маркером и
 // уборкой промежуточного каталога: на новом сервере ничего не остаётся.
 func (s moveStage) placeCmd() string {

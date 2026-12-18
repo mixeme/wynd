@@ -162,6 +162,28 @@ func TestMoveStagePullCmdStagesIntoPrivateDir(t *testing.T) {
 	}
 }
 
+// Владелец данных выравнивается по образу: данные приезжают со старого
+// сервера со своими uid/gid, а контейнер работает от пользователя образа.
+// Находка переезда 2026-12-17: 991:991 вместо 100:101 — контейнер падал.
+func TestDataOwnerCommandAlignsWithImageUser(t *testing.T) {
+	cmd := dataOwnerCmd("ghcr.io/mixeme/wynd:0.76.0", "/opt/wynd/data")
+	for _, want := range []string{
+		"docker image inspect 'ghcr.io/mixeme/wynd:0.76.0'",
+		"{{.Config.User}}",
+		"docker run --rm -u 0 --entrypoint sh",
+		"id -u \"$1\":$(id -g \"$1\")",
+		"chown -R \"$u\" /opt/wynd/data",
+		wyndOwner,
+	} {
+		if !strings.Contains(cmd, want) {
+			t.Fatalf("нет %q в %s", want, cmd)
+		}
+	}
+	if got := dataOwnerCmd("wynd:0.76.0", "/opt/my wynd/data"); !strings.Contains(got, "chown -R \"$u\" '/opt/my wynd/data'") {
+		t.Fatalf("путь с пробелом не экранирован: %s", got)
+	}
+}
+
 func TestStageFailureWords(t *testing.T) {
 	for marker, want := range map[string]string{
 		stageBadLayout: "Старый сервер прислал не то, что ожидалось",

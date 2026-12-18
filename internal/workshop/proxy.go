@@ -485,12 +485,17 @@ func siteStep(spec Spec) step {
 	}
 }
 
-// certbotScript ставит certbot, если его нет. Стоит и ведёт чужие сертификаты —
-// пользуемся им же, чужие не трогаем.
+// certbotScript ставит certbot, если его нет, и включает плановое продление.
+// Стоит и ведёт чужие сертификаты — пользуемся им же, чужие не трогаем.
+// Без таймера на чистом сервере продление не запускается (находка переезда
+// 2026-12-17); на системах без systemd шаг пропускается.
 const certbotScript = `command -v certbot >/dev/null 2>&1 || {
   export DEBIAN_FRONTEND=noninteractive
   apt-get -o DPkg::Lock::Timeout=600 install -y -qq certbot
-}`
+}
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl enable --now certbot.timer >/dev/null 2>&1 || true
+fi`
 
 // certbotWait — certbot, который ждёт своей очереди. Запускать его можно по
 // одному, а плановое продление держит замок до восьми минут: перед работой оно
