@@ -55,7 +55,6 @@
 
 ```
 docs/testing/live-2026-12-18-tablet/
-├── 01-before-install-launcher.png   — launcher до запуска
 ├── 02-wynd-0127-start.png           — экран входа 0.1.27
 ├── 03-0127-online-start.png         — 0.1.27 с сетью, баннер 0.1.28
 ├── 04-banner-tap.png                — баннер → Настройки
