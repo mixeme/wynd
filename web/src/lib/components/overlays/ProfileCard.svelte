@@ -159,16 +159,23 @@
 	}
 	.profile-cover {
 		display: block;
+		position: relative;
 		width: 100%;
 		padding: 0;
 		border: none;
 		background: none;
+		overflow: hidden;
+		/* Пропорция на контейнере: у самой картинки своя внутренняя, и
+		   aspect-ratio на <img> не срабатывает. */
+		aspect-ratio: 3 / 2;
 	}
 	.profile-cover img,
 	.profile-cover-empty {
+		position: absolute;
+		inset: 0;
 		display: block;
 		width: 100%;
-		height: 160px;
+		height: 100%;
 		object-fit: cover;
 		border-radius: 0;
 		background: var(--line);
