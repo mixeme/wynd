@@ -16,11 +16,11 @@ export function isLoopbackPublicURL(raw: string): boolean {
 }
 
 export function parseServerInput(raw: string): string {
-	let s = raw.trim();
+	let s = raw.trim().replace(/\s/g, '');
 	if (!s) return '';
 	if (!/^https?:\/\//i.test(s)) s = `https://${s}`;
 	try {
-		return new URL(s).origin;
+		return new URL(s).origin; // хост уже в нижнем регистре
 	} catch {
 		return '';
 	}

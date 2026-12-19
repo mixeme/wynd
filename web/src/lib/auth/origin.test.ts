@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isLoopbackPublicURL, resolveServerOrigin } from './origin';
+import { isLoopbackPublicURL, parseServerInput, resolveServerOrigin } from './origin';
 
 describe('isLoopbackPublicURL', () => {
 	it('treats localhost and loopback IPs as loopback', () => {
@@ -36,14 +36,25 @@ describe('resolveServerOrigin', () => {
 	});
 
 	it('own host without a scheme is this server, even over plain http (LAN)', () => {
-		vi.stubGlobal('window', {
-			location: {
-				origin: 'http://192.168.1.20:7676',
-				hostname: '192.168.1.20',
-				host: '192.168.1.20:7676'
-			}
+			vi.stubGlobal('window', {
+				location: {
+					origin: 'http://192.168.1.20:7676',
+					hostname: '192.168.1.20',
+					host: '192.168.1.20:7676'
+				}
+			});
+			expect(resolveServerOrigin('192.168.1.20:7676')).toBe('');
+			expect(resolveServerOrigin('https://192.168.1.20:7676')).toBe('https://192.168.1.20:7676');
 		});
-		expect(resolveServerOrigin('192.168.1.20:7676')).toBe('');
-		expect(resolveServerOrigin('https://192.168.1.20:7676')).toBe('https://192.168.1.20:7676');
-	});
+
+		it('C244: spaces inside host and uppercase are normalized', () => {
+			vi.stubGlobal('window', {
+				location: { origin, hostname: '127.0.0.1', host: '127.0.0.1:5173' }
+			});
+			expect(parseServerInput('Wynd. Mixfed. Ru')).toBe('https://wynd.mixfed.ru');
+			expect(parseServerInput(' wynd2.mixfed.ru ')).toBe('https://wynd2.mixfed.ru');
+			expect(parseServerInput('Wynd.Mixfed.Ru:7676')).toBe('https://wynd.mixfed.ru:7676');
+			expect(parseServerInput('')).toBe('');
+			expect(parseServerInput('https://Wynd.Mixfed.Ru')).toBe('https://wynd.mixfed.ru');
+		});
 });
