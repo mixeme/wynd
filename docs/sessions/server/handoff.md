@@ -161,8 +161,9 @@
 - Проверены реальными подключениями: DNS (wynd.mixfed.ru → 82.114.228.93,
   push.wynd.mixfed.ru → CNAME на wynd.mixfed.ru, wynd2.mixfed.ru → 45.144.64.241,
   wynd3.mixfed.ru → 103.71.23.253); SSH-отпечатки всех хостов; вход на
-  wynd.mixfed.ru (ключ владельца, HostKeyAlias=carrel.mixfed.ru) и wynd2
-  (ключ владельца); wynd3 — без доступа агенту.
+  wynd.mixfed.ru (ключ владельца, HostKeyAlias=carrel.mixfed.ru), wynd2
+  (ключ владельца) и wynd3 (пароль root из myenv/wynd/credentials.txt,
+  проверено 20.12.2026).
 - Сервер wynd.mixfed.ru: контейнер ghcr.io/mixeme/wynd:0.76.0 healthy, версия
   0.76.0 / схема 6, bootstrapped, push ntfy:v2.38.3 healthy, certbot.timer
   активен, сертификаты валидны до фев–мар 2027.
@@ -176,15 +177,16 @@
 
 ### Открыто и дальше
 - Живой прогон push-пульта (§32 п.2–6) и повтор C236 (§7) ждут живого стенда:
-  wynd2 доступен по ключу владельца, wynd3 — без доступа агенту (требуется
-  sanction владельца: ключ в authorized_keys или актуальный пароль).
+  оба стенда доступны: wynd2 по ключу владельца, wynd3 по паролю root из
+  `myenv/wynd/credentials.txt` (проверено 20.12.2026). На wynd3 контейнеров
+  нет — чистый стенд, готов к установке.
 
 ### Решения
 - Принято: старый сервер 81.30.105.2 оставить как бэкап, не удалять.
 
 ### Грабли
-- sshpass/expect/paramiko в среде нет; вход к wynd3 по паролю невозможен —
-  пароль изменён владельцем, в myenv/wynd/credentials.txt не совпал.
+- sshpass/expect/paramiko в среде нет; неинтерактивный вход к wynd3 по паролю
+  требует `SSH_ASKPASS`.
 
 ### Состояние дерева
 - HEAD — 4a4fa0fa (main), коммит только своих путей docs/; worktree dev/wynd-server

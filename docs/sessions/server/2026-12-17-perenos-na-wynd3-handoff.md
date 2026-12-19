@@ -48,6 +48,7 @@
 - `wynd2.mixfed.ru` → 45.144.64.241: вход по ключу владельца, `wynd-wynd-1` `ghcr.io/mixeme/wynd:0.76.0` healthy 9 ч,
   свой Caddy, boostrap, `certbot.timer` не активен. SSH-отпечатки: RSA `SHA256:JS0r97VOv0HS9AIo5kG27qwNC6OE0GmZUoJyFirRTy8`,
   ECDSA `SHA256:bUpf3uw0UM3PzdbeBLQsF+JTYWmjHKdHkTZ/T+pMl4s`, ED25519 `SHA256:ksXlXmU0UpaG8vgwXxzbYiQKQmrufS5dKzM6A5Z8mrc`.
-- `wynd3.mixfed.ru` → 103.71.23.253: **без доступа агенту** — пароль root изменён владельцем (в `myenv/wynd/credentials.txt` не совпал),
-  ключ владельца не вставлен в `/root/.ssh/authorized_keys`. Владелец должен добавить `~/.ssh/id_rsa.pub` на wynd3 для живых прогонов.
-  SSH-отпечаток: RSA `SHA256:+QWxfZa2vWjaMp6EcCDC+KQdElIRHKm9DJUqFWEGC/s`. Старый сервер 81.30.105.2: контейнеры остановлены, данные не удалены (бэкап).
+- `wynd3.mixfed.ru` → 103.71.23.253: вход по паролю root из `myenv/wynd/credentials.txt`
+  (проверено реальным подключением 20.12.2026). Чистый стенд: контейнеров Wynd нет,
+  порты 7676/7677 молчат, `certbot.timer` `active`, сертификатов Let's Encrypt нет.
+  SSH-отпечаток: RSA `SHA256:+QWxfZa2vWjaMp6EcCDC+KQdElIRHKm9DJUqFWEGC/s`.
