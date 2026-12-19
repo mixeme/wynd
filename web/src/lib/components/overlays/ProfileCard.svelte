@@ -10,6 +10,7 @@
 	import Lightbox from '$ui/overlays/Lightbox.svelte';
 	import Scrim from '$ui/overlays/Scrim.svelte';
 	import type { MemberProfile } from '$lib/circles/settings';
+	import { COVER_ASPECT, COVER_OUTPUT_HEIGHT, COVER_OUTPUT_WIDTH } from '$lib/media/crop';
 	import type { CroppedImage } from '$lib/media/crop';
 	import type { CircleColor } from '$lib/theme/colors';
 
@@ -135,7 +136,10 @@
 		file={cropFile}
 		{color}
 		shape="square"
-		hint="Обложка карточки"
+		aspect={COVER_ASPECT}
+		outWidth={COVER_OUTPUT_WIDTH}
+		outHeight={COVER_OUTPUT_HEIGHT}
+		hint="Обложка карточки: 3:2"
 		ondone={cropped}
 		oncancel={() => (cropFile = null)}
 	/>

@@ -3,10 +3,12 @@
 	import Hint from '$ui/forms/Hint.svelte';
 	import { modal } from '$lib/a11y/modal';
 	import {
+		AVATAR_OUTPUT_PX,
 		clampCropScale,
 		clampCropTransform,
 		coverRectFromTransform,
 		cropAvatarBitmap,
+		cropSize,
 		cropWindow,
 		decodeAvatarBitmap,
 		initialCropTransform,
@@ -30,6 +32,11 @@
 		shape = 'circle',
 		rect,
 		hint = 'Так вас увидят в круге. Сдвиньте снимок или разведите пальцы.',
+		/** Пропорция окна: 1 — квадрат/круг (аватар), 1.5 — обложка профиля 3:2. */
+		aspect = 1,
+		/** Размер сохранённого JPEG. */
+		outWidth = AVATAR_OUTPUT_PX,
+		outHeight = AVATAR_OUTPUT_PX,
 		ondone,
 		onrect,
 		oncancel
@@ -41,6 +48,9 @@
 		/** Начальный кадр обложки — каким его выбрали в прошлый раз. */
 		rect?: CoverRect;
 		hint?: string;
+		aspect?: number;
+		outWidth?: number;
+		outHeight?: number;
 		ondone?: (crop: CroppedImage) => void | Promise<void>;
 		onrect?: (rect: CoverRect) => void | Promise<void>;
 		oncancel: () => void;
@@ -78,8 +88,18 @@
 
 	const cropViewport = $derived.by((): CropViewport | undefined => {
 		if (!viewportW || !viewportH) return undefined;
-		const cropDiameter = Math.min(viewportW - 32, viewportH - 32, 300);
-		return { width: viewportW, height: viewportH, cropDiameter };
+		if (aspect === 1) {
+			const cropDiameter = Math.min(viewportW - 32, viewportH - 32, 300);
+			return { width: viewportW, height: viewportH, cropDiameter };
+		}
+		// Широкое окно (обложка): вписываем в видимую часть, сохраняя пропорцию.
+		let w = Math.min(viewportW - 32, 300 * aspect);
+		let h = w / aspect;
+		if (h > viewportH - 32) {
+			h = viewportH - 32;
+			w = h * aspect;
+		}
+		return { width: viewportW, height: viewportH, cropDiameter: h, cropWidth: w, cropHeight: h };
 	});
 
 	const cropRing = $derived.by(() => {
@@ -287,12 +307,14 @@
 			if (!source || !ondone) return;
 			const bitmap = await decodeAvatarBitmap(source);
 			try {
-				const crop = await cropAvatarBitmap(
-					bitmap,
-					cropViewport,
-					transform,
-					file?.name ?? 'avatar.jpg'
-				);
+					const crop = await cropAvatarBitmap(
+						bitmap,
+						cropViewport,
+						transform,
+						file?.name ?? 'avatar.jpg',
+						outWidth,
+						outHeight
+					);
 				await ondone(crop);
 			} finally {
 				bitmap.close();
@@ -358,8 +380,8 @@
 				class:square={shape === 'square'}
 				style:left="{cropRing.left}px"
 				style:top="{cropRing.top}px"
-				style:width="{cropRing.size}px"
-				style:height="{cropRing.size}px"
+				style:width="{cropRing.width}px"
+				style:height="{cropRing.height}px"
 			></div>
 		{/if}
 	</div>

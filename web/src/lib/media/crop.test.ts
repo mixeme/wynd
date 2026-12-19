@@ -42,7 +42,8 @@ describe('crop math', () => {
 		const square = cropSquareInImage(800, 800, viewport, t);
 		expect(square.x).toBeCloseTo(0, 5);
 		expect(square.y).toBeCloseTo(0, 5);
-		expect(square.size).toBeCloseTo(800, 5);
+		expect(square.w).toBeCloseTo(800, 5);
+		expect(square.h).toBeCloseTo(800, 5);
 	});
 
 	it('follows horizontal pan into image coordinates', () => {
@@ -58,7 +59,7 @@ describe('crop math', () => {
 	});
 
 	it('clamps scale to cover and a zoom ceiling', () => {
-		const min = minCoverScale(800, 600, viewport.cropDiameter);
+		const min = minCoverScale(800, 600, viewport);
 		expect(clampCropScale(800, 600, viewport, min * 0.5)).toBeCloseTo(min, 5);
 		expect(clampCropScale(800, 600, viewport, min * 10)).toBeCloseTo(min * 6, 5);
 	});
@@ -69,8 +70,22 @@ describe('crop math', () => {
 		const sq = cropSquareInImage(800, 800, viewport, pan);
 		expect(sq.x).toBeGreaterThanOrEqual(-0.001);
 		expect(sq.y).toBeGreaterThanOrEqual(-0.001);
-		expect(sq.x + sq.size).toBeLessThanOrEqual(800.001);
-		expect(sq.y + sq.size).toBeLessThanOrEqual(800.001);
+		expect(sq.x + sq.w).toBeLessThanOrEqual(800.001);
+		expect(sq.y + sq.h).toBeLessThanOrEqual(800.001);
+	});
+
+	it('keeps a wide 3:2 window and maps it to image pixels', () => {
+		const wide = { width: 360, height: 520, cropDiameter: 280, cropWidth: 420, cropHeight: 280 };
+		const win = cropWindow(wide);
+		expect(win.width).toBe(420);
+		expect(win.height).toBe(280);
+		expect(win.left).toBeCloseTo(-30, 5);
+
+		const t = initialCropTransform(1600, 900, wide);
+		expect(t.scale).toBeCloseTo(Math.max(420 / 1600, 280 / 900), 5);
+
+		const region = cropSquareInImage(1600, 900, wide, t);
+		expect(region.w / region.h).toBeCloseTo(1.5, 5);
 	});
 });
 

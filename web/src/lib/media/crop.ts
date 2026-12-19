@@ -1,11 +1,26 @@
 export const AVATAR_OUTPUT_PX = 1024;
 export const AVATAR_JPEG_QUALITY = 0.85;
+/** Обложка профиля 3:2 — примерно столько же пикселей, как у квадратных аватаров. */
+export const COVER_OUTPUT_WIDTH = 1260;
+export const COVER_OUTPUT_HEIGHT = 840;
+export const COVER_ASPECT = COVER_OUTPUT_WIDTH / COVER_OUTPUT_HEIGHT;
 
 export interface CropViewport {
 	width: number;
 	height: number;
 	/** Diameter of the circular crop window in viewport pixels. */
 	cropDiameter: number;
+	/** Прямоугольное окно (обложка): ширина и высота кадра во вьюпорте. */
+	cropWidth?: number;
+	cropHeight?: number;
+}
+
+/** Размер окна кадрирования: квадрат по умолчанию, прямоугольник — если задан. */
+export function cropSize(viewport: CropViewport): { w: number; h: number } {
+	return {
+		w: viewport.cropWidth ?? viewport.cropDiameter,
+		h: viewport.cropHeight ?? viewport.cropDiameter
+	};
 }
 
 export interface CropTransform {
@@ -28,28 +43,33 @@ export function cropWindow(viewport: CropViewport): {
 	left: number;
 	top: number;
 	size: number;
+	width: number;
+	height: number;
 	centerX: number;
 	centerY: number;
 } {
-	const size = viewport.cropDiameter;
+	const { w, h } = cropSize(viewport);
 	const centerX = viewport.width / 2;
 	const centerY = viewport.height / 2;
 	return {
-		left: centerX - size / 2,
-		top: centerY - size / 2,
-		size,
+		left: centerX - w / 2,
+		top: centerY - h / 2,
+		size: w,
+		width: w,
+		height: h,
 		centerX,
 		centerY
 	};
 }
 
-/** Minimum scale so the crop square is fully covered by the image. */
+/** Minimum scale so the crop window is fully covered by the image. */
 export function minCoverScale(
 	imageWidth: number,
 	imageHeight: number,
-	cropDiameter: number
+	viewport: CropViewport
 ): number {
-	return Math.max(cropDiameter / imageWidth, cropDiameter / imageHeight);
+	const { w, h } = cropSize(viewport);
+	return Math.max(w / imageWidth, h / imageHeight);
 }
 
 export function initialCropTransform(
@@ -59,27 +79,28 @@ export function initialCropTransform(
 ): CropTransform {
 	const { centerX, centerY } = cropWindow(viewport);
 	return {
-		scale: minCoverScale(imageWidth, imageHeight, viewport.cropDiameter),
+		scale: minCoverScale(imageWidth, imageHeight, viewport),
 		centerX,
 		centerY
 	};
 }
 
-/** Map the on-screen crop square to a square region in image pixel space. */
+/** Map the on-screen crop window to the region in image pixel space. */
 export function cropSquareInImage(
 	imageWidth: number,
 	imageHeight: number,
 	viewport: CropViewport,
 	transform: CropTransform
-): { x: number; y: number; size: number } {
-	const { left, top, size: cropSize } = cropWindow(viewport);
+): { x: number; y: number; w: number; h: number } {
+	const { left, top, width, height } = cropWindow(viewport);
 	const { scale, centerX, centerY } = transform;
 	const displayLeft = centerX - (imageWidth * scale) / 2;
 	const displayTop = centerY - (imageHeight * scale) / 2;
 	return {
 		x: (left - displayLeft) / scale,
 		y: (top - displayTop) / scale,
-		size: cropSize / scale
+		w: width / scale,
+		h: height / scale
 	};
 }
 
@@ -104,8 +125,8 @@ export function coverRectFromTransform(
 	transform: CropTransform
 ): CoverRect {
 	const sq = cropSquareInImage(imageWidth, imageHeight, viewport, transform);
-	const w = Math.min(1, sq.size / imageWidth);
-	const h = Math.min(1, sq.size / imageHeight);
+	const w = Math.min(1, sq.w / imageWidth);
+	const h = Math.min(1, sq.h / imageHeight);
 	return {
 		x: clamp01(Math.min(sq.x / imageWidth, 1 - w)),
 		y: clamp01(Math.min(sq.y / imageHeight, 1 - h)),
@@ -201,7 +222,7 @@ export function clampCropScale(
 	viewport: CropViewport,
 	scale: number
 ): number {
-	const min = minCoverScale(imageWidth, imageHeight, viewport.cropDiameter);
+	const min = minCoverScale(imageWidth, imageHeight, viewport);
 	return Math.max(min, Math.min(min * 6, scale));
 }
 
@@ -257,18 +278,20 @@ export async function decodeAvatarBitmap(source: ImageBitmapSource): Promise<Ima
 export async function renderAvatarCrop(
 	bitmap: ImageBitmap,
 	viewport: CropViewport,
-	transform: CropTransform
+	transform: CropTransform,
+	outWidth = AVATAR_OUTPUT_PX,
+	outHeight = AVATAR_OUTPUT_PX
 ): Promise<ArrayBuffer> {
 	const clamped = clampCropTransform(bitmap.width, bitmap.height, viewport, transform);
-	const { x, y, size } = cropSquareInImage(bitmap.width, bitmap.height, viewport, clamped);
+	const { x, y, w, h } = cropSquareInImage(bitmap.width, bitmap.height, viewport, clamped);
 
 	const canvas = document.createElement('canvas');
-	canvas.width = AVATAR_OUTPUT_PX;
-	canvas.height = AVATAR_OUTPUT_PX;
+	canvas.width = outWidth;
+	canvas.height = outHeight;
 	const ctx = canvas.getContext('2d');
 	if (!ctx) throw new Error('canvas_unavailable');
 
-	ctx.drawImage(bitmap, x, y, size, size, 0, 0, AVATAR_OUTPUT_PX, AVATAR_OUTPUT_PX);
+	ctx.drawImage(bitmap, x, y, w, h, 0, 0, outWidth, outHeight);
 
 	const blob = await new Promise<Blob>((resolve, reject) => {
 		canvas.toBlob(
@@ -284,9 +307,11 @@ export async function cropAvatarBitmap(
 	bitmap: ImageBitmap,
 	viewport: CropViewport,
 	transform: CropTransform,
-	name = 'avatar'
+	name = 'avatar',
+	outWidth = AVATAR_OUTPUT_PX,
+	outHeight = AVATAR_OUTPUT_PX
 ): Promise<CroppedImage> {
-	const data = await renderAvatarCrop(bitmap, viewport, transform);
+	const data = await renderAvatarCrop(bitmap, viewport, transform, outWidth, outHeight);
 	return {
 		data,
 		type: 'image/jpeg',
@@ -298,11 +323,13 @@ export async function cropAvatarBitmap(
 export async function cropAvatarFile(
 	file: File,
 	viewport: CropViewport,
-	transform: CropTransform
+	transform: CropTransform,
+	outWidth = AVATAR_OUTPUT_PX,
+	outHeight = AVATAR_OUTPUT_PX
 ): Promise<CroppedImage> {
 	const bitmap = await decodeAvatarBitmap(file);
 	try {
-		return await cropAvatarBitmap(bitmap, viewport, transform, file.name);
+		return await cropAvatarBitmap(bitmap, viewport, transform, file.name, outWidth, outHeight);
 	} finally {
 		bitmap.close();
 	}
