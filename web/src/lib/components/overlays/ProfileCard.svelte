@@ -1,0 +1,198 @@
+<script lang="ts">
+	import Avatar from '$ui/data/Avatar.svelte';
+	import Button from '$ui/forms/Button.svelte';
+	import FilePicker from '$ui/forms/FilePicker.svelte';
+	import Hint from '$ui/forms/Hint.svelte';
+	import Loading from '$ui/Loading.svelte';
+	import AvatarCrop from '$ui/overlays/AvatarCrop.svelte';
+	import Lightbox from '$ui/overlays/Lightbox.svelte';
+	import Scrim from '$ui/overlays/Scrim.svelte';
+	import Sheet from '$ui/overlays/Sheet.svelte';
+	import type { MemberProfile } from '$lib/circles/settings';
+	import type { CroppedImage } from '$lib/media/crop';
+	import type { CircleColor } from '$lib/theme/colors';
+
+	// Карточка профиля участника (план профиля): открывается из ленты по клику
+	// на имя/фото автора. Только вид — данные, фото и обложку грузит экран.
+	let {
+		profile,
+		color,
+		avatarUrl,
+		coverUrl,
+		loading = false,
+		error = '',
+		ondismiss,
+		/** Откадрированная обложка своей карточки: экран загружает файл и сохраняет. */
+		oncover,
+		/** На время сохранения обложки кнопка занята. */
+		saving = false
+	}: {
+		profile?: MemberProfile | null;
+		color: CircleColor;
+		avatarUrl?: string;
+		coverUrl?: string;
+		loading?: boolean;
+		error?: string;
+		ondismiss: () => void;
+		oncover?: (crop: CroppedImage) => void;
+		saving?: boolean;
+	} = $props();
+
+	let photoUrl = $state('');
+	let coverPicker: FilePicker | undefined = $state();
+	let cropFile = $state<File | null>(null);
+
+	const joinedLabel = $derived(
+		profile
+			? new Date(profile.joined_at).toLocaleDateString('ru-RU', { year: 'numeric', month: 'long' })
+			: ''
+	);
+	const lastLabel = $derived(
+		profile?.last_post_at
+			? new Date(profile.last_post_at).toLocaleDateString('ru-RU', {
+					year: 'numeric',
+					month: 'long',
+					day: 'numeric'
+				})
+			: ''
+	);
+
+	function picked([f]: File[]) {
+		cropFile = f ?? null;
+	}
+
+	function cropped(crop: CroppedImage) {
+		cropFile = null;
+		oncover?.(crop);
+	}
+</script>
+
+<Scrim onclick={ondismiss} />
+<Sheet label="Профиль" {ondismiss} grip={false}>
+	{#if loading}
+		<Loading compact />
+	{:else if error && !profile}
+		<Hint class="gutter bad">{error}</Hint>
+	{:else if profile}
+		<div class="profile-sheet">
+			<button
+				type="button"
+				class="profile-cover"
+				onclick={() => (coverUrl ? (photoUrl = coverUrl) : (coverPicker?.open(), null))}
+			>
+				{#if coverUrl}
+					<img draggable="false" src={coverUrl} alt="" />
+				{:else}
+					<span class="profile-cover-empty"></span>
+				{/if}
+			</button>
+			<div class="profile-body">
+				<button
+					type="button"
+					class="profile-av"
+					onclick={() => (avatarUrl ? (photoUrl = avatarUrl) : null)}
+				>
+					<Avatar initial={profile.name[0] ?? ''} {color} src={avatarUrl} size="md" />
+				</button>
+				<div class="profile-info">
+					<div class="profile-name">{profile.name}</div>
+					{#if profile.email}<div class="profile-email">{profile.email}</div>{/if}
+					{#if joinedLabel}<div class="profile-sub">В круге с {joinedLabel}</div>{/if}
+					<div class="profile-sub">
+						{profile.post_count} {profile.post_count === 1 ? 'запись' : 'записей'}
+						{#if lastLabel} · последняя {lastLabel}{/if}
+					</div>
+					{#if profile.is_self && oncover}
+						<Button
+							variant="colored"
+							loading={saving}
+							loadingLabel="Меняем обложку…"
+							onclick={() => void coverPicker?.open()}
+						>
+							{coverUrl ? 'Сменить обложку' : 'Добавить обложку'}
+						</Button>
+					{/if}
+					{#if error}<Hint class="bad">{error}</Hint>{/if}
+				</div>
+			</div>
+		</div>
+	{/if}
+</Sheet>
+
+<FilePicker bind:this={coverPicker} accept="image/*" onfiles={picked} />
+
+{#if cropFile}
+	<AvatarCrop
+		file={cropFile}
+		{color}
+		shape="square"
+		hint="Обложка карточки"
+		ondone={cropped}
+		oncancel={() => (cropFile = null)}
+	/>
+{/if}
+
+{#if photoUrl}
+	<Lightbox fixed onclose={() => (photoUrl = '')}>
+		{#snippet media()}
+			<img draggable="false" src={photoUrl} alt="" />
+		{/snippet}
+	</Lightbox>
+{/if}
+
+<style>
+	.profile-sheet {
+		display: flex;
+		flex-direction: column;
+	}
+	.profile-cover {
+		display: block;
+		width: 100%;
+		padding: 0;
+		border: none;
+		background: none;
+	}
+	.profile-cover img,
+	.profile-cover-empty {
+		display: block;
+		width: 100%;
+		height: 160px;
+		object-fit: cover;
+		border-radius: 14px;
+		background: var(--line);
+	}
+	.profile-body {
+		display: flex;
+		align-items: flex-start;
+		gap: 12px;
+		padding: 12px 16px 16px;
+	}
+	.profile-av {
+		width: 34px;
+		height: 34px;
+		padding: 0;
+		border: none;
+		background: none;
+		flex-shrink: 0;
+	}
+	.profile-info {
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+		min-width: 0;
+	}
+	.profile-name {
+		font-size: 17px;
+		font-weight: 600;
+		color: var(--ink);
+	}
+	.profile-email {
+		font-size: 12.5px;
+		color: var(--ink);
+		font-variant-numeric: tabular-nums;
+	}
+	.profile-sub {
+		font-size: 12.5px;
+		color: var(--muted);
+	}
+</style>

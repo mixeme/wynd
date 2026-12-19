@@ -141,7 +141,8 @@ export const COMPONENT_MAP: CatalogGroup[] = [
 			{ component: 'AvatarCrop', screen: 'e6-2' },
 			{ component: 'PushBanner', screen: 'e7-35', smoke: '/dev/smoke/e7-35' },
 			{ component: 'ConfirmDialog', screen: 'e6-2, e6-5' },
-			{ component: 'ReactionsSheet', screen: 'e4-28', smoke: '/dev/smoke/e4-28' }
+			{ component: 'ReactionsSheet', screen: 'e4-28', smoke: '/dev/smoke/e4-28' },
+			{ component: 'ProfileCard', screen: 'профиль участника (план профиля)' }
 		]
 	},
 	{

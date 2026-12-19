@@ -46,6 +46,18 @@ export interface IdentityNameRow {
 	effective_at: string;
 }
 
+export interface MemberProfile {
+	identity_id: string;
+	name: string;
+	email?: string;
+	avatar_blob_id?: string;
+	cover_blob_id?: string;
+	joined_at: string;
+	post_count: number;
+	last_post_at?: string;
+	is_self: boolean;
+}
+
 export interface NotifyPrefs {
 	posts: boolean;
 	comments_mine: boolean;
@@ -291,6 +303,18 @@ export async function inviteWaiting(
 export async function fetchMembers(origin: string, circleId: string): Promise<MemberInfo[]> {
 	const data = await apiJson<{ members: MemberInfo[] }>(origin, `/circles/${circleId}/members`);
 	return data.members;
+}
+
+export async function fetchMemberProfile(
+	origin: string,
+	circleId: string,
+	identityId: string
+): Promise<MemberProfile> {
+	const data = await apiJson<{ profile: MemberProfile }>(
+		origin,
+		`/circles/${circleId}/profile/${identityId}`
+	);
+	return data.profile;
 }
 
 /**

@@ -12,7 +12,11 @@
 		name,
 		time,
 		icon,
-		day
+		day,
+		/** Идентичность лица в круге — для открытия карточки профиля. */
+		identityId,
+		/** Клик по имени/аватару — открыть карточку профиля (вместо записи). */
+		onprofile
 	}: {
 		initial: string;
 		color?: string;
@@ -25,14 +29,21 @@
 		/** День записи, если он не день публикации, — строкой под временем
 		 * (экран записи: справа в шапке уже правка и обложка). */
 		day?: string;
+		identityId?: string;
+		onprofile?: (id: string) => void;
 	} = $props();
 </script>
 
-<Avatar {initial} {color} {src} />
-<div>
+{#if onprofile && identityId}
+	<button type="button" class="av-btn" onclick={(e) => { e.stopPropagation(); onprofile(identityId) }} aria-label="Профиль {name}">
+		<Avatar {initial} {color} {src} />
+	</button>
+	<button type="button" class="name-btn" onclick={(e) => { e.stopPropagation(); onprofile(identityId) }}>{name}</button>
+{:else}
+	<Avatar {initial} {color} {src} />
 	<div class="n">{name}</div>
-	<div class="tm" class:tm-icon={Boolean(icon)}>
-		{#if icon}<Icon name={icon} size="xs" />{/if}{time}
-	</div>
-	{#if day}<div class="tm tm-icon"><Icon name="day" size="xs" />{day}</div>{/if}
+{/if}
+<div class="tm" class:tm-icon={Boolean(icon)}>
+	{#if icon}<Icon name={icon} size="xs" />{/if}{time}
 </div>
+{#if day}<div class="tm tm-icon"><Icon name="day" size="xs" />{day}</div>{/if}

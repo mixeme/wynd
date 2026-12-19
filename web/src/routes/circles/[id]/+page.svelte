@@ -22,9 +22,11 @@
 	import EventDivider from '$ui/data/EventDivider.svelte';
 	import FeedDayCard from '$ui/data/FeedDayCard.svelte';
 	import FeedEventCard from '$ui/data/FeedEventCard.svelte';
+	import ProfileCard from '$ui/overlays/ProfileCard.svelte';
 	import Lightbox from '$ui/overlays/Lightbox.svelte';
 	import FeedDayPromptCard from '$ui/data/FeedDayPromptCard.svelte';
 	import Button from '$ui/forms/Button.svelte';
+	import FilePicker from '$ui/forms/FilePicker.svelte';
 	import Hint from '$ui/forms/Hint.svelte';
 	import Loading from '$ui/Loading.svelte';
 	import IconButton from '$ui/forms/IconButton.svelte';
@@ -36,7 +38,8 @@
 	import ReactionBar from '$ui/data/ReactionBar.svelte';
 	import CircleLayout from '$lib/layouts/CircleLayout.svelte';
 	import { formatBytes } from '$lib/format/bytes';
-	import { downloadBlob } from '$lib/media/objectUrl';
+	import { downloadBlob, getMediaUrl } from '$lib/media/objectUrl';
+	import { apiJson } from '$lib/api/client';
 	import { WORD, plural } from '$lib/format/plural';
 	import {
 		formatCutoffDate,
@@ -50,6 +53,10 @@
 	import { circleReading } from '$lib/journal/reading.svelte';
 	import { canReact } from '$lib/journal/reactions';
 	import { fetchMembers, type MemberInfo } from '$lib/circles/settings';
+	import {
+		fetchMemberProfile,
+		type MemberProfile
+	} from '$lib/circles/settings';
 	import {
 		isAttachedToOtherDay,
 		attachmentMedia,
@@ -73,14 +80,16 @@
 		tileBlobId
 	} from '$lib/journal/present';
 	import { advanceReadCursor } from '$lib/journal/read-cursor';
-	import {
-		createPost,
-		downloadArchive,
-		fetchCompression,
-		removeReaction,
-		setReaction
-	} from '$lib/journal/posts';
+		import {
+			createPost,
+			downloadArchive,
+			fetchCompression,
+			removeReaction,
+			setReaction,
+			uploadBlob
+		} from '$lib/journal/posts';
 	import { compressAudio, compressVideo } from '$lib/media/compress';
+	import type { CroppedImage } from '$lib/media/crop';
 	import { audioMime } from '$lib/media/audioTags';
 	import { videoDurationMs, videoPosterJpeg } from '$lib/media/videoPoster';
 	import type { VoiceTake } from '$lib/media/voiceRecorder.svelte';
@@ -128,6 +137,55 @@
 	let queuedPosts = $state<QueuedPostView[]>([]);
 	let joinAvatarHint = $state('');
 	let fixedLastRead = $state(0);
+	// Карточка профиля участника (оверлей ProfileCard): открыта/закрыта и чье лицо показываем.
+	let profileOpen = $state(false);
+	let profileIdentityId = $state('');
+	let profile = $state<MemberProfile | null>(null);
+	let profileLoading = $state(false);
+	let profileError = $state('');
+	let profileAvatarUrl = $state('');
+	let profileCoverUrl = $state('');
+	let profileSaving = $state(false);
+
+	async function loadProfile() {
+		profileLoading = true;
+		profileError = '';
+		try {
+			profile = await fetchMemberProfile(circle.origin, circle.circleId, profileIdentityId);
+			profileAvatarUrl = profile.avatar_blob_id ? await getMediaUrl(circle.origin, profile.avatar_blob_id) : '';
+			profileCoverUrl = profile.cover_blob_id ? await getMediaUrl(circle.origin, profile.cover_blob_id) : '';
+		} catch (e) {
+			profileError = e instanceof Error ? e.message : 'Не удалось открыть профиль';
+			profile = null;
+		} finally {
+			profileLoading = false;
+		}
+	}
+
+	async function saveCover(crop: CroppedImage) {
+		profileSaving = true;
+		profileError = '';
+		try {
+			const blobId = await uploadBlob(circle.origin, {
+				data: crop.data,
+				type: crop.type,
+				name: crop.name,
+				size: crop.size
+			});
+			await apiJson<{ status: string }>(circle.origin,
+				`/circles/${circle.circleId}/profile/cover`, {
+				method: 'PUT',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ cover_blob_id: blobId })
+			});
+			await loadProfile();
+		} catch (e) {
+			profileError = e instanceof Error ? e.message : 'Не удалось сменить обложку';
+		} finally {
+			profileSaving = false;
+		}
+	}
+
 	// Данные ленты живут в контроллере $lib: первая порция, догрузка старших,
 	// граница непрочитанного и ошибка — с поведенческими тестами (план 60).
 	// Контроллер общий с экраном записи и держится, пока открыт круг (C95-1):
@@ -704,13 +762,22 @@
 		}
 	}
 
-	function openQueued(id: number) {
-		goto(`/circles/${circle.circleId}/compose?queue=${id}`);
+	function openQueued(id: number) {		goto(`/circles/${circle.circleId}/compose?queue=${id}`);
 	}
 
 	function todayEntryDate(): string {
 		const d = new Date();
 		return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+	}
+
+	// Карточка профиля участника: данные грузит экран, вид — ProfileCard.
+	function openProfile(identityId: string) {
+		profileIdentityId = identityId;
+		profile = null;
+		profileCoverUrl = '';
+		profileAvatarUrl = '';
+		profileOpen = true;
+		void loadProfile();
 	}
 
 	function isBackdated(post: FeedPost): boolean {
@@ -1035,6 +1102,8 @@
 							src={authorAvatarSrc(post)}
 							name={post.author_name}
 							time={formatPostTime(post.created_at)}
+							identityId={post.identity_id}
+							onprofile={openProfile}
 						/>
 					{/snippet}
 					{#snippet reactions()}
@@ -1151,12 +1220,26 @@
 			oncancel={() => (queueToRemove = null)}
 		/>
 	{/if}
-</CircleLayout>
+	</CircleLayout>
 
-{#if eventLightboxUrl}
-	<Lightbox fixed onclose={() => (eventLightboxUrl = '')}>
-		{#snippet media()}
-			<img draggable="false" src={eventLightboxUrl} alt="" />
-		{/snippet}
-	</Lightbox>
-{/if}
+	{#if eventLightboxUrl}
+		<Lightbox fixed onclose={() => (eventLightboxUrl = '')}>
+			{#snippet media()}
+				<img draggable="false" src={eventLightboxUrl} alt="" />
+			{/snippet}
+		</Lightbox>
+	{/if}
+
+		{#if profileOpen}
+			<ProfileCard
+				color={circle.color}
+				{profile}
+				avatarUrl={profileAvatarUrl}
+				coverUrl={profileCoverUrl}
+				loading={profileLoading}
+				error={profileError}
+				saving={profileSaving}
+				oncover={(crop) => void saveCover(crop)}
+				ondismiss={() => (profileOpen = false)}
+			/>
+		{/if}
