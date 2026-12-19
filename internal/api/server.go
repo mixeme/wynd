@@ -267,6 +267,8 @@ func (s *Server) routes() {
 	s.Mux.HandleFunc("PUT /api/v1/circles/{circle_id}/place", paid(s.handleSetSharePlace))
 	s.Mux.HandleFunc("PUT /api/v1/circles/{circle_id}/members/{account_id}", paid(s.handleSetMember))
 	s.Mux.HandleFunc("GET /api/v1/circles/{circle_id}/identity", paid(s.handleIdentityHistory))
+	s.Mux.HandleFunc("GET /api/v1/circles/{circle_id}/profile/{identity_id}", paid(s.handleIdentityProfile))
+	s.Mux.HandleFunc("PUT /api/v1/circles/{circle_id}/profile/cover", paid(s.handleSetIdentityCover))
 	s.Mux.HandleFunc("POST /api/v1/circles/{circle_id}/transfer", paid(s.handleTransferOwnership))
 	s.Mux.HandleFunc("POST /api/v1/circles/{circle_id}/exclude", paid(s.handleExcludeMember))
 	s.Mux.HandleFunc("GET /api/v1/circles/{circle_id}/quota", paid(s.handleCircleQuota))

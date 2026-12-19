@@ -216,6 +216,50 @@ func (s *Server) handleUpdateIdentity(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 }
 
+// handleIdentityProfile — профиль участника для оверлейной карточки:
+// имя, фото, обложка, почта, дата вступления, число и дата последней записи.
+func (s *Server) handleIdentityProfile(w http.ResponseWriter, r *http.Request) {
+	circleID := r.PathValue("circle_id")
+	identityID := r.PathValue("identity_id")
+	sess, ok := requireSession(w, r)
+	if !ok {
+		return
+	}
+	profile, err := s.Chronicle.MemberProfile(r.Context(), circleID, sess.AccountID, identityID)
+	if err != nil {
+		writeDomainError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"profile": profile})
+}
+
+// handleSetIdentityCover ставит/снимает личную обложку участника в круге.
+func (s *Server) handleSetIdentityCover(w http.ResponseWriter, r *http.Request) {
+	circleID := r.PathValue("circle_id")
+	sess, ok := requireSession(w, r)
+	if !ok {
+		return
+	}
+	body, ok := bindJSON[struct {
+		CoverBlobID string `json:"cover_blob_id"`
+	}](w, r)
+	if !ok {
+		return
+	}
+	if body.CoverBlobID != "" {
+		if err := s.Blobs.ValidateOwnedComplete(r.Context(), sess.AccountID, []string{body.CoverBlobID}); err != nil {
+			writeDomainError(w, err)
+			return
+		}
+	}
+	now := time.Now().UTC()
+	if err := s.Chronicle.SetIdentityCover(r.Context(), circleID, sess.AccountID, body.CoverBlobID, now); err != nil {
+		writeDomainError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+}
+
 type setMemberBody struct {
 	CanSettings bool `json:"can_settings"`
 }
