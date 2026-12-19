@@ -51,6 +51,9 @@
 	// «Собрать архив ещё раз» (6.29, 6.30): снова форма, пароль задаётся заново.
 	let rebuild = $state(false);
 	let askRemove = $state(false);
+	// Удаление архива необратимо: диалог различает отмену сборки и удаление готового файла.
+	let askArchiveRemove = $state(false);
+	let archiveRemoveTitle = $state('');
 
 	const archive = $derived(info?.archive ?? null);
 	const frozenAt = $derived(info?.frozen_at ?? '');
@@ -161,6 +164,17 @@
 			await load();
 		});
 
+	// Удаление файла архива: отдельный диалог, текст зависит от состояния (сборка/готов).
+	function askRemoveArchive(canceling: boolean) {
+		archiveRemoveTitle = canceling ? 'Отменить сборку архива?' : 'Удалить архив, не скачивая?';
+		askArchiveRemove = true;
+	}
+
+	function confirmRemoveArchive() {
+		askArchiveRemove = false;
+		void remove();
+	}
+
 	const revive = () =>
 		act(async () => {
 			await reviveCircle(circle.origin, circle.circleId);
@@ -239,9 +253,9 @@
 		{#if archive.delete_circle}
 			{@render reviveLink()}
 		{:else}
-			<Hint class="mt-16 ctr-text">
-				<TextButton disabled={busy} onclick={() => void remove()}>Отменить сборку</TextButton>
-			</Hint>
+				<Hint class="mt-16 ctr-text">
+					<TextButton disabled={busy} onclick={() => askRemoveArchive(true)}>Отменить сборку</TextButton>
+				</Hint>
 		{/if}
 	{:else if view === 'ready' && archive}
 		<!-- 6.27: файл готов, круг остаётся. -->
@@ -253,11 +267,11 @@
 		<Hint class="mt-8 ink">
 			Сервер удалит файл, когда вы его скачаете, или {at(archive.expires_at)}, если не скачаете.
 		</Hint>
-		<Hint class="mt-16 ctr-text">
-			<TextButton disabled={busy} onclick={() => void remove()}
-				>Удалить архив, не скачивая</TextButton
-			>
-		</Hint>
+			<Hint class="mt-16 ctr-text">
+				<TextButton disabled={busy} onclick={() => askRemoveArchive(false)}
+					>Удалить архив, не скачивая</TextButton
+				>
+			</Hint>
 	{:else if view === 'notDownloaded' && archive}
 		<!-- 6.28: файл готов и ещё не скачан, круг замер. -->
 		{@render fileRow(true)}
@@ -400,7 +414,18 @@
 				>{fullJournal
 					? `Круг «${circle.name}» останется только в файле у вас.`
 					: PARTIAL_ARCHIVE_WARNING}</Hint
-			>
+		>
 		</ConfirmDialog>
+	{/if}
+
+	{#if askArchiveRemove}
+		<ConfirmDialog
+			title={archiveRemoveTitle}
+			confirmLabel="Удалить"
+			cancelLabel="Оставить"
+			loading={busy}
+			onconfirm={() => void confirmRemoveArchive()}
+			oncancel={() => (askArchiveRemove = false)}
+		/>
 	{/if}
 </FormLayout>

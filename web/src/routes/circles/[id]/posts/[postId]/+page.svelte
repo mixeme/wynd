@@ -6,6 +6,7 @@
 	import PullRefreshBand from '$ui/data/PullRefresh.svelte';
 	import { PullRefresh } from '$lib/gestures/pullRefresh.svelte';
 	import ReactionsSheet from '$ui/overlays/ReactionsSheet.svelte';
+	import ConfirmDialog from '$ui/overlays/ConfirmDialog.svelte';
 	import AttachmentList from '$ui/data/AttachmentList.svelte';
 	import MentionText from '$ui/data/MentionText.svelte';
 	import { pageOrigin } from '$lib/desktop/bridge';
@@ -122,6 +123,8 @@
 	let editingCommentId = $state('');
 	let editingCommentBody = $state('');
 	let savingCommentEdit = $state(false);
+	let deleteCommentOpen = $state(false);
+	let deleteCommentId = $state('');
 	// Правка вложений (C53): оставшиеся с сервера и добавленные при правке.
 	let editingKept = $state<MediaSummary[]>([]);
 	let editingAdded = $state.raw<PendingMedia[]>([]);
@@ -131,6 +134,8 @@
 	// Правка реплики, которая ещё в очереди: её файлы — на устройстве.
 	let editingQueueId = $state<number | null>(null);
 	let editingQueuePayload: CommentQueuePayload | undefined;
+	let deleteQueuedOpen = $state(false);
+	let deleteQueuedId = $state<number | null>(null);
 	let activeMemberCount = $state(2);
 	let members = $state<MemberInfo[]>([]);
 	let queuedComments = $state<QueuedCommentView[]>([]);
@@ -635,7 +640,17 @@
 		refreshQueued();
 	}
 
-	async function removeQueued(id: number) {
+	// Удаление реплики из очереди спрашивают: файлы уже на устройстве, но потеря текста и вложений необратима.
+	function removeQueued(id: number) {
+		deleteQueuedId = id;
+		deleteQueuedOpen = true;
+	}
+
+	async function confirmRemoveQueued() {
+		const id = deleteQueuedId;
+		deleteQueuedOpen = false;
+		deleteQueuedId = null;
+		if (id === null) return;
 		await removeQueueItem(id);
 		refreshQueued();
 	}
@@ -752,7 +767,17 @@
 		}
 	}
 
-	async function removeComment(commentId: string) {
+	// Удаление комментария спрашивают: он исчезает у всех и вернуть его нельзя.
+	function removeComment(commentId: string) {
+		deleteCommentId = commentId;
+		deleteCommentOpen = true;
+	}
+
+	async function confirmRemoveComment() {
+		const commentId = deleteCommentId;
+		deleteCommentOpen = false;
+		deleteCommentId = '';
+		if (!commentId) return;
 		error = '';
 		try {
 			await deleteComment(circle.origin, circle.circleId, postId, commentId);
@@ -1202,4 +1227,24 @@
 			{/if}
 		{/snippet}
 	</Lightbox>
+{/if}
+
+{#if deleteCommentOpen}
+	<ConfirmDialog
+		title="Удалить комментарий?"
+		confirmLabel="Удалить"
+		cancelLabel="Оставить"
+		onconfirm={() => void confirmRemoveComment()}
+		oncancel={() => (deleteCommentOpen = false)}
+	/>
+{/if}
+
+{#if deleteQueuedOpen}
+	<ConfirmDialog
+		title="Удалить реплику из очереди?"
+		confirmLabel="Удалить"
+		cancelLabel="Оставить"
+		onconfirm={() => void confirmRemoveQueued()}
+		oncancel={() => (deleteQueuedOpen = false)}
+	/>
 {/if}

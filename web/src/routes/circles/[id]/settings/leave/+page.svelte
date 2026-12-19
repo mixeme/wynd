@@ -22,6 +22,7 @@
 	let loading = $state(false);
 	let pageLoading = $state(true);
 	let error = $state('');
+	let leaveOpen = $state(false);
 
 	const readHint = $derived(
 		leaveMode === 'read'
@@ -30,6 +31,13 @@
 	);
 
 	async function onLeave() {
+		loading = false;
+		error = '';
+		leaveOpen = true;
+	}
+
+	async function confirmLeave() {
+		leaveOpen = false;
 		loading = true;
 		error = '';
 		try {
@@ -92,5 +100,18 @@
 		oncancel={() => goto(`/circles/${circle.circleId}/settings`)}
 	>
 		<Hint>Пока вы владелец «{circle.name}», уйти нельзя.</Hint>
+	</ConfirmDialog>
+{/if}
+
+{#if !pageLoading && !isOwner && leaveOpen}
+	<ConfirmDialog
+		title="Покинуть круг?"
+		confirmLabel="Покинуть"
+		cancelLabel="Остаться"
+		loading={loading}
+		onconfirm={() => void confirmLeave()}
+		oncancel={() => (leaveOpen = false)}
+	>
+		<Hint>{readHint}</Hint>
 	</ConfirmDialog>
 {/if}

@@ -24,6 +24,7 @@
 	import MentionPicker from '$ui/forms/MentionPicker.svelte';
 	import SettingsRow from '$ui/data/SettingsRow.svelte';
 	import FormLayout from '$lib/layouts/FormLayout.svelte';
+	import ConfirmDialog from '$ui/overlays/ConfirmDialog.svelte';
 	import { memberAvatarColor } from '$lib/auth/invites';
 	import { formatBytes } from '$lib/format/bytes';
 	import { authErrorHint } from '$lib/auth/auth';
@@ -92,6 +93,7 @@
 	let loading = $state(false);
 	let error = $state('');
 	let editingPost = $state<FeedPost | undefined>();
+	let deleteOpen = $state(false);
 	let picked = $state<
 		Array<{
 			preview?: string;
@@ -1087,7 +1089,7 @@
 
 	{#if isEdit && editingPost && isEditableActive(editingPost.editable_until)}
 		<div class="mt-16">
-			<DangerZone items={['Удалить запись']} onitem={() => void deleteEditedPost()} />
+			<DangerZone items={['Удалить запись']} onitem={() => (deleteOpen = true)} />
 		</div>
 	{/if}
 
@@ -1097,6 +1099,24 @@
 		</Hint>
 	{/if}
 </FormLayout>
+
+{#if deleteOpen}
+	<ConfirmDialog
+		title="Удалить запись?"
+		confirmLabel="Удалить"
+		cancelLabel="Оставить"
+		loading={loading}
+		onconfirm={() => {
+			deleteOpen = false;
+			void deleteEditedPost();
+		}}
+		oncancel={() => (deleteOpen = false)}
+	>
+		<Hint>
+			Запись исчезнет у всех в круге. Восстановить её нельзя.
+		</Hint>
+	</ConfirmDialog>
+{/if}
 
 {#if cropItem?.preview}
 	<AvatarCrop
