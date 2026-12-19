@@ -278,6 +278,7 @@ SectionLabel, Avatar, EventDivider, **FeedDayPromptCard**, CircleRow, PostCard, 
 `ConfirmDialog` — вопрос с двумя кнопками на `Scrim` + `Dialog` (`.dlgq`, `.rowin.ask`): `title`, `confirmLabel`, опц. `cancelLabel` («Отмена»), `loading`, `confirmDisabled` (действие не нажимается, пока не набрано имя — 7.16), `onconfirm`, `oncancel`, пояснение — children. Все подтверждения «удалить / исключить / передать / выйти» — на нём.
 
 `ReactionsSheet` — лист «Кто отреагировал» (**#e4-28**) на `Scrim` + `Sheet`: `reactions`, `color`, `ondismiss`; строки — `ReactionListRow`.
+`ProfileCard` — оверлейная карточка профиля участника на `Scrim` + `Sheet`: фото, имя, обложка, почта, дата вступления, число и дата последней записи; смена обложки своей через `AvatarCrop`; просмотр фото на весь экран через `Lightbox`. Открывается из ленты по клику на имя/фото автора (`PostByline` + `openProfile`).
 
 `VideoDiag` и маршрут `album/diag` (временная диагностика видео для iPhone, план 46, C26) убраны 2026-10-23: причина найдена — пустая дорожка `<track>` у плеера.
 
