@@ -46,3 +46,35 @@ EOF
 - [ ] **Финальный синк после прямой копии** — с остановкой источника, а не одной перекачкой.
 - [ ] **Проверка после переноса** — `bootstrapped:true` по `/api/v1/instance`, счётчики БД, `PRAGMA integrity_check`, SMTP-проба, внешний `curl`, `/v1/health` push, `certbot renew --dry-run` по нашим сертификатам.
 - [ ] **Сервер с AAAA для nginx** — шаблон слушает IPv4; нужен стенд с AAAA и правка DNS за владельцем.
+
+## 2026-12-19 — замена Computer Use: установка windows-mcp (окружение, без правок кода)
+
+### Сделано
+
+- Причина: клики по кнопкам Wails-окна через встроенный Computer Use не проходят (см. запись 19.12 выше и память сессии). Владелец попросил поставить другой инструмент и назвал репозитории; выбран **CursorTouch/Windows-MCP** — MCP-сервер автоматизации Windows-рабочего стола (Click/Type/Scroll/Shortcut/Snapshot/Screenshot/App/Process/PowerShell, UIA-дерево + клик по координатам). trycua/cua не подошёл: платформа песочниц/VM с driver'ом, для кликов в Wails-окне избыточен.
+- Установлено на машину: **Python 3.14.11** (winget `Python.Python.3.14`; системный 3.10 остался нетронутым), **uv 0.14.0** (pip от 3.14), **windows-mcp 0.9.1** (`uv tool install windows-mcp`, exe: `C:\Users\Микс\.local\bin\windows-mcp.exe`).
+- Сервер зарегистрирован в ZCode: `~/.zcode/cli/config.json` → `mcp.servers.windows-mcp`, команда `C:\Users\Микс\.local\bin\windows-mcp.exe serve --no-control`.
+- **Флаг `--no-control` обязателен**: без него сервер падает при старте `RuntimeError: No active interactive desktop for physical input control` (модуль desktop-control не открывает интерактивный рабочий стол в этой среде). С флагом сервер стартует чисто — проверено.
+- Smoke-тест сервера через ручной JSON-RPC (subprocess-pipe): `initialize` OK (server 4.2.10), `tools/list` OK — 21 инструмент (`ControlStatus, App, DisplayInventory, PowerShell, FileSystem, Snapshot, Screenshot, Click, Type, Scroll, Move, Shortcut, Wait, WaitFor, Scrape, MultiSelect, MultiEdit, Clipboard, Process, Notification, Registry`), `DisplayInventory` OK (1920x1080, scale 1.0), `ControlStatus` → `state: disabled` (ожидаемо при `--no-control`).
+
+### Открыто и дальше
+
+1. **Перезапуск сессии ZCode** — windows-mcp подключится автоматически из конфига (в текущей сессии он не подключился: старый конфиг без флага дал падение старта → CONNECT_TIMEOUT; конфиг уже исправлен).
+2. **Тест с окном Мастерской.** `Screenshot`/`Snapshot` через subprocess-pipe падали «screen grab failed» — захват экрана недоступен из этой тестовой оболочки; не считать дефектом windows-mcp до прогона из настоящего MCP-клиента ZCode. План теста: запустить окно (`Start-Process`, см. грабли), `Screenshot` → `Click` по координатам кнопки → проверка состояния.
+3. UIA-дерево встроенного Computer Use окна Мастерской видит только chrome окна (заголовок, Закрыть/Развернуть/Свернуть), DOM WebView2 не виден — подтверждено повторно 19.12. Координаты для кликов брать из `Screenshot` windows-mcp, не из UIA.
+4. Если захват экрана останется недоступным и из MCP-клиента — визуальную проверку честно помечать невыполненной (правило 6 AGENTS.md), работать через SSH-проверки.
+
+### Решения
+
+- Принято (владелец 19.12): ставить Windows-MCP (CursorTouch) + Python 3.14; после установки — тест работы с окном Мастерской.
+- trycua/cua отклонён как основной инструмент (избыточен); actl (gqy20) не ставился — владелец назвал другие репозитории.
+
+### Грабли
+
+- Первый CONNECT_TIMEOUT windows-mcp в ZCode — у README двойное объяснение (первый запуск ставит зависимости), но фактическая причина здесь — падение старта без `--no-control`. Конфиг правлен, подхватится при новом старте сессии.
+- В UIA-дереве окна Мастерской часть кнопок принадлежит чужим экземплярам (параллельные окна висят с 14:01–14:08): привязываться по `{pid, window_id}` и фильтровать по `owner_pid`.
+- Снимок окна Мастерской для вёрстки — по-прежнему только `docs/visual/capture-workshop-window.ps1` (PrintWindow); windows-mcp Screenshot его не заменяет, пока захват не заработает.
+
+### Состояние дерева
+
+HEAD — `8440f763` (main); worktree/ветка — не создавались (задача окружения, правок кода нет); незакоммичено — чужие правки `ProfileCard.svelte` и двух PNG профиля (не трогать); процессы — окно Мастерской моего запуска закрыто при передаче, чужие экземпляры PID 102700/99512/90820 (14:01–14:08) не тронуты; стенды — не использовались. Окно для теста запускается: `powershell -NoProfile -Command "Start-Process -FilePath 'D:\Local\Git\wynd\dist\wynd-workshop.exe' -PassThru | Select-Object Id, ProcessName"`.
