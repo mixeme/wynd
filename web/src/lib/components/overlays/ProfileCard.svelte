@@ -100,7 +100,7 @@
 						initial={profile.name[0] ?? ''}
 						{color}
 						src={avatarUrl}
-						style="width:72px;height:72px;font-size:26px"
+						style="width:88px;height:88px;font-size:30px"
 					/>
 				</button>
 				<div class="profile-info">
@@ -191,9 +191,12 @@
 		justify-content: flex-end;
 		padding: 6px 8px 0;
 	}
+	/* Размер аватара — по высоте блока текста (имя, почта, вступление, записи):
+	   ≈88 px. Стретчем это не сделать: ширина круга зависит от высоты, высота —
+	   от переноса текста, получается петля. */
 	.profile-av {
-		width: 72px;
-		height: 72px;
+		width: 88px;
+		height: 88px;
 		padding: 0;
 		border: none;
 		background: none;
