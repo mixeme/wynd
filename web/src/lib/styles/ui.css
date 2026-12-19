@@ -3109,6 +3109,19 @@ body .dlg {
 	top: var(--dialog-top);
 	max-height: calc(var(--app-h, 100dvh) - var(--dialog-top) - 12px);
 	overflow-y: auto;
+	/* Клавиатура меняет --app-h скачками (visualViewport приходит в несколько
+	   шагов), и без перехода верх диалога дёргается к краю. Переход по top и
+	   max-height повторяет движение клавиатуры сдвигом, а не рывком; обе
+	   величины считаются от --app-h, поэтому идут вместе и низ диалога не
+	   выезжает за видимую область на промежуточных кадрах. */
+	transition:
+		top var(--anim-dur) var(--anim-ease),
+		max-height var(--anim-dur) var(--anim-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+	body .dlg {
+		transition: none;
+	}
 }
 body.wide .scrim,
 body.wide .sheet,
