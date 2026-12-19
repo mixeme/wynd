@@ -73,7 +73,7 @@
 	<IconButton
 		name="x"
 		label="Закрыть"
-		style="position:absolute;top:8px;right:8px;z-index:5;background:rgba(252,250,246,.9);border-radius:50%;"
+		style="position:absolute;top:10px;right:10px;z-index:5;background:rgba(23,21,19,.55);color:#EFE9E0;border-radius:50%;"
 		onclick={ondismiss}
 	/>
 	{#if loading}
@@ -99,7 +99,12 @@
 					class="profile-av"
 					onclick={() => (avatarUrl ? (photoUrl = avatarUrl) : null)}
 				>
-					<Avatar initial={profile.name[0] ?? ''} {color} src={avatarUrl} size="md" />
+					<Avatar
+						initial={profile.name[0] ?? ''}
+						{color}
+						src={avatarUrl}
+						style="width:56px;height:56px;font-size:20px"
+					/>
 				</button>
 				<div class="profile-info">
 					<div class="profile-name">{profile.name}</div>
@@ -178,8 +183,8 @@
 		padding: 12px 16px 16px;
 	}
 	.profile-av {
-		width: 34px;
-		height: 34px;
+		width: 56px;
+		height: 56px;
 		padding: 0;
 		border: none;
 		background: none;
