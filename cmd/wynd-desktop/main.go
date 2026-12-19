@@ -67,9 +67,6 @@ type App struct {
 	// без него приложение закрывается, как раньше.
 	window application.Window
 	tray   *application.SystemTray
-	// trayMenu — маленькое окно меню в стиле рамки, показывается правым
-	// щелчком по значку (C66).
-	trayMenu application.Window
 	// emitUpdate — доставка события «wynd:update» оболочке. В окне это
 	// application.Get().Event.Emit; в тестах подменяется, чтобы фоновая
 	// проверка не зависела от запущенного Wails.
@@ -502,9 +499,8 @@ func (a *App) RequestClose() {
 	application.Get().Quit()
 }
 
-// TrayOpen — пункт «Открыть» меню трея: спрятать меню, показать окно.
+// TrayOpen — пункт «Открыть» меню трея: показать окно.
 func (a *App) TrayOpen() {
-	a.HideTrayMenu()
 	a.mu.Lock()
 	win := a.window
 	a.mu.Unlock()
@@ -516,18 +512,7 @@ func (a *App) TrayOpen() {
 
 // TrayQuit — пункт «Выход»: закрыть программу полностью.
 func (a *App) TrayQuit() {
-	a.HideTrayMenu()
 	application.Get().Quit()
-}
-
-// HideTrayMenu — закрыть меню (пункт выбран, Esc или потеря фокуса).
-func (a *App) HideTrayMenu() {
-	a.mu.Lock()
-	menu := a.trayMenu
-	a.mu.Unlock()
-	if menu != nil {
-		menu.Hide()
-	}
 }
 
 // Notify показывает системное уведомление Windows, когда интерфейса не
@@ -974,9 +959,6 @@ func main() {
 		URL:    "/",
 	})
 	mainWindow = win
-	// Меню в трее: на Windows — своё маленькое окно в стиле рамки (C66);
-	// на Linux — нативное меню StatusNotifierItem (см. platform-файлы).
-	menuWin := newTrayMenuWindow(app)
 	// Значок в области уведомлений (C66): открыть окно или выйти совсем.
 	tray := app.SystemTray.New()
 	tray.SetIcon(trayIcon)
@@ -1006,23 +988,7 @@ func main() {
 	shell.mu.Lock()
 	shell.window = win
 	shell.tray = tray
-	shell.trayMenu = menuWin
 	shell.mu.Unlock()
-	// Прогрев меню Windows: первое создание WebView2 занимает секунды, а
-	// правый щелчок должен показывать меню сразу. Окно 1×1 за краем экрана,
-	// затем прячется; на показе размер возвращается. На Linux окна меню нет.
-	if menuWin != nil {
-		go func() {
-			time.Sleep(1500 * time.Millisecond)
-			application.InvokeSync(func() {
-				menuWin.SetSize(1, 1)
-				menuWin.SetPosition(-10000, -10000)
-				menuWin.Show()
-			})
-			time.Sleep(2 * time.Second)
-			application.InvokeSync(func() { menuWin.Hide() })
-		}()
-	}
 	if smokeTest {
 		go func() {
 			time.Sleep(5 * time.Second)
