@@ -8,6 +8,8 @@
 		ondismiss,
 		/** По центру экрана: карточка профиля, а не полоса снизу. */
 		center = false,
+		/** Куда ставить фокус при открытии: `container` — на сам диалог. */
+		initialFocus = 'first',
 		class: className = '',
 		style = ''
 	}: {
@@ -17,6 +19,7 @@
 		/** Задан — диалог модален: фокус внутри, Escape закрывает (UI-1). */
 		ondismiss?: () => void;
 		center?: boolean;
+		initialFocus?: 'first' | 'last' | 'container';
 		class?: string;
 		style?: string;
 	} = $props();
@@ -28,7 +31,7 @@
 	role={ondismiss ? 'dialog' : undefined}
 	aria-modal={ondismiss ? 'true' : undefined}
 	aria-label={label}
-	use:modal={{ ondismiss }}
+	use:modal={{ ondismiss, initialFocus }}
 >
 	{@render children()}
 </div>

@@ -69,13 +69,10 @@
 </script>
 
 <Scrim onclick={ondismiss} />
-<Dialog label="Профиль" center {ondismiss} class="profile-dlg">
-	<IconButton
-		name="x"
-		label="Закрыть"
-		style="position:absolute;top:10px;right:10px;z-index:5;background:rgba(23,21,19,.55);color:#EFE9E0;border-radius:50%;"
-		onclick={ondismiss}
-	/>
+<Dialog label="Профиль" center initialFocus="container" {ondismiss} class="profile-dlg">
+	<div class="profile-top">
+		<IconButton name="x" label="Закрыть" onclick={ondismiss} />
+	</div>
 	{#if loading}
 		<div class="profile-pad"><Loading compact /></div>
 	{:else if error && !profile}
@@ -103,7 +100,7 @@
 						initial={profile.name[0] ?? ''}
 						{color}
 						src={avatarUrl}
-						style="width:56px;height:56px;font-size:20px"
+						style="width:72px;height:72px;font-size:26px"
 					/>
 				</button>
 				<div class="profile-info">
@@ -173,7 +170,7 @@
 		width: 100%;
 		height: 160px;
 		object-fit: cover;
-		border-radius: 16px 16px 0 0;
+		border-radius: 0;
 		background: var(--line);
 	}
 	.profile-body {
@@ -182,9 +179,14 @@
 		gap: 12px;
 		padding: 12px 16px 16px;
 	}
+	.profile-top {
+		display: flex;
+		justify-content: flex-end;
+		padding: 6px 8px 0;
+	}
 	.profile-av {
-		width: 56px;
-		height: 56px;
+		width: 72px;
+		height: 72px;
 		padding: 0;
 		border: none;
 		background: none;

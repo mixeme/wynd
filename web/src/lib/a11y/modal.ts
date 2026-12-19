@@ -14,12 +14,14 @@
  *
  * `initialFocus: 'last'` — фокус при открытии и при возврате снаружи идёт на
  * последний фокусируемый элемент: у кадра аватара это «Готово».
+ * `initialFocus: 'container'` — фокус на самом оверлее: у карточки профиля
+ * рамка фокуса не садится на первую кнопку (крестик) при открытии.
  */
 import { setOverlayCloser } from '$lib/navigation/up';
 
 export interface ModalOptions {
 	ondismiss?: () => void;
-	initialFocus?: 'first' | 'last';
+	initialFocus?: 'first' | 'last' | 'container';
 }
 
 const FOCUSABLE = [
@@ -51,7 +53,12 @@ export function modal(node: HTMLElement, options: ModalOptions = {}) {
 
 	function focusFirst() {
 		const items = focusableIn(node);
-		const target = opts.initialFocus === 'last' ? items.at(-1) : items[0];
+		const target =
+			opts.initialFocus === 'container'
+				? undefined
+				: opts.initialFocus === 'last'
+					? items.at(-1)
+					: items[0];
 		(target ?? node).focus();
 	}
 
