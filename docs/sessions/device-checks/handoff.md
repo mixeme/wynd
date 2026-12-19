@@ -120,4 +120,12 @@ HEAD — main (`1b7a629b`), влито в `origin/main` после пуша hand
 - **C229 «два входа» — не проверен, входы не достигнуты.** После входа на `wynd2` клиент остался на `wynd2`, список «Серверы» показывает только `wynd2.mixfed.ru`. Вход на `wynd.mixfed.ru` по коду `549040` выполнен (улица «Ни одного круга»), но вторым входом в списке не появился.
 - **§39 C203 — подтверждено на 0.1.28.** Первое включение без активного сервера у доставщика: выбор «Wynd Push» → авто-подтверждение `push_server` входа → подписка.
 
-Открыто (категория): C229/C243 (смена одного входа и два входа в клиенте), C244 (веб-путь не делает `toLowerCase` в `origin.ts`), §45 п.3 проценты APK (ждёт 0.1.29), C246 (фикс `a8a06084` не в 0.1.28), §48 Android 13+ (нет устройства).
+### Грабли
+- `input text` не вводит кириллицу (NullPointerException в Input$InputText.sendText) — имя на wynd2 введено латиницей (`TestSecond`).
+- Экран OPPO засыпает через ~30 с без ввода; перед тапами `KEYCODE_WAKEUP` + `wm dismiss-keyguard`, `svc power stayon true` помогает не всегда.
+- `/api/v1/admin/login` на wynd2 — путь именно `/api/v1/admin/login` (без `/admin/login`).
+- `docker exec wynd-wynd-1 sqlite3` — `sqlite3` в контейнере нет; БД читать через `docker cp` + `python3` на хосте (на wynd.mixfed.ru — так же).
+- На wynd.mixfed.ru сменился хост-ключ (переезд на wynd3 17.12) — `ssh-keygen -R wynd.mixfed.ru` + `ssh-keyscan`; IP 82.114.228.93 даёт тот же ключ.
+
+### Состояние дерева
+HEAD — main (`baee6977`), совпадает с `origin/main`. Worktree не использовался (категория device-checks — работа без worktree). Временные дампы UI — в `D:/tmp/`, удалены после сессии. Устройства: OPPO (aa8d50d0) на 0.1.28, эмулятор (Android 10, debug 0.1.28) не пригоден для живых прогонов (WebView 74).
