@@ -4,7 +4,6 @@
 	import PostCard from '$ui/data/PostCard.svelte';
 	import PostByline from '$ui/data/PostByline.svelte';
 	import CircleLayout from '$lib/layouts/CircleLayout.svelte';
-	import OverlayLayout from '$lib/layouts/OverlayLayout.svelte';
 
 	const profile = {
 		identity_id: 'identity-1',
@@ -24,7 +23,7 @@
 		'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iMzIwIj48cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjMyMCIgZmlsbD0iIzhGQTZBOCIvPjxjaXJjbGUgY3g9IjYyMCIgY3k9IjkwIiByPSI1MiIgZmlsbD0iI0U5RUZGMCIgb3BhY2l0eT0iLjU1Ii8+PHBhdGggZD0iTTAgMjUwYzEyMC03MCAyMjAtNDAgMzIwLThzMjYwIDMwIDQ4MC0zMHYxMjBIMHoiIGZpbGw9IiM2RjhBOEMiLz48L3N2Zz4=';
 </script>
 
-<CircleLayout title="Семья" identity="Мышь" avatar="М" commentBar={false}>
+<CircleLayout app title="Семья" identity="Мышь" avatar="М" commentBar={false}>
 	<PostCard onclick={() => {}}>
 		{#snippet author()}
 			<PostByline initial="А" color="#70571B" name="Аня" time="сегодня, 14:02" src={avatar} />
@@ -33,17 +32,15 @@
 			Были на даче, все живы. Яблони в этом году как с ума сошли.
 		{/snippet}
 	</PostCard>
-	<OverlayLayout grip={false} label="Профиль">
-		<ProfileCard
-			{profile}
-			color="ochre"
-			avatarUrl={avatar}
-			coverUrl={cover}
-			loading={false}
-			error=""
-			saving={false}
-			oncover={() => {}}
-			ondismiss={() => {}}
-		/>
-	</OverlayLayout>
+	<ProfileCard
+		{profile}
+		color="ochre"
+		avatarUrl={avatar}
+		coverUrl={cover}
+		loading={false}
+		error=""
+		saving={false}
+		oncover={() => {}}
+		ondismiss={() => {}}
+	/>
 </CircleLayout>

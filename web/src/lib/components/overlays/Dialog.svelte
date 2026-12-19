@@ -6,6 +6,8 @@
 		children,
 		label,
 		ondismiss,
+		/** По центру экрана: карточка профиля, а не полоса снизу. */
+		center = false,
 		class: className = '',
 		style = ''
 	}: {
@@ -14,13 +16,14 @@
 		label?: string;
 		/** Задан — диалог модален: фокус внутри, Escape закрывает (UI-1). */
 		ondismiss?: () => void;
+		center?: boolean;
 		class?: string;
 		style?: string;
 	} = $props();
 </script>
 
 <div
-	class="dlg {className}"
+	class="dlg {center ? 'center' : ''} {className}"
 	{style}
 	role={ondismiss ? 'dialog' : undefined}
 	aria-modal={ondismiss ? 'true' : undefined}

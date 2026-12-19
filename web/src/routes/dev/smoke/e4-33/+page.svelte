@@ -2,7 +2,6 @@
 <script lang="ts">
 	import ProfileCard from '$ui/overlays/ProfileCard.svelte';
 	import CircleLayout from '$lib/layouts/CircleLayout.svelte';
-	import OverlayLayout from '$lib/layouts/OverlayLayout.svelte';
 
 	const profile = {
 		identity_id: 'identity-me',
@@ -22,18 +21,16 @@
 		'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iMzIwIj48cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjMyMCIgZmlsbD0iI0YxRTFEQSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBkb21pbmluYWwtYmFzZWxpbmU9Im1pZGRsZSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkdvbG9zIFRleHQiIGZvbnQtc2l6ZT0iMjAiIGZpbGw9IiNGQTYxOTAiPk9iYmxvYiBwcm9maWxlPC90ZXh0Pjwvc3ZnPg==';
 </script>
 
-<CircleLayout title="Семья" identity="Мышь" avatar="М" commentBar={false}>
-	<OverlayLayout grip={false} label="Профиль">
-		<ProfileCard
-			{profile}
-			color="ochre"
-			avatarUrl={avatar}
-			coverUrl={cover}
-			loading={false}
-			error=""
-			saving={false}
-			oncover={() => {}}
-			ondismiss={() => {}}
-		/>
-	</OverlayLayout>
+<CircleLayout app title="Семья" identity="Мышь" avatar="М" commentBar={false}>
+	<ProfileCard
+		{profile}
+		color="ochre"
+		avatarUrl={avatar}
+		coverUrl={cover}
+		loading={false}
+		error=""
+		saving={false}
+		oncover={() => {}}
+		ondismiss={() => {}}
+	/>
 </CircleLayout>

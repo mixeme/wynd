@@ -5,9 +5,10 @@
 	import Hint from '$ui/forms/Hint.svelte';
 	import Loading from '$ui/Loading.svelte';
 	import AvatarCrop from '$ui/overlays/AvatarCrop.svelte';
+	import Dialog from '$ui/overlays/Dialog.svelte';
+	import IconButton from '$ui/forms/IconButton.svelte';
 	import Lightbox from '$ui/overlays/Lightbox.svelte';
 	import Scrim from '$ui/overlays/Scrim.svelte';
-	import Sheet from '$ui/overlays/Sheet.svelte';
 	import type { MemberProfile } from '$lib/circles/settings';
 	import type { CroppedImage } from '$lib/media/crop';
 	import type { CircleColor } from '$lib/theme/colors';
@@ -68,11 +69,17 @@
 </script>
 
 <Scrim onclick={ondismiss} />
-<Sheet label="Профиль" {ondismiss} grip={false}>
+<Dialog label="Профиль" center {ondismiss} class="profile-dlg">
+	<IconButton
+		name="x"
+		label="Закрыть"
+		style="position:absolute;top:8px;right:8px;z-index:5;background:rgba(252,250,246,.9);border-radius:50%;"
+		onclick={ondismiss}
+	/>
 	{#if loading}
-		<Loading compact />
+		<div class="profile-pad"><Loading compact /></div>
 	{:else if error && !profile}
-		<Hint class="gutter bad">{error}</Hint>
+		<div class="profile-pad"><Hint class="bad">{error}</Hint></div>
 	{:else if profile}
 		<div class="profile-sheet">
 			<button
@@ -117,7 +124,7 @@
 			</div>
 		</div>
 	{/if}
-</Sheet>
+</Dialog>
 
 <FilePicker bind:this={coverPicker} accept="image/*" onfiles={picked} />
 
@@ -141,6 +148,9 @@
 {/if}
 
 <style>
+	.profile-pad {
+		padding: 20px;
+	}
 	.profile-sheet {
 		display: flex;
 		flex-direction: column;
@@ -158,7 +168,7 @@
 		width: 100%;
 		height: 160px;
 		object-fit: cover;
-		border-radius: 14px;
+		border-radius: 16px 16px 0 0;
 		background: var(--line);
 	}
 	.profile-body {
