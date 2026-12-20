@@ -121,11 +121,13 @@ scripts\test-integration.bat
 
 ## Исходники: Gitea и GitHub
 
-Рабочий remote — Gitea (`https://gitea.mixdep.ru/mix/wynd`), и путь модуля Go — тоже (`gitea.mixdep.ru/mix/wynd`). Публичный адрес исходников (AGPL §13) — зеркало на GitHub `https://github.com/mixeme/wynd`; зеркало уже существует. При выпуске 0.48.2 проверено совпадение коммита и тега на обоих remote; повторять эту проверку для каждого выпуска. Полный список наших репозиториев и зеркал — `wynd` и `wynd-push` на Gitea и GitHub, с рабочими адресами и стендами — ведётся в `myenv/wynd/env.txt` (см. «Среда и доступы»); здесь остаются только рабочий remote и публичный адрес исходников.
+Рабочий remote — Gitea (`https://gitea.mixdep.ru/mix/wynd`), путь модуля Go — `gitea.mixdep.ru/mix/wynd`. Публичный адрес исходников (AGPL §13) — зеркало на GitHub `https://github.com/mixeme/wynd`; зеркало уже существует.
 
 Адрес записан один раз — `version.SourceURL` в `internal/version/version.go`. Сервер отдаёт его полем `source_url` в `GET /api/v1/instance`, клиент берёт оттуда (`$lib/instance/source.svelte.ts`) во всех местах: «поднимите свой» на `/join` и `/circles/new`, «исходный код» в настройках и в футере `/admin`. Зашитый в клиент адрес — только запас на случай сервера старой версии. Форк меняет одну константу. Не разносить адрес по экранам заново.
 
 Остальные вхождения — не код клиента и правятся вручную: `README.md`, `Documentation=` в `deploy/systemd/wynd.service`, OCI-метки образа. Кадры `docs/visual/screens.html` — эталон, их не трогают.
+
+Правила push, тегов, зеркала, workflow и релизов — `docs/regulations/gitea-github.md`.
 
 ## Лицензии компонентов
 
