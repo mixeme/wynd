@@ -8,8 +8,16 @@ import (
 	"time"
 )
 
-func normalizeEmail(email string) string {
+// NormalizeEmail приводит email к каноническому виду: нижний регистр,
+// без пробелов по краям. Вход, регистрация и смена почты работают с
+// нормализованным адресом: « Mix@Example.ru » и «mix@example.ru » —
+// одна учётка (C244).
+func NormalizeEmail(email string) string {
 	return strings.TrimSpace(strings.ToLower(email))
+}
+
+func normalizeEmail(email string) string {
+	return NormalizeEmail(email)
 }
 
 func (s *Service) accountByEmail(ctx context.Context, email string) (Account, error) {

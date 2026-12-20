@@ -92,12 +92,54 @@ public final class WyndPushService extends PushService {
 
     static boolean isOpen(Intent intent) { return intent != null && OPEN.equals(intent.getAction()); }
 
-	static String route(Context context, Intent intent, String origin) {
+    static String route(Context context, Intent intent, String origin) {
+        return route(new PushRegistry(context), intent, origin);
+    }
+
+    /**
+     * Путь по тапу на уведомление builtin-канала. instance из интента —
+     * <code>builtin:</code> + origin + <code>:</code> + account; ключ в реестре —
+     * {@link PushRegistry#instance(String, String)} = SHA-256(origin + "\n" + account).
+     * Без этого совпадения тап открывал корень вместо ленты круга (C221).
+     */
+    static String route(PushRegistry registry, Intent intent, String origin) {
         if (!isOpen(intent)) return null;
-        PushRegistry registry = new PushRegistry(context);
-        String instance = id(intent.getStringExtra("instance"));
-        if (instance.isEmpty() || !registry.source().equals(origin) || registry.get(instance) == null) return null;
+        String raw = intent.getStringExtra("instance");
+        String instance;
+        if (raw != null && raw.startsWith("builtin:")) {
+            // builtin-канал: разбираем "builtin:" + origin + ":" + account.
+            // Последний ':' отделяет account — у origin нет пути, только хост[:порт].
+            String[] parts = builtinInstance(raw);
+            if (parts == null) return null;
+            if (!parts[0].equals(origin)) return null;
+            if (!ID.matcher(parts[1]).matches() || parts[1].length() > 128)
+                return null;
+            instance = registry.instance(parts[0], parts[1]);
+        } else {
+            instance = id(raw);
+            if (instance.isEmpty()) return null;
+        }
+        if (!registry.source().equals(origin) || registry.get(instance) == null) return null;
         return path(intent.getStringExtra("circle"), intent.getStringExtra("post"));
+    }
+
+    /**
+     * Разбор instance builtin-канала: "builtin:" + origin + ":" + account.
+     * Возвращает [origin, account] или null, если формат неверен.
+     * account — только [A-Za-z0-9_-], до 128 символов (como id()).
+     */
+    static String[] builtinInstance(String raw) {
+        if (raw == null || !raw.startsWith("builtin:")) return null;
+        String rest = raw.substring("builtin:".length());
+        int colon = rest.lastIndexOf(':');
+        if (colon < 0) return null;
+        // Первое двоеточие — после схемы (https:). Если последнее — тоже оно,
+        // значит account не задан (например "builtin:https://srv.example").
+        int firstColon = rest.indexOf(':');
+        if (colon == firstColon) return null;
+        String account = rest.substring(colon + 1);
+        if (account.isEmpty()) return null;
+        return new String[]{rest.substring(0, colon), account};
     }
 
     /**

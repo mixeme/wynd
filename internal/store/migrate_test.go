@@ -456,3 +456,25 @@ func TestTextQuotaTriggersMatchBackfill(t *testing.T) {
 		t.Fatalf("триггеры насчитали %d, пересчёт — %d", counted, recomputed)
 	}
 }
+
+// Инвариант (MIG-2): неудачная миграция откатывается целиком — схема остаётся
+// на старой версии, и следующая попытка обновления применит её заново.
+func TestMigrateFailedRollsBack(t *testing.T) {
+	s := freshBase(t)
+	// Встроим миграцию, которая гарантированно падает.
+	bad := migration{version: 999, name: "0999_bad.sql", sql: `INSERT INTO table_that_does_not_exist VALUES ('x');`}
+	if err := applyMigration(s.db, bad); err == nil {
+		t.Fatal("ожидалась ошибка применения битой миграции")
+	}
+	var version int
+	if err := s.db.QueryRow(`SELECT COALESCE(MAX(version), 0) FROM schema_migrations`).Scan(&version); err != nil {
+		t.Fatal(err)
+	}
+	if version != 6 {
+		t.Fatalf("схема не откатилась: версия %d, ждали 6", version)
+	}
+	var accounts int
+	if err := s.db.QueryRow(`SELECT count(*) FROM accounts`).Scan(&accounts); err != nil {
+		t.Fatalf("таблица accounts исчезла: %v", err)
+	}
+}

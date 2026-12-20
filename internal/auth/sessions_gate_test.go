@@ -63,6 +63,51 @@ func TestChangeAdminPasswordRevokesAdminSessions(t *testing.T) {
 	}
 }
 
+// Инвариант (AUTH-3, participant): смена пароля админа отзывает participant-
+// сессии той же учётки (участник с правами админа — украденный participant-
+// токен оставался бы живым после смены пароля панели). Вставка в БД минует
+// код входа, потому что email админа не проходит обычный путь RequestCode.
+func TestChangeAdminPasswordRevokesParticipantSessions(t *testing.T) {
+	e := newEnv(t)
+	e.bootstrap(t)
+	now := time.Now().UTC()
+	sess, err := e.auth.AdminLogin(e.ctx, auth.AdminLoginInput{
+		Password: "secret-admin", ClientIP: "10.0.0.1", Now: now,
+	})
+	if err != nil {
+		t.Fatalf("AdminLogin: %v", err)
+	}
+
+	var adminID string
+	if err := e.auth.DB().QueryRowContext(e.ctx, `SELECT id FROM accounts WHERE email = ?`, auth.AdminSentinelEmail).Scan(&adminID); err != nil {
+		t.Fatal(err)
+	}
+	partToken := "part-token-" + hex.EncodeToString([]byte(adminID)[:8])
+	sum := sha256.Sum256([]byte(partToken))
+	if _, err := e.auth.DB().ExecContext(e.ctx, `
+		INSERT INTO sessions (token_hash, account_id, kind, expires_at, created_at, last_seen_at)
+		VALUES (?, ?, ?, ?, ?, ?)
+	`, hex.EncodeToString(sum[:]), adminID, string(auth.SessionParticipant),
+		now.Add(time.Hour).UTC().Format(time.RFC3339Nano), now.Format(time.RFC3339Nano), now.Format(time.RFC3339Nano)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.auth.IsParticipantSession(e.ctx, partToken); err != nil {
+		t.Fatalf("IsParticipantSession: %v", err)
+	}
+
+	if err := e.auth.ChangeAdminPassword(e.ctx, "secret-admin", "новый-пароль-8", now.Add(time.Minute)); err != nil {
+		t.Fatalf("ChangeAdminPassword: %v", err)
+	}
+	for name, tok := range map[string]string{"admin": sess.Token, "participant": partToken} {
+		if _, err := e.auth.IsAdminSession(e.ctx, tok); !errors.Is(err, auth.ErrNotFound) {
+			t.Fatalf("%s-сессия жива после смены пароля: %v", name, err)
+		}
+		if _, err := e.auth.IsParticipantSession(e.ctx, tok); !errors.Is(err, auth.ErrNotFound) {
+			t.Fatalf("%s-сессия жива после смены пароля (participant): %v", name, err)
+		}
+	}
+}
+
 // Инвариант (AUTH-4): личная ссылка работает только своему адресу, и отказ
 // приходит до выдачи кода — чужой адрес не получает письма.
 func TestAcceptPersonalInviteRejectsOtherAddress(t *testing.T) {

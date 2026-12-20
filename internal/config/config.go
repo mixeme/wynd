@@ -22,9 +22,10 @@ const (
 )
 
 type fileConfig struct {
-	Listen         string   `json:"listen"`
-	PublicURL      string   `json:"public_url"`
-	TrustedProxies []string `json:"trusted_proxies,omitempty"`
+	Listen           string   `json:"listen"`
+	PublicURL        string   `json:"public_url"`
+	TrustedProxies   []string `json:"trusted_proxies,omitempty"`
+	TrustedOrigins   []string `json:"trusted_origins,omitempty"`
 }
 
 type Config struct {
@@ -35,6 +36,7 @@ type Config struct {
 	// TrustedProxies lists CIDRs (or bare addresses) whose X-Forwarded-For
 	// header is believed. Empty means loopback only.
 	TrustedProxies      []string
+	TrustedOrigins      []string
 	MoveAllowedNetworks []netip.Prefix
 	MoveMaxArchiveBytes int64
 }
@@ -111,8 +113,9 @@ func read() (*Config, error) {
 		if fc.PublicURL != "" {
 			cfg.PublicURL = fc.PublicURL
 		}
-		cfg.TrustedProxies = fc.TrustedProxies
-	}
+			cfg.TrustedProxies = fc.TrustedProxies
+			cfg.TrustedOrigins = fc.TrustedOrigins
+		}
 
 	if v := os.Getenv("WYND_LISTEN"); v != "" {
 		cfg.Listen = v
@@ -125,6 +128,9 @@ func read() (*Config, error) {
 	}
 	if v, ok := os.LookupEnv("WYND_TRUSTED_PROXIES"); ok {
 		cfg.TrustedProxies = splitList(v)
+	}
+	if v, ok := os.LookupEnv("WYND_TRUSTED_ORIGINS"); ok {
+		cfg.TrustedOrigins = splitList(v)
 	}
 	for _, value := range splitList(os.Getenv("WYND_MOVE_ALLOWED_CIDRS")) {
 		prefix, err := netip.ParsePrefix(value)

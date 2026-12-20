@@ -152,3 +152,36 @@ func TestParticipantCORSIgnoresPlainOptions(t *testing.T) {
 		t.Fatal("plain OPTIONS without a preflight request must not be answered by CORS")
 	}
 }
+
+func corsTrustedTestServer(trusted ...string) *Server {
+	s := &Server{Mux: http.NewServeMux(), TrustedOrigins: trusted}
+	ok := func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) }
+	s.Mux.HandleFunc("GET /api/v1/instance", ok)
+	return s
+}
+
+// TestParticipantCORSWhitelist — с заданным trusted_origins принимаются только
+// источники из списка. Иначе любой валидный Origin отражался бы, и злоумышленник
+// с другого домена мог бы читать ответы участника.
+func TestParticipantCORSWhitelist(t *testing.T) {
+	s := corsTrustedTestServer("https://a.example")
+	for _, origin := range []string{"https://a.example", "https://b.example", "https://evil.example"} {
+		rec := corsRequest(s, http.MethodGet, "/api/v1/instance", origin, nil)
+		want := origin == "https://a.example"
+		if got := rec.Header().Get("Access-Control-Allow-Origin"); (got != "") != want {
+			t.Fatalf("%q: allow-origin=%q, want present=%v", origin, got, want)
+		}
+	}
+}
+
+// TestParticipantCORSWhitelistPreflight — preflight для недоверенного источника
+// не отвечается CORS-заголовками.
+func TestParticipantCORSWhitelistPreflight(t *testing.T) {
+	s := corsTrustedTestServer("https://a.example")
+	rec := corsRequest(s, http.MethodOptions, "/api/v1/instance", "https://evil.example", map[string]string{
+		"Access-Control-Request-Method": "GET",
+	})
+	if got := rec.Header().Get("Access-Control-Allow-Origin"); got != "" {
+		t.Fatalf("untrusted preflight allow-origin: %q, want empty", got)
+	}
+}

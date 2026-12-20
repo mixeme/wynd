@@ -115,6 +115,13 @@ async function readSSE(
 			let chunk: ReadableStreamReadResult<Uint8Array> | 'silence';
 			try {
 				chunk = await Promise.race([reader.read(), silence]);
+			} catch (err) {
+				if (err instanceof DOMException && err.name === 'InvalidStateError') {
+					// Поток был отменён внешне (turn.abort() во время чтения):
+					// не считать сбоем сети, следующий запуск откроет новый поток.
+					return;
+				}
+				throw err;
 			} finally {
 				clearTimeout(watchdog);
 			}

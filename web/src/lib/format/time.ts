@@ -65,6 +65,7 @@ export function formatClock(createdAt: string): string {
  * дня записи со временем внесения давала время, которого не было.
  */
 export function formatPostTime(createdAt: string): string {
+	if (!createdAt) return '';
 	const created = new Date(createdAt);
 	const now = new Date();
 	const diff = daysBetween(now, created);

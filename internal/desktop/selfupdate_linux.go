@@ -46,6 +46,13 @@ func DetectUpdateKind() (UpdateKind, string) {
 	return detectUpdateKind("linux", appImage, exe, dpkgOwns)
 }
 
+// Пути системных инструментов фиксированы: PATH процесса подменяем, а pkexec
+// запускает dpkg от администратора (C183).
+const (
+	pkexecPath = "/usr/bin/pkexec"
+	dpkgPath   = "/usr/bin/dpkg"
+)
+
 // applyDeb скачивает .deb, проверяет подпись и ставит пакет через pkexec:
 // подмена /usr/bin/wynd-desktop обычным пользователем невозможна.
 func applyDeb(
@@ -73,12 +80,18 @@ func installDeb(
 	target string,
 	install func(context.Context, string) error,
 ) (string, error) {
-	tmp, err := os.CreateTemp("", "wynd-desktop-*.deb")
+	// Каталог только для нас (0700), файл 0600: проверенный .deb не лежит в
+	// общем $TMPDIR, где его мог бы подменить другой процесс.
+	dir, err := os.MkdirTemp("", "wynd-desktop-deb-")
 	if err != nil {
 		return "", err
 	}
-	name := tmp.Name()
-	defer os.Remove(name)
+	defer os.RemoveAll(dir)
+	name := filepath.Join(dir, "wynd-desktop.deb")
+	tmp, err := os.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		return "", err
+	}
 	if _, err := tmp.Write(file); err != nil {
 		tmp.Close()
 		return "", err
@@ -118,15 +131,13 @@ func runPkexecDeb(ctx context.Context, deb string) error {
 
 // debInstallCommand — что именно запускается: pkexec <dpkg> -i <файл>.
 func debInstallCommand(ctx context.Context, deb string) (*exec.Cmd, error) {
-	pkexec, err := exec.LookPath("pkexec")
-	if err != nil {
+	if info, err := os.Stat(pkexecPath); err != nil || info.IsDir() {
 		return nil, errors.New("для установки .deb нужен pkexec (PolicyKit)")
 	}
-	dpkg, err := exec.LookPath("dpkg")
-	if err != nil {
+	if info, err := os.Stat(dpkgPath); err != nil || info.IsDir() {
 		return nil, errors.New("не найден dpkg")
 	}
-	return exec.CommandContext(ctx, pkexec, dpkg, "-i", deb), nil
+	return exec.CommandContext(ctx, pkexecPath, dpkgPath, "-i", deb), nil
 }
 
 // lastLine — последняя непустая строка вывода, чтобы ошибка помещалась в

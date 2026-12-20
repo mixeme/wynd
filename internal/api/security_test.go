@@ -328,11 +328,11 @@ func TestPushEndpointNotHijackable(t *testing.T) {
 	srv, caps, _, _ := setupAPI(t)
 	alice, _ := registerSession(t, srv, caps, "alice@example.com")
 	bob, _ := registerSession(t, srv, caps, "bob@example.com")
-	sub := map[string]string{"endpoint": "https://push.example/ep1", "p256dh": "k1", "auth": "a1"}
+	sub := map[string]string{"endpoint": "https://example.com/ep1", "p256dh": "k1", "auth": "a1"}
 	if rec := postJSON(t, srv, "/api/v1/push/subscribe", alice, sub, nil); rec.Code != http.StatusOK {
 		t.Fatalf("alice subscribe: %d %s", rec.Code, rec.Body.String())
 	}
-	hijack := map[string]string{"endpoint": "https://push.example/ep1", "p256dh": "k2", "auth": "a2"}
+	hijack := map[string]string{"endpoint": "https://example.com/ep1", "p256dh": "k2", "auth": "a2"}
 	if rec := postJSON(t, srv, "/api/v1/push/subscribe", bob, hijack, nil); rec.Code != http.StatusForbidden {
 		t.Fatalf("bob hijack should be forbidden: %d %s", rec.Code, rec.Body.String())
 	}

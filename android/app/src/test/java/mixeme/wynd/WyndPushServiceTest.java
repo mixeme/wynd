@@ -2,7 +2,9 @@ package mixeme.wynd;
 
 import org.junit.Test;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 
 /**
  * C221: нажатие на уведомление открывает ленту круга с фокусом на записи.
@@ -44,5 +46,23 @@ public final class WyndPushServiceTest {
     @Test
     public void acceptsFullAlphabetOfIdentifiers() {
         assertEquals("circles/A-b_9?post=Z-y_0", WyndPushService.path("A-b_9", "Z-y_0"));
+    }
+
+    @Test
+    public void builtinInstanceParsesOriginAndAccount() {
+        assertArrayEquals(new String[]{"https://srv.example", "account-a"},
+                WyndPushService.builtinInstance("builtin:https://srv.example:account-a"));
+        assertArrayEquals(new String[]{"https://srv.example:8443", "acc_1"},
+                WyndPushService.builtinInstance("builtin:https://srv.example:8443:acc_1"));
+    }
+
+    @Test
+    public void builtinInstanceRejectsMalformed() {
+        assertNull(WyndPushService.builtinInstance(null));
+        assertNull(WyndPushService.builtinInstance(""));
+        assertNull(WyndPushService.builtinInstance("builtin:"));
+        assertNull(WyndPushService.builtinInstance("builtin:https://srv.example"));
+        assertNull(WyndPushService.builtinInstance("builtin:https://srv.example:"));
+        assertNull(WyndPushService.builtinInstance("up:https://srv.example:account-a"));
     }
 }

@@ -22,7 +22,10 @@ func TestLogCodesWritesFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	body := string(data)
-	if !strings.Contains(body, "auth code for user@example.com: 123456") {
+	if strings.Contains(body, "user@example.com") || strings.Contains(body, "123456") {
+		t.Fatalf("secret leaked into log: %q", body)
+	}
+	if !strings.Contains(body, "auth code delivered") {
 		t.Fatalf("log body: %q", body)
 	}
 }

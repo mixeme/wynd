@@ -305,8 +305,11 @@ func (s *Server) RequireParticipantStream(next http.HandlerFunc) http.HandlerFun
 			return
 		}
 		// Активность сессии — скользящий срок (план 72). Неудачу записи
-		// молча пропускаем: она не должна ломать авторизованный запрос.
-		_ = s.Auth.TouchSession(r.Context(), token, auth.DeviceLabel(r.UserAgent()))
+		// логируем, но запрос не ломаем: иначе активная сессия истечёт по
+		// расписанию без следа в журнале (было молчаливое `_ =`).
+		if err := s.Auth.TouchSession(r.Context(), token, auth.DeviceLabel(r.UserAgent())); err != nil {
+			log.Printf("touch session: %v", err)
+		}
 		if err := auth.RejectAdminJournal(sess.Kind); err != nil {
 			writeError(w, err)
 			return

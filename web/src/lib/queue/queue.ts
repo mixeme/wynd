@@ -474,18 +474,20 @@ async function processItem(item: QueueRecordWithId, signal: AbortSignal): Promis
 	await putQueueItem(item.id, uploading);
 	notify();
 
-	try {
-		await submitQueueItem(uploading, signal);
-		await invalidateCircleSnapshots(item.origin, item.circle_id);
-		// Запись уходит из очереди, когда лента её уже показывает: раньше
-		// карточка очереди пропадала на 100%, а запись появлялась только с
-		// обновлением ленты (владелец, 2026-10-22).
-		if (item.type === 'post') await announcePostSent(item.origin, item.circle_id);
-		await deleteQueueItem(item.id);
-		setSendProgress(item.id, undefined);
-		notify();
-		return true;
-	} catch (err) {
+		try {
+			await submitQueueItem(uploading, signal);
+			await invalidateCircleSnapshots(item.origin, item.circle_id);
+			// Удаляем из IndexedDB до анонса: иначе экран перечитает ленту и
+			// покажет запись ещё «в очереди» (дублирующая карточка, C246).
+			await deleteQueueItem(item.id);
+			// Запись уходит из очереди, когда лента её уже показывает: раньше
+			// карточка очереди пропадала на 100%, а запись появлялась только с
+			// обновлением ленты (владелец, 2026-10-22).
+			if (item.type === 'post') await announcePostSent(item.origin, item.circle_id);
+			setSendProgress(item.id, undefined);
+			notify();
+			return true;
+		} catch (err) {
 		setSendProgress(item.id, undefined);
 		const stored = await getQueueItem(item.id);
 		const latest = stored ? { ...stored, id: item.id } : item;

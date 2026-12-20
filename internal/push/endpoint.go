@@ -112,9 +112,10 @@ func endpointHost(raw string) string {
 // подписки был однобитным оракулом сканирования сети для любого участника:
 // 404/410 удаляет подписку, остальное — нет.
 //
-// Если имя не резолвится, подписка принимается: отличить временный сбой DNS
-// от подделки нельзя, а список разрешённых push-сервисов решением раздела B
-// не вводится.
+// Если имя не резолвится, подписка отвергается: иначе endpoint-подписка был
+// однобитным оракулом сканирования сети для любого участника (404/410 удаляет
+// подписку, остальное — нет). Список разрешённых push-сервисов решением
+// раздела B не вводится.
 func validateEndpoint(ctx context.Context, raw string) error {
 	u, err := url.Parse(raw)
 	if err != nil {
@@ -137,7 +138,9 @@ func validateEndpoint(ctx context.Context, raw string) error {
 	defer cancel()
 	addrs, err := net.DefaultResolver.LookupIPAddr(lookupCtx, host)
 	if err != nil || len(addrs) == 0 {
-		return nil
+		// Имя не резолвится — не принимаем подписку: иначе endpoint был
+		// оракулом сканирования сети (404/410 удаляют, остальное нет).
+		return ErrInvalid
 	}
 	for _, a := range addrs {
 		if !isPublicIP(a.IP) {

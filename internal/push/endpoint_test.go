@@ -68,12 +68,19 @@ func TestSubscribeRejectsNonPublicEndpoints(t *testing.T) {
 		}
 	}
 
-	// Обычный адрес push-сервиса принимается.
-	if err := svc.Subscribe(t.Context(), push.SubscribeInput{
-		AccountID: "acc", Endpoint: "https://push.example/ep1", P256dh: "k", Auth: "a",
-	}); err != nil {
-		t.Fatalf("публичный endpoint отвергнут: %v", err)
-	}
+	// Обычный адрес push-сервиса принимается. Хост должен резолвиться в публичный
+// адрес: нерезолвившийся endpoint отвергается (иначе он оракул сканирования
+// сети — 404/410 удаляет подписку, остальное нет).
+		if err := svc.Subscribe(t.Context(), push.SubscribeInput{
+			AccountID: "acc", Endpoint: "https://example.com/ep1", P256dh: "k", Auth: "a",
+		}); err != nil {
+			t.Fatalf("публичный endpoint отвергнут: %v", err)
+		}
+		if err := svc.Subscribe(t.Context(), push.SubscribeInput{
+			AccountID: "acc", Endpoint: "https://no-such-host.invalid/ep1", P256dh: "k", Auth: "a",
+		}); !errors.Is(err, push.ErrInvalid) {
+			t.Fatalf("нерезолвившийся endpoint принят: %v", err)
+		}
 }
 
 // Инвариант (SEC-4, AUTH-5): свой клиент доставки не ходит по редиректам,

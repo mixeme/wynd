@@ -42,13 +42,14 @@ type LogCodes struct {
 }
 
 // SendCode writes the login code to the log (and to File, when set) instead of mailing it: the loopback fallback.
-func (l LogCodes) SendCode(_ context.Context, email, code string) error {
+// Код и email не пишутся в лог: любой с доступом к журналам мог бы войти под чужой учётной записью.
+// Пишется только факт отправки — достаточно для аудита, секрет не попадает в файлы логов.
+func (l LogCodes) SendCode(_ context.Context, _, _ string) error {
 	logger := l.Logger
 	if logger == nil {
 		logger = log.Default()
 	}
-	line := fmt.Sprintf("auth code for %s: %s", email, code)
-	logger.Print(line)
+	logger.Print("auth code delivered")
 	if l.File == "" {
 		return nil
 	}
@@ -60,7 +61,7 @@ func (l LogCodes) SendCode(_ context.Context, email, code string) error {
 		return fmt.Errorf("auth code log file: %w", err)
 	}
 	defer func() { _ = f.Close() }()
-	if _, err := fmt.Fprintf(f, "%s %s\n", time.Now().UTC().Format(time.RFC3339), line); err != nil {
+	if _, err := fmt.Fprintf(f, "%s auth code delivered\n", time.Now().UTC().Format(time.RFC3339)); err != nil {
 		return fmt.Errorf("auth code log write: %w", err)
 	}
 	return nil

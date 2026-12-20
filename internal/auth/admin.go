@@ -226,8 +226,10 @@ func (s *Service) SetAdminPassword(ctx context.Context, password string, when ti
 	return s.storeAdminPassword(ctx, string(hash), when)
 }
 
-// storeAdminPassword пишет новый хеш и в той же транзакции отзывает админские
-// сессии: смена пароля обязана закрывать чужие открытые панели (AUTH-3).
+// storeAdminPassword пишет новый хеш и в той же транзакции отзывает все
+// сессии учётки админа — и админские, и participant. Смена пароля обязана
+// закрывать чужие открытые панели (AUTH-3): participant-сессия, полученная
+// через общий поток, не должна остаться живой после смены пароля.
 func (s *Service) storeAdminPassword(ctx context.Context, hash string, when time.Time) error {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -241,10 +243,18 @@ func (s *Service) storeAdminPassword(ctx context.Context, hash string, when time
 	`, hash, formatTime(when)); err != nil {
 		return err
 	}
+	var adminAccountID string
+	if err := tx.QueryRowContext(ctx, `SELECT id FROM accounts WHERE email = ?`, AdminSentinelEmail).Scan(&adminAccountID); err != nil {
+		if err == sql.ErrNoRows {
+			// Аккаунт админа ещё не создан — сессий у него нет, отзывать нечего.
+			return tx.Commit()
+		}
+		return fmt.Errorf("load admin account: %w", err)
+	}
 	if _, err := tx.ExecContext(ctx, `
-		DELETE FROM sessions WHERE kind = ?
-	`, string(SessionAdmin)); err != nil {
-		return fmt.Errorf("revoke admin sessions: %w", err)
+		DELETE FROM sessions WHERE account_id = ?
+	`, adminAccountID); err != nil {
+		return fmt.Errorf("revoke admin account sessions: %w", err)
 	}
 	return tx.Commit()
 }

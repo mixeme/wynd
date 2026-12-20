@@ -11,7 +11,6 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
-	"strings"
 	"sync"
 	"syscall"
 	"time"
@@ -135,6 +134,7 @@ func runServer() {
 		log.Fatalf("trusted proxies: %v", err)
 	}
 	apiSrv.TrustedProxies = trusted
+	apiSrv.TrustedOrigins = cfg.TrustedOrigins
 	mux.Handle("/api/", apiSrv)
 
 	maintDone := make(chan struct{})
@@ -197,7 +197,7 @@ func runServer() {
 		log.Printf("WARNING: public_url %s is loopback, but the server listens on %s: no TLS, login codes in the log — trusted LAN only", cfg.PublicURL, cfg.Listen)
 	}
 	if !inst.Bootstrapped {
-		log.Printf("bootstrap URL: %s/admin/bootstrap?token=%s", strings.TrimRight(cfg.PublicURL, "/"), token)
+		log.Print("bootstrap required: open /admin/bootstrap with the setup token")
 	}
 
 	go func() {

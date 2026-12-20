@@ -36,6 +36,9 @@ type Server struct {
 	publicURL   string
 	publicURLMu sync.RWMutex
 	loopback    atomic.Bool
+	// TrustedOrigins — источники, которым разрешён CORS. Пусто — только
+	// PublicURL (соответствует текущему хосту).
+	TrustedOrigins []string
 	// TrustedProxies are peers whose X-Forwarded-For is believed. Empty means
 	// loopback only (a reverse proxy on the same host).
 	TrustedProxies []*net.IPNet
@@ -317,7 +320,7 @@ func (s *Server) routes() {
 // and dispatches to Mux.
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Content-Type-Options", "nosniff")
-	if serveParticipantCORS(w, r) {
+	if serveParticipantCORS(w, r, s.TrustedOrigins) {
 		return
 	}
 	s.Mux.ServeHTTP(w, r)

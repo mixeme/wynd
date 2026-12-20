@@ -20,7 +20,9 @@ const (
 
 // serveParticipantCORS adds CORS headers to participant API responses and
 // answers preflight. It reports whether the request was fully handled.
-func serveParticipantCORS(w http.ResponseWriter, r *http.Request) bool {
+// trusted — источники, которым разрешён CORS. Пусто — любой валидный http(s)
+// Origin (старое поведение, пока не задан trusted_origins в конфиге).
+func serveParticipantCORS(w http.ResponseWriter, r *http.Request, trusted []string) bool {
 	if !corsPath(r.URL.Path) {
 		return false
 	}
@@ -28,7 +30,7 @@ func serveParticipantCORS(w http.ResponseWriter, r *http.Request) bool {
 	// заголовков запросу с чужим Origin.
 	w.Header().Add("Vary", "Origin")
 	origin := r.Header.Get("Origin")
-	if origin == "" || !corsOriginOK(origin) {
+	if origin == "" || !isTrustedOrigin(origin, trusted) {
 		return false
 	}
 	h := w.Header()
@@ -61,10 +63,12 @@ func corsPath(path string) bool {
 	return true
 }
 
-// corsOriginOK accepts only a bare http(s) origin: scheme://host[:port], with
-// no path, query, fragment, userinfo or opaque part. Browsers send exactly
-// that; anything else is not a browser origin and must not be echoed.
-func corsOriginOK(origin string) bool {
+// isTrustedOrigin reports whether origin is allowed by the CORS whitelist.
+// trusted пуст — принимается любой валидный bare http(s) Origin (браузеры
+// шлют именно такой). Иначе origin должен в точности совпадать с одним из
+// доверенных источников. Любой другой вид (null, file://, с путём,
+// userinfo, query, fragment) не браузерный Origin и не принимается.
+func isTrustedOrigin(origin string, trusted []string) bool {
 	if len(origin) > 2048 {
 		return false
 	}
@@ -75,5 +79,18 @@ func corsOriginOK(origin string) bool {
 	if scheme := strings.ToLower(u.Scheme); scheme != "http" && scheme != "https" {
 		return false
 	}
-	return u.Path == "" && u.RawQuery == "" && u.Fragment == ""
+	if u.Path != "" || u.RawQuery != "" || u.Fragment != "" {
+		return false
+	}
+	if len(trusted) == 0 {
+		// trusted_origins не задан — любая валидная форма приемлема
+		// (сохраняет совместимость до явного списка в конфиге).
+		return true
+	}
+	for _, t := range trusted {
+		if origin == t {
+			return true
+		}
+	}
+	return false
 }

@@ -90,7 +90,10 @@ func TestDebInstallCommand(t *testing.T) {
 		t.Fatal(err)
 	}
 	args := strings.Join(cmd.Args, " ")
-	if !strings.Contains(args, "dpkg") || !strings.Contains(args, "-i /tmp/up.deb") {
+	if !strings.Contains(args, pkexecPath) || !strings.Contains(args, dpkgPath) {
+		t.Fatalf("команда установки: %q", args)
+	}
+	if !strings.Contains(args, "-i") || !strings.Contains(args, "/tmp/up.deb") {
 		t.Fatalf("команда установки: %q", args)
 	}
 }

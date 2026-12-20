@@ -25,13 +25,21 @@ type sessionResponse struct {
 	PendingCircleID string `json:"pending_circle_id,omitempty"`
 }
 
+// normalizeLoginEmail возвращает email, приведённый к каноническому виду
+// (нижний регистр, без пробелов по краям): вход и регистрация работают с
+// нормализованным адресом, иначе « Mix@Example.ru » и «mix@example.ru »
+// считаются разными учётками (C244).
+func normalizeLoginEmail(email string) string {
+	return auth.NormalizeEmail(email)
+}
+
 func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 	body, ok := bindJSON[emailBody](w, r)
 	if !ok {
 		return
 	}
 	err := s.Auth.Register(r.Context(), auth.RegisterInput{
-		Email:    body.Email,
+		Email:    normalizeLoginEmail(body.Email),
 		ClientIP: s.clientIP(r),
 		Now:      time.Now().UTC(),
 	})
@@ -48,7 +56,7 @@ func (s *Server) handleRequestCode(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	err := s.Auth.RequestCode(r.Context(), auth.RequestCodeInput{
-		Email:    body.Email,
+		Email:    normalizeLoginEmail(body.Email),
 		ClientIP: s.clientIP(r),
 		Now:      time.Now().UTC(),
 	})
