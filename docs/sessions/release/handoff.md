@@ -58,3 +58,35 @@ HEAD — `bd325552` (main), чистое; теги v0.76.0, desktop-v0.5.29, wor
 Обновлены индексы: `docs/plans/desktop/index.md` (80, 82-transitions → закрытые), `docs/plans/android/index.md` (83 → закрытые), `docs/plans/release/index.md` (последний выпуск 0.76.0, 17.12).
 
 Проверено перед удалением: открытых пунктов, не отражённых в реестре/планах, нет. Ссылки в живых документах на удалённые планы — допустимы (номер и суть остаются, подробности — в git).
+
+## 2026-12-20 — ревью кода 20.12 (без изменения выпуска)
+
+Ревью проекта по категориям «Wynd Сервер», «Wynd Настольный», «Wynd Мастерская», «Wynd Push». Выпуск 0.77.0 не трогал: деплой ждёт слова владельца, зеркало/CI и подпись — у владельца. Отчёт: `docs/code-review-2026-12-20.md` (коммит `d5e9c297`).
+
+### Сделано
+- Worktree `dev/wynd-review` на `47ab035b` (чистый срез), прогоны ворот: `go vet ./...` OK; `go test -short ./...` все пакеты OK, `internal/api` standalone 221 с; `npm run check` 0/0, `npm run lint` OK, `npm run build` OK; `check:ui` 12 approved/0 pending; `check:desktop-embed` 503, `check:workshop-embed` 199; `go test ./internal/push/...` OK; Vitest 1055/1056 (один `move.test.ts` флейк в полном прогоне, изолированно проходит).
+- Читал по коду ключевые пути сервера (`internal/push/endpoint.go`, `internal/auth/codes.go`/`sessions.go`, `internal/chronicle/snapshot.go`, `internal/workshop/install.go`) и Push-форк (`SubscriptionSwitcher`, `SignalText`, `WyndPushService`/`NotifySystemNotifier`/`PushRegistry`) — регрессий исправлений 15.12–19.12 не нашёл.
+- Отчёт с находками + план доработки: один подтверждённый P1 (Android, встроенный канал — см. ниже), три P3 (`internal/api` в полном `./...`, glob `all:dist` без предварительной сборки, дубль выбора выпуска в двух окнах) + документация `android/README.md`.
+- Worktree `dev/wynd-review` удалён; коммит только своего пути `d5e9c297`.
+
+### Новые находки
+- **P1 (Android):** тап по уведомлению встроенного канала не открывает запись — `instance = "builtin:origin:account"` не совпадает с ключом реестра (`SHA-256(origin + "\n" + account)`), а `id()` отсекает двоеточия → `""` → `route` возвращает `null`. Места: `android/app/src/main/java/mixeme/wynd/WyndPushService.java:103-126`, `NotifySystemNotifier.java:39-44`, `PushRegistry.java:164-180`. Ждёт назначения в план 76/Android; юнит-тест `route` с `builtin:`-инстансом отсутствует.
+- **P3:** `internal/api` таймаутит при параллельном `./...` (изолированно OK, средняя уверенность, возможно среда/общие `dev/`/`tmp/`); `web/embed.go:8` `all:dist` не находит файлы без `npm run build`; `internal/desktop/selfupdate.go:181-198` vs `internal/workshop/selfupdate.go:167-207` — разное правило отбора выпуска.
+- **`android/README.md` 6–42** не соответствует `releaseReady=true`/0.1.12/полному клиенту; три ссылки ведут в отсутствующие корневые `plans/`/`testing/`.
+
+### Открыто и дальше
+- Выпуск 0.77.0: синхронизировать GitHub-зеркало (сейчас `e174188f` = 0.76.0), `gh workflow run --ref <тег>` по `desktop-v0.5.30`/`workshop-v0.5.12`/`android-v0.1.29`/`push-v0.1.12`, подпись владельцем, деплой по слову, бэкап `pre-0.77.0` на wynd2/wynd3.
+- Живые повторы по реестру: C229/C243 (два входа + SMTP wynd2 — блокер владельца), C245 §45 п.3 на 0.1.29, C244, C238, C239, Push 0.1.12.
+- Android P1 (builtin-канал) — в план 76/Android, не по прямой от задач ревью.
+
+### Решения
+- Ревью не меняло код и не вливало ничего в выпуск; отчёт — только документ.
+- Не коммитил чужие незакоммиченные правки в main (`46-open-questions-and-debt.plan.md`, `signer-build.log`, `pending-device-checks.md`, `release-0.77.0-2026-12-20.md`).
+
+### Грабли
+- `Write` в `docs/code-review-2026-12-20.md` дважды сообщал об успехе, но файла не создавался; надёжно — `cat > ... << 'EOF'` и проверка `ls`. Проверять факт записи, а не подтверждение инструмента.
+- Полный `go test ./...` падает на `internal/api` (таймаут пакета при параллельности); `go test -short ./...` и `./internal/api/` по отдельности зелёные.
+- `move.test.ts` флейк изоляции IndexedDB в полном прогоне; изолированный прогон проходит.
+
+### Состояние дерева
+HEAD — `d5e9c297` (main), + отчёт ревью. Осталось незакоммиченное чужое: `docs/plans/46-open-questions-and-debt.plan.md`, `docs/sessions/desktop/handoff.md`, `docs/testing/pending-device-checks.md`, `docs/testing/release-0.77.0-2026-12-20.md`, файл `nul`. Worktree ревью удалён; сессионных копий для ревью не осталось. Чужие worktree (`c102-handoff`, `inventory-pc-oppo`, `server-ui-feel`, `status-fade`, `wynd-wynd3-key`) не трогал.
