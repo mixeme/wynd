@@ -101,3 +101,35 @@ HEAD — `d5e9c297` (main), + отчёт ревью. Осталось незак
 - **P3** — 9 шт.: `internal/api` в полном `./...`, glob `all:dist` без `npm run build`, `android/README.md` не соответствует выпуску, дубль выбора выпуска в двух окнах, `initSyncResume` утечка регистраций, `loadStreetCached` без fallback, `flushStreetOps` ошибка игнорируется, валидация дат `formatMonthYear`, санитизация QR.
 
 Отчёт committed в main (только свой путь). Релиз 0.77.0 не трогал; деплой/подпись ждут слова владельца.
+
+## 2026-12-20 — ревью кода 20.12 (финальный отчёт)
+
+Отчёт `docs/code-review-2026-12-20.md` в коммите `b4754aa9`. Ревью не меняло код и не вливало ничего в выпуск. Релиз 0.77.0 не трогал: деплой ждёт слова владельца, зеркало/CI и подпись — у владельца.
+
+### Находки
+
+**P1 (4):**
+1. Android — тап по уведомлению builtin-канала не открывает запись (`WyndPushService.route`, `NotifySystemNotifier`, `PushRegistry`).
+2. Веб — destroyed-ридер SSE рвёт поток синка, событие теряется (`sync.ts:98-137`).
+3. Веб — «запись отправлена» анонсируется до фиксации в IndexedDB (`queue.ts:467-529`).
+4. Сервер — смена пароля админа не отзывает сессии `SessionParticipant` (`admin.go:229-250`).
+
+**P1 Push (2):**
+5. Экспортированный ресивер `SEND_MESSAGE` без защиты.
+6. cleartext HTTP, пользовательские trust-anchors, отключённая hostname verification при pinning.
+
+**P2 (веб, 2):**
+7. URL фильтров поиска в wide-режиме не обновляется (`SearchPane.svelte:129-133`).
+8. `formatPostTime('')` → Invalid Date (`SearchPane.svelte:234`).
+
+**P2 Push (5):**
+9. «Отмена» не останавливает цепочку `DOWNLOAD_BOTH`.
+10. Нет `onStopped` у ворклеров скачивания — частичные файлы остаются.
+11. `UNREGISTER` может удалить подписку другого приложения.
+12. Битый JSON привязок — регистрация на default сервер без ошибки.
+13. `message_delete/clear` для старой `sequenceId` скрывает доставленные уведомления.
+
+**P3 (11):** `internal/api` в полном `./...`, glob `all:dist` без `npm run build`, `android/README.md` не соответствует выпуску, дубль выбора выпуска в двух окнах, `initSyncResume` утечка регистраций, `loadStreetCached` без fallback, `flushStreetOps` ошибка игнорируется, валидация дат `formatMonthYear`, санитизация QR, Push #9 (hard delete не удаляет аттач), Push #10/#11/#12/#13.
+
+### Состояние дерева
+HEAD — `b4754aa9` (main), + отчёт ревью. Осталось незакоммиченное чужое: `docs/plans/46-open-questions-and-debt.plan.md`, `docs/sessions/desktop/handoff.md`, `docs/testing/pending-device-checks.md`, `docs/testing/release-0.77.0-2026-12-20.md`, файл `nul`. Worktree ревью удалён.
