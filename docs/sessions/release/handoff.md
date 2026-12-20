@@ -90,3 +90,14 @@ HEAD — `bd325552` (main), чистое; теги v0.76.0, desktop-v0.5.29, wor
 
 ### Состояние дерева
 HEAD — `d5e9c297` (main), + отчёт ревью. Осталось незакоммиченное чужое: `docs/plans/46-open-questions-and-debt.plan.md`, `docs/sessions/desktop/handoff.md`, `docs/testing/pending-device-checks.md`, `docs/testing/release-0.77.0-2026-12-20.md`, файл `nul`. Worktree ревью удалён; сессионных копий для ревью не осталось. Чужие worktree (`c102-handoff`, `inventory-pc-oppo`, `server-ui-feel`, `status-fade`, `wynd-wynd3-key`) не трогал.
+
+## 2026-12-20 — ревью кода 20.12 (дополнение)
+
+Отчёт `docs/code-review-2026-12-20.md` обновлён до версии с находками веба (коммит `035fe627`):
+
+- **P1 Android** — тап по уведомлению builtin-канала не открывает запись (`WyndPushService.route`, `NotifySystemNotifier`, `PushRegistry`).
+- **P1 веб** — destroyed-ридер SSE рвёт поток синка (`sync.ts:98-137`); «запись отправлена» анонсируется до фиксации в IDB (`queue.ts:467-529`).
+- **P2 веб** — URL фильтров поиска в wide-режиме не обновляется (`SearchPane.svelte:129-133`); `formatPostTime('')` → Invalid Date (`SearchPane.svelte:234`).
+- **P3** — 9 шт.: `internal/api` в полном `./...`, glob `all:dist` без `npm run build`, `android/README.md` не соответствует выпуску, дубль выбора выпуска в двух окнах, `initSyncResume` утечка регистраций, `loadStreetCached` без fallback, `flushStreetOps` ошибка игнорируется, валидация дат `formatMonthYear`, санитизация QR.
+
+Отчёт committed в main (только свой путь). Релиз 0.77.0 не трогал; деплой/подпись ждут слова владельца.
