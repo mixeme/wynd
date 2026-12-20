@@ -102,34 +102,29 @@ HEAD — `d5e9c297` (main), + отчёт ревью. Осталось незак
 
 Отчёт committed в main (только свой путь). Релиз 0.77.0 не трогал; деплой/подпись ждут слова владельца.
 
-## 2026-12-20 — ревью кода 20.12 (финальный отчёт)
+## 2026-12-20 — ревью кода 20.12 (второй проход, без изменения выпуска)
 
-Отчёт `docs/code-review-2026-12-20.md` в коммите `b4754aa9`. Ревью не меняло код и не вливало ничего в выпуск. Релиз 0.77.0 не трогал: деплой ждёт слова владельца, зеркало/CI и подпись — у владельца.
+Категории: «Wynd Сервер», «Wynd Настольный», «Wynd Мастерская», «Wynd Push». Ревью только на чтение, выпуск 0.77.0 не трогал, worktree не создавал. Отчёт: `docs/code-review-2026-12-20.md` (коммит `1121f2b3`, обновлён relativo к `b4754aa9`).
 
-### Находки
+### Сделано
+- Пройдены все зоны: Go-сервер (`internal/api`, `internal/auth`, `internal/store`, `internal/chronicle`, `internal/archive`, `internal/push`, `cmd/wynd`), веб-фронтенд (`web/src`), Desktop/Мастерская/Подпись (`cmd/wynd-desktop`, `cmd/wynd-workshop`, `cmd/wynd-signer`, `internal/workshop`, `internal/desktop`), Android + Wynd Push (`android/app/`, репо `D:\Local\Git\wynd-push`), сборка/CI/docs (`scripts/`, `.github/workflows/`, `go.mod`, `package-lock.json`, `VERSION`).
+- Подтверждены исправленными: C244 (нормализация адреса входа на клиенте), C241* (шифротекст Push скрыт заглушкой), C243 (Push-форк fallback по `upAppId == caller`), C221 (маршрут из уведомления с `?post=`), C245 (прогресс скачивания APK), C225 (баннер версии сразу при сохранении prefs).
+- В отчёт добавлены: 2 критических (код входа и токен bootstrap в лог), 6 высоких (CORS без whitelist, endpoint push без DNS, C243/C244 на стороне сервера, частичные миграции без отката, ошибки TouchSession проглатываются), 5 средних, 6 низких, 9 по Desktop/Мастерской/Подписи (включая C210 drag&drop не реализовано), 1 по сборке/CI/docs (AGENTS.md ссылается на несуществующий `scripts/check-workshop-servers.mjs`).
+- План доработки добавлен в отчёт (этапы 1–4, мониторинг вне плана).
+- Удалены дубликаты `docs/review-2026-12-20.md` и `docs/review-2026-12-20-plan.md` из коммита `0c5da690`.
 
-**P1 (4):**
-1. Android — тап по уведомлению builtin-канала не открывает запись (`WyndPushService.route`, `NotifySystemNotifier`, `PushRegistry`).
-2. Веб — destroyed-ридер SSE рвёт поток синка, событие теряется (`sync.ts:98-137`).
-3. Веб — «запись отправлена» анонсируется до фиксации в IndexedDB (`queue.ts:467-529`).
-4. Сервер — смена пароля админа не отзывает сессии `SessionParticipant` (`admin.go:229-250`).
+### Открыто и дальше
+- Выпуск 0.77.0: синхронизировать GitHub-зеркало, `gh workflow run --ref <тег>`, подпись владельцем, деплой по слову, бэкап `pre-0.77.0` (только с бэкапом БД).
+- Живые повторы по реестру: C229/C243 (два входа, SMTP wynd2 — блокер владельца), C245 §45 п.3, C244, C238, C239, Push 0.1.12.
+- Критические находки требуют фиксов до любого релиза (код/email в лог auth, токен bootstrap в лог, DNS-валидация endpoint push, CORS whitelist).
 
-**P1 Push (2):**
-5. Экспортированный ресивер `SEND_MESSAGE` без защиты.
-6. cleartext HTTP, пользовательские trust-anchors, отключённая hostname verification при pinning.
+### Решения
+- Ревью не меняло код и не вливало ничего в выпуск.
+- Не коммитил чужие незакоммиченные правки в main (`docs/plans/46-open-questions-and-debt.plan.md`, `docs/sessions/desktop/handoff.md`, `docs/testing/pending-device-checks.md`, `docs/testing/release-0.77.0-2026-12-20.md`, файл `nul`).
 
-**P2 (веб, 2):**
-7. URL фильтров поиска в wide-режиме не обновляется (`SearchPane.svelte:129-133`).
-8. `formatPostTime('')` → Invalid Date (`SearchPane.svelte:234`).
-
-**P2 Push (5):**
-9. «Отмена» не останавливает цепочку `DOWNLOAD_BOTH`.
-10. Нет `onStopped` у ворклеров скачивания — частичные файлы остаются.
-11. `UNREGISTER` может удалить подписку другого приложения.
-12. Битый JSON привязок — регистрация на default сервер без ошибки.
-13. `message_delete/clear` для старой `sequenceId` скрывает доставленные уведомления.
-
-**P3 (11):** `internal/api` в полном `./...`, glob `all:dist` без `npm run build`, `android/README.md` не соответствует выпуску, дубль выбора выпуска в двух окнах, `initSyncResume` утечка регистраций, `loadStreetCached` без fallback, `flushStreetOps` ошибка игнорируется, валидация дат `formatMonthYear`, санитизация QR, Push #9 (hard delete не удаляет аттач), Push #10/#11/#12/#13.
+### Грабли
+- Коммит с кириллицей в `-m` ломается в Git Bash — использовать `-F <файл>`.
+- `Write` на handoff = потеря истории — дописывать в конец существующего файла, не переписывать.
 
 ### Состояние дерева
-HEAD — `b4754aa9` (main), + отчёт ревью. Осталось незакоммиченное чужое: `docs/plans/46-open-questions-and-debt.plan.md`, `docs/sessions/desktop/handoff.md`, `docs/testing/pending-device-checks.md`, `docs/testing/release-0.77.0-2026-12-20.md`, файл `nul`. Worktree ревью удалён.
+HEAD — `1121f2b3` (main). Отчёт `docs/code-review-2026-12-20.md` закоммичен. Осталось незакоммиченное чужое: `docs/plans/46-open-questions-and-debt.plan.md`, `docs/sessions/desktop/handoff.md`, `docs/testing/pending-device-checks.md`, `docs/testing/release-0.77.0-2026-12-20.md`, файл `nul`. Worktree ревью не создавался; сессионных копий не осталось.
