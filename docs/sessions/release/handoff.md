@@ -128,3 +128,17 @@ HEAD — `d5e9c297` (main), + отчёт ревью. Осталось незак
 
 ### Состояние дерева
 HEAD — `5a62cccd` (main). Отчёт `docs/code-review-2026-12-20.md` закоммичен (`1121f2b3`), отдельный документ MiMo `docs/review-mimo-2026-12-20.md` закоммичен (`5a62cccd`). Осталось незакоммиченное чужое: `docs/plans/46-open-questions-and-debt.plan.md`, `docs/sessions/desktop/handoff.md`, `docs/testing/pending-device-checks.md`, `docs/testing/release-0.77.0-2026-12-20.md`, файл `nul`. Worktree ревью не создавался; сессионных копий не осталось.
+
+## 2026-12-20 — ревью кода 20.12 (отчёт разбит по документам Deepseek)
+
+Отдельные документы в `docs/code-review-deepseek-*.md` (коммит `1796dc67`):
+
+- `code-review-deepseek-2026-12-20-overview.md` — обзор, вороты, состояние релиза 0.77.0, границы.
+- `code-review-deepseek-server.md` — сервер (P1: сессии админа).
+- `code-review-deepseek-web.md` — веб (P1: SSE-ридер, очередь; P2: поиск wide, дата; P3: синк, улица, дата, QR).
+- `code-review-deepseek-android.md` — Android (P1: builtin-канал уведомлений).
+- `code-review-deepseek-push.md` — Push (P1: SEND_MESSAGE, cleartext/trust-anchors; P2: скачивание, UNREGISTER, битый JSON, message_delete; P3: кэш, дата, хост, активность, HTML).
+- `code-review-deepseek-desktop.md` — Настольный/скрипты/CI (P1: .deb в /tmp + PATH pkexec).
+- `code-review-deepseek-plan.md` — план доработки (12 пунктов).
+
+Всего: P1 — 7 (в т.ч. сервер, Настольный), P2 — 7, P3 — 11. Релиз 0.77.0 не трогал; деплой/подпись ждут слова владельца. Чужие незакоммиченные правки в main не коммитил.
