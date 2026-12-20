@@ -269,7 +269,7 @@
 
 **Здесь не закрывается:** Let's Encrypt, прокси-заголовки, Web Push на localhost, systemd. `http://192.168.x.x` — не loopback-профиль.
 
-**Ворота релиза.** `scripts/test.bat` = `go vet ./...`, `go test ./...`, `go build ./cmd/wynd`, `npm run check`, `check:ui`, `test`, `build`. То же на Unix — `make test`, то же в Gitea — `.gitea/workflows/ci.yaml` (плюс `docker build`). Порядок шагов в CI и Makefile не переставлять: `web/dist` не в репозитории, а `web/embed.go` вшивает его через `go:embed`, и без `vite build` падает уже `go vet ./...`. Коммит, меняющий `VERSION`, допустим только после зелёного прогона на том же дереве; запись «проверено» в CHANGELOG без прогона запрещена.
+**Ворота релиза.** `scripts/test.bat` = `go vet ./...`, `go test ./...`, `go build ./cmd/wynd`, `npm run check`, `check:ui`, `test`, `build`. То же на Unix — `make test`. Порядок шагов не переставлять: `web/dist` не в репозитории, а `web/embed.go` вшивает его через `go:embed`, и без `vite build` падает уже `go vet ./...`. Коммит, меняющий `VERSION`, допустим только после зелёного прогона на том же дереве; запись «проверено» в CHANGELOG без прогона запрещена.
 
 ---
 

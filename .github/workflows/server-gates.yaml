@@ -1,11 +1,10 @@
 name: Server gates
 
-# Полные web/server-проверки в GitHub (C76): тот же набор, что scripts/test.bat
-# и .gitea/workflows/ci.yaml, чтобы контуры не расходились. Вызывается из
-# server.yaml (push в main, pull request, ручной запуск) и из image.yaml перед
-# публикацией образа — образ не уходит в пакет без зелёных проверок того же
-# коммита. Desktop-проверки остаются отдельным Windows-контуром (desktop.yaml,
-# desktop-client.yaml, workshop.yaml).
+# Полные web/server-проверки в GitHub (C76): тот же набор, что scripts/test.bat,
+# чтобы контуры не расходились. Вызывается из server.yaml (push в main, pull
+# request, ручной запуск) и из image.yaml перед публикацией образа — образ не
+# уходит в пакет без зелёных проверок того же коммита. Desktop-проверки остаются
+# отдельным Windows-контуром (desktop.yaml, desktop-client.yaml, workshop.yaml).
 #
 # Порядок важен: web/dist в репозитории нет, а web/embed.go вшивает его через
 # go:embed — без vite build падает уже go vet ./...
