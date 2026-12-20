@@ -8,4 +8,5 @@
 теги `v*`, `desktop-v*`, `android-v*`, `workshop-v*`, `push-v*`.
 
 Последний выпуск: 0.76.0 (17.12) — см. `docs/sessions/release/handoff.md`.
+Текущий план выпуска: [88 — выпуск 0.77.0 по всем продуктам](../88-release-0.77.0.plan.md) (20.12).
 EOF
