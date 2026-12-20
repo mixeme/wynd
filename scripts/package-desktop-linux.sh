@@ -8,7 +8,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-VERSION="$(sed -n 's/^const Version = "\(.*\)"/\1/p' internal/desktop/version.go | head -1)"
+VERSION="$(sed -n 's/^[[:space:]]*const Version = "\(.*\)"/\1/p' internal/desktop/version.go | head -1)"
 if [ -z "$VERSION" ]; then
 	echo "ERROR: не прочитал desktop.Version" >&2
 	exit 1

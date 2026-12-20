@@ -1281,3 +1281,39 @@ openInFeed в шапке обсуждения заменяет запись об
 - **Автозапуск ColorOS — ВЫЯСНЕНО 14.12, отдельная подсказка не нужна.** Экраны автозапуска ColorOS (`StartupAppListActivity` в `com.coloros.safecenter`, `PowerAppsBgSetting` в `com.coloros.oppoguardelf`, action `com.coloros.action.powermanager`) закрыты signature-разрешением `oppo.permission.OPPO_COMPONENT_SAFE` — недоступны ни сторонним приложениям, ни `adb shell`. Доступно стороннему приложению: (1) диалог `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` — ColorOS показывает его как «Разрешить приложению запуск в фоновом режиме?» (кадр `coloros-battery-dialog.png`), приложение попадает в whitelist Doze (`dumpsys deviceidle whitelist` подтверждает) — **уже реализовано** в `PushBridge.openBatterySettings()`; (2) «О приложении» → «Использование батареи» — экран с тремя режимами (кадр `coloros-battery-3modes.png`), ручной путь; (3) запасной список `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS` (кадр `coloros-battery-list-fallback.png`). Вывод: существующая ссылка «Разрешить работу в фоне» уже даёт то, что ColorOS называет автозапуском; формулировка принята владельцем 12.12 и покрывает ColorOS. Открыт только **MIUI** (Xiaomi): свой экран автозапуска, нужен живой прогон на устройстве Xiaomi; на OPPO не проверить.
 
 Протокол: `docs/testing/live-2026-12-14-push-banner-hint/README.md`.
+pending-device-checks: add C245 (APK progress), C244 (server address normalization), C229/C243 (Push 0.1.12 server detection and undecrypted text) and draft creation from desktop-client run
+## 2026-12-20 12:00 — Drafts created
+### Drafts created (CI runs completed)
+• Desktop client: run 50622496016 created draft-0.5.30 (desktop-v0.5.30)
+• Workshop: run 50622499974 created draft-0.5.12 (workshop-v0.5.12)
+• Android: run 50622073078 created draft-0.1.29 (android-v0.1.29)
+• Image: run 50622110634 created draft-0.1.29 (android-v0.1.29)
+• Push 0.1.12: run 50622124306 created draft-0.1.12 (push-v0.1.12)
+## 2026-12-20 12:00 — Drafts created
+### Drafts created (CI runs completed)
+• Desktop client: run 50622496016 created draft-0.5.30 (desktop-v0.5.30)
+• Workshop: run 50622499974 created draft-0.5.12 (workshop-v0.5.12)
+• Android: run 50622073078 created draft-0.1.29 (android-v0.1.29)
+• Image: run 50622110634 created draft-0.1.29 (android-v0.1.29)
+• Push 0.1.12: run 50622124306 created draft-0.1.12 (push-v0.1.12)
+## 2026-12-20 12:00 — Drafts created
+### Drafts created (CI runs completed)
+• Desktop client: run 50622496016 created draft-0.5.30 (desktop-v0.5.30)
+• Workshop: run 50622499974 created draft-0.5.12 (workshop-v0.5.12)
+• Android: run 50622073078 created draft-0.1.29 (android-v0.1.29)
+• Image: run 50622110634 created draft-0.1.29 (android-v0.1.29)
+• Push 0.1.12: run 50622124306 created draft-0.1.12 (push-v0.1.12)
+## 2026-12-20 12:00 — Drafts created
+### Drafts created (CI runs completed)
+• Desktop client: run 50622496016 created draft-0.5.30 (desktop-v0.5.30)
+• Workshop: run 50622499974 created draft-0.5.12 (workshop-v0.5.12)
+• Android: run 50622073078 created draft-0.1.29 (android-v0.1.29)
+• Image: run 50622110634 created draft-0.1.29 (android-v0.1.29)
+• Push 0.1.12: run 50622124306 created draft-0.1.12 (push-v0.1.12)
+## 2026-12-20 12:00 — Drafts created
+### Drafts created (CI runs completed)
+• Desktop client: run 50622496016 created draft-0.5.30 (desktop-v0.5.30)
+• Workshop: run 50622499974 created draft-0.5.12 (workshop-v0.5.12)
+• Android: run 50622073078 created draft-0.1.29 (android-v0.1.29)
+• Image: run 50622110634 created draft-0.1.29 (android-v0.1.29)
+• Push 0.1.12: run 50622124306 created draft-0.1.12 (push-v0.1.12)

@@ -8,7 +8,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-VERSION="$(sed -n 's/^const WorkshopVersion = "\(.*\)"/\1/p' internal/workshop/version.go | head -1)"
+VERSION="$(sed -n 's/^[[:space:]]*const WorkshopVersion = "\(.*\)"/\1/p' internal/workshop/version.go | head -1)"
 if [ -z "$VERSION" ]; then
 	echo "ERROR: не прочитал workshop.WorkshopVersion" >&2
 	exit 1
