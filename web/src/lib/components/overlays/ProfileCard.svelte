@@ -12,6 +12,7 @@
 	import type { MemberProfile } from '$lib/circles/settings';
 	import { COVER_ASPECT, COVER_OUTPUT_HEIGHT, COVER_OUTPUT_WIDTH } from '$lib/media/crop';
 	import type { CroppedImage } from '$lib/media/crop';
+	import { CIRCLE_COLORS } from '$lib/theme/colors';
 	import type { CircleColor } from '$lib/theme/colors';
 
 	// Карточка профиля участника (план профиля): открывается из ленты по клику
@@ -44,6 +45,12 @@
 	let coverPicker: FilePicker | undefined = $state();
 	let cropFile = $state<File | null>(null);
 
+	// Цвет круга задаётся темой экрана (.ph), но карточка — оверлей поверх
+	// страницы: своего --c у неё нет, и кнопка .btn.c оставалась белой
+	// надписью без фона. Ставим --c на корень диалога от цвета круга
+	// (fallback на цвет по умолчанию, если круга ещё нет).
+	const accent = $derived(color ? CIRCLE_COLORS[color].hex : CIRCLE_COLORS['slate'].hex);
+
 	const joinedLabel = $derived(
 		profile
 			? new Date(profile.joined_at).toLocaleDateString('ru-RU', { year: 'numeric', month: 'long' })
@@ -70,7 +77,7 @@
 </script>
 
 <Scrim onclick={ondismiss} />
-<Dialog label="Профиль" center initialFocus="container" {ondismiss} class="profile-dlg">
+<Dialog label="Профиль" center initialFocus="container" {ondismiss} class="profile-dlg" style={`--c:${accent}`}>
 	<div class="profile-top">
 		<IconButton name="x" label="Закрыть" onclick={ondismiss} />
 	</div>
