@@ -32,7 +32,10 @@ const ArchiveFormatVersion = 3
 // менялись только content_fts и его триггеры.
 // Схема 4 — журнал сигналов уведомлений (план 76, миграция 0004); таблицы
 // круга не менялись.
-var ReviveSchemaVersions = []int{1, 2, 3, 4, 5}
+// Схема 6 — личная обложка участника в круге: cover_blob_id в identity_names
+// (миграция 0006). Надёжность оживления такой же, как у схемы 5: columnas
+// уже существуют в базе-источнике, переносятся вместе с остальным.
+var ReviveSchemaVersions = []int{1, 2, 3, 4, 5, 6}
 
 // ReviveSchemaKnown — оживляет ли сервер архив такой разметки и схемы.
 func ReviveSchemaKnown(formatVersion, schema int) bool {
