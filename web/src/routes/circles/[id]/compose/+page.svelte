@@ -410,6 +410,9 @@
 		error = '';
 		try {
 			await deletePost(circle.origin, circle.circleId, editPostId);
+			// Обновить снимок ленты на устройстве, иначе после возврата на ленту
+			// покажется старая карточка: в SPA goto не перезагружает onMount.
+			await loadFeed(circle.origin, circle.circleId);
 			goto(feedHref());
 		} catch (err) {
 			error = authErrorHint(err);
