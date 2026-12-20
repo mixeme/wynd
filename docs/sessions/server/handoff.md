@@ -189,5 +189,33 @@
   требует `SSH_ASKPASS`.
 
 ### Состояние дерева
-- HEAD — 4a4fa0fa (main), коммит только своих путей docs/; worktree dev/wynd-server
+- HEAD — `4a4fa0fa` (main), коммит только своих путей docs/; worktree dev/wynd-server
   и ветка server-docs-19-12 удалены; myenv коммит fd080fd запушен.
+
+## 2026-12-20 — деплой сервера 0.77.0 на wynd.mixfed.ru (сессия «Wynd Сервер»)
+
+**Категория:** Wynd Сервер.
+
+### Что сделано
+- Бэкап `/opt/wynd/data` → `/opt/wynd/data/backups/pre-0.77.0-2026-12-20/` (wynd.db, wynd.db-shm, wynd.db-wal, config.json), бэкап `pre-0.76.0-2026-12-17` оставлен.
+- В `/opt/wynd/compose.yaml` image сменена `ghcr.io/mixeme/wynd:0.76.0` → `ghcr.io/mixeme/wynd:0.77.0`.
+- `docker compose -f /opt/wynd/compose.yaml pull wynd` и `up -d wynd`: контейнер `wynd-wynd-1` пересоздан, `Up (healthy)`.
+- Проведено: `GET /api/v1/instance` — `"version":"0.77.0"` (внутренне и внешне через `https://wynd.mixfed.ru`, HTTP 200); журнал контейнера — `schema version: 6`, `listening on :7676`; `/sw.js` — HTTP 200; ошибок в логах контейнера за 2 ч нет.
+- Откат возможен образом `0.76.0` с восстановлением бэкапа `pre-0.77.0-2026-12-20` (схема 6 — только с бэкапом).
+
+### Открыто и дальше
+- Подпись и публикация клиентских Draft-релизов (Мастерская 0.5.12, Android 0.1.29, Настольный 0.5.30, Push 0.1.12) — владелец, не делать самому.
+- Живые прогоны на 0.77.0: §8a, C238, C239 (§45 п.3, C244, C245, Push 0.1.12) — по реестру `docs/testing/pending-device-checks.md`.
+- Десктоп 0.5.30: CI Desktop client падал на `appimagetool`, повтор запущен — от владельца.
+
+### Решения
+- Принято: деплой сервера по слову владельца («доделать деплой последней версии на наш сервер») выполнен 20.12.2026.
+- Клиентские релизы не трогать — они ждут подписи владельца в Gitea.
+
+### Грабли
+- Отсутствуют.
+
+### Состояние дерева
+- HEAD — `4a4fa0fa` (main); серверный деплой — инфраструктурное действие, не порождает коммитов в `main`.
+- myenv/wynd/env.txt обновлён (версия сервера 0.76.0 → 0.77.0), изменения не запушены в Gitea myenv.
+- Worktree/ветка — нет; незакоммичено чужое (docs/review, sessions/desktop/handoff, plans/46, testing/*) — не трогать.
