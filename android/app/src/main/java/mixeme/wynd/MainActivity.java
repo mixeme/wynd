@@ -74,6 +74,18 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
     private boolean localStartup, resumed;
     private boolean backPending;
     private boolean embeddedReset;
+    /**
+     * Страховка от пустого холодного старта. Маркер `.app` в DOM появляется,
+     * когда Svelte-страница клиента уже смонтирована; пустой документ (index
+     * без выполненных скриптов), зависший `restoreState` и мёртвый рендерер
+     * без `onRenderProcessGone` этого маркера не дают. Тогда страница
+     * пересобирается, а при повторе показывается локальный экран недоступности.
+     */
+    private int pageCheckGeneration;
+    private boolean pageCheckPassed;
+    private boolean pageCheckRecovered;
+    private static final long PAGE_CHECK_DELAY_MS = 20_000;
+    private static final long PAGE_CHECK_FORCED_MS = 50_000;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -157,6 +169,69 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
         setContentView(bars);
         AppearanceBridge.attach(this, webView, server, bars);
         if (resumed) resumePage();
+        ++pageCheckGeneration;
+    }
+
+    /** Запускает проверку отрисовки интерфейса после открытия/восстановления. */
+    private void watchInterface() {
+        final int generation = ++pageCheckGeneration;
+        pageCheckPassed = false;
+        pageCheckRecovered = false;
+        scheduleCheck(generation);
+    }
+
+    private void scheduleCheck(int generation) {
+        WebView view = webView;
+        if (view == null) return;
+        view.postDelayed(() -> checkInterface(generation), PAGE_CHECK_DELAY_MS);
+        view.postDelayed(() -> forceInterfaceCheck(generation), PAGE_CHECK_FORCED_MS);
+    }
+
+    private void checkInterface(int generation) {
+        WebView view = webView;
+        ServerOrigin origin = server;
+        if (generation != pageCheckGeneration || view == null || origin == null || localStartup
+                || isFinishing() || isDestroyed()) return;
+        view.evaluateJavascript("!!document.querySelector('.app')", result -> {
+            if (generation != pageCheckGeneration || view != webView || view == null
+                    || isFinishing() || isDestroyed()) return;
+            if ("true".equals(result)) {
+                pageCheckPassed = true;
+                return;
+            }
+            Log.w(TAG, "interface page did not render, result=" + result);
+            if (!pageCheckRecovered) {
+                pageCheckRecovered = true;
+                recoverPage(origin.url());
+                final int fresh = ++pageCheckGeneration;
+                pageCheckPassed = false;
+                WebView rebuilt = webView;
+                if (rebuilt != null) rebuilt.postDelayed(() -> checkInterface(fresh), PAGE_CHECK_DELAY_MS);
+                if (rebuilt != null) rebuilt.postDelayed(() -> forceInterfaceCheck(fresh), PAGE_CHECK_FORCED_MS);
+                return;
+            }
+            unavailable(view, origin.url());
+        });
+    }
+
+    /** Рендерер может не ответить evaluateJavascript вовсе: fallback по таймауту. */
+    private void forceInterfaceCheck(int generation) {
+        if (generation != pageCheckGeneration || pageCheckPassed || isFinishing() || isDestroyed()) return;
+        WebView view = webView;
+        ServerOrigin origin = server;
+        if (view == null || origin == null || localStartup) return;
+        Log.w(TAG, "interface check timed out");
+        if (!pageCheckRecovered) {
+            pageCheckRecovered = true;
+            recoverPage(origin.url());
+            final int fresh = ++pageCheckGeneration;
+            pageCheckPassed = false;
+            WebView rebuilt = webView;
+            if (rebuilt != null) rebuilt.postDelayed(() -> checkInterface(fresh), PAGE_CHECK_DELAY_MS);
+            if (rebuilt != null) rebuilt.postDelayed(() -> forceInterfaceCheck(fresh), PAGE_CHECK_FORCED_MS);
+        } else {
+            unavailable(view, origin.url());
+        }
     }
 
     private void showInterface(String url, Bundle state, boolean cold) {
@@ -185,6 +260,7 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
                         + "catch(e){}location.replace(" + JSONObject.quote(url) + ");})()";
                 String html = "<!doctype html><meta charset=utf-8><script>" + script + "</script>";
                 webView.loadDataWithBaseURL(server.url(), html, "text/html", "UTF-8", null);
+                watchInterface();
                 return;
             }
         }
@@ -192,6 +268,7 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
                 || webView.restoreState(state) == null || !server.contains(webView.getUrl())) {
             webView.loadUrl(url);
         }
+        watchInterface();
     }
 
     void openStartupTarget(String url) { showInterface(url, null, false); }
@@ -288,6 +365,7 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
 
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 if (view != webView) return;
+                Log.d(TAG, "main frame started " + url);
                 // C197: сброс service worker выполняется до загрузки (showInterface),
                 // здесь он больше не нужен — иначе сброс повторился бы после каждого
                 // перехода и стирал бы кэш воркера.
@@ -295,6 +373,10 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
                     if (!coldUrl.equals(url)) finishColdLoad(view);
                     else if (coldLoad == ColdLoad.ISSUED) coldLoad = ColdLoad.STARTED;
                 }
+                webView.postDelayed(() -> {
+                    if (coldUrl != null && coldLoad != ColdLoad.FINISHED && view == webView)
+                        finishColdLoad(view);
+                }, 15000);
                 media.cancel();
                 if (exports != null) exports.cancel();
                 if (originals != null) originals.clear();
@@ -360,6 +442,7 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
             public void onPageFinished(WebView view, String url) {
                 if (!server.contains(url)) return;
                 Log.i(TAG, "Selected interface loaded");
+                if (coldUrl != null && coldLoad != ColdLoad.FINISHED) finishColdLoad(view);
                 boolean switchReset = sourceSwitchPending();
                 if (switchReset || embeddedReset) {
                     if (switchReset) clearSourceSwitchReset();
@@ -429,6 +512,13 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
                     if (view != webView || coldLoad != ColdLoad.WAITING || isFinishing() || isDestroyed()) return;
                     coldLoad = ColdLoad.ISSUED;
                     view.loadUrl(url);
+                    // Повторная загрузка может не дать commitVisible: экран
+                    // останется прозрачным навсегда. Сбрасываем альфу по
+                    // таймауту, чтобы пустой холодный старт не висел.
+                    view.postDelayed(() -> {
+                        if (view != webView || coldLoad == ColdLoad.WAITING || isFinishing() || isDestroyed()) return;
+                        view.setAlpha(1f);
+                    }, 15000);
                 }, COLD_RETRY_DELAY_MS);
                 return true;
             }
@@ -578,6 +668,10 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
         super.onResume();
         resumed = true;
         resumePage();
+        // Возврат из фона: рендерер мог умереть без onRenderProcessGone, а
+        // surface остаться пустой. Проверяем, что страница действительно
+        // отрисована, и при пустоте пересобираем её (см. watchInterface).
+        if (webView != null && !localStartup && !pageCheckPassed) watchInterface();
         UpdateController.get(this).resume(this);
         PushInstallController.get(this).resume(this);
         // Вернулись из системного диалога/списка батареи — перечитываем состояние.
