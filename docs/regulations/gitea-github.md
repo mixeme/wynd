@@ -81,13 +81,10 @@ CI только в GitHub (`.github/workflows/`). `.gitea/workflows/` не ис�
 - Сервер: `vX.Y.Z`.
 - Настольный: `desktop-vX.Y.Z`.
 - Мастерская: `workshop-vX.Y.Z`.
-- Android: `android-vX.Y.Z`.
-- Push: `push-vX.Y.Z`.
+- Android: `android-vX.Y.Z` (в `mixeme/wynd`, репозиторий основной).
+- Push: `push-vX.Y.Z` (в `mixeme/wynd-push`, отдельное репозиторий).
 
-Тег ставится на коммит с номером и «Что нового»; отправляется в Gitea вместе с `main`:
-```
-git push origin main desktop-vX.Y.Z
-```
+Тег ставится на коммит с номером и «Что нового»; отправляется в Gitea вместе с `main` (для основной: `git push origin main android-vX.Y.Z`; для Push — в `wynd-push`).
 
 ## 6. Подпись и публикация владельцем
 
@@ -114,6 +111,24 @@ git push origin main desktop-vX.Y.Z
 3. Тег `desktop-vX.Y.Z` / `workshop-vX.Y.Z` на коммит с номером; пуш в Gitea.
 4. CI по тегу собирает и кладёт черновик с attestation.
 5. Владелец проверяет `gh attestation verify`, подписывает (`sign-workshop.bat`), публикует.
+
+### Выпуск Android (тег `android-v*`)
+
+1. Номер — `versionName` в `android/app/version.properties` (или там, где указана версия APK); проверка, что тег совпадает: `push-v$version` = `push-v$version` (workflow сверяет сам).
+2. Тег `android-vX.Y.Z` на коммит с номером; пуш в Gitea.
+3. CI по тегу собирает unsigned APK, кладёт в черновик `android-vX.Y.Z`: `wynd-android-unsigned.apk` + `wynd-android-unsigned.apk.sha256` с attestation.
+4. Владелец проверяет `gh attestation verify wynd-android-unsigned.apk --repo mixeme/wynd --source-ref refs/tags/android-vX.Y.Z`, подписывает APK постоянным ключом (`apksigner`, пароль не через аргументы).
+5. Подписанный `wynd-android.apk` кладёт в выпуск рядом с исходным `wynd-android-unsigned.apk` (остаётся для проверки удостоверения сборки). В описание выпуска добавляет строку, какой файл ставить (`InstallNote`).
+6. Публикует владелец. Живое обновление ставит только подписанный APK.
+
+### Выпуск Wynd Push (тег `push-v*` в репо `wynd-push`)
+
+1. Номер — `versionName` в `version.properties` (или где указана версия APK Push); тег `push-vX.Y.Z` должен совпадать с версией.
+2. Тег `push-vX.Y.Z` на коммит с номером; пуш в `https://gitea.mixdep.ru/mix/wynd-push` (зеркало несёт на GitHub).
+3. CI по тегу собирает unsigned APK, кладёт в черновик `push-vX.Y.Z` в `mixeme/wynd-push`: `wynd-push-unsigned.apk` + `wynd-push-unsigned.apk.sha256` с attestation.
+4. Владелец проверяет `gh attestation verify wynd-push-unsigned.apk --repo mixeme/wynd-push --source-ref refs/tags/push-vX.Y.Z`, подписывает APK alias `wynd-push` в выбранном keystore (основной alias `wynd-android` не перезаписывать; оба alias в одном keystore).
+5. Подписанный APK кладёт в выпуск. Описывает, какой файл ставить, по правилу Push (экран самообновления качает сам; на GitHub выбор файла объясняет README).
+6. Публикует владелец.
 
 ## 8. Шпаргалка команд
 
