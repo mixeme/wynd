@@ -127,4 +127,4 @@ HEAD — `d5e9c297` (main), + отчёт ревью. Осталось незак
 - `Write` на handoff = потеря истории — дописывать в конец существующего файла, не переписывать.
 
 ### Состояние дерева
-HEAD — `1121f2b3` (main). Отчёт `docs/code-review-2026-12-20.md` закоммичен. Осталось незакоммиченное чужое: `docs/plans/46-open-questions-and-debt.plan.md`, `docs/sessions/desktop/handoff.md`, `docs/testing/pending-device-checks.md`, `docs/testing/release-0.77.0-2026-12-20.md`, файл `nul`. Worktree ревью не создавался; сессионных копий не осталось.
+HEAD — `5a62cccd` (main). Отчёт `docs/code-review-2026-12-20.md` закоммичен (`1121f2b3`), отдельный документ MiMo `docs/review-mimo-2026-12-20.md` закоммичен (`5a62cccd`). Осталось незакоммиченное чужое: `docs/plans/46-open-questions-and-debt.plan.md`, `docs/sessions/desktop/handoff.md`, `docs/testing/pending-device-checks.md`, `docs/testing/release-0.77.0-2026-12-20.md`, файл `nul`. Worktree ревью не создавался; сессионных копий не осталось.
