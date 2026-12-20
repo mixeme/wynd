@@ -37,34 +37,34 @@ it('применяет цвет к метке theme-color и мосту обол
 	meta.remove();
 });
 
-	it('без метки theme-color не падает', () => {
-		document.querySelector('meta[name="theme-color"]')?.remove();
-		expect(() => applyAppearance('#F4F0E9', '#211E1C')).not.toThrow();
-	});
+it('без метки theme-color не падает', () => {
+	document.querySelector('meta[name="theme-color"]')?.remove();
+	expect(() => applyAppearance('#F4F0E9', '#211E1C')).not.toThrow();
+});
 
-	it('с длительностью шлёт перелив на мосту оболочки', () => {
-		const postMessage = vi.fn();
-		(window as unknown as { __wyndAppearance: unknown }).__wyndAppearance = { postMessage };
-		applyAppearance('#3C4D83', '#211E1C', 240);
-		expect(JSON.parse(postMessage.mock.calls[0][0])).toEqual({
-			status: '#3C4D83',
-			navigation: '#211E1C',
-			duration: 240
-		});
+it('с длительностью шлёт перелив на мосту оболочки', () => {
+	const postMessage = vi.fn();
+	(window as unknown as { __wyndAppearance: unknown }).__wyndAppearance = { postMessage };
+	applyAppearance('#3C4D83', '#211E1C', 240);
+	expect(JSON.parse(postMessage.mock.calls[0][0])).toEqual({
+		status: '#3C4D83',
+		navigation: '#211E1C',
+		duration: 240
 	});
+});
 
-	it('длительность ограничена сверху и ноль не шлёт ключ duration', () => {
-		const postMessage = vi.fn();
-		(window as unknown as { __wyndAppearance: unknown }).__wyndAppearance = { postMessage };
-		applyAppearance('#3C4D83', '#211E1C', 9999);
-		expect(JSON.parse(postMessage.mock.calls[0][0])).toEqual({
-			status: '#3C4D83',
-			navigation: '#211E1C',
-			duration: 1000
-		});
-		postAndroidAppearance('#3C4D83', '#211E1C', 0);
-		expect(JSON.parse(postMessage.mock.calls[1][0])).toEqual({
-			status: '#3C4D83',
-			navigation: '#211E1C'
-		});
+it('длительность ограничена сверху и ноль не шлёт ключ duration', () => {
+	const postMessage = vi.fn();
+	(window as unknown as { __wyndAppearance: unknown }).__wyndAppearance = { postMessage };
+	applyAppearance('#3C4D83', '#211E1C', 9999);
+	expect(JSON.parse(postMessage.mock.calls[0][0])).toEqual({
+		status: '#3C4D83',
+		navigation: '#211E1C',
+		duration: 1000
 	});
+	postAndroidAppearance('#3C4D83', '#211E1C', 0);
+	expect(JSON.parse(postMessage.mock.calls[1][0])).toEqual({
+		status: '#3C4D83',
+		navigation: '#211E1C'
+	});
+});

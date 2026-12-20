@@ -28,7 +28,8 @@ export function postAndroidAppearance(status: string, navigation: string, durati
 	// Длительность ограничиваем сверху: перелив — короткое оформление, а не
 	// способ удержать цвет. Без длительности ключ не шлём — старые оболочки
 	// и тесты видят прежнюю пару.
-	const duration = Number.isFinite(durationMs) && durationMs > 0 ? Math.min(Math.round(durationMs), 1000) : 0;
+	const duration =
+		Number.isFinite(durationMs) && durationMs > 0 ? Math.min(Math.round(durationMs), 1000) : 0;
 	try {
 		port.postMessage(
 			JSON.stringify(duration ? { status, navigation, duration } : { status, navigation })

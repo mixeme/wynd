@@ -253,9 +253,11 @@
 		{#if archive.delete_circle}
 			{@render reviveLink()}
 		{:else}
-				<Hint class="mt-16 ctr-text">
-					<TextButton disabled={busy} onclick={() => askRemoveArchive(true)}>Отменить сборку</TextButton>
-				</Hint>
+			<Hint class="mt-16 ctr-text">
+				<TextButton disabled={busy} onclick={() => askRemoveArchive(true)}
+					>Отменить сборку</TextButton
+				>
+			</Hint>
 		{/if}
 	{:else if view === 'ready' && archive}
 		<!-- 6.27: файл готов, круг остаётся. -->
@@ -267,11 +269,11 @@
 		<Hint class="mt-8 ink">
 			Сервер удалит файл, когда вы его скачаете, или {at(archive.expires_at)}, если не скачаете.
 		</Hint>
-			<Hint class="mt-16 ctr-text">
-				<TextButton disabled={busy} onclick={() => askRemoveArchive(false)}
-					>Удалить архив, не скачивая</TextButton
-				>
-			</Hint>
+		<Hint class="mt-16 ctr-text">
+			<TextButton disabled={busy} onclick={() => askRemoveArchive(false)}
+				>Удалить архив, не скачивая</TextButton
+			>
+		</Hint>
 	{:else if view === 'notDownloaded' && archive}
 		<!-- 6.28: файл готов и ещё не скачан, круг замер. -->
 		{@render fileRow(true)}
@@ -414,7 +416,7 @@
 				>{fullJournal
 					? `Круг «${circle.name}» останется только в файле у вас.`
 					: PARTIAL_ARCHIVE_WARNING}</Hint
-		>
+			>
 		</ConfirmDialog>
 	{/if}
 

@@ -108,7 +108,7 @@
 		title="Покинуть круг?"
 		confirmLabel="Покинуть"
 		cancelLabel="Остаться"
-		loading={loading}
+		{loading}
 		onconfirm={() => void confirmLeave()}
 		oncancel={() => (leaveOpen = false)}
 	>

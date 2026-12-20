@@ -346,15 +346,15 @@ export const BUTTON_LAYOUT_CLASSES = new Set([
 	'ins-tb-close',
 	'ins-server-entry',
 	// $ui/overlays/ContextMenu (план 80, шаг 1): подложка-закрывашка и пункты меню.
-		'ctx-backdrop',
-		'ctx-item',
-			// План профиля участника: карточка профиля — кликабельная обложка и аватар.
-			'profile-cover',
-			'profile-av',
-			// $ui/data/PostByline (план профиля участника): кликабельный аватар и имя автора в ленте.
-			'av-btn',
-			'name-btn'
-		]);
+	'ctx-backdrop',
+	'ctx-item',
+	// План профиля участника: карточка профиля — кликабельная обложка и аватар.
+	'profile-cover',
+	'profile-av',
+	// $ui/data/PostByline (план профиля участника): кликабельный аватар и имя автора в ленте.
+	'av-btn',
+	'name-btn'
+]);
 
 export const BUTTON_TEXT_CLASSES = new Set([
 	'act',

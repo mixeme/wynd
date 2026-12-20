@@ -35,10 +35,25 @@
 </script>
 
 {#if onprofile && identityId}
-	<button type="button" class="av-btn" onclick={(e) => { e.stopPropagation(); onprofile(identityId) }} aria-label="Профиль {name}">
+	<button
+		type="button"
+		class="av-btn"
+		onclick={(e) => {
+			e.stopPropagation();
+			onprofile(identityId);
+		}}
+		aria-label="Профиль {name}"
+	>
 		<Avatar {initial} {color} {src} />
 	</button>
-	<button type="button" class="name-btn" onclick={(e) => { e.stopPropagation(); onprofile(identityId) }}>{name}</button>
+	<button
+		type="button"
+		class="name-btn"
+		onclick={(e) => {
+			e.stopPropagation();
+			onprofile(identityId);
+		}}>{name}</button
+	>
 {:else}
 	<Avatar {initial} {color} {src} />
 	<div class="n">{name}</div>

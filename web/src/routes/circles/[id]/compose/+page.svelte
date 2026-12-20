@@ -1108,16 +1108,14 @@
 		title="Удалить запись?"
 		confirmLabel="Удалить"
 		cancelLabel="Оставить"
-		loading={loading}
+		{loading}
 		onconfirm={() => {
 			deleteOpen = false;
 			void deleteEditedPost();
 		}}
 		oncancel={() => (deleteOpen = false)}
 	>
-		<Hint>
-			Запись исчезнет у всех в круге. Восстановить её нельзя.
-		</Hint>
+		<Hint>Запись исчезнет у всех в круге. Восстановить её нельзя.</Hint>
 	</ConfirmDialog>
 {/if}
 

@@ -8,7 +8,6 @@
 		clampCropTransform,
 		coverRectFromTransform,
 		cropAvatarBitmap,
-		cropSize,
 		cropWindow,
 		decodeAvatarBitmap,
 		initialCropTransform,
@@ -307,14 +306,14 @@
 			if (!source || !ondone) return;
 			const bitmap = await decodeAvatarBitmap(source);
 			try {
-					const crop = await cropAvatarBitmap(
-						bitmap,
-						cropViewport,
-						transform,
-						file?.name ?? 'avatar.jpg',
-						outWidth,
-						outHeight
-					);
+				const crop = await cropAvatarBitmap(
+					bitmap,
+					cropViewport,
+					transform,
+					file?.name ?? 'avatar.jpg',
+					outWidth,
+					outHeight
+				);
 				await ondone(crop);
 			} finally {
 				bitmap.close();

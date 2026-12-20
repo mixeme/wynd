@@ -26,7 +26,6 @@
 	import Lightbox from '$ui/overlays/Lightbox.svelte';
 	import FeedDayPromptCard from '$ui/data/FeedDayPromptCard.svelte';
 	import Button from '$ui/forms/Button.svelte';
-	import FilePicker from '$ui/forms/FilePicker.svelte';
 	import Hint from '$ui/forms/Hint.svelte';
 	import Loading from '$ui/Loading.svelte';
 	import IconButton from '$ui/forms/IconButton.svelte';
@@ -53,10 +52,7 @@
 	import { circleReading } from '$lib/journal/reading.svelte';
 	import { canReact } from '$lib/journal/reactions';
 	import { fetchMembers, type MemberInfo } from '$lib/circles/settings';
-	import {
-		fetchMemberProfile,
-		type MemberProfile
-	} from '$lib/circles/settings';
+	import { fetchMemberProfile, type MemberProfile } from '$lib/circles/settings';
 	import {
 		isAttachedToOtherDay,
 		attachmentMedia,
@@ -80,14 +76,14 @@
 		tileBlobId
 	} from '$lib/journal/present';
 	import { advanceReadCursor } from '$lib/journal/read-cursor';
-		import {
-			createPost,
-			downloadArchive,
-			fetchCompression,
-			removeReaction,
-			setReaction,
-			uploadBlob
-		} from '$lib/journal/posts';
+	import {
+		createPost,
+		downloadArchive,
+		fetchCompression,
+		removeReaction,
+		setReaction,
+		uploadBlob
+	} from '$lib/journal/posts';
 	import { compressAudio, compressVideo } from '$lib/media/compress';
 	import type { CroppedImage } from '$lib/media/crop';
 	import { audioMime } from '$lib/media/audioTags';
@@ -152,8 +148,12 @@
 		profileError = '';
 		try {
 			profile = await fetchMemberProfile(circle.origin, circle.circleId, profileIdentityId);
-			profileAvatarUrl = profile.avatar_blob_id ? await getMediaUrl(circle.origin, profile.avatar_blob_id) : '';
-			profileCoverUrl = profile.cover_blob_id ? await getMediaUrl(circle.origin, profile.cover_blob_id) : '';
+			profileAvatarUrl = profile.avatar_blob_id
+				? await getMediaUrl(circle.origin, profile.avatar_blob_id)
+				: '';
+			profileCoverUrl = profile.cover_blob_id
+				? await getMediaUrl(circle.origin, profile.cover_blob_id)
+				: '';
 		} catch (e) {
 			profileError = e instanceof Error ? e.message : 'Не удалось открыть профиль';
 			profile = null;
@@ -172,12 +172,15 @@
 				name: crop.name,
 				size: crop.size
 			});
-			await apiJson<{ status: string }>(circle.origin,
-				`/circles/${circle.circleId}/profile/cover`, {
-				method: 'PUT',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ cover_blob_id: blobId })
-			});
+			await apiJson<{ status: string }>(
+				circle.origin,
+				`/circles/${circle.circleId}/profile/cover`,
+				{
+					method: 'PUT',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ cover_blob_id: blobId })
+				}
+			);
 			await loadProfile();
 		} catch (e) {
 			profileError = e instanceof Error ? e.message : 'Не удалось сменить обложку';
@@ -762,7 +765,8 @@
 		}
 	}
 
-	function openQueued(id: number) {		goto(`/circles/${circle.circleId}/compose?queue=${id}`);
+	function openQueued(id: number) {
+		goto(`/circles/${circle.circleId}/compose?queue=${id}`);
 	}
 
 	function todayEntryDate(): string {
@@ -1220,26 +1224,26 @@
 			oncancel={() => (queueToRemove = null)}
 		/>
 	{/if}
-	</CircleLayout>
+</CircleLayout>
 
-	{#if eventLightboxUrl}
-		<Lightbox fixed onclose={() => (eventLightboxUrl = '')}>
-			{#snippet media()}
-				<img draggable="false" src={eventLightboxUrl} alt="" />
-			{/snippet}
-		</Lightbox>
-	{/if}
+{#if eventLightboxUrl}
+	<Lightbox fixed onclose={() => (eventLightboxUrl = '')}>
+		{#snippet media()}
+			<img draggable="false" src={eventLightboxUrl} alt="" />
+		{/snippet}
+	</Lightbox>
+{/if}
 
-		{#if profileOpen}
-			<ProfileCard
-				color={circle.color}
-				{profile}
-				avatarUrl={profileAvatarUrl}
-				coverUrl={profileCoverUrl}
-				loading={profileLoading}
-				error={profileError}
-				saving={profileSaving}
-				oncover={(crop) => void saveCover(crop)}
-				ondismiss={() => (profileOpen = false)}
-			/>
-		{/if}
+{#if profileOpen}
+	<ProfileCard
+		color={circle.color}
+		{profile}
+		avatarUrl={profileAvatarUrl}
+		coverUrl={profileCoverUrl}
+		loading={profileLoading}
+		error={profileError}
+		saving={profileSaving}
+		oncover={(crop) => void saveCover(crop)}
+		ondismiss={() => (profileOpen = false)}
+	/>
+{/if}

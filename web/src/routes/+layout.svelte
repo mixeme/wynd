@@ -165,38 +165,38 @@
 						applyAppearance(appearance.status, appearance.navigation, 240);
 					}
 				});
-					if (isSearch) searchTransition = transition;
-					else screenTransition = transition;
-					void transition.updateCallbackDone.catch(() => commit());
-					const cleanup = () => {
-						const current = isSearch ? searchTransition : screenTransition;
-						if (current === transition) {
-							root.classList.remove(className, slideClass);
-							// Новый кадр уже на экране: отдаём его цвет
-							// строке состояния. Иначе цвет уходил в момент
-							// подмены DOM, когда виден был старый кадр
-							// (12.12).
-							if (isSearch) searchTransition = undefined;
-							else screenTransition = undefined;
-							if (!screenTransition && !searchTransition) {
-								const appearance = statusAppearance();
-								// У узкой раскладки цвет уже перелит в колбэке
-								// перехода в такт слайду — повторно не шлём,
-								// иначе duration=0 отменит анимацию. Для широких
-								// (кросс-фейд) и без перехода — мгновенно (dur=0),
-								// как в 13.12.
-								if (!narrowSlide) {
-									applyAppearance(appearance.status, appearance.navigation, 0);
-								}
+				if (isSearch) searchTransition = transition;
+				else screenTransition = transition;
+				void transition.updateCallbackDone.catch(() => commit());
+				const cleanup = () => {
+					const current = isSearch ? searchTransition : screenTransition;
+					if (current === transition) {
+						root.classList.remove(className, slideClass);
+						// Новый кадр уже на экране: отдаём его цвет
+						// строке состояния. Иначе цвет уходил в момент
+						// подмены DOM, когда виден был старый кадр
+						// (12.12).
+						if (isSearch) searchTransition = undefined;
+						else screenTransition = undefined;
+						if (!screenTransition && !searchTransition) {
+							const appearance = statusAppearance();
+							// У узкой раскладки цвет уже перелит в колбэке
+							// перехода в такт слайду — повторно не шлём,
+							// иначе duration=0 отменит анимацию. Для широких
+							// (кросс-фейд) и без перехода — мгновенно (dur=0),
+							// как в 13.12.
+							if (!narrowSlide) {
+								applyAppearance(appearance.status, appearance.navigation, 0);
 							}
 						}
-					};
-					void transition.finished.then(cleanup, cleanup);
-				} catch {
-					root.classList.remove(className, slideClass);
-					commit();
-				}
-			});
+					}
+				};
+				void transition.finished.then(cleanup, cleanup);
+			} catch {
+				root.classList.remove(className, slideClass);
+				commit();
+			}
+		});
 	});
 	afterNavigate((nav) => {
 		if (!nav.to) return;

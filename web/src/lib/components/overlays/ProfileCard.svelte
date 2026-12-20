@@ -109,8 +109,10 @@
 					{#if profile.email}<div class="profile-email">{profile.email}</div>{/if}
 					{#if joinedLabel}<div class="profile-sub">В круге с {joinedLabel}</div>{/if}
 					<div class="profile-sub">
-						{profile.post_count} {profile.post_count === 1 ? 'запись' : 'записей'}
-						{#if lastLabel} · последняя {lastLabel}{/if}
+						{profile.post_count}
+						{profile.post_count === 1 ? 'запись' : 'записей'}
+						{#if lastLabel}
+							· последняя {lastLabel}{/if}
 					</div>
 					{#if profile.is_self && oncover}
 						<Button
