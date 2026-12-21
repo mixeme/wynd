@@ -74,7 +74,7 @@
   <div class="logo"><svg viewBox="-20.17 -30.299 39.899 61.474" width="30" height="46" role="img" aria-label="Wynd"><use href="#m-full" fill="#2B2724"/></svg>
     <div><h1>Технический стек</h1><p class="tag">Чем строим и почему именно так</p></div>
   </div>
-  <p class="meta">2026-08-19 · зафиксировано после обсуждения · сверено с кодом 2026-10-11 (0.28.9); клиенты и UnifiedPush сверены с выпусками 2026-11-27 · код — на английском, документация продукта — на русском</p>
+  <p class="meta">2026-12-21 · сверено с кодом 0.77.0 (схема БД 6); клиенты: Настольный 0.5.30, Мастерская 0.5.12, Android 0.1.29, Push 0.1.12, Подпись 0.6.5 · код — на английском, документация продукта — на русском</p>
 </header>
 
 <h1>Сводка</h1>
@@ -143,7 +143,7 @@
 
 <table>
   <tr><th>Компонент</th><th>Выбор</th><th>Обоснование</th></tr>
-  <tr><td>HTTP</td><td><code>net/http</code> (<code>ServeMux</code> с методами в шаблонах — появились в Go 1.22; сборка на Go 1.26, см. <code>go.mod</code>)</td><td>Минимум зависимостей; роутер в stdlib</td></tr>
+  <tr><td>HTTP</td><td><code>net/http</code> (<code>ServeMux</code> с методами в шаблонах — появились в Go 1.22; сборка на Go 1.27.4, см. <code>go.mod</code>)</td><td>Минимум зависимостей; роутер в stdlib</td></tr>
   <tr><td>Конфиг</td><td>Файл + env, настройка через админку</td><td>Ставит установщик, дальше — панель; YAML руками не редактируется</td></tr>
   <tr><td>Блобы</td><td>Файловая система</td><td>Сервер не перекодирует; только кладёт и отдаёт байты</td></tr>
   <tr><td>Почта</td><td>Внешний SMTP</td><td>Участники входят по коду из письма; паролей нет</td></tr>
@@ -165,7 +165,7 @@
 <h2>Клиент</h2>
 <p class="lede">PWA, один стек с админкой</p>
 
-<p>Мобильное приложение и панель администратора — один фронтенд, разные layout’ы (<code>/</code> и <code>/admin</code>). Клиенты: PWA в браузере (Android; iPhone — Safari, best effort), приложение Android (WebView-оболочка, интерфейс с сервера или вшитый) и окно Настольного для Windows и Linux. Приложение Android даёт то, чего браузер странице не даёт: нативную очередь, фоновое сжатие и UnifiedPush (<a href="plans/50-android-wrapper.plan.md">план 50</a>). TWA не берём: это тот же Chrome и ограничений PWA не снимает (см. отвергнутые).</p>
+<p>Мобильное приложение и панель администратора — один фронтенд, разные layout’ы (<code>/</code> и <code>/admin</code>). Клиенты: PWA в браузере (Android; iPhone — Safari, best effort), приложение Android (WebView-оболочка, интерфейс вшитый) и окно Настольного для Windows и Linux. Приложение Android даёт то, чего браузер странице не даёт: нативную очередь, фоновое сжатие и UnifiedPush (<a href="plans/50-android-wrapper.plan.md">план 50</a>). TWA не берём: это тот же Chrome и ограничений PWA не снимает (см. отвергнутые).</p>
 
 <h3>Почему SvelteKit</h3>
 
@@ -185,7 +185,7 @@
 <table>
   <tr><th>Слой</th><th>Инструмент</th><th>Где</th></tr>
   <tr><td>UI</td><td>Svelte-компоненты</td><td>Около 60 экранов по <a href="visual/screens.html">макетам</a></td></tr>
-  <tr><td>Состояние</td><td>Svelte 5 runes + IndexedDB</td><td>Офлайн-очередь, кэш; пины кругов — только IDB</td></tr>
+  <tr><td>Состояние</td><td>Svelte 5 runes + IndexedDB</td><td>Офлайн-очередь, кэш; пины кругов и группы — на сервере у учётки</td></tr>
   <tr><td>Тяжёлая логика</td><td><code>web/src/lib/</code></td><td><code>media</code>, <code>sync</code>, <code>queue</code>, <code>push</code></td></tr>
   <tr><td>Типы API</td><td>TypeScript руками</td><td>Рядом с вызовами в <code>$lib</code>; клиент и сервер меняются одним коммитом</td></tr>
   <tr><td>Офлайн</td><td>Service Worker (<code>@vite-pwa/sveltekit</code>) + IndexedDB</td><td>Кэш, очередь, догрузка после пуша</td></tr>
@@ -304,7 +304,7 @@
   <tr><td>chi / сторонний HTTP-роутер</td><td><code>ServeMux</code> с методами в шаблонах (есть с Go 1.22) достаточно.</td></tr>
   <tr><td>TWA (Android)</td><td>Тот же Chrome из APK: ни пушей, ни фоновой загрузки не добавляет, нужен только для Google Play. Настоящий выход для фона — нативная оболочка (Capacitor, загрузка через WorkManager), но в WebView нет Push API — пуши пришлось бы переписать на FCM или UnifiedPush, а версия приложения отвязалась бы от сервера. Не в 0.x.</td></tr>
   <tr><td>Svelte stores как основа состояния</td><td>Svelte 5 runes в <code>*.svelte.ts</code>.</td></tr>
-  <tr><td>Группы кругов</td><td>Только IDB на устройстве, без API (как пины).</td></tr>
+  <tr><td>Группы кругов и пины</td><td>На сервере у учётки (с 0.35.0); IDB хранит только снимки, очередь и медиа устройства.</td></tr>
 </table>
 
 <h2>Что дальше</h2>
