@@ -67,7 +67,7 @@
 | **realme RMX3085** | Android 13 | Android 13+, C102, C238, §48, уведомления | USB доступен не всегда; `could not load root hash`; `adb install -r`; разрешение уведомлений; тайм-аут экрана 10 минут — не дать уснуть |
 | **iPhone владельца** | iOS, Safari | PWA, «на экран „Домой“», скачивание, веб-push | Кадры — скриншоты владельца; окно скачивания; PWA-обновление; нет ADB |
 | **Эмулятор Android 10** (`wynd-push-720`) | WebView 74 | Только instrumentation-тесты Wynd Push (13 тестов контракта) | Для живых прогонов Wynd не годится: `e.replaceAll is not a function`, WebView 74 |
-| **Windows ПК (эта)** | Windows, WebView2 | Окна Настольного/Мастерской/Подписи, CDP, PrintWindow | Computer Use не кликает по Wails; windows-mcp с `--no-control`; без RDP `screen grab failed` |
+| **Windows ПК (эта)** | Windows, WebView2 | Окна Настольного/Мастерской/Подписи, CDP, PrintWindow | Computer Use не кликает по Wails (UIA видит только chrome-окна); windows-mcp с `--control` требует активной RDP-сессии (без неё захват даёт `screen grab failed`, ввод недоступен); без активного стола — `--no-control` и `PrintWindow` |
 | **Linux Desktop** | MX Linux 23.6 X11, VNC/RDP, WebKitGTK | Linux-Настольный, Мастерская | Нет `/dev/video*` и `arecord`; Secret Service; `pkexec`; AppImage/FUSE |
 | **Браузеры на ПК/телефоне** | Edge, Vivaldi 8.3, Firefox 160 | Веб-клиент, PWA, кадры | `127.0.0.1` и `localhost` — разные origin и IndexedDB; VPN режет VPS — проверять без VPN; `file://` недопустим |
 
@@ -102,7 +102,8 @@
 - **Кадр окна:** `docs/visual/capture-workshop-window.ps1` (`PrintWindow`, `PW_RENDERFULLCONTENT=2`), процесс по имени или pid.
 - **Поведение/DOM (не кадр для приёмки вёрстки):** CDP через `AdditionalBrowserArgs` (`--remote-debugging-port`), страница `http://wails.localhost/`; временная правка `main.go` откатывается после замера.
 - **Wails:** `SetWindowPos` работает; dev-сборку запускать напрямую; привязываться к окну по pid.
-- **Computer Use:** UIA видит только chrome-окна Wails; windows-mcp с `--no-control` (иначе «No active interactive desktop`); нужен активный рабочий стол/RDP; `screen grab failed` без RDP — не дефект приложения.
+- **Computer Use (окна Wails):** встроенный UIA видит только рамку окна, не WebView2. `windows-mcp` даёт клики, `Scroll`, `Type` и `Snapshot` только при включённом управлении (`serve` без `--no-control`) и **активной интерактивной RDP-сессии**. Без активного стола сервер с управлением может не стартовать (`No active interactive desktop`), а `Screenshot` возвращает `screen grab failed` — это ограничение среды, не дефект приложения. С `--no-control` остаются только чтение/`Snapshot` и `PrintWindow`.
+- **Порядок для живого прогона:** перед прогоном переключить `windows-mcp` в `~/.zcode/cli/config.json` с `serve --no-control` на `serve` (то есть с `--control`), перезапустить MCP-сервер или сессию ZCode и держать RDP под микс активной; после прогона вернуть `serve --no-control`, чтобы сервер запускался и при отключённом столе. Для кадра утверждения вёрстки — только `capture-workshop-window.ps1` (`PrintWindow`); `Screenshot` — для координат и наблюдения.
 - **Linux:** `dbus-run-session`, Secret Service, `pkexec dpkg -i`, AppImage/FUSE; камеры/микрофона нет.
 
 ### 4.3 PWA и браузеры
@@ -228,7 +229,7 @@
 **Окна и Linux:**
 
 - Wails: CDP через `AdditionalBrowserArgs`; `PrintWindow` для кадра окна; `SetWindowPos` принимается, но окно может вернуться к сохранённой геометрии — сверять при одинаковом размере.
-- Computer Use не кликает по Wails (UIA видит только chrome-окна); windows-mcp с `--no-control`; без активного RDP `screen grab failed`.
+- Computer Use не кликает по Wails (UIA видит только chrome-окна). `windows-mcp` кликает только с включённым управлением (`serve` без `--no-control`) и активной интерактивной RDP-сессией; без неё — `screen grab failed` или `No active interactive desktop`. Конфиг — `~/.zcode/cli/config.json`; после прогона вернуть `serve --no-control`, иначе сервер может не стартовать при отключённом столе.
 - Linux: нет камеры/микрофона; Secret Service; `pkexec`; AppImage FUSE; `.deb` ставится `pkexec dpkg -i` (нужно окно пароля).
 - Настольный: Credential Manager, трей, горячая клавиша `Ctrl+Alt+W`, копии архивов по расписанию, папка загрузок — отдельные живые прогоны.
 
