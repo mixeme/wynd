@@ -179,7 +179,7 @@
 - `am start -n` для Push падает; используется `monkey -p mixeme.wynd.push -c android.intent.category.LAUNCHER 1`; класс `com.wynd.push.MainActivity` не существует.
 - `uiautomator dump` устаревает — координаты брать перед тапом; листы могут не открываться повторным тапом — открывать заново с экрана «Приложение».
 - Диалог `com.android.backupconfirm` после `adb backup` закрывается `KEYCODE_BACK` после пробуждения.
-- На planшете (debug) нет подписки — ходит на мёртвый `127.0.0.1:7684`.
+- На планшете (debug) нет подписки — ходит на мёртвый `127.0.0.1:7684`.
 
 **SMTP/почта:**
 
