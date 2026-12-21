@@ -20,14 +20,17 @@
 | **`adb exec-out screencap -p`** | `adb [-s <сериал>] exec-out screencap -p > shot.png` | Android-приложение, системные экраны | ~0,7–1,4 с на кадр, анимацию покадрово не ловит, возможен устаревший кадр |
 | **Browser Use (ZCode)** | GUI-браузер сессии, HTTP/HTTPS | Быстрый предпросмотр, DOM-проверки | `file://` отклоняется по политике URL; нативные меню в кадр не попадают |
 | **windows-mcp `Screenshot`** | MCP-клиент, `save_path` | Полный экран Windows, быстрый снимок при активной RDP | Возвращаемое изображение может быть Downscaled; не извлекает дерево элементов |
-| **CDP внутри окна Wails** | Временный `--remote-debugging-port` через `application.Options.Windows.AdditionalBrowserArgs`, страница `http://wails.localhost/` | Окно Настольного, `PrintWindow` даёт пустой лист | Временная правка кода, откатывается после прогона; измерение поведения, кадр — PrintWindow |
+| **CDP внутри окна Wails** | Временная правка `platform_windows.go`: добавить `--remote-debugging-port=<порт>` в `WindowsOptions.AdditionalBrowserArgs`, страница `http://wails.localhost/`, `Page.captureScreenshot` | Окно Настольного на Windows; `PrintWindow` для композиционного WebView2 даёт пустой лист — не годятся | Временная правка кода, откатывается после прогона; только веб-содержимое окна, без нативной рамки заголовка |
+| **Нативный скриншот окна на Windows** | windows-mcp `Screenshot` c `region=[left, top, right, bottom]` по координатам окна, или `PrintWindow` если окно не WebView2-композитное | Полное окно Настольного с рамкой заголовка на Windows | Требуется активная RDP-сессия, иначе «screen grab failed» |
+| **Нативный скриншот окна на Linux** | Средства ОС: X11 — `import -window <id>` / `xwd`; Wayland — `grim`; headless — `xvfb-run` + `import` | Окно Настольного на Linux | **Не проверено в этой среде** (нет Linux, WSL, Docker); считать нерабочим до живого прогона на Linux |
 | **Офлайн-рендер Prince / WeasyPrint** | `node docs/visual/render-workshop-offline.mjs <prince.exe> <out>` | Только диагностика HTML/CSS | Для утверждения вёрстки **непригоден** (нативные контролы искажаются, C71) |
 | **`screenrecord` + `flash-report.py`** | `python docs/visual/flash-report.py Record.mp4 --out dev/flash-report` | Анализ записи «мигания»/анимаций | Анализ записи, не источник утверждённого кадра |
 
 ## 3. Когда какой механизм использовать
 
 - **Смена вёрстки в веб-интерфейсе** (Svelte, `web/`): headless Edge + CDP `Page.captureScreenshot` на `vite dev` или локальном сервере превью. Размер, масштаб, тема — одинаковы для исходного и нового кадра.
-- **Живое окно Настольного (Wails)**: CDP внутри окна для замеров; кадр вёрстки — `PrintWindow` или CDP `Page.captureScreenshot` при доступном порту.
+- **Живое окно Настольного на Windows (Wails)**: CDP `Page.captureScreenshot` внутри окна (временная правка `platform_windows.go` с `--remote-debugging-port`, `http://wails.localhost/`) — `PrintWindow` даёт пустой лист, не годятся. Рамка заголовка окна — windows-mcp `Screenshot` c `region=...` по координатам окна.
+- **Живое окно Настольного на Linux**: нативный скриншот окна средствами ОС (X11 — `import -window <id>` / `xwd`, Wayland — `grim`; headless — `xvfb-run` + `import`). Механизм **не проверен в этой среде** (нет Linux, WSL, Docker) — используется только после живого прогона на Linux, до этого считается нерабочим.
 - **Живое окно Мастерской и «Подписи» (Wails)**: `capture-workshop-window.ps1` (PrintWindow). Процесс ищется по имени `wynd-workshop` / `wynd-signer` или по pid.
 - **Android**: `adb exec-out screencap -p` на устройстве или эмуляторе; несколько кадров — подряд, не одна анимация.
 - **Разбор «мигает»**: `screenrecord` + `flash-report.py`, затем покадровый разбор; кадр возврата снимается пробой, а не глазами.
