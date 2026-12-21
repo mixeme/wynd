@@ -1,6 +1,6 @@
 # Прогон исправлений ревью 20.12 (21.12, код без выпуска)
 
-Срез: `main` рабочее дерево, правки из трёх отчётов ревью 20.12 (GLM `docs/glm-code-review-2026-12-20.md`, Deepseek `docs/code-review-deepseek-*.md`, MiMo `docs/code-review-2026-12-20.md`) сведены в один план; релиз 0.77.0 не трогали.
+Срез: `main` рабочее дерево, правки из трёх отчётов ревью 20.12 сведены в один план (отчёты удалены 21.12 при чистке корня `docs`; срезы и состав — в разделе «Источники»); релиз 0.77.0 не трогали.
 
 ## Что закрыто кодом
 
@@ -43,3 +43,11 @@
 - Push 0.1.12 смена сервера, Отмена скачивания, UNREGISTER чужого приложения — на устройстве.
 - Правки влиты в main: коммит `4b10211a` вошёл в origin/main через `d4996b6c` (вливание параллельной сессией ночью), rebase на origin/main — no-op (патч уже там, все файлы проверены). Push-форк отправлен в Gitea отдельно (`ea97a8cf..4067cec2 main -> main`).
 - Решения владельца по C243-сервер («не применимо — клиентская операция») и C244-сервер (нормализация email) ждут утверждения; UI не трогали, интерфейсных кадров нет.
+
+## Источники отчётов ревью 20.12 (удалены 21.12 при чистке корня docs, срез всех отчётов `main@47ab035b`)
+
+- MiMo: `docs/code-review-2026-12-20.md`
+- GLM: `docs/glm-code-review-2026-12-20.md`, `docs/code-review-deepseek-2026-12-20-overview.md`
+- Deepseek: `docs/code-review-deepseek-server.md`, `docs/code-review-deepseek-plan.md`, `docs/code-review-deepseek-push.md`, `docs/code-review-deepseek-android.md`, `docs/code-review-deepseek-web.md`, `docs/code-review-deepseek-desktop.md`
+
+Отчёты удалены 21.12.2026 при чистке корня `docs/`; полные срезы, находки и приёмка — в git. История коммитов: `git log -- docs/`.
