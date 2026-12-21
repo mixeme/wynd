@@ -128,7 +128,7 @@
 
 ## Требования к сборке и приёмке экранов
 
-Основа: `AGENTS.md`, `.cursor/rules/wynd-ui-screens.mdc`, `docs/reference/ui-components.md`, `docs/testing/ui-review-protocol.md`, план 45, `workshop-servers.plan.md`, реестр `workshop-review-baselines.json`.
+Основа: `AGENTS.md`, `docs/reference/ui-screens-rule.md`, `docs/reference/ui-components.md`, `docs/testing/ui-review-protocol.md`, план 45, `workshop-servers.plan.md`, реестр `workshop-review-baselines.json`.
 
 | Требование                                             | Результат                                           |
 | ------------------------------------------------------ | --------------------------------------------------- |

@@ -352,7 +352,7 @@ IndexedDB не трогается. [Протокол переключения](.
 
 Принятая основа Android: `docs/visual/screens.html`, `#e7-41`–`#e7-47`,
 коммит `825921cc100f5cd8b793b5a245fa916d14ba426f`. Правила новых экранов —
-`.cursor/rules/wynd-ui-screens.mdc` и `docs/testing/ui-review-protocol.md`.
+`docs/reference/ui-screens-rule.md` и `docs/testing/ui-review-protocol.md`.
 Обновление использует существующие `NewsBanner` (#e7-7), `SettingsRow`, `Switch`,
 `SectionLabel` и `Hint`. В `NewsBanner` добавлены только опциональные тексты,
 прежний вид по умолчанию сохранён. Новые элементы Android ещё не приняты

@@ -6,7 +6,7 @@
 ## Основа
 
 - План: `docs/plans/82-transitions.plan.md`, шаг 4 «Проверка», §8a реестра.
-- Правило: `.cursor/rules/wynd-ui-screens.mdc`, протокол
+- Правило: `docs/reference/ui-screens-rule.md`, протокол
   `docs/testing/ui-review-protocol.md`.
 - Ветка `desktop-deferred`, коммит `7231a8df` (правок интерфейса под этот
   прогон нет).

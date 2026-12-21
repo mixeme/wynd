@@ -7,7 +7,7 @@
 ## Основа
 
 - План: `docs/plans/82-transitions.plan.md`, шаги 3–4.
-- Правило: `.cursor/rules/wynd-ui-screens.mdc`, протокол
+- Правило: `docs/reference/ui-screens-rule.md`, протокол
   `docs/testing/ui-review-protocol.md`.
 - Ветка `anim-slide`, коммиты `8b976f51` (сдвиг), `4a14614b` (отметка
   «назад»), `6de3bb1a` (сторона ставится всегда).

@@ -6,7 +6,7 @@
 ## Основа
 
 - План: `docs/plans/80-desktop-feel.plan.md`, шаг 3, пункт 3г.
-- Правило: `.cursor/rules/wynd-ui-screens.mdc` — «первый кадр = конечный
+- Правило: `docs/reference/ui-screens-rule.md` — «первый кадр = конечный
   экран по высоте».
 - Ветка `desktop-deferred`, коммит `9261b8ff` (правок интерфейса под этот
   прогон нет — снимается текущее состояние).

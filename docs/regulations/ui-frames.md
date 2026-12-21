@@ -1,6 +1,6 @@
 # Снятие и утверждение кадров интерфейса
 
-**Источник:** этот файл — единственный источник истины по съёмке кадров интерфейса, их применимости и правилу утверждения. Разрозненные фрагменты из `docs/testing/ui-review-protocol.md`, `.cursor/rules/wynd-ui-screens.mdc`, `docs/reference/ui-components.md` и `AGENTS.md` приведены к ссылкам здесь.
+**Источник:** этот файл — единственный источник истины по съёмке кадров интерфейса, их применимости и правилу утверждения. Разрозненные фрагменты из `docs/testing/ui-review-protocol.md`, `docs/reference/ui-screens-rule.md`, `docs/reference/ui-components.md` и `AGENTS.md` приведены к ссылкам здесь.
 
 ## 1. Правило вливания
 
@@ -103,6 +103,6 @@ python docs/visual/flash-report.py Record.mp4 --out dev/flash-report
 ## 9. Связанные документы
 
 - `docs/testing/ui-review-protocol.md` — чек-лист и шаблон записи проверки (ссылка на этот регламент).
-- `AGENTS.md`, `.cursor/rules/wynd-ui-screens.mdc`, `docs/reference/ui-components.md` — правила сборки экранов из Wynd UI.
+- `AGENTS.md`, `docs/reference/ui-screens-rule.md`, `docs/reference/ui-components.md` — правила сборки экранов из Wynd UI.
 - `docs/visual/workshop-review-baselines.json` — реестр утверждённых основ Мастерской.
 - `docs/regulations/gitea-github.md` — шаблон оформления регламентов (взят за основу этого файла).

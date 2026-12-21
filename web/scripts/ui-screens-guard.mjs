@@ -11,7 +11,7 @@ import {
 	libraryInventory,
 	posixRel,
 	UI_GAP_PLAN_HINT
-} from '../../web/scripts/ui-guard.mjs';
+} from './ui-guard.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const webRoot = path.join(repoRoot, 'web');

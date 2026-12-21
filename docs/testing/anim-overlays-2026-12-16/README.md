@@ -8,7 +8,7 @@
 
 - План: `docs/plans/82-transitions.plan.md`, шаг 2 «Svelte transitions —
   отложен» → **делаем сейчас** (слово владельца 16.12).
-- Правило: `.cursor/rules/wynd-ui-screens.mdc`, протокол
+- Правило: `docs/reference/ui-screens-rule.md`, протокол
   `docs/testing/ui-review-protocol.md`.
 
 ## Что изменено
