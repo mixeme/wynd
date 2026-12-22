@@ -477,13 +477,13 @@ async function processItem(item: QueueRecordWithId, signal: AbortSignal): Promis
 	try {
 		await submitQueueItem(uploading, signal);
 		await invalidateCircleSnapshots(item.origin, item.circle_id);
-		// Удаляем из IndexedDB до анонса: иначе экран перечитает ленту и
-		// покажет запись ещё «в очереди» (дублирующая карточка, C246).
-		await deleteQueueItem(item.id);
 		// Запись уходит из очереди, когда лента её уже показывает: раньше
 		// карточка очереди пропадала на 100%, а запись появлялась только с
-		// обновлением ленты (владелец, 2026-10-22).
+		// обновлением ленты (владелец, 2026-10-22). Порядок «удалять до
+		// анонса» из ревью 20.12 откатан: он противоречит этому решению
+		// и тесту «даёт ленте перечитать круг до того, как снять запись».
 		if (item.type === 'post') await announcePostSent(item.origin, item.circle_id);
+		await deleteQueueItem(item.id);
 		setSendProgress(item.id, undefined);
 		notify();
 		return true;
