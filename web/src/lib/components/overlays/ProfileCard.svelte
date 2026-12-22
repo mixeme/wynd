@@ -1,6 +1,5 @@
 <script lang="ts">
 	import Avatar from '$ui/data/Avatar.svelte';
-	import Button from '$ui/forms/Button.svelte';
 	import FilePicker from '$ui/forms/FilePicker.svelte';
 	import Hint from '$ui/forms/Hint.svelte';
 	import Loading from '$ui/Loading.svelte';
@@ -86,18 +85,37 @@
 	{:else if error && !profile}
 		<div class="profile-pad"><Hint class="bad">{error}</Hint></div>
 	{:else if profile}
-		<div class="profile-sheet">
-			<button
-				type="button"
-				class="profile-cover"
-				onclick={() => (coverUrl ? (photoUrl = coverUrl) : (coverPicker?.open(), null))}
-			>
-				{#if coverUrl}
-					<img draggable="false" src={coverUrl} alt="" />
-				{:else}
-					<span class="profile-cover-empty"></span>
-				{/if}
-			</button>
+			<div class="profile-sheet">
+				<div class="profile-cover-wrap">
+					<button
+						type="button"
+						class="profile-cover"
+						onclick={() => (coverUrl ? (photoUrl = coverUrl) : (coverPicker?.open(), null))}
+					>
+						{#if coverUrl}
+							<img draggable="false" src={coverUrl} alt="" />
+						{:else}
+							<span class="profile-cover-empty"></span>
+						{/if}
+					</button>
+					{#if profile.is_self && oncover}
+						{#if coverUrl}
+							<button
+								type="button"
+								class="profile-cover-change"
+								disabled={saving}
+								onclick={() => void coverPicker?.open()}
+							>{saving ? 'Меняем обложку…' : 'Сменить обложку'}</button>
+						{:else}
+							<button
+								type="button"
+								class="profile-cover-add"
+								disabled={saving}
+								onclick={() => void coverPicker?.open()}
+							>{saving ? 'Меняем обложку…' : 'Добавить обложку'}</button>
+						{/if}
+					{/if}
+				</div>
 			<div class="profile-body">
 				<button
 					type="button"
@@ -121,16 +139,6 @@
 						{#if lastLabel}
 							· последняя {lastLabel}{/if}
 					</div>
-					{#if profile.is_self && oncover}
-						<Button
-							variant="colored"
-							loading={saving}
-							loadingLabel="Меняем обложку…"
-							onclick={() => void coverPicker?.open()}
-						>
-							{coverUrl ? 'Сменить обложку' : 'Добавить обложку'}
-						</Button>
-					{/if}
 					{#if error}<Hint class="bad">{error}</Hint>{/if}
 				</div>
 			</div>
@@ -192,6 +200,41 @@
 		object-fit: cover;
 		border-radius: 0;
 		background: var(--line);
+	}
+	.profile-cover-wrap {
+		position: relative;
+		width: 100%;
+		aspect-ratio: 3 / 2;
+		overflow: hidden;
+	}
+	.profile-cover-add {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: rgba(33, 30, 28, 0.55);
+		color: #fff;
+		font-size: 17px;
+		font-weight: 600;
+		border: none;
+		padding: 0;
+		margin: 0;
+		cursor: pointer;
+		border-radius: 0;
+	}
+	.profile-cover-change {
+		position: absolute;
+		right: 10px;
+		bottom: 10px;
+		background: rgba(33, 30, 28, 0.75);
+		color: #fff;
+		font-size: 12.5px;
+		padding: 4px 8px;
+		border-radius: 10px;
+		border: none;
+		cursor: pointer;
+		pointer-events: auto;
 	}
 	.profile-body {
 		display: flex;
