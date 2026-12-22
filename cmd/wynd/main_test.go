@@ -103,8 +103,12 @@ func TestBinaryEmptyDataDir(t *testing.T) {
 	_ = cmd.Process.Kill()
 	logs := <-logCh
 
-	if !strings.Contains(logs, "bootstrap URL:") {
-		t.Fatalf("log missing bootstrap URL:\n%s", logs)
+	if !strings.Contains(logs, "bootstrap required:") {
+		t.Fatalf("log missing bootstrap hint:\n%s", logs)
+	}
+	// Токен установки — только в файле keys/bootstrap, не в журнале (P1 ревью 20.12).
+	if strings.Contains(logs, "?token=") || strings.Contains(logs, "bootstrap URL:") {
+		t.Fatalf("setup token leaked to log:\n%s", logs)
 	}
 	if !strings.Contains(logs, "data dir:") {
 		t.Fatalf("log missing data dir:\n%s", logs)
