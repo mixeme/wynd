@@ -8,7 +8,7 @@
 
 ## Gitea push
 
-Правила Gitea, GitHub, тегов, workflow и релизов — `docs/regulations/gitea-github.md` (единый источник истины). Первая попытка push может упасть с `Failed to authenticate user` — повторить ту же команду без изменений.
+Правила Gitea, GitHub, тегов, workflow и релизов — `docs/regulations/gitea-github.md` (единый источник истины). Первая попытка push может упасть по auth — повторить ту же команду без изменений (правило — `docs/regulations/gitea-github.md` §2).
 
 ## wynd2 и wynd3 — стенды Мастерской, не прод
 
