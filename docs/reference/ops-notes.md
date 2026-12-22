@@ -33,7 +33,7 @@ DNS (A-записи, 19.12): `wynd.mixfed.ru` → 82.114.228.93, `push.wynd.mixf
 ## Не открывать заново закрытые задачи
 
 - Перед тем как объявить пункт «открытым», проверить в этом порядке:
-  1. `docs/plans/46-open-questions-and-debt.plan.md` — статусы C-номеров;
+  1. `docs/plans/debt.plans.md` (раздел `# 46`) — статусы C-номеров;
   2. `docs/plans/workshop.plans.md` и профильный план (46/58/66/…);
   3. свежие handoff в `docs/sessions/` за последние дни;
   4. `docs/testing/pending-device-checks.md`;

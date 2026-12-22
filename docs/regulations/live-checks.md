@@ -257,7 +257,7 @@
 ## 10. Связанные документы
 
 - `docs/testing/pending-device-checks.md` — реестр живых проверок.
-- `docs/plans/46-open-questions-and-debt.plan.md` — дефекты «C» и технический долг.
+- `docs/plans/debt.plans.md` (раздел `# 46`) — дефекты «C» и технический долг.
 - `docs/plans/workshop.plans.md` — проверки Мастерской; `docs/plans/device-checks/index.md` — индекс категории.
 - `docs/regulations/ui-frames.md` — механизмы съёмки кадров и правило утверждения.
 - `docs/testing/ui-review-protocol.md` — чек-лист и шаблон записи проверки кадра.

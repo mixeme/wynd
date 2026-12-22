@@ -141,7 +141,7 @@ Wi-Fi выключен (`svc wifi disable`, `Active default network: none`; мо
 
 ### C215 — после выключения переключатель уведомлений не включается
 
-Зарегистрирован в [плане 46](../../plans/46-open-questions-and-debt.plan.md). Две
+Зарегистрирован в [плане 46](../../plans/debt.plans.md). Две
 части кода выпущенных 0.66.0 (web) и 0.1.18+ (Android):
 
 1. `PushRegistry.ensure()` (`android/app/src/main/java/mixeme/wynd/PushRegistry.java`)
