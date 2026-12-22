@@ -1,6 +1,8 @@
 <!-- Smoke preview: своя карточка профиля (кнопка смены обложки). -->
 <script lang="ts">
 	import ProfileCard from '$ui/overlays/ProfileCard.svelte';
+	import PostCard from '$ui/data/PostCard.svelte';
+	import PostByline from '$ui/data/PostByline.svelte';
 	import CircleLayout from '$lib/layouts/CircleLayout.svelte';
 
 	const profile = {
@@ -22,15 +24,26 @@
 </script>
 
 <CircleLayout app title="Семья" identity="Мышь" avatar="М" commentBar={false}>
-	<ProfileCard
-		{profile}
-		color="ochre"
-		avatarUrl={avatar}
-		coverUrl={cover}
-		loading={false}
-		error=""
-		saving={false}
-		oncover={() => {}}
-		ondismiss={() => {}}
-	/>
+	<PostCard onclick={() => {}}>
+		{#snippet author()}
+			<PostByline initial="В" color="#357077" name="Вы" time="сегодня, 09:00" src={avatar} />
+		{/snippet}
+		{#snippet text()}
+			Проверяем карточку профиля поверх ленты.
+		{/snippet}
+	</PostCard>
 </CircleLayout>
+
+<!-- Карточка — после оболочки, как в экране круга: внутри .ph она наследует
+     --c и прячет отсутствие своего цвета. -->
+<ProfileCard
+	{profile}
+	color="ochre"
+	avatarUrl={avatar}
+	coverUrl={cover}
+	loading={false}
+	error=""
+	saving={false}
+	oncover={() => {}}
+	ondismiss={() => {}}
+/>
