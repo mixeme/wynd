@@ -1,6 +1,6 @@
 # Настольный: сессии в системном хранилище — 22 ноября 2026
 
-Функция 3 плана [66](../plans/66-desktop-functions.plan.md): токены уходят из IndexedDB профиля WebView2 в учётные записи Windows (Credential Manager).
+Функция 3 плана [66](../plans/desktop.plans.md): токены уходят из IndexedDB профиля WebView2 в учётные записи Windows (Credential Manager).
 
 ## Реализация
 

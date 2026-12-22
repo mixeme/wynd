@@ -1,6 +1,6 @@
 # C71 — ход сборки: реализация 6 ноября 2026
 
-**Основа:** три кадра C71 приняты владельцем 2026-11-05; [реестр основ](../visual/workshop-review-baselines.json), [план 45](../plans/45-workshop.plan.md), [план Мастерской](../plans/workshop-servers.plan.md#c71--ход-сборки-на-сервере). Код — `internal/workshop/install.go`, `cmd/wynd-workshop/frontend/src/App.svelte`, `web/src/lib/components/workshop/StepList.svelte`.
+**Основа:** три кадра C71 приняты владельцем 2026-11-05; [реестр основ](../visual/workshop-review-baselines.json), [план 45](../plans/workshop.plans.md), [план Мастерской](../plans/workshop.plans.md#c71--ход-сборки-на-сервере). Код — `internal/workshop/install.go`, `cmd/wynd-workshop/frontend/src/App.svelte`, `web/src/lib/components/workshop/StepList.svelte`.
 
 ## Что сделано
 

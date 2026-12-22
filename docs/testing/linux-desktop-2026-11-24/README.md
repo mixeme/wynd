@@ -1,6 +1,6 @@
 # Linux «Wynd Настольный» — кадры 24.11.2026
 
-План [69](../../plans/69-linux-desktop.plan.md), этап 1–3. Галерея:
+План [69](../../plans/desktop.plans.md), этап 1–3. Галерея:
 `http://127.0.0.1:8899/linux-desktop-2026-11-24/`.
 
 ## window.png

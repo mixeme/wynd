@@ -1,6 +1,6 @@
 # Linux «Wynd Настольный»: сборка, secure context и первое окно (2026-11-24)
 
-План [69](../plans/69-linux-desktop.plan.md), этап 1. Проверка шла в CI на
+План [69](../plans/desktop.plans.md), этап 1. Проверка шла в CI на
 `ubuntu-24.04`, сборка GTK3/WebKit2GTK 4.1, окно — под Xvfb (рабочего стола
 с треем в CI нет).
 
