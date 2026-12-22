@@ -13,6 +13,7 @@ const git = (a) => execSync('git ' + a, { cwd: root, encoding: 'utf8', maxBuffer
 const read = (p) => { try { return fs.readFileSync(path.join(root, p), 'utf8'); } catch { return ''; } };
 const errors = [];
 const warnings = [];
+let historical = 0;
 
 const tracked = git('ls-files').split(/\r?\n/).filter(Boolean);
 const md = tracked.filter((p) => /\.md$/i.test(p));
@@ -41,7 +42,10 @@ for (const p of md) {
       if (!t) continue;
       try { t = decodeURIComponent(t); } catch {}
       const abs = t.startsWith('/') ? path.join(root, t.slice(1)) : path.resolve(root, path.dirname(p), t);
-      if (!fs.existsSync(abs)) errors.push('битая ссылка: ' + p + ':' + (i + 1) + ' → ' + target);
+      if (!fs.existsSync(abs)) {
+        if (LIVING(p)) errors.push('битая ссылка: ' + p + ':' + (i + 1) + ' → ' + target);
+        else historical++;
+      }
     }
   }
 }
@@ -73,7 +77,7 @@ for (const r of rows) {
 const SOURCES = [
   'docs/plans/debt.plans.md', 'docs/plans/workshop.plans.md', 'docs/plans/android.plans.md',
   'docs/plans/product.plans.md', 'docs/plans/desktop.plans.md', 'docs/plans/server.plans.md',
-  'docs/plans/76-wynd-push.plan.md', 'docs/plans/88-release-0.77.0.plan.md',
+  'docs/plans/76-wynd-push.plan.md',
 ];
 for (const s of SOURCES) {
   if (!fs.existsSync(path.join(root, s))) continue;
@@ -129,6 +133,7 @@ for (const p of md.filter(LIVING)) {
   if (d && d < cutoff) warnings.push('не менялся с ' + d + ': ' + p);
 }
 
+if (historical) warnings.push('битых ссылок в исторических протоколах и передачах: ' + historical + ' (правилами не переписываются)');
 console.log('Страж документов: ошибок ' + errors.length + ', предупреждений ' + warnings.length + ', строк реестра ' + rows.length);
 for (const e of errors) console.log('ОШИБКА  ' + e);
 for (const w of warnings) console.log('ВНИМАНИЕ ' + w);

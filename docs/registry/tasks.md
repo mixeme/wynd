@@ -35,7 +35,7 @@
 |---|---|---|---|---|
 | — | Мастерская | Standalone и порт 80. | `docs/plans/workshop.plans.md · «Осталось сделать»` | добавить в осмотр поиск `authenticator = standalone` |
 
-### ждёт живого прогона (89)
+### ждёт живого прогона (90)
 
 | № | Область | Задача | Где подробности | Примечание |
 |---|---|---|---|---|
@@ -95,6 +95,7 @@
 | §3 | Android | 3.а Первый выпуск Wynd Android — 0.1.0, планы 50 и 65 — открытых шагов: 1 | `docs/testing/pending-device-checks.md` | — |
 | §33 | Android | 33. Вшитый интерфейс Android по умолчанию — открытых шагов: 2 | `docs/testing/pending-device-checks.md` | — |
 | §56 | Android | 56. «Приложение»: первый кадр без сдвига компоновки (05.12) — открытых шагов: 3 | `docs/testing/pending-device-checks.md` | — |
+| §61 | Android | 61. Системная «Назад» с «Настроек» (C223, 06.12) — открытых шагов: 1 | `docs/testing/pending-device-checks.md` | исходный сценарий C223 (пустая история WebView) не воспроизведён; попытки 08.12 отклонены системой |
 | §62 | Android | 62. Телефон realme RMX3085 (realme 8): что его ждёт (07.12) — открытых шагов: 12 | `docs/testing/pending-device-checks.md` | — |
 | §9 | Android | 9. Проверки после Android-сессии 20 ноября — открытых шагов: 4 | `docs/testing/pending-device-checks.md` | — |
 | C126 | Android | C126. Android: уведомления гасли при смене сервера интерфейса (2026-11-23, OPPO, 0.53.6, два стенда; исправлено 25.11, ждёт APK и телефона). | `docs/plans/debt.plans.md` | повторить на выпущенном APK 0.1.29 |

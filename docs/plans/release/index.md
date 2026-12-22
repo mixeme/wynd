@@ -10,6 +10,6 @@
 История выпусков: CHANGELOG (`docs/CHANGELOG.md`), протоколы `docs/testing/release-*.md`,
 теги `v*`, `desktop-v*`, `android-v*`, `workshop-v*`, `push-v*`.
 
-Последний выпуск: 0.76.0 (17.12) — см. `docs/sessions/release/handoff.md`.
-Текущий план выпуска: [88 — выпуск 0.77.0 по всем продуктам](../88-release-0.77.0.plan.md) (20.12).
+Последний выпуск: 0.77.0 (20.12) — сервер 0.77.0, Настольный 0.5.30, Мастерская 0.5.12, Android 0.1.29, Wynd Push 0.1.12; см. `docs/sessions/release/handoff.md`.
+Текущего плана выпуска нет.
 EOF

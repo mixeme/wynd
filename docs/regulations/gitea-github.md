@@ -106,6 +106,8 @@ CI только в GitHub (`.github/workflows/`). `.gitea/workflows/` не ис�
 
 ### Выпуск окон (Настольный / Мастерская)
 
+Окна делят `web/`: после `prettier --write` маркеры вшитого интерфейса обоих окон пересобрать вместе, в одном коммите с версиями.
+
 1. «Что нового» (`cmd/wynd-desktop/whatsnew.md` или `cmd/wynd-workshop/whatsnew.md`) — строки «- …».
 2. Номер в `version.go` и `build/windows/info.json` (один и тот же; тест сверки).
 3. Тег `desktop-vX.Y.Z` / `workshop-vX.Y.Z` на коммит с номером; пуш в Gitea.
