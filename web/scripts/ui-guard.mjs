@@ -351,6 +351,9 @@ export const BUTTON_LAYOUT_CLASSES = new Set([
 	// План профиля участника: карточка профиля — кликабельная обложка и аватар.
 	'profile-cover',
 	'profile-av',
+	// Карточка профиля: кнопки обложки «Добавить»/«Сменить» (вариант C, 22.12).
+	'profile-cover-add',
+	'profile-cover-change',
 	// $ui/data/PostByline (план профиля участника): кликабельный аватар и имя автора в ленте.
 	'av-btn',
 	'name-btn'
