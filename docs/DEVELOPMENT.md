@@ -83,7 +83,6 @@ scripts\test-integration.bat
 
 **Инварианты.** Отдельной таблицы областей тестов нет: она устаревала быстрее, чем обновлялась. Перечень инвариантов — в [server-reference.md](reference/server-reference.md) (хроника, панель, архив); у каждого теста в `internal/chronicle/invariants_test.go` и `archive_test.go` над ним строка с тем, что он держит.
 
-**Ручная проверка перед релизом** — [docs/testing/qa-manual.md](testing/qa-manual.md).
 Живые проверки на устройствах и стендах — [regulations/live-checks.md](regulations/live-checks.md); автотесты их не заменяют.
 
 [Ревью кода от 29.11.2026](plans/debt.plans.md#план-работ-ревью-2911-перенесён-из-удалённого-отчёта) содержит результаты прогонов по платформам, открытые дефекты и порядок их исправления с критериями проверки.

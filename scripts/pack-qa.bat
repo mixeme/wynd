@@ -3,7 +3,6 @@ setlocal EnableExtensions EnableDelayedExpansion
 
 for %%I in ("%~dp0..") do set "WYND_ROOT=%%~fI"
 set "VERSION_FILE=%WYND_ROOT%\VERSION"
-set "MANUAL_SRC=%WYND_ROOT%\docs\testing\qa-manual.md"
 set "STAGE=%WYND_ROOT%\dist\qa-stage"
 set "OUT_DIR=%WYND_ROOT%\dist"
 
@@ -14,11 +13,6 @@ if not exist "%VERSION_FILE%" (
 set /p PRODUCT_VERSION=<"%VERSION_FILE%"
 if not defined PRODUCT_VERSION (
   echo ОШИБКА: VERSION пуст
-  exit /b 1
-)
-
-if not exist "%MANUAL_SRC%" (
-  echo ОШИБКА: не найден %MANUAL_SRC%
   exit /b 1
 )
 
@@ -47,13 +41,12 @@ if errorlevel 1 (
 copy /y "%BIN%" "%STAGE%\dist\wynd.exe" >nul
 copy /y "%WYND_ROOT%\scripts\run.bat" "%STAGE%\scripts\run.bat" >nul
 copy /y "%WYND_ROOT%\scripts\binary-stale.ps1" "%STAGE%\scripts\binary-stale.ps1" >nul
-copy /y "%MANUAL_SRC%" "%STAGE%\qa-manual.md" >nul
 
 if exist "%ZIP_PATH%" del /f /q "%ZIP_PATH%"
 
 echo Упаковка %ZIP_NAME%...
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-  "Compress-Archive -LiteralPath '%STAGE%\scripts','%STAGE%\dist','%STAGE%\dev','%STAGE%\qa-manual.md' -DestinationPath '%ZIP_PATH%' -Force"
+  "Compress-Archive -LiteralPath '%STAGE%\scripts','%STAGE%\dist','%STAGE%\dev' -DestinationPath '%ZIP_PATH%' -Force"
 if errorlevel 1 (
   echo ОШИБКА: не удалось создать архив
   exit /b 1
@@ -63,5 +56,5 @@ rmdir /s /q "%STAGE%"
 
 echo.
 echo Готово: %ZIP_PATH%
-echo Структура как в репозитории: scripts\run.bat, dist\wynd.exe, dev\data\, qa-manual.md
+echo Структура как в репозитории: scripts\run.bat, dist\wynd.exe, dev\data\
 exit /b 0
