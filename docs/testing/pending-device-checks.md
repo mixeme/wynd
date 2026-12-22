@@ -1319,38 +1319,3 @@ openInFeed в шапке обсуждения заменяет запись об
 
 Протокол: `docs/testing/live-2026-12-14-push-banner-hint/README.md`.
 pending-device-checks: add C245 (APK progress), C244 (server address normalization), C229/C243 (Push 0.1.12 server detection and undecrypted text) and draft creation from desktop-client run
-## 2026-12-20 12:00 — Drafts created
-### Drafts created (CI runs completed)
-• Desktop client: run 50622496016 created draft-0.5.30 (desktop-v0.5.30)
-• Workshop: run 50622499974 created draft-0.5.12 (workshop-v0.5.12)
-• Android: run 50622073078 created draft-0.1.29 (android-v0.1.29)
-• Image: run 50622110634 created draft-0.1.29 (android-v0.1.29)
-• Push 0.1.12: run 50622124306 created draft-0.1.12 (push-v0.1.12)
-## 2026-12-20 12:00 — Drafts created
-### Drafts created (CI runs completed)
-• Desktop client: run 50622496016 created draft-0.5.30 (desktop-v0.5.30)
-• Workshop: run 50622499974 created draft-0.5.12 (workshop-v0.5.12)
-• Android: run 50622073078 created draft-0.1.29 (android-v0.1.29)
-• Image: run 50622110634 created draft-0.1.29 (android-v0.1.29)
-• Push 0.1.12: run 50622124306 created draft-0.1.12 (push-v0.1.12)
-## 2026-12-20 12:00 — Drafts created
-### Drafts created (CI runs completed)
-• Desktop client: run 50622496016 created draft-0.5.30 (desktop-v0.5.30)
-• Workshop: run 50622499974 created draft-0.5.12 (workshop-v0.5.12)
-• Android: run 50622073078 created draft-0.1.29 (android-v0.1.29)
-• Image: run 50622110634 created draft-0.1.29 (android-v0.1.29)
-• Push 0.1.12: run 50622124306 created draft-0.1.12 (push-v0.1.12)
-## 2026-12-20 12:00 — Drafts created
-### Drafts created (CI runs completed)
-• Desktop client: run 50622496016 created draft-0.5.30 (desktop-v0.5.30)
-• Workshop: run 50622499974 created draft-0.5.12 (workshop-v0.5.12)
-• Android: run 50622073078 created draft-0.1.29 (android-v0.1.29)
-• Image: run 50622110634 created draft-0.1.29 (android-v0.1.29)
-• Push 0.1.12: run 50622124306 created draft-0.1.12 (push-v0.1.12)
-## 2026-12-20 12:00 — Drafts created
-### Drafts created (CI runs completed)
-• Desktop client: run 50622496016 created draft-0.5.30 (desktop-v0.5.30)
-• Workshop: run 50622499974 created draft-0.5.12 (workshop-v0.5.12)
-• Android: run 50622073078 created draft-0.1.29 (android-v0.1.29)
-• Image: run 50622110634 created draft-0.1.29 (android-v0.1.29)
-• Push 0.1.12: run 50622124306 created draft-0.1.12 (push-v0.1.12)
