@@ -76,7 +76,14 @@
 </script>
 
 <Scrim onclick={ondismiss} />
-<Dialog label="Профиль" center initialFocus="container" {ondismiss} class="profile-dlg" style={`--c:${accent}`}>
+<Dialog
+	label="Профиль"
+	center
+	initialFocus="container"
+	{ondismiss}
+	class="profile-dlg"
+	style={`--c:${accent}`}
+>
 	<div class="profile-top">
 		<IconButton name="x" label="Закрыть" onclick={ondismiss} />
 	</div>
@@ -85,37 +92,39 @@
 	{:else if error && !profile}
 		<div class="profile-pad"><Hint class="bad">{error}</Hint></div>
 	{:else if profile}
-			<div class="profile-sheet">
-				<div class="profile-cover-wrap">
-					<button
-						type="button"
-						class="profile-cover"
-						onclick={() => (coverUrl ? (photoUrl = coverUrl) : (coverPicker?.open(), null))}
-					>
-						{#if coverUrl}
-							<img draggable="false" src={coverUrl} alt="" />
-						{:else}
-							<span class="profile-cover-empty"></span>
-						{/if}
-					</button>
-					{#if profile.is_self && oncover}
-						{#if coverUrl}
-							<button
-								type="button"
-								class="profile-cover-change"
-								disabled={saving}
-								onclick={() => void coverPicker?.open()}
-							>{saving ? 'Меняем обложку…' : 'Сменить обложку'}</button>
-						{:else}
-							<button
-								type="button"
-								class="profile-cover-add"
-								disabled={saving}
-								onclick={() => void coverPicker?.open()}
-							>{saving ? 'Меняем обложку…' : 'Добавить обложку'}</button>
-						{/if}
+		<div class="profile-sheet">
+			<div class="profile-cover-wrap">
+				<button
+					type="button"
+					class="profile-cover"
+					onclick={() => (coverUrl ? (photoUrl = coverUrl) : (coverPicker?.open(), null))}
+				>
+					{#if coverUrl}
+						<img draggable="false" src={coverUrl} alt="" />
+					{:else}
+						<span class="profile-cover-empty"></span>
 					{/if}
-				</div>
+				</button>
+				{#if profile.is_self && oncover}
+					{#if coverUrl}
+						<button
+							type="button"
+							class="profile-cover-change"
+							disabled={saving}
+							onclick={() => void coverPicker?.open()}
+							>{saving ? 'Меняем обложку…' : 'Сменить обложку'}</button
+						>
+					{:else}
+						<button
+							type="button"
+							class="profile-cover-add"
+							disabled={saving}
+							onclick={() => void coverPicker?.open()}
+							>{saving ? 'Меняем обложку…' : 'Добавить обложку'}</button
+						>
+					{/if}
+				{/if}
+			</div>
 			<div class="profile-body">
 				<button
 					type="button"
