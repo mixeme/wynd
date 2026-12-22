@@ -1,6 +1,6 @@
 # Wynd Android — каркас и обновления APK
 
-Решения: [план 50](../docs/plans/50-android-wrapper.plan.md). Java, системный
+Решения: [план 50](../docs/plans/android.plans.md). Java, системный
 WebView, без Capacitor и Google-зависимостей во время исполнения.
 
 Сейчас это рабочее приложение: сборка APK, интерфейс Wynd в WebView (полный
@@ -234,7 +234,7 @@ AndroidX WebKit 1.14.0: последняя стабильная ветка с mi
 ## Редакции standard и fdroid
 
 Приложение собирается в двух редакциях — product-флейворы `standard` и `fdroid`
-(dimension `distribution`, [план 67](../docs/plans/67-fdroid-android.plan.md)):
+(dimension `distribution`, [план 67](../docs/plans/android.plans.md)):
 
 - `standard` — редакция владельца: самообновление из GitHub-выпусков
   (раздел «Канал обновлений»).

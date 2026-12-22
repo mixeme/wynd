@@ -165,7 +165,7 @@
 <h2>Клиент</h2>
 <p class="lede">PWA, один стек с админкой</p>
 
-<p>Мобильное приложение и панель администратора — один фронтенд, разные layout’ы (<code>/</code> и <code>/admin</code>). Клиенты: PWA в браузере (Android; iPhone — Safari, best effort), приложение Android (WebView-оболочка, интерфейс вшитый) и окно Настольного для Windows и Linux. Приложение Android даёт то, чего браузер странице не даёт: нативную очередь, фоновое сжатие и UnifiedPush (<a href="plans/50-android-wrapper.plan.md">план 50</a>). TWA не берём: это тот же Chrome и ограничений PWA не снимает (см. отвергнутые).</p>
+<p>Мобильное приложение и панель администратора — один фронтенд, разные layout’ы (<code>/</code> и <code>/admin</code>). Клиенты: PWA в браузере (Android; iPhone — Safari, best effort), приложение Android (WebView-оболочка, интерфейс вшитый) и окно Настольного для Windows и Linux. Приложение Android даёт то, чего браузер странице не даёт: нативную очередь, фоновое сжатие и UnifiedPush (<a href="plans/android.plans.md">план 50</a>). TWA не берём: это тот же Chrome и ограничений PWA не снимает (см. отвергнутые).</p>
 
 <h3>Почему SvelteKit</h3>
 
@@ -249,7 +249,7 @@
 
 <h3>Пуши: Web Push (VAPID)</h3>
 
-<p><strong>В PWA — только Web Push.</strong> В приложении Android — UnifiedPush (<a href="plans/50-android-wrapper.plan.md">план 50</a>, этап 4; доставщик — <a href="plans/76-wynd-push.plan.md">план 76</a>): он нужен там, где нет сервисов Google.</p>
+<p><strong>В PWA — только Web Push.</strong> В приложении Android — UnifiedPush (<a href="plans/android.plans.md">план 50</a>, этап 4; доставщик — <a href="plans/76-wynd-push.plan.md">план 76</a>): он нужен там, где нет сервисов Google.</p>
 
 <p>Сигнальные: круг, тип события, число — без текста записи. Текст рисуется после sync на устройстве.</p>
 
@@ -260,7 +260,7 @@
   <tr><td>Подписки протухают (410 Gone)</td><td>Переподписка при открытии приложения</td></tr>
   <tr><td>Mozilla для телефонов принимает тело не длиннее 3070 байт <em>после base64</em> (2302 двоичных); библиотека добивает запись до своего размера — при 4096 и 3070 каждый пуш в Firefox на Android получал 413</td><td>Размер записи 2048 байт (<code>internal/push</code>, <code>recordSize</code>) — влезает у всех сервисов</td></tr>
   <tr><td>VAPID-ключи на инстанс</td><td>Генерация при установке; бэкап в админке</td></tr>
-  <tr><td>Несколько серверов, одна подписка</td><td>Каждый сервер шлёт на endpoint своим ключом VAPID; клиент агрегирует. Не проверено на устройстве: push-сервис вправе отвергнуть чужой ключ (RFC 8292), и тогда пуши идут только от первого сервера — <a href="plans/43-docs-drift.plan.md">план 43</a>, A8</td></tr>
+  <tr><td>Несколько серверов, одна подписка</td><td>Каждый сервер шлёт на endpoint своим ключом VAPID; клиент агрегирует. Не проверено на устройстве: push-сервис вправе отвергнуть чужой ключ (RFC 8292), и тогда пуши идут только от первого сервера — <a href="plans/server.plans.md">план 43</a>, A8</td></tr>
   <tr><td>Android без сервисов Google</td><td>В Chrome пушей нет: Web Push идёт через FCM. Выход — UnifiedPush в приложении Android</td></tr>
 </table>
 
@@ -269,12 +269,12 @@
 
 <table>
   <tr><th>Способ</th><th>Для кого</th></tr>
-  <tr><td><strong>Настольный установщик</strong> — главный путь: по SSH осматривает сервер, показывает план, ставит Docker и образ Wynd; за чужим nginx, Apache или Caddy добавляет сайт своим файлом (<a href="plans/45-workshop.plan.md">план 45</a>, в работе)</td><td>Тот, кто не работает в терминале; чистый VPS и сервер с чужим веб-сервером</td></tr>
+  <tr><td><strong>Настольный установщик</strong> — главный путь: по SSH осматривает сервер, показывает план, ставит Docker и образ Wynd; за чужим nginx, Apache или Caddy добавляет сайт своим файлом (<a href="plans/workshop.plans.md">план 45</a>, в работе)</td><td>Тот, кто не работает в терминале; чистый VPS и сервер с чужим веб-сервером</td></tr>
   <tr><td>Docker / compose — образ <code>ghcr.io/mixeme/wynd</code>, собирается при каждом выпуске</td><td>Unraid, YunoHost, привычный контейнерный стек</td></tr>
   <tr><td><code>deploy/install.sh</code> из клона репозитория → бинарник + systemd</td><td>Тот, кто ставит руками и без Docker</td></tr>
 </table>
 
-<p class="note">Установка одной командой (<code>curl | sh</code>, скрипт сам качает бинарник) отложена: <a href="plans/43-docs-drift.plan.md">план 43</a>, A3.</p>
+<p class="note">Установка одной командой (<code>curl | sh</code>, скрипт сам качает бинарник) отложена: <a href="plans/server.plans.md">план 43</a>, A3.</p>
 
 <p>TLS — на реверс-прокси. Дефолт — <strong>Caddy</strong> с автонастройкой; при существующем Apache/nginx/Traefik — шаблон в <code>deploy/proxy/</code> и готовый конфиг в панели («Проверка» → прокси). Без HTTPS продукт не работает: service worker, PWA, пуши, камера.</p>
 

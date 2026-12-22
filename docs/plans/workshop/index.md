@@ -1,7 +1,7 @@
 # Планы: Wynd Мастерская
 
 Категория «Wynd Мастерская» (workshop). Текущие решения — план 45 и
-`docs/plans/workshop-servers.plan.md`; проверка кадров — `node docs/visual/check-workshop-servers.mjs`.
+`docs/plans/workshop.plans.md`; проверка кадров — `node docs/visual/check-workshop-servers.mjs`.
 
 Обновлено: 2026-12-18 — Мастерская 0.5.11 опубликована 17.12 (подписана, все
 ассеты); ntfy-шаг установки закрыт живым прогоном 15.12; старые профили, свой

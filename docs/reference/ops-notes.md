@@ -34,7 +34,7 @@ DNS (A-записи, 19.12): `wynd.mixfed.ru` → 82.114.228.93, `push.wynd.mixf
 
 - Перед тем как объявить пункт «открытым», проверить в этом порядке:
   1. `docs/plans/46-open-questions-and-debt.plan.md` — статусы C-номеров;
-  2. `docs/plans/45-workshop.plan.md` и профильный план (46/58/66/…);
+  2. `docs/plans/workshop.plans.md` и профильный план (46/58/66/…);
   3. свежие handoff в `docs/sessions/` за последние дни;
   4. `docs/testing/pending-device-checks.md`;
   5. память сессии (MEMORY.md).
