@@ -151,4 +151,22 @@ HEAD — main (`baee6977`), совпадает с `origin/main`. Worktree не �
 - `svc power stayon true` на ColorOS убивается (exit 137); `mStayOn` остаётся false.
 - Официальные APK скачаны из GitHub (`gh release download`), а не собраны локально — подпись совпадает с установленными (install -r успешен).
 ### Состояние дерева
-HEAD — main (`5d580591`). Worktree не использовался (категория device-checks — работа без worktree). Незакоммичено: `docs/testing/live-2026-12-22-oppo.md`, `docs/testing/live-2026-12-22-oppo/` (снимки), `docs/ROADMAP.md`, удалённые планы 70/86 (чужие? проверить), `docs/testing/live-2026-12-21-realme/`. Устройство: OPPO (aa8d50d0) на 0.1.29 + Push 0.1.12.
+HEAD — main (`5d580591`). Worktree не использовался (категория device-checks — работа без worktree). Незакоммичено: `docs/testing/live-2026-12-22-oppo/` (скриншоты + дампы UI + README), `docs/plans/46-open-questions-and-debt.plan.md` (C244 пройдено), `docs/testing/pending-device-checks.md` (§59/§60 дополнено), `docs/ROADMAP.md`, удалённые планы 70/86 (чужие? проверить), `docs/testing/live-2026-12-21-realme/` (чужие, не трогать). Устройство: OPPO (aa8d50d0) на 0.1.29 + Push 0.1.12.
+
+## 22.12.2026 — Проверки на OPPO CPH1931 (0.1.29 + Push 0.1.12) — продолжение
+### Сделано
+- Устройство: OPPO CPH1931 (serial `aa8d50d0`, ColorOS, Android 10). Версии подтверждены: Wynd 0.1.29 (вшитый 0.77.0), Push 0.1.12.
+- Экран удерживался `svc power stayon true` (тайм-аут ~30 с, перед шагами `KEYCODE_WAKEUP`).
+- **C244 ПРОЙДЕНО.** В поле «Адрес сервера» введено `WYND2. Mixfed. Ru` (пробелы + заглавные); карточка над полем показала «Wynd / wynd2.mixfed.ru / Только по приглашению» — веб-путь нормализует адрес, «Сервер не отвечает» не появилось. Кадр `c12.png`, дамп `ui3.xml`.
+- **§59 пройдено для обоих входов.** На экране «Уведомления на этом телефоне» строка «Сервер уведомлений»: для `wynd2.mixfed.ru` — `push.wynd.mixfed.ru`, для `wynd.mixfed.ru` — `push.wynd.mixfed.ru`; «включено · Wynd Push» (кадры `ui8.xml`/`c18.png`, `ui14.xml`/`c24.png`).
+- **§60 пройдено.** Смена сервера у одного входа через «Сменить сервер» зафиксировалась: строка сменилась на `push.wynd2.mixfed.ru`, возвращена на `push.wynd.mixfed.ru` (кадры `ui9.xml`–`ui11.xml`, `c19.png`–`c21.png`).
+- Кадры и дампы: `docs/testing/live-2026-12-22-oppo/` (c1–c24, fresh, nan, now, o1–o7, z, ui1–ui14).
+### Открыто и дальше
+1. C243 — лист Wynd не переводит подписку при смене push_server (нужен второй активный вход и проверка подписки в доставщике — ntfy на wynd2).
+2. §45 п.3 (C245) проценты APK — исправлено в коде (`aa4c11a1`), ждёт повтора на переходе 0.1.28→0.1.29 со снимком строки «скачиваем N %…»; на устройстве уже 0.1.29, нужен APK 0.1.28.
+3. C231/C241 — расшифровка пуша в списке уведомлений Push; нужен тестовый пуш через админ-API wynd2 (SendTestTo). Пароль админа wynd2 не сброшен после переустановки 15.12 — ждёт владельца.
+4. C221 (реакция пуш → лента у записи) — частично 15.12, нужен повтор с настоящим пушем.
+### Решения
+- C244 закрыт как пройдено живьём (кадры c12, дамп ui3), запись в handoff и реестре не требует утверждения кадра (не UI-изменение).
+### Состояние дерева
+HEAD — main (`36d65b9d`). Незакоммичено: `docs/testing/live-2026-12-22-oppo/` (скриншоты, дампы UI, README), `docs/plans/46-open-questions-and-debt.plan.md`, `docs/testing/pending-device-checks.md`, `docs/sessions/device-checks/handoff.md` (эта запись). Устройство OPPO остаётся подключённым, экран удержан stayon.
