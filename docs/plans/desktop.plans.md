@@ -363,8 +363,6 @@ WebView2, поэтому нативный перехват недоступен 
 |-----------|------|-------|
 | `ServerPlate` | `$ui/data/ServerPlate.svelte` | Плашка ответа сервера над полем: держит высоту (резерв), показывает состояние `empty` \| `checking` \| `ready` \| `unavailable` \| `outdated` через `ServerRow` `connection`, `aria-live="polite"`, `aria-busy`; пропа: `state`, `name`, `subtitle`, `detail`, `gdpr`, `top={0}` по умолчанию; слот подсказки — только для ошибок формы, не для состояния сервера |
 
-- [ ] Библиотека по таблице: компонент, `catalog.ts`, `/dev/ui`, строка в `docs/reference/ui-components.md` (`data/`)
-- [ ] После компонента перевести на него smoke-страницу, Настольный и `/join`; локальные копии классов убрать из smoke `<style>` и `cmd/wynd-desktop/frontend/src/app.css`
 - [ ] Экран — следующая задача, не эта; вёрстка — по принятым кадрам `docs/testing/login-unify-2026-12-10/` (плашка над полем, зазор 8 px, без текста состояния под плашкой), приёмка по протоколу
 
 ## Зачем сейчас
@@ -501,5 +499,3 @@ Wails отключает browser accelerator keys, поэтому Alt+Left не 
 |-----------|------|-------|
 | ProfileCard | `$ui/overlays/ProfileCard.svelte` | Оверлей карточки профиля участника: Sheet с данными, просмотр фото на весь экран (Lightbox), смена обложки своей (FilePicker + AvatarCrop через API обложки) |
 
-- [ ] Библиотека по таблице, catalog.ts, /dev/ui, этот справочник
-- [ ] Экран — следующая задача, не эта
