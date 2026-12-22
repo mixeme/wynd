@@ -4,6 +4,42 @@
 владелец назвал явно). Сюда пишутся сессии по product-документам и галерее кадров
 (`docs/about.html`, `docs/stack.html`, `docs/wynd.html`, `docs/visual/screens.html`).
 
+## 2026-12-22 — уборка обоих репозиториев проекта (без коммитов кода)
+
+### Сделано
+Уборка по слову владельца в `D:\Local\Git\wynd` и `D:\Local\Git\wynd-push`.
+
+`wynd`:
+- удалено 17 локальных веток, влитых в main или содержащихся в тегах:
+  `avatar-unify-1024`, `code-review-2026-12-20`, `docs-ops2`, `form-body-pad`,
+  `release-0.59.0`, `release-0.59.1`, `release-0.59.2`, `release-0.59.3`,
+  `release-0.56.0`, `release-0.60.0`, `release-0.61.0` (коммит `eca855d5`
+  продублирован в main как `5dec5538d`), `release-workshop-0.5.0/0.5.1/0.5.2/0.5.4`,
+  `ui-serverplate-85`, `codex/project-code-review-2026-11-29` (0 своих коммитов);
+- `dev/` ужат с 1,5 ГБ до 808 МБ: удалено 29 брошенных каталогов сессий (снимки,
+  профили браузеров, скриншоты, `tmp`, `data`, старые копии без `.git`). Оставшиеся
+  782 МБ — три живых worktree (`wynd-workshop`, `wynd-gallery-add`, `wynd-inventory`);
+- очищены все 4 stash после проверки: содержимое `stash@{0}/{1}` уже влито в main,
+  версия файла круга из `stash@{1}` короче main (1173 против 1249 строк) и старше,
+  C82-stash от 09.11 устарели;
+- `git worktree prune`, `git fetch --prune`, `git gc --prune=now`.
+
+`wynd-push`:
+- удалены 2 влитые ветки (`per-instance-server`, `brand-strings-fix`), на Gitea
+  ветка `brand-strings-fix` тоже удалена;
+- удалены сборочные артефакты `app/build`, `.gradle`, `build` (290 МБ → 88 МБ);
+- `git gc --prune=now`.
+
+### Что не тронуто
+- Три чужих worktree в `wynd` (`gallery-add` ждёт утверждения кадров,
+  `inventory-pc-oppo`, `workshop-checks`).
+- Untracked `docs/testing/live-2026-12-21-realme/` (живой прогон владельца).
+- Ветки `upstream` в `wynd-push` (репозиторий ntfy).
+- Локальные теги ntfy (`v1.0.0`…`v1.13.0`) в `wynd-push` — они есть в `upstream`.
+
+### Состояние дерева
+Оба репозитория чистые, `wynd` на `f61c3d50` (main), `wynd-push` на `4067cec2` (main).
+
 ## 2026-12-22 — план 46 слит в debt.plans.md, единственный реестр долга (debt-merge → main)
 
 ### Сделано
