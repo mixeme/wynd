@@ -263,3 +263,37 @@ HEAD — `82cdfe9b` (origin/main), worktree/ветка — нет (коммит�
 
 ### Состояние дерева
 HEAD — `9bc0bc10` (origin/main). Незакоммичено чужое: `docs/plans/46...`, `docs/sessions/desktop/handoff.md` — не трогать.
+
+## 2026-12-23 — CI зеркала зелёный, правки ревью 21.12 развёрнуты (ветка `ci-ui-guard`)
+
+**Категория:** Wynd Сервер. **Worktree:** `dev/wynd-ci-guard`, ветка `ci-ui-guard` → `main`.
+
+### Сделано
+- **CI зеркала GitHub** падал на каждом push в main. Три причины закрыты по очереди:
+  - `6c6d9586` — `web/scripts/ui-guard.mjs`: классы `profile-cover-add`/`profile-cover-change` (карточка профиля, вариант C) добавлены в `BUTTON_LAYOUT_CLASSES`.
+  - `a17dd4ef` — prettier для `ProfileCard.svelte` и `queue.ts` (только отступы).
+  - `e1c5abf4` — **откат находки ревью 21.12** в `queue.ts`: `deleteQueueItem` снова идёт после `announcePostSent`. Правка `4b10211a` противоречила решению владельца 22.10 и тесту `queue.test.ts:208` («даёт ленте перечитать круг до того, как снять запись») — vitest падал стабильно, не флейк.
+  - `2541bb43` — `cmd/wynd/main_test.go`: правка 21.12 убрала из журнала строку с токеном установки (P1 ревью), а `TestBinaryEmptyDataDir` продолжал её искать. Теперь проверяется подсказка `bootstrap required:` и отсутствие `?token=`/`bootstrap URL:` в выводе.
+- Прогон `Server` на `2541bb43` — **success** (4m46s). `Android` — success.
+- **Развёрнуто `0.77.0-2541bb43`** (main с правками ревью 21.12): wynd2 и прод. Бэкапы БД сняты: `data/backups/pre-2541bb43-*`. Проверено: `/api/v1/instance` версия 0.77.0, в логах `schema version: 6`, `/health` 200, внешний `https://wynd2.mixfed.ru/` 200, прод `https://wynd.mixfed.ru/` 200, `https://push.wynd.mixfed.ru/v1/health` 200, `wynd-wynd-1` healthy. Чужие контейнеры прода (Carrel, SelfPost, push) не тронуты.
+- Пароль админа wynd2 из `myenv/wynd/credentials.txt` подошёл (POST `/api/v1/admin/login` → 200), сброс не понадобился.
+
+### Открыто и дальше
+1. **Образ собран обходным путём** — локального Docker нет, wynd2 не тянет сборку (715 МБ, swap нет). Бинарь собран кросс-компиляцией (`GOOS=linux GOARCH=amd64`, `CGO_ENABLED=0`), образ — из минимального `Dockerfile.2541bb43` на сервере (только `COPY` бинаря, тот же runtime, что последняя стадия `deploy/docker/Dockerfile`). Прод-образ — не из ghcr: официальный образ с этими правками появится только с выпуском 0.77.1.
+2. **Выпуск 0.77.1** нужен, чтобы правки попали в `ghcr.io` штатно: `image.yaml` собирает образ только по `paths:[VERSION]`.
+3. **Маркеры вшитого интерфейса окон устарели** (`check:desktop-embed` 504 vs 503 файла, `check:workshop-embed` другой отпечаток) — ворота `scripts\test.bat` падают. Пересобрать `build-desktop.bat` + `build-workshop.bat` вместе, при выпуске окон. Строка в реестре.
+4. Живые прогоны, которые теперь разблокированы: C229/C243 (два входа на wynd2), C231/C241 (тестовый пуш через админ-API wynd2).
+
+### Решения
+- Порядок в `processItem` — по решению владельца 22.10 (удаление из очереди после анонса), а не по находке ревью 20.12. Владелец может пересмотреть отдельно.
+- `trusted_origins` на проде пуст — CORS работает по старому правилу (любой валидный http(s) Origin), регресса нет.
+
+### Грабли
+- `scp` кладёт файл без бита исполнения → контейнер падает `permission denied` на `/usr/local/bin/wynd`. Лечится `COPY --chmod=755` в Dockerfile (не `chmod` на хосте — в контексте сборки тоже нужно).
+- `go test ./cmd/wynd/` требует готовый `web/dist` (`go:embed all:dist`) — сначала `npm run build`.
+- prettier в свежем worktree без `node_modules` не находит `prettier-plugin-svelte` — либо `npm ci` в worktree, либо запуск из основной копии с абсолютными путями.
+- push в Gitea упал на non-fast-forward из-за параллельной сессии (`f1650249`) — rebase + повторный push.
+- `gh run list` в Git Bash на сервере недоступен (`gh` не установлен) — только с машины.
+
+### Состояние дерева
+main — `2541bb43` (Gitea). Worktree `dev/wynd-ci-ui-guard`, ветка `ci-ui-guard` — после вливания удалить. В основной копии untracked чужое: `tmp-cdp.mjs`, `tmp-wynd-prefs.xml`.
