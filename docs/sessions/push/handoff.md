@@ -37,3 +37,18 @@
 **Грабли среды (актуальны из handoff 12.12):** release-сборка Push не отлаживается (WebView debugging выключен); debug-сборка не имеет входа; `version.properties` не поднимается вне выпуска; Gitea push из worktree падает по auth — пушить из основной копии с явным refspec, при отказе повторить ту же команду без изменений.
 
 **Рекомендация следующего шага:** живой прогон §58 (C231+C225) на устройстве с установленным Push 0.1.11; затем §59/§60 с двумя входами. Протокол и обновление реестра — по результату.
+
+## 2026-12-22 — подготовка стендов к проверке C243 (§59/§60, два входа + ntfy на wynd2)
+
+**Сделано:** fix C243 в коде — `wynd-push` коммит `3a047424` (`SubscriptionSwitcher` без привязки к `upConnectorToken`), версия `0.1.12` — коммит `ea97a8cf` (тег `push-v0.1.12`, опубликован). Android `0.1.29` — версия `version.properties` (0.1.29 / 1029), `whatsnew.md` с C229/C243, release APK собран (`android/app/build/outputs/apk/standard/release/app-standard-release-unsigned.apk`, 7,6 МБ, unsigned). OPPO CPH1931 (`aa8d50d0`) уже на 0.1.29 + Push 0.1.12, снимки в `docs/testing/live-2026-12-22-oppo/`.
+
+**ntfy на wynd2:** контейнер `wynd-push-1` (ntfy v2.38.3) запущен, `/v1/health` → `{"healthy":true,"role":"active"}`, внешний `https://push.wynd2.mixfed.ru` → HTTP 200, DNS `push.wynd2.mixfed.ru` → `wynd2.mixfed.ru` → 45.144.64.241. Сервер `wynd2` на 0.77.0, аккаунт `wynd@dev.mixdep.ru` (инвайт `70a327…`, verify `604576`).
+
+**Открыто (живой повтор §59/§60, два входа):**
+- Установить Android 0.1.29 на устройство (APK unsigned — не установится поверх подписанного без удаления; нужен официальный подписанный из GitHub `android-v0.1.29` или `adb uninstall` текущего).
+- Два входа в одном клиенте: `wynd.mixfed.ru` (прод) + `wynd2.mixfed.ru`.
+- Проверить §59: строка Wynd показывает сервер своей подписки; §60: смена сервера одного входа не откатывает другой.
+- Проверить C243: лист Wynd переводит подписку при смене push_server (проверка подписки в доставщике ntfy на wynd2).
+- Протокол: образец `docs/testing/live-2026-12-19-oppo/README.md`; актуальный — `docs/testing/live-2026-12-22-oppo/README.md`.
+
+**Грабли среды:** release-сборка Push не отлаживается (WebView debugging выключен); Gitea push из worktree падает по auth — пушить из основной копии с явным refspec.
