@@ -31,7 +31,7 @@ const sections = groups
 	.join('\n');
 
 const fixtures = JSON.parse(
-	fs.readFileSync(new URL('docs/plans/46-a18-letters.json', root), 'utf8')
+	fs.readFileSync(new URL('docs/plans/46/46-a18-letters.json', root), 'utf8')
 );
 const pendingLetters = fixtures.letters.filter((letter) => !letter.approved_at);
 const letters = pendingLetters

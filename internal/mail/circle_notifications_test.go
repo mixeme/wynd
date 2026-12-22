@@ -23,7 +23,7 @@ func TestCircleNotificationLoginEmail(t *testing.T) {
 		Recipient string
 		Letters   []struct{ Template, Subject, Body string }
 	}
-	data, err := os.ReadFile("../../docs/plans/46-a18-letters.json")
+	data, err := os.ReadFile("../../docs/plans/46/46-a18-letters.json")
 	if err != nil {
 		t.Fatal(err)
 	}
