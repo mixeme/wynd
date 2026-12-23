@@ -29,12 +29,11 @@
 
 ## Задачи
 
-### в работе (2)
+### в работе (1)
 
 | № | Область | Задача | Где подробности | Примечание |
 |---|---|---|---|---|
 | — | Мастерская | Standalone и порт 80. | `docs/plans/workshop.plans.md · «Осталось сделать»` | добавить в осмотр поиск `authenticator = standalone` |
-| — | Настольный | Маркеры вшитого интерфейса окон устарели после правок `web/src` 21–22.12: `check:desktop-embed` ждёт 504 файла вместо 503, `check:workshop-embed` — другой отпечаток | `web/scripts/check-desktop-embed.mjs` | ворота `scripts\test.bat` падают; пересобрать `scripts\build-desktop.bat` и `scripts\build-workshop.bat` вместе, в одном коммите, при выпуске окон |
 
 ### ждёт выпуска (0)
 
