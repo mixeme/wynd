@@ -87,6 +87,17 @@ describe('crop math', () => {
 		const region = cropSquareInImage(1600, 900, wide, t);
 		expect(region.w / region.h).toBeCloseTo(1.5, 5);
 	});
+
+	it('держит кадр в снимке при сдвиге вниз — окно 3:2 выше квадрата', () => {
+		const wide = { width: 360, height: 520, cropDiameter: 280, cropWidth: 420, cropHeight: 280 };
+		const t = initialCropTransform(1600, 900, wide);
+		// Тянем снимок вверх до упора: кадр должен упереться низом в низ снимка,
+		// а не выехать за него на разницу ширины и высоты окна (140 px).
+		const pushed = clampCropTransform(1600, 900, wide, { ...t, centerY: -9999 });
+		const region = cropSquareInImage(1600, 900, wide, pushed);
+		expect(region.y).toBeGreaterThanOrEqual(-0.001);
+		expect(region.y + region.h).toBeLessThanOrEqual(900.001);
+	});
 });
 
 describe('zoomCropAroundPoint', () => {

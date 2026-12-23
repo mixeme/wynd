@@ -187,9 +187,12 @@ export function clampCropTransform(
 	viewport: CropViewport,
 	transform: CropTransform
 ): CropTransform {
-	const { left, top, size: cropSize } = cropWindow(viewport);
-	const cropRight = left + cropSize;
-	const cropBottom = top + cropSize;
+	// Окно бывает не квадратным (обложка 3:2): границы считаются по своей
+	// стороне, иначе вертикальное ограничение отступает на ширину окна и кадр
+	// вылезает за снимок.
+	const { left, top, width: cropW, height: cropH } = cropWindow(viewport);
+	const cropRight = left + cropW;
+	const cropBottom = top + cropH;
 	const { scale } = transform;
 	const halfW = (imageWidth * scale) / 2;
 	const halfH = (imageHeight * scale) / 2;
