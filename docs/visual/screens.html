@@ -141,6 +141,19 @@
   .pa { display:flex; align-items:center; gap:10px; margin-bottom:9px; }
   .av { width:34px; height:34px; border-radius:50%; color:#fff; display:grid; place-items:center;
         font-size:13.5px; flex:0 0 auto; background:var(--rc,var(--c)); }
+  /* Крупный аватар по центру (настройки круга, 6.1а): 96 px, как .av.av-lg. */
+  .av-lg { width:96px; height:96px; font-size:38px; margin:16px auto 0; }
+  /* Карточка события смены фото круга (3.24) — стили из ui.css .idc/.idc-*. */
+  .idc { display:flex; align-items:center; gap:10px; margin:8px 14px; padding:9px 13px;
+         border:1px solid var(--line); border-radius:10px; background:var(--card); }
+  .idc-av { width:34px; height:34px; border-radius:50%; overflow:hidden;
+            background:var(--rc,var(--c)); flex:0 0 auto; display:grid; place-items:center; }
+  .idc-tx { display:flex; flex-direction:column; }
+  .idc-kicker { display:block; font-size:10px; letter-spacing:.06em; text-transform:uppercase;
+                color:var(--muted); }
+  .idc-text { font-size:13.5px; font-weight:400; color:var(--ink); overflow-wrap:anywhere; }
+  .idc-name { font-weight:600; }
+  .idc-time { font-size:10.5px; color:var(--muted); }
   .pa .n { font-weight:600; }
   .pa .tm { font-size:11.5px; color:var(--faint); }
   .pt { margin:0 0 11px; }
@@ -3272,7 +3285,7 @@
   <span class="sp"></span><svg class="ic"><use href="#i-search"/></svg><svg class="ic"><use href="#i-gear"/></svg>
 </div>
 <div class="lab">Закреплённые</div>
-<div class="r" style="--rc:var(--terracotta)"><div class="sq" style="background:#EFE9E0;display:grid;place-items:center"><span style="display:block;width:20px;height:30.0px"><svg viewBox="-21.67 -31.8 42.9 64.47" style="display:block" aria-hidden="true"><use href="#mark" fill="#2B2724" x="-21.67" y="-31.8" width="42.9" height="64.47"/></svg></span></div>
+<div class="r" style="--rc:var(--terracotta)"><div class="sq" style="background:linear-gradient(150deg,#D9A38C,#AF5839 60%,#7E3D26)"></div>
   <div class="m"><div class="n">Семья</div><div class="p">Аня: были на даче, все живы</div></div>
   <div class="rt"><span>14:02</span><span class="bdg">3</span></div></div>
 <div class="sep"></div>
@@ -3294,7 +3307,7 @@
   <div class="rt"><span>24 июл</span></div></div>
 <div class="fab"><svg class="ic" style="width:26px;height:26px;stroke-width:1.5"><use href="#i-plus"/></svg></div>
 </div>
-<span class="num">2.20</span><b>Список кругов: фотографии кругов</b><i>Фотография круга (0.75.0, схема 5) занимает плитку ряда на улочке: видно, куда сворачиваешь, до чтения имени. У «Семьи» фото — знак круга, как на утверждённом снимке circle-photo-everywhere/street.png (C239, 19.12); у остальных — снимки-заглушки. Круга без фото нет на этом кадре: он остаётся с буквой и цветом, как на 2.1. Кадр добавлен 22.12.2026 по утверждённому снимку; на утверждении.</i></figure>
+<span class="num">2.20</span><b>Список кругов: фотографии кругов</b><i>По коду 0.1.29 и 0.77.0 (<code>CircleRow.svelte</code>): плитка круга 44 × 44 px со скруглением 13 px и цветом круга. Если у круга есть фотография — вместо буквы и цвета в плитке стоит снимок (<code>&lt;img&gt;</code>, <code>object-fit: cover</code>); нет фото — остаются буква и цвет, как на 2.1. Знак Wynd — логотип приложения, в плитке круга он не показывается ни в одном состоянии. Здесь у всех шести кругов фотографии, поэтому букв не видно. Кадр добавлен 22.12.2026 по коду; на утверждении.</i></figure>
 
 </div></div>
 
@@ -3793,10 +3806,10 @@
 <span class="num">3.23</span><b>Открытка дня, ночь</b><i>Подложка — тот же тёмный оттенок круга, что у реакции на 8.2: светлый тон на тёмной бумаге превратил бы открытку в кнопку. От карточки записи она по-прежнему отличается цветом и отсутствием рамки.</i></figure>
 <figure class="s" id="e3-24"><div class="ph">
 <div class="sb"><span>9:41</span><span class="sig"><u></u><u></u><u></u><u></u></span></div>
-<div class="cbar"><div class="top"><svg class="ic"><use href="#i-back"/></svg><span class="av" style="width:24px;height:24px;background:#EFE9E0"><span style="display:block;width:13px;height:20px"><svg viewBox="-21.67 -31.8 42.9 64.47" style="display:block" aria-hidden="true"><use href="#mark" fill="#2B2724" x="-21.67" y="-31.8" width="42.9" height="64.47"/></svg></span></span><span class="t">Семья</span><span class="idn">Аня<span class="av" style="background:#58673A">А</span></span></div><div class="tabs"><span class="on">Хронология</span><span>Дни</span><span>Сетка</span><span>Карта</span></div></div>
-<div class="row2" style="margin:10px 16px 0;width:calc(100% - 32px);border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px">
-  <div class="av" style="width:44px;height:44px;background:#EFE9E0"><span style="display:block;width:20px;height:30px"><svg viewBox="-21.67 -31.8 42.9 64.47" style="display:block" aria-hidden="true"><use href="#mark" fill="#2B2724" x="-21.67" y="-31.8" width="42.9" height="64.47"/></svg></span></div>
-  <div class="g"><div class="lab" style="margin:0 0 3px">Фотография круга</div><div style="font-weight:600">Аня</div><div class="sub">сегодня, 21:49</div></div>
+<div class="cbar"><div class="top"><svg class="ic"><use href="#i-back"/></svg><span class="av" style="width:24px;height:24px;background:linear-gradient(150deg,#D9A38C,#AF5839 60%,#7E3D26)"></span><span class="t">Семья</span><span class="idn">Аня<span class="av" style="background:#58673A">А</span></span></div><div class="tabs"><span class="on">Хронология</span><span>Дни</span><span>Сетка</span><span>Карта</span><span>Отклики</span></div></div>
+<div class="idc">
+  <div class="idc-av" style="background:linear-gradient(150deg,#D9A38C,#AF5839 60%,#7E3D26)"></div>
+  <div class="idc-tx"><span class="idc-kicker">Фотография круга</span><span class="idc-text"><span class="idc-name">Аня</span></span><span class="idc-time">сегодня, 21:49</span></div>
 </div>
 <div class="ev"><span>Создан круг «Семья»<small class="ev-t">сегодня, 21:49</small></span></div>
 <div style="flex:1;display:grid;place-items:center;text-align:center;padding:0 44px">
@@ -3810,7 +3823,7 @@
 <div class="comp"><div class="f">Написать в журнал…<svg class="ic" style="margin-left:auto"><use href="#i-photo"/></svg><svg class="ic" style="margin-left:2px"><use href="#i-chevr"/></svg></div>
   <div class="send"><svg class="ic" style="color:#fff;width:19px;height:19px"><use href="#i-rec"/></svg></div></div>
 </div>
-<span class="num">3.24</span><b>Круг: фотография в шапке и событие</b><i>По утверждённым снимкам circle-photo-everywhere/circle-header.png и circle-avatar-2026-12-14/feed.png (C239, 0.75.0): в шапке перед именем — фото круга маленьким кругом; смена фото приходит в ленту карточкой события с этим фото, наравне с «Создан круг». Вкладка «Отклики» появляется, когда в круге есть другие люди, — здесь круг пуст. Кадр добавлен 22.12.2026 по утверждённым снимкам; на утверждении.</i></figure>
+<span class="num">3.24</span><b>Круг: фотография в шапке и событие</b><i>По коду 0.1.29 и 0.77.0 (<code>CircleBar.svelte</code>, <code>FeedEventCard.svelte</code>): в шапке перед именем круга — его фотография кругом 24 px (зазор 6 px), а не знак. Вкладки — «Хронология», «Дни», «Сетка», «Карта», «Отклики»; «Отклики» видна, только когда в круге есть другие люди. Смена фотографии приходит в ленту карточкой события: круг 34 px, мелкая надпись «Фотография круга», ниже имя того, кто сменил (жирным), и время; карточка в рамке, тап по кругу открывает снимок крупнее, сама карточка не нажимается. Кадр добавлен 22.12.2026 по коду; на утверждении.</i></figure>
 
 <figure class="s" id="e3-25"><div class="ph">
 <div class="sb"><span>9:41</span><span class="sig"><u></u><u></u><u></u><u></u></span></div>
@@ -3820,46 +3833,44 @@
   <div class="pt">Были на даче, все живы. Яблони в этом году как с ума сошли.</div>
 </div>
 <div class="scrim"></div>
-<div class="dlg" style="top:230px;padding:0;overflow:hidden">
-<div style="position:relative;height:34px"><svg class="ic" style="position:absolute;top:7px;right:10px"><use href="#i-x"/></svg></div>
-<div style="height:224px;background:linear-gradient(150deg,#9DB07A,#58673A 60%,#3E4A28)"></div>
-<div style="display:flex;gap:14px;padding:0 16px 18px;margin-top:-44px;align-items:flex-start">
-  <div class="av" style="width:88px;height:88px;flex:0 0 auto;font-size:30px;background:#58673A;border:3px solid var(--card)">А</div>
-  <div style="padding-top:50px;min-width:0">
-    <div style="font-size:17px;font-weight:600;line-height:1.2">Аня</div>
-    <div style="font-size:12.5px;color:var(--muted)">anya@example.com</div>
-    <div style="font-size:12.5px;color:var(--muted);margin-top:8px">В круге с август 2026 г.</div>
-    <div style="font-size:12.5px;color:var(--muted)">7 записей · последняя 10 декабря 2026 г.</div>
+<div class="dlg center" style="left:16px;right:16px;top:196px;translate:none;padding:0;overflow:hidden;border-radius:16px">
+  <div style="display:flex;justify-content:flex-end;padding:6px 8px 0"><svg class="ic" aria-label="Закрыть"><use href="#i-x"/></svg></div>
+  <div style="position:relative;width:100%;aspect-ratio:3/2;background:linear-gradient(150deg,#9DB07A,#58673A 60%,#3E4A28)"></div>
+  <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 16px 16px">
+    <div class="av" style="width:88px;height:88px;flex:0 0 auto;font-size:30px;background:#58673A;border-radius:50%">А</div>
+    <div style="display:flex;flex-direction:column;gap:3px;min-width:0">
+      <div style="font-size:17px;font-weight:600;color:var(--ink);line-height:1.2">Аня</div>
+      <div style="font-size:12.5px;color:var(--ink);font-variant-numeric:tabular-nums">anya@example.com</div>
+      <div style="font-size:12.5px;color:var(--muted)">В круге с август 2026 г.</div>
+      <div style="font-size:12.5px;color:var(--muted)">7 записей · последняя 10 декабря 2026 г.</div>
+    </div>
   </div>
 </div>
 </div>
-</div>
-<span class="num">3.25</span><b>Карточка профиля</b><i>По утверждённому снимку profile-card-2026-12-18/profile-other.png (18.12, 0.77.0): карточка по центру, закрытие крестом в её правом верхнем углу, обложка со скруглённым верхом, аватар 88 px слева наполовину поверх обложки с белым кольцом, справа — имя, почта, дата вступления, число записей и дата последней. Отдельной страницы у участника по-прежнему нет. Кадр добавлен 22.12.2026; на утверждении.</i></figure>
+<span class="num">3.25</span><b>Карточка профиля</b><i>По коду 0.1.29 и 0.77.0 (<code>ProfileCard.svelte</code>): диалог по центру — ширина до 420 px, здесь 358 из 390, поля 0, радиус 16 px. Сверху справа крестик. Дальше обложка 3:2 на всю ширину карточки. Аватар 88 px стоит <strong>под обложкой</strong>, в потоке (зазор 12 px), без кольца и без наложения: справа от него — имя (17 px, 600), почта, «В круге с …», число записей и дата последней. Ни у имени, ни у почты нет стрелки: страницы участника по-прежнему нет. Кадр добавлен 22.12.2026; на утверждении.</i></figure>
 
 <figure class="s" id="e3-26"><div class="ph">
 <div class="sb"><span>9:41</span><span class="sig"><u></u><u></u><u></u><u></u></span></div>
 <div class="cbar"><div class="top"><svg class="ic"><use href="#i-back"/></svg><span class="t">Семья</span><span class="idn">Мышь<span class="av">М</span></span></div><div class="tabs"><span class="on">Хронология</span><span>Дни</span><span>Сетка</span><span>Карта</span><span>Отклики</span></div></div>
-<div class="post">
-  <div class="pa"><div class="av" style="background:#58673A">А</div><div><div class="n">Аня</div><div class="tm">сегодня, 14:02</div></div></div>
-  <div class="pt">Были на даче, все живы. Яблони в этом году как с ума сошли.</div>
-</div>
+<div class="ev"><span>Мышь сменила фото круга<small class="ev-t">сегодня, 09:13</small></span></div>
 <div class="scrim"></div>
-<div class="dlg" style="top:230px;padding:0;overflow:hidden">
-<div style="position:relative;height:34px"><svg class="ic" style="position:absolute;top:7px;right:10px"><use href="#i-x"/></svg></div>
-<div style="height:224px;background:linear-gradient(150deg,#9DB07A,#58673A 60%,#3E4A28)"></div>
-<div style="display:flex;gap:14px;padding:0 16px 18px;margin-top:-44px;align-items:flex-start">
-  <div class="av" style="width:88px;height:88px;flex:0 0 auto;font-size:30px;background:#58673A;border:3px solid var(--card)">А</div>
-  <div style="padding-top:50px;min-width:0">
-    <div style="font-size:17px;font-weight:600;line-height:1.2">Вы</div>
-    <div style="font-size:12.5px;color:var(--muted)">you@example.com</div>
-    <div style="font-size:12.5px;color:var(--muted);margin-top:8px">В круге с август 2026 г.</div>
-    <div style="font-size:12.5px;color:var(--muted)">12 записей · последняя 18 декабря 2026 г.</div>
-    <div class="btn" style="margin-top:12px;background:#AF5839;color:#fff">Сменить обложку</div>
+<div class="dlg center" style="left:16px;right:16px;top:170px;translate:none;padding:0;overflow:hidden;border-radius:16px">
+  <div style="display:flex;justify-content:flex-end;padding:6px 8px 0"><svg class="ic" aria-label="Закрыть"><use href="#i-x"/></svg></div>
+  <div style="position:relative;width:100%;aspect-ratio:3/2;background:linear-gradient(150deg,#9DB07A,#58673A 60%,#3E4A28)">
+    <span style="position:absolute;right:10px;bottom:10px;background:rgba(33,30,28,.75);color:#fff;font-size:12.5px;padding:4px 8px;border-radius:10px">Сменить обложку</span>
+  </div>
+  <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 16px 16px">
+    <div class="av" style="width:88px;height:88px;flex:0 0 auto;font-size:30px;background:#58673A;border-radius:50%">М</div>
+    <div style="display:flex;flex-direction:column;gap:3px;min-width:0">
+      <div style="font-size:17px;font-weight:600;color:var(--ink);line-height:1.2">Вы</div>
+      <div style="font-size:12.5px;color:var(--ink);font-variant-numeric:tabular-nums">you@example.com</div>
+      <div style="font-size:12.5px;color:var(--muted)">В круге с август 2026 г.</div>
+      <div style="font-size:12.5px;color:var(--muted)">12 записей · последняя 18 декабря 2026 г.</div>
+    </div>
   </div>
 </div>
 </div>
-</div>
-<span class="num">3.26</span><b>Карточка профиля: своя обложка</b><i>Своя карточка по тому же снимку (profile-self.png) и коду 0.77.0: вместо имени — «Вы», в столбце справа кнопка «Сменить обложку» цвета круга; у карточки без обложки она же — «Добавить обложку». Кадр 3:2 сохраняется в 1260×840. Кадр добавлен 22.12.2026; на утверждении.</i></figure>
+<span class="num">3.26</span><b>Карточка профиля: своя обложка</b><i>По коду 0.1.29 и 0.77.0 (<code>ProfileCard.svelte</code>, вариант C): на своей карточке обложка не просто картинка — поверх неё в правом нижнем углу плашка «Сменить обложку» (12.5 px, на тёмной подложке). Пока обложки нет, на её месте — заливка на весь прямоугольник с надписью «Добавить обложку» по центру (17 px), это отдельное состояние того же кадра. Тап по обложке без кнопки открывает снимок на весь экран. Кадр 3:2 сохраняется в 1260×840. Кадр добавлен 22.12.2026; на утверждении.</i></figure>
 
 </div></div>
 
@@ -4839,9 +4850,7 @@
 <figure class="s" id="e6-1a"><div class="ph">
 <div class="sb"><span>9:41</span><span class="sig"><u></u><u></u><u></u><u></u></span></div>
 <div class="cbar"><div class="top"><svg class="ic"><use href="#i-back"/></svg><span class="t">Настройки круга</span></div><div style="height:12px"></div></div>
-<div style="display:grid;place-items:center;margin-top:20px">
-  <div class="av" style="width:88px;height:88px;background:#EFE9E0"><span style="display:block;width:40px;height:60px"><svg viewBox="-21.67 -31.8 42.9 64.47" style="display:block" aria-hidden="true"><use href="#mark" fill="#2B2724" x="-21.67" y="-31.8" width="42.9" height="64.47"/></svg></span></div>
-</div>
+<div class="av av-lg" style="background:linear-gradient(150deg,#D9A38C,#AF5839 60%,#7E3D26)"></div>
 <div class="hint" style="text-align:center;margin-top:12px"><span class="under">сменить фото</span></div>
 <div class="hint" style="text-align:center;margin-top:12px"><span class="under">убрать фото</span></div>
 <div class="lab" style="margin-top:20px">Название</div>
@@ -4860,7 +4869,7 @@
 <div class="row2"><div class="g" style="font-weight:600">Уведомления</div><span class="val">записи и упоминания</span><svg class="ic sm"><use href="#i-chevr"/></svg></div>
 <div class="row2"><div class="g"><div style="font-weight:600">Место со снимков</div><div class="sub">точка на карте круга</div></div><span class="sw on"></span></div>
 </div>
-<span class="num">6.1а</span><b>Настройки круга: фотография</b><i>Актуальный 6.1 по утверждённому снимку circle-avatar-2026-12-14/settings.png (0.75.0): над названием — фото круга 88 px и по центру подчёркнутые ссылки «сменить фото» / «убрать фото» (вторая — только когда фото есть). Остальное без изменений: название, цвет, окно правок, приглашения, строки внизу. Кадр добавлен 22.12.2026; на утверждении.</i></figure>
+<span class="num">6.1а</span><b>Настройки круга: фотография</b><i>По коду 0.1.29 и 0.77.0 (<code>settings/+page.svelte</code> круга): над полями — фотография круга крупным аватаром 96 px по центру (без фото — буква на цвете круга), ниже две подчёркнутые ссылки по центру: «сменить фото» всегда, «убрать фото» — только когда фото есть. Дальше название, цвет, окно правок, приглашения и строки внизу без изменений. Кадр добавлен 22.12.2026 по коду; на утверждении.</i></figure>
 
 <figure class="s" id="e6-2"><div class="ph">
   <div class="sb"><span>9:41</span><span class="sig"><u></u><u></u><u></u><u></u></span></div>
@@ -6478,8 +6487,8 @@
     <div style="flex:1;padding:6px 0"><div class="row2" style="padding:12px 14px"><svg class="ic"><use href="#i-key"/></svg><div class="g"><div style="font-weight:600">Серверы</div><div class="sub">нет серверов</div></div><svg class="ic sm" style="margin-left:auto"><use href="#i-chevr"/></svg></div>
 <div class="row2" style="padding:12px 14px;background:var(--tint)"><svg class="ic"><use href="#i-bell"/></svg><div class="g"><div style="font-weight:600">Приложение</div><div class="sub">уведомления, место, тема</div></div><svg class="ic sm" style="margin-left:auto"><use href="#i-chevr"/></svg></div>
 <div class="row2" style="padding:12px 14px"><svg class="ic"><use href="#i-day"/></svg><div class="g"><div style="font-weight:600">Что нового в Wynd</div></div><svg class="ic sm" style="margin-left:auto"><use href="#i-chevr"/></svg></div>
-<div class="row2" style="padding:12px 14px"><svg class="ic"><use href="#i-download"/></svg><div class="g"><div style="font-weight:600">Проверить обновления</div><div class="sub">Wynd проверит обновления сам</div></div></div></div>
-    <div style="flex:0 0 auto;padding:14px 16px 18px;text-align:center;font-size:12.5px;color:var(--muted)">Wynd 0.73.0 · AGPL-3.0<br><span class="under">исходный код</span> · <span class="under">лицензии компонентов</span></div>
+<div class="row2" style="padding:12px 14px"><svg class="ic"><use href="#i-download"/></svg><div class="g"><div style="font-weight:600">Проверить обновления</div><div class="sub">Wynd проверяет обновления сам</div></div></div></div>
+    <div style="flex:0 0 auto;padding:14px 16px 18px;text-align:center;font-size:12.5px;color:var(--muted)">Wynd 0.77.0 · приложение 0.5.30 · AGPL-3.0<br><span class="under">исходный код</span> · <span class="under">лицензии компонентов</span></div>
   </div>
   <div style="flex:1;display:flex;flex-direction:column">
     <div class="bar" style="flex:0 0 auto"><svg class="ic"><use href="#i-back"/></svg><span class="t">Приложение</span></div>
@@ -6498,7 +6507,7 @@
   </div>
 </div>
 </div>
-<span class="num">7.51</span><b>Приложение: загрузки (Настольный)</b><i>По утверждённому снимку downloads-folder-2026-12-10/downloads-light.png (план 84, 0.73.0): в «Настройки → Приложение» на Настольном — блок «Загрузки» (путь, «Открыть»/«Выбрать…» в строке поля, «Спрашивать, куда сохранять») и «Копии по расписанию»; в боковике — «Проверить обновления», в подвале версия и ссылки. Кадр добавлен 22.12.2026 по утверждённому снимку; на утверждении.</i></figure>
+<span class="num">7.51</span><b>Приложение: загрузки (Настольный)</b><i>По коду 0.1.29 и 0.77.0 (<code>settings/app/+page.svelte</code>, <code>SettingsNav.svelte</code>): блок «Загрузки» виден только в Настольном окне — пояснение, что сюда сохраняется всё скачанное, строка пути моноширинным полем с кнопками «Открыть» и «Выбрать…», переключатель «Спрашивать, куда сохранять» (подпись «Каждый раз открывать диалог сохранения.») и раздел «Копии» со строкой «Копии по расписанию». В боковике пункты: Серверы (число серверов), Приложение, Что нового в Wynd, Проверить обновления (подпись «Wynd проверяет обновления сам», без шеврона); в подвале версия сервера, версия приложения и ссылки. Кадр добавлен 22.12.2026 по коду; на утверждении.</i></figure>
 
 </div></div>
 
