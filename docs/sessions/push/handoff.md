@@ -59,3 +59,31 @@
 **Итог сессии 22.12:** живой прогон §59/§60/C243 заблокирован. Попытки входа на wynd2.mixfed.ru под wynd@dev.mixdep.ru: отправлены коды 549040, 504058, 332846, все 3 попытки ввода исчерпаны («Не получилось — проверьте введённое» / «Исчерпаны попытки ввода кода»). Кнопка «Отправить ещё раз» остаётся disabled (>2 мин ожидания). Нужно подождать 15 мин или повторить позже. Вход на wynd.mixfed.ru (прод) не начат. ntfy на wynd2 работает. Сессия завершена без живого прогона C243.
 
 
+
+## 2026-12-23 — C229: смена сервера одного входа переводила все подписки (wynd-push `c58ea9ca`)
+
+**Сделано:** в форке `wynd-push` (`ServerConfirmActivity.kt`) убран fallback
+`upAppId == caller` при названном `instanceExtra`. Именно он по живой находке
+23.12 на OPPO (0.1.29 / Push 0.1.12) переводил **все 4 подписки Wynd** —
+включая вход прода — при «Переключить на него» для одного входа wynd2.
+Теперь при `instanceExtra` двигается только подписка с совпадающим
+`upConnectorToken`; если её нет, возвращается `updated=0` и Wynd покажет
+«не найдено» / перерегистрирует вход. Fallback по `upAppId` остался только
+когда вход не назван (старые подписки без токена, C243).
+Логика вынесена в `selectSwitchPredicate`, покрыта `SwitchPredicateTest`
+(3 теста: только свой instance, неизвестный instance не двигает чужие,
+безымянный instance — fallback). Все JVM-тесты `wynd-push` — 81, зелёные.
+Попутно починена сборка main: убраны два незаконных `override fun onStopped()`
+в `DownloadAttachmentWorker`/`DownloadIconWorker` из `4067cec2` (в
+`androidx.work:work-runtime-ktx:2.11.2` метод `final`; отмена обрабатывается
+через `CancellationException` и `isStopped`, удаление файла осталось).
+Влито в `wynd-push` main `c58ea9ca`.
+
+**Открыто:** сборка APK Push 0.1.13 и живой повтор §59/§60/C229 на OPPO с двумя
+входами (прод + wynd2), затем повтор C231 (тестовый пуш через админ-API
+wynd2 после правки C229).
+
+**Грабли:** `ANDROID_HOME=/d/android-env/sdk`,
+`JAVA_HOME=/d/android-env/jdk/jdk-17.0.21.0.3`, сборка
+`./gradlew.bat testStandardDebugUnitTest --offline`; init-скрипт
+`/d/android-env/wynd-push-mirrors.init.gradle` для jitpack-зеркала не обязателен).
