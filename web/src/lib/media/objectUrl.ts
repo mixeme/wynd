@@ -184,6 +184,17 @@ export function revokeMediaUrl(origin: string, blobId: string): void {
 	forget(mediaKey(origin, blobId));
 }
 
+/**
+ * Живой адрес блоба, если кэш его ещё держит, — без запроса и без перестановки
+ * в очереди. Нужен тем, кто хранит адрес отдельно (кэш лиц): отозванный адрес
+ * выглядит как рабочий, но <img> по нему уже не загрузится. Такой адрес лучше
+ * потерять, чем показать: запись лица забудется, и следующее чтение ленты
+ * перезапросит блоб заново.
+ */
+export function liveMediaUrl(origin: string, blobId: string): string | undefined {
+	return urlCache.get(mediaKey(origin, blobId))?.url;
+}
+
 /** Cache a blob we just uploaded so the UI can show it without a stale entry. */
 export function seedMediaUrl(
 	origin: string,

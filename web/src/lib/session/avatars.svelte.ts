@@ -12,7 +12,7 @@
  * можно проверить, что кэш актуален, и не перезапрашивать тот же блоб.
  */
 
-import { getMediaUrl } from '$lib/media/objectUrl';
+import { getMediaUrl, liveMediaUrl } from '$lib/media/objectUrl';
 
 interface Entry {
 	blobId: string;
@@ -25,16 +25,26 @@ function key(origin: string, identityId: string): string {
 	return `${origin}|${identityId}`;
 }
 
-export function avatarFor(origin: string, identityId: string | undefined): string | undefined {
-	if (!identityId) return undefined;
-	return entries[key(origin, identityId)]?.url;
+/**
+ * Адрес жив, пока его держит кэш медиа. Кэш отзывает адреса под бюджетом
+ * (MED-1) и при смене фото; отозванный `blob:` выглядит рабочим, но <img> по
+ * нему не загрузится — тогда лучше инициалы, а не битая картинка.
+ */
+function alive(origin: string, entry: Entry | undefined): entry is Entry {
+	return Boolean(entry) && liveMediaUrl(origin, entry!.blobId) === entry!.url;
 }
 
-/** Есть запись с совпадающим блобом — перезапрос не нужен. */
+export function avatarFor(origin: string, identityId: string | undefined): string | undefined {
+	if (!identityId) return undefined;
+	const entry = entries[key(origin, identityId)];
+	return alive(origin, entry) ? entry.url : undefined;
+}
+
+/** Есть живая запись с совпадающим блобом — перезапрос не нужен. */
 export function hasAvatar(origin: string, identityId: string, blobId: string): boolean {
 	if (!identityId || !blobId) return false;
 	const entry = entries[key(origin, identityId)];
-	return entry?.blobId === blobId;
+	return entry?.blobId === blobId && alive(origin, entry);
 }
 
 export function rememberAvatar(
@@ -64,13 +74,15 @@ export async function ensureAvatar(
 ): Promise<string> {
 	if (!identityId || !blobId) return '';
 	const entry = entries[key(origin, identityId)];
-	if (entry?.blobId === blobId) return entry.url;
+	// Тот же блоб — но адрес мог быть отозван кэшем медиа: тогда берём новый.
+	if (entry?.blobId === blobId && alive(origin, entry)) return entry.url;
 	try {
 		const url = await getMediaUrl(origin, blobId);
 		if (url) rememberAvatar(origin, identityId, blobId, url);
 		return url;
 	} catch {
-		return entry?.url ?? '';
+		// Сеть упала: прежний живой адрес лучше ничего.
+		return alive(origin, entry) ? entry!.url : '';
 	}
 }
 

@@ -15,15 +15,20 @@
 		class?: string;
 		style?: string;
 	} = $props();
+
+	// Адрес blob: живёт, пока его держит кэш медиа. Кэш может отозвать адрес
+	// под бюджетом (MED-1) или смена фото убирает прежний — тогда <img>
+	// показывает битую картинку навсегда. Показываем инициалы, как без фото.
+	let failed = $state(false);
 </script>
 
 <div
 	class="av {size === 'lg' ? 'av-lg ' : ''}{className}"
-	style:background={src ? undefined : color}
+	style:background={src && !failed ? undefined : color}
 	{style}
 >
-	{#if src}
-		<img draggable="false" {src} alt="" />
+	{#if src && !failed}
+		<img draggable="false" {src} alt="" onerror={() => (failed = true)} />
 	{:else}
 		{initial}
 	{/if}

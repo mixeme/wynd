@@ -1,8 +1,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-// getMediaUrl тянет блоб через сеть — в тестах подменяем: важно поведение кэша.
+// Кэш медиа подменяем: важно поведение кэша лиц. liveMediaUrl отвечает по
+// словарю живых адресов — отозванный адрес из него пропадает, как в настоящем
+// кэше при вытеснении по бюджету (MED-1).
+const live = new Map<string, string>();
+
 vi.mock('$lib/media/objectUrl', () => ({
-	getMediaUrl: vi.fn(async (_origin: string, blobId: string) => `blob:${blobId}`)
+	getMediaUrl: vi.fn(async (_origin: string, blobId: string) => {
+		const url = `blob:${blobId}`;
+		live.set(blobId, url);
+		return url;
+	}),
+	liveMediaUrl: vi.fn((_origin: string, blobId: string) => live.get(blobId))
 }));
 
 import { getMediaUrl } from '$lib/media/objectUrl';
@@ -19,8 +28,16 @@ import {
 const ORIGIN = 'https://circle.example.org';
 const OTHER = 'https://other.example.org';
 
+/** Адрес в настоящем кэше медиа создаёт getMediaUrl; в тесте делаем то же. */
+function seed(blobId: string): string {
+	const url = `blob:${blobId}`;
+	live.set(blobId, url);
+	return url;
+}
+
 afterEach(() => {
 	clearAvatarCache();
+	live.clear();
 	vi.mocked(getMediaUrl).mockClear();
 });
 
@@ -30,23 +47,32 @@ describe('avatarFor', () => {
 	});
 
 	it('отдаёт адрес по паре «сервер + лицо»', () => {
-		rememberAvatar(ORIGIN, 'face-1', 'blob-a', 'blob:blob-a');
+		rememberAvatar(ORIGIN, 'face-1', 'blob-a', seed('blob-a'));
 		expect(avatarFor(ORIGIN, 'face-1')).toBe('blob:blob-a');
 		// Тот же лицевой id на другом сервере — другой ключ.
 		expect(avatarFor(OTHER, 'face-1')).toBeUndefined();
 	});
 
 	it('без лица адреса нет: пустая строка и undefined не превращаются в общий ключ', () => {
-		rememberAvatar(ORIGIN, 'face-1', 'blob-a', 'blob:blob-a');
+		rememberAvatar(ORIGIN, 'face-1', 'blob-a', seed('blob-a'));
 		expect(avatarFor(ORIGIN, '')).toBeUndefined();
 		expect(avatarFor(ORIGIN, undefined)).toBeUndefined();
+	});
+
+	// Регресс 23.12 (битая картинка в ленте): кэш медиа отзывает адрес под
+	// бюджетом или при смене фото, а кэш лиц держал его как рабочий.
+	it('адрес, отозванный кэшем медиа, не отдаётся — инициалы вместо битой картинки', () => {
+		rememberAvatar(ORIGIN, 'face-1', 'blob-a', seed('blob-a'));
+		live.delete('blob-a');
+		expect(avatarFor(ORIGIN, 'face-1')).toBeUndefined();
+		expect(hasAvatar(ORIGIN, 'face-1', 'blob-a')).toBe(false);
 	});
 });
 
 describe('rememberAvatar', () => {
 	it('перезаписывает прежний блоб того же лица', () => {
-		rememberAvatar(ORIGIN, 'face-1', 'blob-old', 'blob:blob-old');
-		rememberAvatar(ORIGIN, 'face-1', 'blob-new', 'blob:blob-new');
+		rememberAvatar(ORIGIN, 'face-1', 'blob-old', seed('blob-old'));
+		rememberAvatar(ORIGIN, 'face-1', 'blob-new', seed('blob-new'));
 		expect(avatarFor(ORIGIN, 'face-1')).toBe('blob:blob-new');
 		expect(hasAvatar(ORIGIN, 'face-1', 'blob-new')).toBe(true);
 		expect(hasAvatar(ORIGIN, 'face-1', 'blob-old')).toBe(false);
@@ -62,7 +88,7 @@ describe('rememberAvatar', () => {
 
 describe('forgetAvatar', () => {
 	it('убирает запись — следующий кадр покажет инициалы', () => {
-		rememberAvatar(ORIGIN, 'face-1', 'blob-a', 'blob:blob-a');
+		rememberAvatar(ORIGIN, 'face-1', 'blob-a', seed('blob-a'));
 		forgetAvatar(ORIGIN, 'face-1');
 		expect(avatarFor(ORIGIN, 'face-1')).toBeUndefined();
 	});
@@ -96,7 +122,7 @@ describe('ensureAvatar', () => {
 	});
 
 	it('сеть упала: прежний адрес остаётся, ошибка не выходит наружу', async () => {
-		rememberAvatar(ORIGIN, 'face-1', 'blob-old', 'blob:blob-old');
+		rememberAvatar(ORIGIN, 'face-1', 'blob-old', seed('blob-old'));
 		vi.mocked(getMediaUrl).mockRejectedValueOnce(new Error('offline'));
 		const url = await ensureAvatar(ORIGIN, 'face-1', 'blob-new');
 		expect(url).toBe('blob:blob-old');
@@ -112,13 +138,13 @@ describe('ensureAvatar', () => {
 
 describe('applyAvatarEvent', () => {
 	it('avatar_set обновляет кэш на новый блоб', async () => {
-		rememberAvatar(ORIGIN, 'face-1', 'blob-old', 'blob:blob-old');
+		rememberAvatar(ORIGIN, 'face-1', 'blob-old', seed('blob-old'));
 		applyAvatarEvent(ORIGIN, 'face-1', 'blob-new');
 		await vi.waitFor(() => expect(avatarFor(ORIGIN, 'face-1')).toBe('blob:blob-new'));
 	});
 
 	it('avatar_cleared убирает фото — останутся инициалы', () => {
-		rememberAvatar(ORIGIN, 'face-1', 'blob-a', 'blob:blob-a');
+		rememberAvatar(ORIGIN, 'face-1', 'blob-a', seed('blob-a'));
 		applyAvatarEvent(ORIGIN, 'face-1', undefined);
 		expect(avatarFor(ORIGIN, 'face-1')).toBeUndefined();
 	});
