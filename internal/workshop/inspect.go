@@ -131,6 +131,7 @@ echo '## certrenew'; for f in /etc/letsencrypt/renewal/*.conf; do
   [ -e "$f" ] || continue
   dom=$(basename "$f" .conf)
   webroot=$(grep -E '^[[:space:]]*webroot_path[[:space:]]*=' "$f" 2>/dev/null | head -n 1 | sed 's/^[^=]*=[[:space:]]*//; s/,.*//')
+  auth=$(grep -E '^[[:space:]]*authenticator[[:space:]]*=' "$f" 2>/dev/null | head -n 1 | sed 's/^[^=]*=[[:space:]]*//')
   end=$(openssl x509 -enddate -noout -in "/etc/letsencrypt/live/$dom/cert.pem" 2>/dev/null | sed 's/notAfter=//' | { read d; date -d "$d" +%s 2>/dev/null; })
   ours=no; wroot_ok=no
   if [ -n "$webroot" ]; then
@@ -142,7 +143,7 @@ echo '## certrenew'; for f in /etc/letsencrypt/renewal/*.conf; do
   for s in "/etc/nginx/conf.d/wynd-$dom.conf" "/etc/nginx/sites-enabled/wynd-$dom.conf" "/etc/apache2/sites-enabled/wynd-$dom.conf"; do
     [ -e "$s" ] && site=yes
   done
-  echo "domain=$dom end=$end ours=$ours site=$site webroot=$webroot wroot_ok=$wroot_ok"
+  echo "domain=$dom end=$end ours=$ours site=$site webroot=$webroot wroot_ok=$wroot_ok auth=$auth"
 done
 echo '## nginx'; if command -v nginx >/dev/null 2>&1; then ` + nginxLayout + `; if asroot nginx -t >/dev/null 2>&1; then echo test=ok; else echo test=fail; fi; fi
 echo '## apache'; if command -v apache2ctl >/dev/null 2>&1; then ` + apacheLayout + `; if asroot apache2ctl configtest >/dev/null 2>&1; then echo test=ok; else echo test=fail; fi; fi
@@ -265,6 +266,9 @@ func ParseInspectionAt(out, user string, now time.Time, l Layout) Report {
 			rep.Certs[certRenewDomain(line)] = ts
 		}
 		if f, ok := certStaleFinding(line); ok {
+			add(f)
+		}
+		if f, ok := certStandaloneFinding(line); ok {
 			add(f)
 		}
 	}
@@ -621,8 +625,8 @@ func certRenewEnd(line string) int64 {
 // сертификаты, продление которых сломалось (Stale): наш сертификат остался,
 // а сайта, через который Let's Encrypt проверяет домен, больше нет — удаление
 // с сохранением данных убирает сайт из веб-сервера; или папка проверки домена
-// пропала. Чужие сертификаты без webroot не трогаем: как их продлевать,
-// знает только тот, кто их ставил.
+// пропала. Чужие сертификаты без webroot и с authenticator = standalone не
+// трогаем: как их продлевать, знает только тот, кто их ставил.
 func certStaleFinding(line string) (Finding, bool) {
 	fields := certRenewFields(line)
 	dom := fields["domain"]
@@ -632,7 +636,7 @@ func certStaleFinding(line string) (Finding, bool) {
 	siteGone := fields["ours"] == "yes" && fields["site"] == "no"
 	webroot := fields["webroot"]
 	webrootGone := webroot != "" && fields["wroot_ok"] == "no"
-	if !siteGone && !webrootGone {
+	if (!siteGone && !webrootGone) || fields["auth"] == "standalone" {
 		return Finding{}, false
 	}
 	var body string
@@ -649,6 +653,25 @@ func certStaleFinding(line string) (Finding, bool) {
 		Plan:   plan,
 		Advice: body,
 		Domain: dom,
+	}, true
+}
+
+// certStandaloneFinding — отдельная находка/совет для чужих сертификатов с
+// authenticator = standalone: они занимают порт 80 на время продления, поэтому
+// общий `certbot renew --dry-run` по всем сертификатам падает. У гостя нет
+// webroot, его продление не ломается само по себе — не называем это «не
+// продлевается» и не предлагаем «Убрать сертификат».
+func certStandaloneFinding(line string) (Finding, bool) {
+	fields := certRenewFields(line)
+	dom := fields["domain"]
+	if dom == "" || fields["auth"] != "standalone" || fields["ours"] == "yes" {
+		return Finding{}, false
+	}
+	return Finding{
+		ID:    "certstandalone-" + dom,
+		Level: LevelNote,
+		Text:  "Чужой сертификат " + dom + " продлевается через standalone (порт 80)",
+		Plan:  "проверять только свои сертификаты: certbot renew --cert-name <домен> --dry-run",
 	}, true
 }
 

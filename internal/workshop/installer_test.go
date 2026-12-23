@@ -686,3 +686,40 @@ func TestParseInspectionCertStale(t *testing.T) {
 		t.Fatalf("домен для кнопки: %+v", stale)
 	}
 }
+
+// Чужой сертификат с authenticator = standalone занимает порт 80 при продлении
+// и срывает общий certbot renew --dry-run. Он получает отдельную находку-совет
+// и не попадает в certstale (нет кнопки «Убрать сертификат»).
+func TestParseInspectionCertStandalone(t *testing.T) {
+	out := "## certrenew\n" +
+		"domain=wynd3.mixfed.ru end=1797000000 ours=yes site=yes webroot=/srv/wynd-nginx/acme wroot_ok=yes auth=webroot\n" +
+		"domain=other.mixfed.ru end=1797000000 ours=no site=no webroot= wroot_ok=no auth=standalone\n" +
+		"domain=gone-standalone.mixfed.ru end=1797000000 ours=no site=no webroot=/srv/gone/acme wroot_ok=no auth=standalone\n"
+	rep := ParseInspection(out, "root", time.Unix(1791460003, 0))
+	var standalone, stale []Finding
+	for _, f := range rep.Findings {
+		if strings.HasPrefix(f.ID, "certstandalone-") {
+			standalone = append(standalone, f)
+		}
+		if f.ID == "certstale" {
+			stale = append(stale, f)
+		}
+	}
+	if len(stale) != 0 {
+		t.Fatalf("standalone не должен считаться сломанным: %+v", stale)
+	}
+	if len(standalone) != 2 {
+		t.Fatalf("ожидали две находки про standalone: %+v", rep.Findings)
+	}
+	for _, f := range standalone {
+		if f.Level != LevelNote || f.Domain != "" || f.Advice != "" || f.Copy != "" {
+			t.Fatalf("совет не должен предлагать «Убрать сертификат»: %+v", f)
+		}
+		if !strings.Contains(f.Text, "standalone") || !strings.Contains(f.Plan, "--cert-name") {
+			t.Fatalf("текст/совет: %+v", f)
+		}
+	}
+	if standalone[0].ID != "certstandalone-other.mixfed.ru" || standalone[1].ID != "certstandalone-gone-standalone.mixfed.ru" {
+		t.Fatalf("уникальные id по доменам: %+v", standalone)
+	}
+}
