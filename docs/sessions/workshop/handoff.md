@@ -399,3 +399,27 @@ HEAD — протокол, план, реестр, передача; worktree `d
 
 ### Состояние дерева
 HEAD — `f98dcbaa` и эта запись; основная копия чистая, чужие worktree не трогались; `wynd3` без Wynd, контейнеров нет, порты 80 и 443 свободны; окно Мастерской не запущено, мосты остановлены.
+
+## 2026-12-23 — осмотр: чужие standalone-сертификаты не срывают проверку продления
+
+### Сделано
+- Закрыта последняя строка «в работе» из плана: «Standalone и порт 80».
+- `internal/workshop/inspect.go`: скрипт осмотра в секции `certrenew` теперь
+  читает `authenticator` из `/etc/letsencrypt/renewal/*.conf` и выводит
+  `auth=…` в строке сертификата.
+- Для чужих сертификатов (`ours=no`) с `authenticator = standalone` добавляется
+  отдельная находка-совет `certstandalone-<домен>` (уровень `note`):
+  «Чужой сертификат … продлевается через standalone (порт 80)», план —
+  проверять только свои сертификаты через
+  `certbot renew --cert-name <домен> --dry-run`. Такие сертификаты исключены
+  из `certStaleFinding`: у них нет `Domain`/`Advice`, поэтому кнопка «Убрать
+  сертификат» к ним не применяется, и общий `certbot renew --dry-run` не
+  валится из-за чужого временного порта 80.
+- Тест `TestParseInspectionCertStandalone` в `internal/workshop/installer_test.go`:
+  две находки с уникальными id по доменам, ни одной `certstale`.
+- `go test ./...` — зелёный (перед прогоном в свежем worktree собран `web/dist`
+  для `go:embed`); `check-docs.mjs` — 0 ошибок; `gofmt` по содержимому чистый.
+
+### Состояние дерева
+Влито в `main`. Worktree `dev/wynd-standalone` и ветка `standalone-inspect`
+убраны после вливания.
