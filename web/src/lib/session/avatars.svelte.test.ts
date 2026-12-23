@@ -38,7 +38,13 @@ function seed(blobId: string): string {
 afterEach(() => {
 	clearAvatarCache();
 	live.clear();
-	vi.mocked(getMediaUrl).mockClear();
+	// Сбрасываем и реализацию мока: тест «сеть упала» ставит mockRejectedValue.
+	vi.mocked(getMediaUrl).mockReset();
+	vi.mocked(getMediaUrl).mockImplementation(async (_origin: string, blobId: string) => {
+		const url = `blob:${blobId}`;
+		live.set(blobId, url);
+		return url;
+	});
 });
 
 describe('avatarFor', () => {
@@ -64,8 +70,38 @@ describe('avatarFor', () => {
 	it('адрес, отозванный кэшем медиа, не отдаётся — инициалы вместо битой картинки', () => {
 		rememberAvatar(ORIGIN, 'face-1', 'blob-a', seed('blob-a'));
 		live.delete('blob-a');
-		expect(avatarFor(ORIGIN, 'face-1')).toBeUndefined();
 		expect(hasAvatar(ORIGIN, 'face-1', 'blob-a')).toBe(false);
+		expect(avatarFor(ORIGIN, 'face-1')).toBeUndefined();
+	});
+
+	// Замечание владельца 23.12: инициалы — только пока грузим актуальное фото,
+	// а не навсегда до переоткрытия круга. Блоб уже на устройстве (IDB).
+	it('отозванный адрес перезапрашивается сразу — инициалы на время загрузки, затем фото', async () => {
+		rememberAvatar(ORIGIN, 'face-1', 'blob-a', seed('blob-a'));
+		live.delete('blob-a');
+		expect(avatarFor(ORIGIN, 'face-1')).toBeUndefined();
+		await vi.waitFor(() => expect(avatarFor(ORIGIN, 'face-1')).toBe('blob:blob-a'));
+		expect(getMediaUrl).toHaveBeenCalledTimes(1);
+	});
+
+	it('повторные обращения во время загрузки не множат запросы', async () => {
+		rememberAvatar(ORIGIN, 'face-1', 'blob-a', seed('blob-a'));
+		live.delete('blob-a');
+		avatarFor(ORIGIN, 'face-1');
+		avatarFor(ORIGIN, 'face-1');
+		avatarFor(ORIGIN, 'face-1');
+		await vi.waitFor(() => expect(avatarFor(ORIGIN, 'face-1')).toBe('blob:blob-a'));
+		expect(getMediaUrl).toHaveBeenCalledTimes(1);
+	});
+
+	it('если блоб недоступен — пауза перед повтором, не шторм запросов', async () => {
+		rememberAvatar(ORIGIN, 'face-1', 'blob-a', seed('blob-a'));
+		live.delete('blob-a');
+		vi.mocked(getMediaUrl).mockRejectedValue(new Error('offline'));
+		avatarFor(ORIGIN, 'face-1');
+		await vi.waitFor(() => expect(getMediaUrl).toHaveBeenCalledTimes(1));
+		avatarFor(ORIGIN, 'face-1');
+		expect(getMediaUrl).toHaveBeenCalledTimes(1);
 	});
 });
 

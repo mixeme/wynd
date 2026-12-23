@@ -28,16 +28,48 @@ function key(origin: string, identityId: string): string {
 /**
  * Адрес жив, пока его держит кэш медиа. Кэш отзывает адреса под бюджетом
  * (MED-1) и при смене фото; отозванный `blob:` выглядит рабочим, но <img> по
- * нему не загрузится — тогда лучше инициалы, а не битая картинка.
+ * нему не загрузится.
  */
-function alive(origin: string, entry: Entry | undefined): entry is Entry {
+function alive(origin: string, entry: Entry | undefined): boolean {
 	return Boolean(entry) && liveMediaUrl(origin, entry!.blobId) === entry!.url;
 }
 
+// Перезапрос отозванного адреса: по одной загрузке на лицо, чтобы каждый
+// кадр не тянул блоб заново. Не `$state` — это техническая память, а не вид.
+const refetchInFlight = new Map<string, Promise<unknown>>();
+// Провал перезапроса запоминается с временем, чтобы офлайн-сессия не
+// устраивала шторм запросов на каждый рендер.
+const refetchedAt = new Map<string, number>();
+const REFETCH_PAUSE_MS = 30_000;
+
+function refetchAvatar(origin: string, identityId: string, blobId: string): void {
+	const k = key(origin, identityId);
+	if (refetchInFlight.has(k)) return;
+	const now = Date.now();
+	const failedAt = refetchedAt.get(k);
+	if (failedAt !== undefined && now - failedAt < REFETCH_PAUSE_MS) return;
+	const flight = ensureAvatar(origin, identityId, blobId)
+		.then((url) => {
+			if (url) refetchedAt.delete(k);
+			else refetchedAt.set(k, Date.now());
+		})
+		.finally(() => refetchInFlight.delete(k));
+	refetchInFlight.set(k, flight);
+}
+
+/**
+ * Адрес лица для показа. Блоб лежит в кэше устройства, поэтому отозванный
+ * адрес перезапрашивается сразу: инициалы видны только на время загрузки,
+ * а не до переоткрытия круга (23.12, замечание владельца).
+ */
 export function avatarFor(origin: string, identityId: string | undefined): string | undefined {
 	if (!identityId) return undefined;
 	const entry = entries[key(origin, identityId)];
-	return alive(origin, entry) ? entry.url : undefined;
+	if (!entry) return undefined;
+	if (alive(origin, entry)) return entry.url;
+	// Тот же блоб — запись знает его id: перезапрос из IDB, без сети.
+	refetchAvatar(origin, identityId, entry.blobId);
+	return undefined;
 }
 
 /** Есть живая запись с совпадающим блобом — перезапрос не нужен. */
@@ -100,4 +132,6 @@ export function applyAvatarEvent(
 /** Сбрасывает кэш (выход, смена аккаунта). */
 export function clearAvatarCache(): void {
 	entries = {};
+	refetchInFlight.clear();
+	refetchedAt.clear();
 }
