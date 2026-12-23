@@ -46,7 +46,7 @@ func TestInstallBehindNginx(t *testing.T) {
 		t.Fatal("за чужим веб-сервером свой Caddyfile не нужен")
 	}
 	site := host.files["/etc/nginx/sites-available/wynd-family.example.ru.conf"]
-	if site != NginxSite(spec.Domain, true, spec.layout()) || !strings.HasPrefix(site, siteMark) {
+	if site != NginxSite(spec.Domain, true, false, spec.layout()) || !strings.HasPrefix(site, siteMark) {
 		t.Fatalf("файл сайта: %q", site)
 	}
 	issued := 0
@@ -82,7 +82,7 @@ func TestNginxSiteWaitsForCertificate(t *testing.T) {
 	if res.Failure == nil || res.Failure.Step != "cert" || res.Failure.Message != "Сертификат не выдали" || !strings.Contains(res.Failure.Advice, "порт 80") {
 		t.Fatalf("ждали отказ сертификата: %+v", res.Failure)
 	}
-	if site := host.files["/etc/nginx/sites-available/wynd-family.example.ru.conf"]; site != NginxSite(spec.Domain, false, spec.layout()) || strings.Contains(site, "ssl_certificate") {
+	if site := host.files["/etc/nginx/sites-available/wynd-family.example.ru.conf"]; site != NginxSite(spec.Domain, false, false, spec.layout()) || strings.Contains(site, "ssl_certificate") {
 		t.Fatalf("до сертификата сайт должен быть без него: %q", site)
 	}
 	host.certbotFails = "There were too many requests of a given type :: Error creating new order :: too many certificates (5) already issued for this exact set of domains\n"
@@ -93,6 +93,71 @@ func TestNginxSiteWaitsForCertificate(t *testing.T) {
 	host.certbotFails = ""
 	if res := Install(context.Background(), sess, spec, nil); !res.Done {
 		t.Fatalf("повтор: %+v", res.Failure)
+	}
+}
+
+// IPv6 на сервере есть — сайт слушает и IPv6; нет — только IPv4: голое
+// `listen [::]` nginx без IPv6 не примет (живая проверка 2026-12-23, wynd3).
+func TestNginxSiteIPv6(t *testing.T) {
+	v4, v6 := NginxSite("example.org", true, false, DefaultLayout()), NginxSite("example.org", true, true, DefaultLayout())
+	if strings.Contains(v4, "[::]") || !strings.Contains(v4, "    listen 80;\n") || !strings.Contains(v4, "    listen 443 ssl;\n") {
+		t.Fatalf("без IPv6 сайт должен слушать только IPv4: %s", v4)
+	}
+	if !strings.Contains(v6, "    listen [::]:80 ipv6only=on;\n") || !strings.Contains(v6, "    listen [::]:443 ssl ipv6only=on;\n") {
+		t.Fatalf("с IPv6 сайт должен слушать и IPv6: %s", v6)
+	}
+	// До сертификата — только порт 80.
+	plain := NginxSite("example.org", false, true, DefaultLayout())
+	if !strings.Contains(plain, "listen [::]:80 ipv6only=on;") || strings.Contains(plain, "443") {
+		t.Fatalf("до сертификата — только порт 80: %s", plain)
+	}
+}
+
+// За чужим nginx на сервере с IPv6: сайт слушает и IPv6; повтор ничего не меняет.
+func TestInstallBehindNginxWithIPv6(t *testing.T) {
+	host, spec := behindNginx(t)
+	host.ipv6 = true
+	sess := dialHost(t, host)
+
+	res := Install(context.Background(), sess, spec, nil)
+	if !res.Done || res.Failure != nil {
+		t.Fatalf("установка не прошла: %+v\n%+v", res.Failure, res.Log)
+	}
+	site := host.files["/etc/nginx/sites-available/wynd-family.example.ru.conf"]
+	if site != NginxSite(spec.Domain, true, true, spec.layout()) || !strings.Contains(site, "listen [::]:443 ssl ipv6only=on;") {
+		t.Fatalf("файл сайта: %q", site)
+	}
+	host.changes = nil
+	if res := Install(context.Background(), sess, spec, nil); !res.Done {
+		t.Fatalf("повтор: %+v", res.Failure)
+	}
+	if len(host.changes) != 1 || !strings.Contains(host.changes[0], "docker compose up -d") {
+		t.Fatalf("повтор менял сервер: %q", host.changes)
+	}
+}
+
+// nginx не принял слушатели IPv6 — кладём сайт только для IPv4 с пометкой:
+// установка не падает из-за чужой настройки, а повтор не пробует IPv6 заново.
+func TestNginxRefusesIPv6Listeners(t *testing.T) {
+	host, spec := behindNginx(t)
+	host.ipv6 = true
+	host.rejectsIPv6 = true
+	sess := dialHost(t, host)
+
+	res := Install(context.Background(), sess, spec, nil)
+	if !res.Done || res.Failure != nil {
+		t.Fatalf("установка не прошла: %+v\n%+v", res.Failure, res.Log)
+	}
+	site := host.files["/etc/nginx/sites-available/wynd-family.example.ru.conf"]
+	if site != nginxSiteRefused(spec.Domain, true, spec.layout()) || strings.Contains(site, "[::]") || !strings.Contains(site, ipv6RefusedNote) {
+		t.Fatalf("файл сайта: %q", site)
+	}
+	host.changes = nil
+	if res := Install(context.Background(), sess, spec, nil); !res.Done {
+		t.Fatalf("повтор: %+v", res.Failure)
+	}
+	if len(host.changes) != 1 || !strings.Contains(host.changes[0], "docker compose up -d") {
+		t.Fatalf("повтор менял сервер: %q", host.changes)
 	}
 }
 
@@ -285,7 +350,7 @@ func TestProxyFilesMatchDeployTemplates(t *testing.T) {
 	if got, want := normalize(nginxLocation), normalize(read("proxy/nginx.conf")); got != want {
 		t.Fatalf("сайт nginx разошёлся с deploy/proxy/nginx.conf:\n--- установщик\n%s\n--- deploy\n%s", got, want)
 	}
-	if !strings.Contains(NginxSite("example.org", true, DefaultLayout()), nginxLocation) {
+	if !strings.Contains(NginxSite("example.org", true, false, DefaultLayout()), nginxLocation) {
 		t.Fatal("сайт nginx без блока из deploy/proxy/nginx.conf")
 	}
 	if got, want := normalize(CaddySite("example.org")), normalize(read("proxy/Caddyfile")); got != want {

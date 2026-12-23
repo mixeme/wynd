@@ -219,15 +219,24 @@ const nginxLocation = `    location / {
 
 // NginxSite — файл сайта Wynd для чужого nginx. withCert ложно, пока
 // сертификата нет: сайт только отвечает на проверку Let's Encrypt — nginx не
-// примет настройку со ссылкой на сертификат, которого ещё нет.
-func NginxSite(domain string, withCert bool, l Layout) string {
+// примет настройку со ссылкой на сертификат, которого ещё нет. ipv6 — есть ли
+// на сервере IPv6: без него `listen [::]` не примет настройку, потому что nginx
+// не сможет открыть сокет (живая проверка 2026-12-23, wynd3). ipv6only=on —
+// сокет [::] не забирает на себя IPv4, и оба слушателя уживаются (решение
+// владельца 2026-12-23: условный listen по IPv6).
+func NginxSite(domain string, withCert, ipv6 bool, l Layout) string {
+	listen80 := "    listen 80;\n"
+	listen443 := "    listen 443 ssl;\n"
+	if ipv6 {
+		listen80 += "    listen [::]:80 ipv6only=on;\n"
+		listen443 += "    listen [::]:443 ssl ipv6only=on;\n"
+	}
 	s := siteMark + ` Сайт Wynd за nginx; устроен так же, как
 # deploy/proxy/nginx.conf в исходниках. Чтобы убрать — удалите этот файл и
 # попросите nginx перечитать настройку.
 
 server {
-    listen 80;
-    server_name ` + domain + `;
+` + listen80 + `    server_name ` + domain + `;
 
     location /.well-known/acme-challenge/ {
         root ` + l.Acme() + `;
@@ -242,13 +251,32 @@ server {
 	}
 	return s + `
 server {
-    listen 443 ssl;
-    server_name ` + domain + `;
+` + listen443 + `    server_name ` + domain + `;
     ssl_certificate /etc/letsencrypt/live/` + domain + `/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/` + domain + `/privkey.pem;
 
 ` + nginxLocation + `}
 `
+}
+
+// ipv6RefusedNote — пометка в файле сайта, который положили без слушателей
+// IPv6, потому что nginx их не принял.
+const ipv6RefusedNote = "\n# Слушатели IPv6 nginx не принял — сайт открыт только по IPv4.\n"
+
+// nginxSiteRefused — файл сайта без слушателей IPv6, когда nginx их не принял.
+// Пометка отличает его от файла, который положила прежняя версия Мастерской:
+// повтор установки не пробует IPv6 заново и не переписывает файл.
+func nginxSiteRefused(domain string, withCert bool, l Layout) string {
+	return NginxSite(domain, withCert, false, l) + ipv6RefusedNote
+}
+
+// nginxIPv6 — есть ли на сервере IPv6: глобальный адрес (ссылка «только для
+// этой сети» до сайта не дотянется). Команды ip может не быть — тогда IPv6
+// считаем отсутствующим, и сайт остаётся только на IPv4, как раньше.
+const nginxIPv6 = `ip -6 addr show scope global 2>/dev/null | grep -q 'inet6'`
+
+func nginxHasIPv6(ctx context.Context, r *Run) (bool, error) {
+	return r.ok(ctx, nginxIPv6)
 }
 
 // apacheHTTPS — то же, что блок на 443 в deploy/proxy/apache.conf.
@@ -301,12 +329,55 @@ func ApacheSite(domain string, withCert bool, l Layout) string {
 }
 
 // siteContent — файл сайта для веб-сервера, которому сертификат получает
-// certbot (nginx, Apache).
-func siteContent(spec Spec, withCert bool) string {
+// certbot (nginx, Apache). ipv6 относится только к nginx.
+func siteContent(spec Spec, withCert, ipv6 bool) string {
 	if spec.Proxy == ProxyApache {
 		return ApacheSite(spec.Domain, withCert, spec.layout())
 	}
-	return NginxSite(spec.Domain, withCert, spec.layout())
+	return NginxSite(spec.Domain, withCert, ipv6, spec.layout())
+}
+
+// nginxSiteReady — лежит ли на сервере уже подходящий файл сайта nginx (out —
+// вывод sha256sum). Подходит вариант по IPv6 на сервере, с сертификатом или
+// без него, а если IPv6 есть, но nginx его слушатели не принял — вариант с
+// пометкой. full — нужен ли вариант с сертификатом (шаг сертификата).
+func nginxSiteReady(ctx context.Context, r *Run, out string, full bool) (bool, error) {
+	has, err := nginxHasIPv6(ctx, r)
+	if err != nil {
+		return false, err
+	}
+	for _, withCert := range []bool{true, false} {
+		if full && !withCert {
+			continue
+		}
+		if strings.Contains(out, sum(siteContent(r.spec, withCert, has))) {
+			return true, nil
+		}
+		if has && strings.Contains(out, sum(nginxSiteRefused(r.spec.Domain, withCert, r.spec.layout()))) {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+// applyNginxSite кладёт файл сайта nginx: со слушателями IPv6, если на сервере
+// есть IPv6. Не принял — повторяем без них и с пометкой: установка не падает
+// из-за чужой настройки, сайт открыт по IPv4, как было до появления IPv6.
+func applyNginxSite(ctx context.Context, r *Run, file, link string, withCert bool) error {
+	has, err := nginxHasIPv6(ctx, r)
+	if err != nil {
+		return err
+	}
+	if !has {
+		return applySite(ctx, r, file, link, siteContent(r.spec, withCert, false))
+	}
+	err = applySite(ctx, r, file, link, siteContent(r.spec, withCert, true))
+	var rejected *StepError
+	if !errors.As(err, &rejected) {
+		return err
+	}
+	r.note("nginx не принял слушатели IPv6 — сайт будет открыт только по IPv4")
+	return applySite(ctx, r, file, link, nginxSiteRefused(r.spec.Domain, withCert, r.spec.layout()))
 }
 
 // CaddySite — файл сайта Wynd для чужого Caddy: deploy/proxy/Caddyfile с
@@ -463,7 +534,10 @@ func siteStep(spec Spec) step {
 			if spec.Proxy == ProxyCaddy {
 				return strings.Contains(res.Output, sum(CaddySite(spec.Domain))), nil
 			}
-			return strings.Contains(res.Output, sum(siteContent(spec, true))) || strings.Contains(res.Output, sum(siteContent(spec, false))), nil
+			if spec.Proxy == ProxyNginx {
+				return nginxSiteReady(ctx, r, res.Output, false)
+			}
+			return strings.Contains(res.Output, sum(siteContent(spec, true, false))) || strings.Contains(res.Output, sum(siteContent(spec, false, false))), nil
 		},
 		do: func(ctx context.Context, r *Run) error {
 			file, link, err := sitePaths(ctx, r)
@@ -480,7 +554,10 @@ func siteStep(spec Spec) step {
 			if err != nil {
 				return err
 			}
-			return applySite(ctx, r, file, link, siteContent(spec, has))
+			if spec.Proxy == ProxyNginx {
+				return applyNginxSite(ctx, r, file, link, has)
+			}
+			return applySite(ctx, r, file, link, siteContent(spec, has, false))
 		},
 	}
 }
@@ -619,13 +696,16 @@ func nginxCertStep(spec Spec) step {
 			if err != nil {
 				return err
 			}
-			full := siteContent(spec, true)
 			res, err := r.sess.Exec(ctx, "sha256sum "+file+" 2>/dev/null", nil, shortTimeout)
 			if err != nil {
 				return err
 			}
-			if !strings.Contains(res.Output, sum(full)) {
-				if err := applySite(ctx, r, file, link, full); err != nil {
+			ready, err := nginxSiteReady(ctx, r, res.Output, true)
+			if err != nil {
+				return err
+			}
+			if !ready {
+				if err := applyNginxSite(ctx, r, file, link, true); err != nil {
 					return err
 				}
 			}

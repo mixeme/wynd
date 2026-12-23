@@ -40,11 +40,14 @@ type fakeHost struct {
 	swapAtBuild int
 	builds      int
 	// Чужой веб-сервер: что ответит на вопрос, куда класть сайт; есть ли
-	// сертификат от certbot; примет ли настройку с нашим файлом.
+	// сертификат от certbot; примет ли настройку с нашим файлом; есть ли IPv6
+	// и примет ли nginx его слушатели.
 	layout       string
 	cert         bool
 	rejectsSite  bool
 	certbotFails string
+	ipv6         bool
+	rejectsIPv6  bool
 }
 
 func newFakeHost() *fakeHost {
@@ -135,6 +138,8 @@ func (h *fakeHost) handle(command string, stdin []byte) (string, int) {
 		return "Loaded image: wynd:9.9.9\n", 0
 	case command == nginxLayout || command == apacheLayout || strings.HasPrefix(command, "grep -Es '^import"):
 		return h.layout, 0
+	case command == nginxIPv6:
+		return "", exit(!h.ipv6)
 	case strings.HasPrefix(command, "test -s /etc/letsencrypt/live/"):
 		return "", exit(!h.cert)
 	case command == certbotScript:
@@ -152,6 +157,9 @@ func (h *fakeHost) handle(command string, stdin []byte) (string, int) {
 		path, _, _ := strings.Cut(rest, "\n")
 		if h.rejectsSite {
 			return "nginx: [emerg] unknown directive\nnginx: configuration file /etc/nginx/nginx.conf test failed\n", exitRejected
+		}
+		if h.rejectsIPv6 && strings.Contains(string(stdin), "listen [::]") {
+			return "nginx: [emerg] socket() [::]:80 failed (97: Address family not supported by protocol)\nnginx: configuration file /etc/nginx/nginx.conf test failed\n", exitRejected
 		}
 		h.files[path] = string(stdin)
 		return "", 0
