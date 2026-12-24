@@ -49,13 +49,6 @@
 	let emailCopied = $state(false);
 	let emailCopiedTimer: ReturnType<typeof setTimeout> | undefined;
 
-	// Размер аватара — по высоте блока текста (замечание владельца 24.12).
-	// Прямой CSS-stretch здесь образует петлю: ширина круга зависит от высоты
-	// блока, высота блока — от переноса текста, который зависит от ширины
-	// колонки, а её сжимает ширина круга. Поэтому высоту колонки текста
-	// измеряем и ставим кругу явно: колонка больше не зависит от круга.
-	let infoHeight = $state(88);
-
 	async function copyEmail() {
 		if (!profile?.email) return;
 		try {
@@ -165,10 +158,10 @@
 						initial={profile.name[0] ?? ''}
 						{color}
 						src={avatarUrl}
-						style="width:{infoHeight}px;height:{infoHeight}px;font-size:30px"
+						style="width:88px;height:88px;font-size:30px"
 					/>
 				</button>
-				<div class="profile-info" bind:clientHeight={infoHeight}>
+				<div class="profile-info">
 					<div class="profile-name">{profile.name}</div>
 					{#if profile.email}
 						<button
@@ -296,12 +289,13 @@
 		justify-content: flex-end;
 		padding: 6px 8px 0;
 	}
-	/* Размер аватара ставит скрипт по измеренной высоте блока текста
-	   (infoHeight): при переносе строки блок выше 88 px, и круг следует за ним
-	   (замечание владельца 24.12). CSS-stretch здесь образует петлю — ширина
-	   круга зависит от высоты блока, высота блока — от переноса текста, который
-	   зависит от ширины колонки, а её сжимает ширина круга. */
+	/* Аватар фиксированный 88 px — под случай без переноса последней строки
+	   (решение владельца 24.12: переменный по размеру круг — плохая идея).
+	   При переносе блок текста выше круга: заметное, но спокойное расхождение
+	   вместо петли «ширина ↔ высота», которую породил бы CSS-stretch. */
 	.profile-av {
+		width: 88px;
+		height: 88px;
 		padding: 0;
 		border: none;
 		background: none;
