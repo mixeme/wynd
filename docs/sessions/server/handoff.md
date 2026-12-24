@@ -414,3 +414,38 @@ main — `2541bb43` (Gitea). Worktree `dev/wynd-ci-ui-guard`, ветка `ci-ui-
 ### Состояние дерева
 Влито в `main` (23.12). Ветка `avatar-refetch` и worktree `dev/wynd-avatar-refetch`
 убраны после вливания.
+
+## 2026-12-24 — схема 7: каскад pending_codes.invite_id (ветка `fk-pending-codes`)
+
+**Категория:** Wynd Сервер. **Worktree:** `dev/wynd-fk-pending`, ветка `fk-pending-codes`.
+
+### Сделано
+- **Миграция 0007** (`ff8689c6`): `pending_codes.invite_id` — `ON DELETE CASCADE`
+  (`internal/store/migrations/0007_pending_codes_cascade.sql`). Таблица пересоздана
+  по шаблону 0005/0006: данные `pending_codes` (временные коды) теряются, CHECK по
+  `flow`, индексы `idx_pending_codes_email`/`idx_pending_codes_account` на месте.
+- Причина: FK без каскада срывал `DeleteCircle` — при удалении круга каскад сносит
+  `invites`, а висящий код входа по приглашению (flow `invite`) держал приглашение.
+- `chronicle.ReviveSchemaVersions` +7 (таблицы круга не менялись); тесты версии
+  схемы 6 → 7 (`store_test.go`, `migrate_test.go`); CHANGELOG `[Unreleased]`.
+- Новые тесты `internal/store/migration_0007_test.go`: каскад на свежей схеме и
+  обновление с базы 6 (до миграции `DELETE FROM circles` отказывает, после — проходит).
+- Проверки: `go vet ./internal/store/... ./internal/chronicle/...`, `go test
+  ./internal/store/... ./internal/chronicle/...`, `go test ./internal/api/...` —
+  зелёные. Реестр: строка в «ждёт выпуска».
+
+### Открыто и дальше
+1. Выпуск сервера: схема 7 — откат только с бэкапа (0.77.x откажется от базы 7);
+   после выпуска — деплой на стенды и прод по регламенту.
+2. Живой прогон удаления круга с висящим кодом по приглашению — после выпуска.
+
+### Грабли
+- `PRAGMA foreign_keys = OFF/ON` внутри транзакции мигратора — no-op; на свежей
+  таблице с валидными данными это безопасно, но при обновлении важно, чтобы
+  висячих `invite_id` в базе не было (их нет: FK проверялся с момента создания).
+- Основная копия содержала untracked-дубль 0007; после пуша ветки его удалили и
+  подтянули `main` через `merge --ff-only`.
+
+### Состояние дерева
+HEAD — `ffc918a2` (ветка `fk-pending-codes`, влита в `main`); worktree
+`dev/wynd-fk-pending` и ветка убраны после вливания.
