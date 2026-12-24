@@ -244,26 +244,11 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
         failedUrl = null;
         createPage(origin, false, cold && state == null && url.startsWith("https://") ? url : null);
         if (state == null) receiveShare(getIntent());
-        // C197: перед первой загрузкой снимаем service worker и кэши прежней
-        // сборки. Делаем это отдельным документом того же origin: навигацию
-        // к интерфейсу уже перехватил бы старый воркер и вернул ERR_FAILED.
-        if (embedded != null) {
-            boolean switchReset = sourceSwitchPending();
-            if (embeddedReset || switchReset) {
-                embeddedReset = false;
-                if (switchReset) clearSourceSwitchReset();
-                markEmbeddedReset();
-                Log.i(TAG, "embedded reset: clearing SW/caches before load");
-                String script = "(async()=>{try{const rs=await navigator.serviceWorker"
-                        + ".getRegistrations();await Promise.all(rs.map(r=>r.unregister()));"
-                        + "const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}"
-                        + "catch(e){}location.replace(" + JSONObject.quote(url) + ");})()";
-                String html = "<!doctype html><meta charset=utf-8><script>" + script + "</script>";
-                webView.loadDataWithBaseURL(server.url(), html, "text/html", "UTF-8", null);
-                watchInterface();
-                return;
-            }
-        }
+        // C197: снимаем service worker и кэши прежней сборки после загрузки
+        // страницы с настоящим origin. До этого старый воркер может отдавать
+        // старые файлы, но очистка сделана только там, где navigator.serviceWorker
+        // и caches доступны (data: документ их не имеет). Пометки сбрасываются
+        // в onPageFinished после успешной очистки.
         if (state == null || !server.url().equals(state.getString("interface_origin"))
                 || webView.restoreState(state) == null || !server.contains(webView.getUrl())) {
             webView.loadUrl(url);

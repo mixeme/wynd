@@ -850,27 +850,31 @@ export class Panel {
 			this.poll = setInterval(() => void this.api.InstallProgress().then(apply), 500);
 		}
 	}
-	// «Повторить» на ошибке переезда (C236): план составляется заново — по
-	// пометке на старом сервере он сам скажет, продолжать ли (перенесённое
-	// второй раз не переносится — на новом могли уже писать). План не сложился
-	// — показываем его слова: состояние серверов изменилось, и повтор вслепую
-	// упал бы на занятом каталоге.
-	retryMove = async () => {
-		if (this.mBusy) return;
-		this.mBusy = true;
-		try {
-			const plan = await this.api.MovePlan();
-			this.mplan = plan;
-			if (!plan.ok) {
-				this.screen = 'mplan';
-				return;
+		// «Повторить» на ошибке переезда (C236): план составляется заново — по
+		// пометке на старом сервере он сам скажет, продолжать ли (перенесённое
+		// второй раз не переносится — на новом могли уже писать). План не сложился
+		// — показываем его слова: состояние серверов изменилось, и повтор вслепую
+		// упал бы на занятом каталоге.
+		retryMove = async () => {
+			if (this.mBusy) return;
+			this.mBusy = true;
+			try {
+				// C236: после неудачи переезда обновляем состояние серверов, иначе
+				// MovePlan опирается на старую страницу до переезда и не видит
+				// пометки на старом сервере — отказывает «на новом уже стоит Wynd».
+				await this.refreshPage();
+				const plan = await this.api.MovePlan();
+				this.mplan = plan;
+				if (!plan.ok) {
+					this.screen = 'mplan';
+					return;
+				}
+				if (plan.resume) this.mRemoveOld = Boolean(plan.remove_old);
+			} finally {
+				this.mBusy = false;
 			}
-			if (plan.resume) this.mRemoveOld = Boolean(plan.remove_old);
-		} finally {
-			this.mBusy = false;
+			await this.startMove();
 		}
-		await this.startMove();
-	}
 	cancelMove = async (force = false) => {
 		if (this.mBusy && !force) return;
 		this.mBusy = true;
