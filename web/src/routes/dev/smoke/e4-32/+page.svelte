@@ -1,4 +1,7 @@
-<!-- Smoke preview: карточка профиля участника (план профиля) поверх ленты. -->
+<!-- Smoke preview: карточка профиля участника (план профиля) поверх ленты.
+     ProfileCard — ПОСЛЕ CircleLayout, как в настоящем экране круга
+     (circles/[id]/+page.svelte:1237): оверлей вне .ph, иначе метрики строк
+     отличаются от приложения (высоты строк 24.65/18.13 против 20/15.5). -->
 <script lang="ts">
 	import ProfileCard from '$ui/overlays/ProfileCard.svelte';
 	import PostCard from '$ui/data/PostCard.svelte';
@@ -32,15 +35,16 @@
 			Были на даче, все живы. Яблони в этом году как с ума сошли.
 		{/snippet}
 	</PostCard>
-	<ProfileCard
-		{profile}
-		color="ochre"
-		avatarUrl={avatar}
-		coverUrl={cover}
-		loading={false}
-		error=""
-		saving={false}
-		oncover={() => {}}
-		ondismiss={() => {}}
-	/>
 </CircleLayout>
+
+<ProfileCard
+	{profile}
+	color="ochre"
+	avatarUrl={avatar}
+	coverUrl={cover}
+	loading={false}
+	error=""
+	saving={false}
+	oncover={() => {}}
+	ondismiss={() => {}}
+/>

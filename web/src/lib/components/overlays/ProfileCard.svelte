@@ -87,6 +87,10 @@
 				})
 			: ''
 	);
+	// «г.» не отрывается от года при переносе (замечание владельца 24.12):
+	// неразрывный пробел внутри «2026 г.» держит их вместе.
+	const nbsp = '\u00A0';
+	const withYearSign = (s: string) => s.replace(/ (\d{4}) г\.$/, `${nbsp}$1${nbsp}г.`);
 
 	function picked([f]: File[]) {
 		cropFile = f ?? null;
@@ -173,12 +177,14 @@
 							{profile.email}
 						</button>
 					{/if}
-					{#if joinedLabel}<div class="profile-sub">В круге с {joinedLabel}</div>{/if}
+					{#if joinedLabel}
+						<div class="profile-sub">В круге с {withYearSign(joinedLabel)}</div>
+					{/if}
 					<div class="profile-sub">
 						{profile.post_count}
 						{profile.post_count === 1 ? 'запись' : 'записей'}
 						{#if lastLabel}
-							· последняя {lastLabel}{/if}
+							· последняя {withYearSign(lastLabel)}{/if}
 					</div>
 					{#if emailCopied}<div class="profile-sub profile-copied">Адрес скопирован</div>{/if}
 					{#if error}<Hint class="bad">{error}</Hint>{/if}
