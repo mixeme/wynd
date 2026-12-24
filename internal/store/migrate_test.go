@@ -470,8 +470,8 @@ func TestMigrateFailedRollsBack(t *testing.T) {
 	if err := s.db.QueryRow(`SELECT COALESCE(MAX(version), 0) FROM schema_migrations`).Scan(&version); err != nil {
 		t.Fatal(err)
 	}
-	if version != 6 {
-		t.Fatalf("схема не откатилась: версия %d, ждали 6", version)
+	if version != 7 {
+		t.Fatalf("схема не откатилась: версия %d, ждали 7", version)
 	}
 	var accounts int
 	if err := s.db.QueryRow(`SELECT count(*) FROM accounts`).Scan(&accounts); err != nil {

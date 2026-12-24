@@ -35,7 +35,10 @@ const ArchiveFormatVersion = 3
 // Схема 6 — личная обложка участника в круге: cover_blob_id в identity_names
 // (миграция 0006). Надёжность оживления такой же, как у схемы 5: columnas
 // уже существуют в базе-источнике, переносятся вместе с остальным.
-var ReviveSchemaVersions = []int{1, 2, 3, 4, 5, 6}
+// Схема 7 — каскад ON DELETE CASCADE у pending_codes.invite_id (миграция 0007:
+// удаление круга больше не срывается висящим кодом входа по приглашению).
+// Таблицы круга не менялись — правила оживления те же, что у схемы 6.
+var ReviveSchemaVersions = []int{1, 2, 3, 4, 5, 6, 7}
 
 // ReviveSchemaKnown — оживляет ли сервер архив такой разметки и схемы.
 func ReviveSchemaKnown(formatVersion, schema int) bool {
