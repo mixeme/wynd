@@ -10,7 +10,7 @@ rem Wails v3 does not read wails.json, and "wails3 build" needs a Taskfile, so
 rem the steps are explicit (plan 64): frontend build (its dist is embedded by
 rem main.go), icon/version/manifest .syso, then go build.
 rem Needs Go, Node and the Wails v3 CLI:
-rem   go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+rem   go install github.com/wailsapp/wails/v3/cmd/wails3@v3.2.0
 rem Extra arguments go to "go build" as is, e.g.  build-workshop.bat -a
 
 for %%I in ("%~dp0..") do set "WYND_ROOT=%%~fI"
@@ -42,7 +42,7 @@ if errorlevel 1 (
   for /f "delims=" %%G in ('go env GOPATH') do set "WAILS3=%%G\bin\wails3.exe"
   if not exist "!WAILS3!" (
     echo ERROR: Wails v3 CLI not found. Install it:
-    echo   go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+    echo   go install github.com/wailsapp/wails/v3/cmd/wails3@v3.2.0
     exit /b 1
   )
 )

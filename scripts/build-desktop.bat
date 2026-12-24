@@ -9,7 +9,7 @@ rem Wails v3 не читает wails.json, а "wails3 build" требует Task
 rem шаги явные (план 64): сборка frontend (её dist вшивает main.go), ресурсы exe
 rem (иконка, версия, манифест), затем go build.
 rem Нужны Go, Node и Wails v3 CLI:
-rem   go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+rem   go install github.com/wailsapp/wails/v3/cmd/wails3@v3.2.0
 rem Лишние аргументы уходят в "go build" как есть, например  build-desktop.bat -a
 
 for %%I in ("%~dp0..") do set "WYND_ROOT=%%~fI"
@@ -41,7 +41,7 @@ if errorlevel 1 (
   for /f "delims=" %%G in ('go env GOPATH') do set "WAILS3=%%G\bin\wails3.exe"
   if not exist "!WAILS3!" (
     echo ERROR: Wails v3 CLI not found. Install it:
-    echo   go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+    echo   go install github.com/wailsapp/wails/v3/cmd/wails3@v3.2.0
     exit /b 1
   )
 )

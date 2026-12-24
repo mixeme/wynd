@@ -467,6 +467,23 @@ Wails отключает browser accelerator keys, поэтому Alt+Left не 
 
 - Обход сейчас: работает, принят. Пункта слежки нет: обход полный.
 
+### Б.7. Переход на Wails v3.2.0 — проверка совместимости
+
+Wails v3.2.0 вышел 23.12.2026 (fortnight-релиз, CLI `wails3@v3.2.0`).
+
+Проверено:
+- `go.mod`: `github.com/wailsapp/wails/v3 v3.1.0 → v3.2.0` (тянет `purego v0.11.3`); `go build ./internal/...` — OK.
+- `DisableBounce`/`DisableOverscroll` (fix 6077), `NonClientRegionSupport`, `viewport-fit=cover` (fix 6738) — не используются в коде окна; переименование `DisableBounce` не ломает сборку.
+
+Не проверено:
+- `wails3@v3.2.0` в `.github/workflows/*.yaml` и `scripts\build-*.bat` (сейчас `v3.1.0`).
+- Сборка трёх окон (Настольный, Мастерская, Подпись) на 3.2.
+- Прогон `scripts\test.bat` после перехода.
+
+- Б.1 (C210) и Б.2 (C247) — после перехода на 3.2 перепроверить: `NonClientRegionSupport` на Snap Layouts, PR #6566 на нативный drop при композиционном хостинге.
+
+Действие: обновить workflow и скрипты, собрать три окна, прогнать гейт, закрыть пункты живым прогоном.
+
 ## Не блокеры (проверено, работает)
 
 - Глобальная горячая клавиша `Ctrl+Alt+W` — `app.GlobalShortcut.Register`
@@ -481,6 +498,7 @@ Wails отключает browser accelerator keys, поэтому Alt+Left не 
   только ссылки), «следить за Wails» из плана 66 и ограничение скачиваний из
   плана 84 собраны здесь. Б.5 и Б.6 описаны по справочнику и плану 80.
 - 22.12 — Б.2 переименован: Snap layouts теперь C247 (номер C241 остался за шифротекстом Push).
+- 24.12 — добавлен Б.7: Wails v3.2.0 вышел 23.12; `go.mod` обновлён (3.1.0 → 3.2.0, `purego v0.11.3`), `go build ./internal/...` OK, три окна собраны `scripts\build-*.bat`, обновлены `wails3@v3.2.0` в `desktop-client.yaml`/`workshop.yaml` и `build-*.bat` (сообщение и коммит — в worktree `plan-87-wails32`, пуш в Gitea). Осталось: гейт и перепроверка Б.1/Б.2 (C210, C247) на 3.2.
 
 ---
 
