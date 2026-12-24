@@ -1,4 +1,4 @@
--- Миграция 0007: pending_codes.invite_id — ON DELETE CASCADE (C229/C231 хвост).
+-- Миграция 0007: pending_codes.invite_id — ON DELETE CASCADE.
 --
 -- Ревью 20.12: FK pending_codes.invite_id REFERENCES invites(id) без
 -- ON DELETE CASCADE срывал DeleteCircle: при удалении круга (и его
