@@ -1,12 +1,12 @@
 {
 	"fixed": {
-		"file_version": "0.5.30",
-		"product_version": "0.5.30"
+		"file_version": "0.5.31",
+		"product_version": "0.5.31"
 	},
 	"info": {
 		"0419": {
-			"FileVersion": "0.5.30",
-			"ProductVersion": "0.5.30",
+			"FileVersion": "0.5.31",
+			"ProductVersion": "0.5.31",
 			"CompanyName": "Wynd",
 			"FileDescription": "Wynd",
 			"LegalCopyright": "AGPL-3.0",
