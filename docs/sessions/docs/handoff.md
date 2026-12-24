@@ -402,3 +402,11 @@ HEAD до этой записи — `ed6b204b`; запись — в следую
 
 ### Состояние дерева
 Ветка `gallery-add` и worktree `dev/wynd-gallery-add` убраны после вливания.
+
+## 2026-12-24 — ProfileCard: аватар по центру текстового блока (align-items center)
+
+Правка: `.profile-body { align-items: flex-start → center }` в
+`web/src/lib/components/overlays/ProfileCard.svelte`. Кадры до/после и замер
+центров (−7 px → 0 px) — `docs/testing/profile-card-center-2026-12-24/`.
+Коммит `6eb47359` в main (ветка `profile-card-center`, worktree удалён).
+Кадр принят владельцем 24.12 («Принимаем»). svelte-check 0/0.
