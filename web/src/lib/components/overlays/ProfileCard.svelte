@@ -9,6 +9,7 @@
 	import Lightbox from '$ui/overlays/Lightbox.svelte';
 	import Scrim from '$ui/overlays/Scrim.svelte';
 	import type { MemberProfile } from '$lib/circles/settings';
+	import { copyText } from '$lib/clipboard';
 	import { COVER_ASPECT, COVER_OUTPUT_HEIGHT, COVER_OUTPUT_WIDTH } from '$lib/media/crop';
 	import type { CroppedImage } from '$lib/media/crop';
 	import { CIRCLE_COLORS } from '$lib/theme/colors';
@@ -43,6 +44,29 @@
 	let photoUrl = $state('');
 	let coverPicker: FilePicker | undefined = $state();
 	let cropFile = $state<File | null>(null);
+	// Тап по адресу почты копирует его (замечание владельца 24.12); «Адрес
+	// скопирован» висит недолго и гаснет сам.
+	let emailCopied = $state(false);
+	let emailCopiedTimer: ReturnType<typeof setTimeout> | undefined;
+
+	// Размер аватара — по высоте блока текста (замечание владельца 24.12).
+	// Прямой CSS-stretch здесь образует петлю: ширина круга зависит от высоты
+	// блока, высота блока — от переноса текста, который зависит от ширины
+	// колонки, а её сжимает ширина круга. Поэтому высоту колонки текста
+	// измеряем и ставим кругу явно: колонка больше не зависит от круга.
+	let infoHeight = $state(88);
+
+	async function copyEmail() {
+		if (!profile?.email) return;
+		try {
+			await copyText(profile.email);
+			emailCopied = true;
+			clearTimeout(emailCopiedTimer);
+			emailCopiedTimer = setTimeout(() => (emailCopied = false), 2000);
+		} catch {
+			/* буфер недоступен — адрес остаётся видимым текстом */
+		}
+	}
 
 	// Цвет круга задаётся темой экрана (.ph), но карточка — оверлей поверх
 	// страницы: своего --c у неё нет, и кнопка .btn.c оставалась белой
@@ -50,9 +74,15 @@
 	// (fallback на цвет по умолчанию, если круга ещё нет).
 	const accent = $derived(color ? CIRCLE_COLORS[color].hex : CIRCLE_COLORS['slate'].hex);
 
+	// Дата вступления — полная, с днём: «сентябрь» без числа не отвечает на
+	// вопрос «когда» (замечание владельца 24.12).
 	const joinedLabel = $derived(
 		profile
-			? new Date(profile.joined_at).toLocaleDateString('ru-RU', { year: 'numeric', month: 'long' })
+			? new Date(profile.joined_at).toLocaleDateString('ru-RU', {
+					year: 'numeric',
+					month: 'long',
+					day: 'numeric'
+				})
 			: ''
 	);
 	const lastLabel = $derived(
@@ -135,12 +165,21 @@
 						initial={profile.name[0] ?? ''}
 						{color}
 						src={avatarUrl}
-						style="width:88px;height:88px;font-size:30px"
+						style="width:{infoHeight}px;height:{infoHeight}px;font-size:30px"
 					/>
 				</button>
-				<div class="profile-info">
+				<div class="profile-info" bind:clientHeight={infoHeight}>
 					<div class="profile-name">{profile.name}</div>
-					{#if profile.email}<div class="profile-email">{profile.email}</div>{/if}
+					{#if profile.email}
+						<button
+							type="button"
+							class="profile-email"
+							title="Скопировать адрес"
+							onclick={() => void copyEmail()}
+						>
+							{profile.email}
+						</button>
+					{/if}
 					{#if joinedLabel}<div class="profile-sub">В круге с {joinedLabel}</div>{/if}
 					<div class="profile-sub">
 						{profile.post_count}
@@ -148,6 +187,7 @@
 						{#if lastLabel}
 							· последняя {lastLabel}{/if}
 					</div>
+					{#if emailCopied}<div class="profile-sub profile-copied">Адрес скопирован</div>{/if}
 					{#if error}<Hint class="bad">{error}</Hint>{/if}
 				</div>
 			</div>
@@ -256,12 +296,12 @@
 		justify-content: flex-end;
 		padding: 6px 8px 0;
 	}
-	/* Размер аватара — по высоте блока текста (имя, почта, вступление, записи):
-	   ≈88 px. Стретчем это не сделать: ширина круга зависит от высоты, высота —
-	   от переноса текста, получается петля. */
+	/* Размер аватара ставит скрипт по измеренной высоте блока текста
+	   (infoHeight): при переносе строки блок выше 88 px, и круг следует за ним
+	   (замечание владельца 24.12). CSS-stretch здесь образует петлю — ширина
+	   круга зависит от высоты блока, высота блока — от переноса текста, который
+	   зависит от ширины колонки, а её сжимает ширина круга. */
 	.profile-av {
-		width: 88px;
-		height: 88px;
 		padding: 0;
 		border: none;
 		background: none;
@@ -282,6 +322,14 @@
 		font-size: 12.5px;
 		color: var(--ink);
 		font-variant-numeric: tabular-nums;
+		padding: 0;
+		border: none;
+		background: none;
+		text-align: left;
+		cursor: pointer;
+	}
+	.profile-copied {
+		color: var(--c);
 	}
 	.profile-sub {
 		font-size: 12.5px;

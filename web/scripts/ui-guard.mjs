@@ -354,6 +354,8 @@ export const BUTTON_LAYOUT_CLASSES = new Set([
 	// Карточка профиля: кнопки обложки «Добавить»/«Сменить» (вариант C, 22.12).
 	'profile-cover-add',
 	'profile-cover-change',
+	// Карточка профиля: тап по адресу почты копирует его (24.12).
+	'profile-email',
 	// $ui/data/PostByline (план профиля участника): кликабельный аватар и имя автора в ленте.
 	'av-btn',
 	'name-btn'
