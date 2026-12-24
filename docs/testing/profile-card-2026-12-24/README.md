@@ -90,3 +90,7 @@ DPR 2, 390×844):
 Хеши после пересъёмки: `profile-other` `f535a393`, `profile-copied`
 `04308f22`, `profile-self` `7ef0d991`, `profile-self-no-cover` `5af68f46`,
 `profile-nb-wrap` `1f40915a`.
+
+## Приёмка (24.12)
+
+Владелец: «Принимаем» — все четыре кадра карточки утверждены. Влито в `main`.
