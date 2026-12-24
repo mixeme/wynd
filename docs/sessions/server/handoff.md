@@ -449,3 +449,17 @@ main — `2541bb43` (Gitea). Worktree `dev/wynd-ci-ui-guard`, ветка `ci-ui-
 ### Состояние дерева
 HEAD — `ffc918a2` (ветка `fk-pending-codes`, влита в `main`); worktree
 `dev/wynd-fk-pending` и ветка убраны после вливания.
+
+## 2026-12-24 — Android白 экран и C236 workshop (ветка `docs-c236`)
+
+**Категория:** Wynd Сервер.
+
+### Сделано
+- **Android SW reset (MainActivity.java):** сброс service worker и CacheStorage перенесён из `data:` документа (где `navigator.serviceWorker` и `caches` недоступны) в `onPageFinished` — после загрузки страницы с настоящим origin. Пометка `embedded_sw_reset` теперь сбрасывается только при смене источника (`source_switch_reset`), а очистка SW/caches — при загрузке интерфейса. Компиляция `compileStandardDebugJavaWithJavac` прошла.
+- **C236 workshop (panel.svelte.ts):** `retryMove` теперь обновляет состояние серверов (`refreshPage`) перед `MovePlan()`, чтобы план увидел пометку `.workshop-move` со старого сервера и вернул `plan.resume = true` вместо отказа «на новом уже стоит Wynd». Вшитый интерфейс Мастерской пересобран (199 файлов, отпечаток e4838a6028e3…).
+
+### Открыто и дальше
+- Живой прогоны C236 и Android белого экрана требуют устройств/стенда — заблокировано Computer Use/доступом.
+
+### Состояние дерева
+HEAD — `03c653d1` (main).
