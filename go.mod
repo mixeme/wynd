@@ -42,3 +42,6 @@ require (
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.11.0 // indirect
 )
+
+// C210: Wails v3.2.0 with composition drag-and-drop from upstream PR #6566.
+replace github.com/wailsapp/wails/v3 => github.com/mixeme/wails/v3 v3.0.0-20261225202910-192b6bf7b005
