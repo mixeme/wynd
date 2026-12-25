@@ -99,6 +99,22 @@ export class CircleReading {
 			// достаётся всем им, а не последнему в списке.
 			identitiesByBlob.set(blobId, [...(identitiesByBlob.get(blobId) ?? []), identityId]);
 		}
+		// Словари собираются локально и присваиваются разом по пачке (дефект
+		// 25.12 «большой круг тормозит»): спред всей записи на каждый блоб и
+		// каждый колбэк хода перерисовывал всех потребителей ленты на каждую
+		// картинку, у большого круга это сотни лишних проходов реактивности.
+		const urls: Record<string, string> = {};
+		const progress: Record<string, { received: number; total: number }> = {};
+		const failed: Record<string, boolean> = {};
+		let urlsDirty = false;
+		let progressDirty = false;
+		let failedDirty = false;
+		const flush = () => {
+			if (urlsDirty) this.mediaUrls = { ...this.mediaUrls, ...urls };
+			if (progressDirty) this.mediaProgress = { ...this.mediaProgress, ...progress };
+			if (failedDirty) this.mediaFailed = { ...this.mediaFailed, ...failed };
+			urlsDirty = progressDirty = failedDirty = false;
+		};
 		await resolveMediaUrls(this.origin, [...identitiesByBlob.keys()], (blobId, url) => {
 			for (const identityId of identitiesByBlob.get(blobId) ?? []) {
 				rememberAvatar(this.origin, identityId, blobId, url);
@@ -108,18 +124,22 @@ export class CircleReading {
 			this.origin,
 			[...coverJobs.keys()],
 			(blobId, url) => {
-				this.mediaUrls = { ...this.mediaUrls, [blobId]: url };
+				urls[blobId] = url;
+				urlsDirty = true;
 			},
 			undefined,
 			{
 				onProgress: (blobId, received, total) => {
-					this.mediaProgress = { ...this.mediaProgress, [blobId]: { received, total } };
+					progress[blobId] = { received, total };
+					progressDirty = true;
 				},
 				onFail: (blobId) => {
-					this.mediaFailed = { ...this.mediaFailed, [blobId]: true };
+					failed[blobId] = true;
+					failedDirty = true;
 				}
 			}
 		);
+		flush();
 	}
 
 	// Обложки открыток дня (3.20) — в тот же словарь, что обложки записей.
@@ -129,9 +149,11 @@ export class CircleReading {
 			const id = ev.day ? dayCoverTileId(ev.day) : undefined;
 			if (id && !this.mediaUrls[id]) ids.add(id);
 		}
+		const urls: Record<string, string> = {};
 		await resolveMediaUrls(this.origin, [...ids], (blobId, url) => {
-			this.mediaUrls = { ...this.mediaUrls, [blobId]: url };
+			urls[blobId] = url;
 		});
+		if (Object.keys(urls).length) this.mediaUrls = { ...this.mediaUrls, ...urls };
 	}
 
 	// Фото событий смены идентичности (82): карточка показывает лицо на момент
@@ -166,9 +188,11 @@ export class CircleReading {
 			if (id && !this.mediaUrls[id]) ids.add(id);
 		}
 		if (!ids.size) return;
+		const urls: Record<string, string> = {};
 		await resolveMediaUrls(this.origin, [...ids], (blobId, url) => {
-			this.mediaUrls = { ...this.mediaUrls, [blobId]: url };
+			urls[blobId] = url;
 		});
+		if (Object.keys(urls).length) this.mediaUrls = { ...this.mediaUrls, ...urls };
 	}
 }
 
