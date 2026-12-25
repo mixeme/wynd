@@ -143,3 +143,13 @@ describe('C212 — карта путей пережила историю', () =>
 		expect(goto).not.toHaveBeenCalled();
 	});
 });
+
+// C166: прямая ссылка на /pay может сразу заменить страницу улицей.
+// Копия за время загрузки статуса оставила бы исходный /pay в истории.
+it('C166 — не создаёт копию записи прямого входа на /pay', async () => {
+	const fresh = await reloadDocument(1);
+	push('/pay', fresh);
+	const armed = await fresh.armEntryGuard(new URL('/pay', location.origin));
+	expect(armed).toBe(false);
+	expect(pushState).not.toHaveBeenCalled();
+});
