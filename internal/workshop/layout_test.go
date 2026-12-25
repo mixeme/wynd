@@ -315,6 +315,36 @@ func TestComposeCarriesInstallMark(t *testing.T) {
 	}
 }
 
+func TestComposeProjectNameForNonLatinDirectory(t *testing.T) {
+	for _, root := range []string{"/opt/тест каталог", "/srv/другой каталог", "/opt/---___"} {
+		layout, err := NewLayout(root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		name := layout.projectName()
+		if !strings.HasPrefix(name, "wynd-") || layout.defaultProjectName() != "" {
+			t.Fatalf("invalid fallback for %q: %q", root, name)
+		}
+		for _, spec := range []Spec{
+			{Root: root}, {Root: root, Mode: ModeExternalProxy}, {Root: root, Proxy: ProxyCaddy},
+		} {
+			if !strings.HasPrefix(ComposeFile(spec), "name: "+name+"\n") {
+				t.Fatalf("project name missing for %+v", spec)
+			}
+		}
+	}
+	for _, root := range []string{"/opt/wynd", "/opt/Recheck 2512", "/srv/wynd-2"} {
+		if strings.HasPrefix(ComposeFile(Spec{Root: root}), "name:") {
+			t.Fatalf("existing Compose project name overridden for %q", root)
+		}
+	}
+	first, _ := NewLayout("/opt/тест каталог")
+	moved, _ := NewLayout("/srv/тест каталог")
+	if first.projectName() != moved.projectName() {
+		t.Fatal("whole-directory move changed the project name")
+	}
+}
+
 // Переезд на каталог другого места: папка едет со своим именем, поэтому имя
 // каталога на новом сервере должно совпадать; для переезда одних данных имя
 // не важно. Архив собирается от размещения старого сервера.

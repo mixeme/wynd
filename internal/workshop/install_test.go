@@ -54,7 +54,8 @@ func newFakeHost() *fakeHost {
 	return &fakeHost{images: map[string]bool{}, files: map[string]string{}, freeKB: 5 << 20, memKB: 4 << 20}
 }
 
-const testLink = "https://family.example.ru/admin/bootstrap?token=s3cr3t-t0ken"
+const testToken = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+const testLink = "https://family.example.ru/admin/bootstrap?token=" + testToken
 
 func (h *fakeHost) handle(command string, stdin []byte) (string, int) {
 	h.mu.Lock()
@@ -199,6 +200,8 @@ func (h *fakeHost) handle(command string, stdin []byte) (string, int) {
 		path := strings.TrimSuffix(strings.Fields(command)[2], ".new")
 		h.files[path] = string(stdin)
 		return "", 0
+	case strings.HasPrefix(command, "cat -- ") && strings.HasSuffix(command, "/keys/bootstrap 2>/dev/null"):
+		return testToken + "\n", 0
 	case strings.HasPrefix(command, "cat "):
 		path := strings.TrimPrefix(command, "cat ")
 		if body, ok := h.files[path]; ok {
@@ -216,8 +219,6 @@ func (h *fakeHost) handle(command string, stdin []byte) (string, int) {
 		return "wynd\ncaddy\n", 0
 	case strings.Contains(command, "State.Health.Status"):
 		return "", exit(!h.running)
-	case strings.Contains(command, "grep -o 'bootstrap URL"):
-		return "bootstrap URL: " + testLink + "\n", 0
 	}
 	return "unexpected: " + command, 127
 }
@@ -362,12 +363,51 @@ func TestInstallOnCleanServer(t *testing.T) {
 		t.Fatalf("данные в томах Docker:\n%s", ComposeFile(spec))
 	}
 	for _, entry := range res.Log {
-		if strings.Contains(entry.Command+entry.Output, "s3cr3t-t0ken") {
+		if strings.Contains(entry.Command+entry.Output, testToken) {
 			t.Fatalf("ссылка первого запуска попала в журнал: %+v", entry)
 		}
 	}
 	if len(seen) == 0 || !seen[0].Running {
 		t.Fatal("окно не видело хода установки")
+	}
+}
+
+func TestReadBootstrapLinkUsesSelectedDirectory(t *testing.T) {
+	layout, err := NewLayout("/opt/тест каталог")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name, output, link string
+		code               int
+	}{
+		{"valid", testToken + "\n", testLink, 0},
+		{"existing token", "local+setup/42\n", "https://family.example.ru/admin/bootstrap?token=local%2Bsetup%2F42", 0},
+		{"missing", "missing", "", 1},
+		{"malformed", testToken + "\nunexpected", "", 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			session := dialTestHost(t, func(command string, _ []byte) (string, int) {
+				if command != "cat -- '/opt/тест каталог/data/keys/bootstrap' 2>/dev/null" {
+					t.Errorf("unexpected command: %s", command)
+					return "", 127
+				}
+				return tc.output, tc.code
+			})
+			r := &Run{sess: session, layout: layout, report: func() {}}
+			err := r.readBootstrapLink(t.Context(), "https://family.example.ru")
+			if (err == nil) != (tc.link != "") || r.link != tc.link {
+				t.Fatalf("link matches expected = %v, error: %v", r.link == tc.link, err)
+			}
+			for _, entry := range r.log {
+				if strings.Contains(entry.Command+entry.Output, testToken) {
+					t.Fatal("setup token leaked into log")
+				}
+			}
+			if err != nil && strings.Contains(err.Error(), testToken) {
+				t.Fatal("setup token leaked into error")
+			}
+		})
 	}
 }
 

@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"path"
 	"strings"
@@ -1288,12 +1289,23 @@ func buildCodeFailure(code int) *StepError {
 // ComposeFile — /opt/wynd/compose.yaml: то же, что deploy/docker/compose.yaml,
 // но с готовым образом вместо сборки из исходников.
 func ComposeFile(spec Spec) string {
-	if spec.Mode == ModeExternalProxy {
-		return externalProxyCompose(spec)
+	var content string
+	switch {
+	case spec.Mode == ModeExternalProxy:
+		content = externalProxyCompose(spec)
+	case spec.Proxy != "":
+		content = ownProxyCompose(spec)
+	default:
+		content = ownCaddyCompose(spec)
 	}
-	if spec.Proxy != "" {
-		return ownProxyCompose(spec)
+	layout := spec.layout()
+	if layout.defaultProjectName() == "" {
+		return "name: " + layout.projectName() + "\n" + content
 	}
+	return content
+}
+
+func ownCaddyCompose(spec Spec) string {
 	return `# Wynd со своим Caddy. Файл создал установщик Wynd; устроен так же, как
 # deploy/docker/compose.yaml в исходниках, — обслуживается по той же документации.
 
@@ -1362,6 +1374,7 @@ type installFile struct{ path, content string }
 
 // installFilesAt — что положить в каталог установки и какие папки создать.
 func installFilesAt(l Layout, spec Spec) (files []installFile, dirs string) {
+	spec.Root = l.Root()
 	files = []installFile{{l.Compose(), ComposeFile(spec)}}
 	dirs = "mkdir -p " + ShellPath(l.Data())
 	if spec.Mode == ModeExternalProxy {
@@ -1543,7 +1556,7 @@ func startStep(spec Spec) step {
 				if err != nil {
 					return err
 				}
-				if name := networkConflict(out, path.Base(r.layout.Root())); name != "" {
+				if name := networkConflict(out, r.layout.projectName()); name != "" {
 					return &StepError{
 						Message: "Сеть Docker для связи с прокси занята",
 						Advice:  "Диапазон " + proxySubnet + " уже использует сеть «" + name + "». Удалите чужую сеть или выберите другой сервер и нажмите «Повторить».",
@@ -1744,25 +1757,31 @@ func linkStep(spec Spec) step {
 				// Сервер уже настроен: ссылки первого запуска у него нет.
 				return nil
 			}
-			// Ссылку в журнал не кладём: по ней становятся администратором.
-			res, err := r.sess.Exec(ctx, r.layout.ComposeCommand()+"logs --no-color wynd 2>&1 | grep -o 'bootstrap URL: [^ ]*' | tail -n 1", nil, shortTimeout)
-			if err != nil {
-				return err
-			}
-			url, ok := strings.CutPrefix(strings.TrimSpace(res.Output), "bootstrap URL: ")
-			if !ok || !strings.HasPrefix(url, site+"/") {
-				return &StepError{
-					Message: "Wynd работает, но не назвал ссылку первого запуска",
-					Advice:  "Нажмите «Повторить».",
-				}
-			}
-			r.record("ссылка первого запуска", "получена — она на следующем экране")
-			r.mu.Lock()
-			r.link = url
-			r.mu.Unlock()
-			return nil
+			return r.readBootstrapLink(ctx, site)
 		},
 	}
+}
+
+// readBootstrapLink reads the setup token over the existing SSH session. Keep
+// both the token and the command output out of the installation journal.
+func (r *Run) readBootstrapLink(ctx context.Context, site string) error {
+	res, err := r.sess.Exec(ctx, "cat -- "+ShellPath(path.Join(r.layout.Data(), "keys", "bootstrap"))+" 2>/dev/null", nil, shortTimeout)
+	if err != nil {
+		return err
+	}
+	token := strings.TrimSpace(res.Output)
+	if res.Code != 0 || token == "" || strings.ContainsAny(token, "\x00\r\n") {
+		return &StepError{
+			Message: "Wynd работает, но не назвал ссылку первого запуска",
+			Advice:  "Нажмите «Повторить».",
+		}
+	}
+	link := site + "/admin/bootstrap?" + url.Values{"token": {token}}.Encode()
+	r.record("ссылка первого запуска", "получена — она на следующем экране")
+	r.mu.Lock()
+	r.link = link
+	r.mu.Unlock()
+	return nil
 }
 
 // certbotImage — им отзываем сертификат: у Caddy своей команды отзыва нет.

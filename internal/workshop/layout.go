@@ -153,6 +153,29 @@ func (l Layout) ContainerFilter() string {
 		l.shellRoot() + " --filter label=com.docker.compose.service=wynd 2>/dev/null"
 }
 
+// defaultProjectName follows Compose's normalization of the directory base.
+// Installations that already have a valid derived name retain it.
+func (l Layout) defaultProjectName() string {
+	name := strings.Map(func(r rune) rune {
+		if r >= 'A' && r <= 'Z' {
+			return r + ('a' - 'A')
+		}
+		if r >= 'a' && r <= 'z' || r >= '0' && r <= '9' || r == '-' || r == '_' {
+			return r
+		}
+		return -1
+	}, path.Base(l.Root()))
+	return strings.TrimLeft(name, "-_")
+}
+
+func (l Layout) projectName() string {
+	if name := l.defaultProjectName(); name != "" {
+		return name
+	}
+	// Whole-directory moves preserve the base name, including across hosts.
+	return "wynd-" + sum(path.Base(l.Root()))[:16]
+}
+
 // ComposeCommand — начало команды docker compose в этом каталоге.
 func (l Layout) ComposeCommand() string {
 	return "cd " + l.shellRoot() + " && docker compose "
