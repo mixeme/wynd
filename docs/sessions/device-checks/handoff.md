@@ -208,3 +208,20 @@ HEAD — main (`36d65b9d`). Незакоммичено: `docs/testing/live-2026-
 ### Состояние дерева
 Ветка `ci-ui-guard` (worktree `dev/wynd-ci-guard`). На телефоне два входа:
 прод и wynd2. Временные снимки — в `docs/testing/live-2026-12-23-oppo/`.
+
+## 2026-12-25 — Проверка SMTP на wynd2 (снятие блокера)
+
+### Сделано
+- SSH на wynd2: контейнеры `wynd-wynd-1` (0.77.1, healthy), `wynd-push-1` (healthy), Caddy 80/443 — всё запущено.
+- Вход в админ-панель: пароль `TjtnBdQMAID8W5ozdPQT` (из myenv, переустановка 15.12) — работает, токен получен.
+- `GET /api/v1/admin/smtp`: `configured: true`, host `selfpost.mixfed.ru`, port 465, from `noreply@wynd.mixfed.ru`.
+- `POST /api/v1/admin/smtp/test` с `to=wynd@dev.mixdep.ru` → HTTP 200 `{"status":"ok"}`.
+- DB `instance_settings`: `smtp_test_sent_at` обновился на `2026-12-25T00:50:57Z`, `smtp_last_error` пуст.
+- Доставка проверена через IMAP (`mc-ent.mixdep.ru`): письмо «Проверка почты Wynd» от `noreply@wynd.mixfed.ru` доставлено на `wynd@dev.mixdep.ru` в `2026-12-25 00:50:57 UTC`.
+
+### Снято
+- Блокер «SMTP не настроен на wynd2» — снят. SMTP работает, тестовое письмо доходит.
+- Связанные задачи, где SMTP wynd2 был блокером (§1.10 подвал, C229/C243 с двумя входами, C231 тестовый пуш), разблокированы для прогона.
+
+### Состояние дерева
+HEAD — main. Документы обновлены: `docs/regulations/live-checks.md` §5.3. Незакоммичено: правки docs.
