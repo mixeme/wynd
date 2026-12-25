@@ -199,6 +199,11 @@ final class PushRegistry {
      */
     JSONObject ensure(String instance, String origin, String account, String vapid,
             String changedServer) throws JSONException {
+        return ensure(instance, origin, account, vapid, changedServer, false);
+    }
+
+    JSONObject ensure(String instance, String origin, String account, String vapid,
+            String changedServer, boolean needsRegistration) throws JSONException {
         JSONObject registration = get(instance);
         if (!enabled() || !allowed() || !hasDistributor()) return registration;
         String distributor = store.string(DISTRIBUTOR, "");
@@ -226,7 +231,8 @@ final class PushRegistry {
         }
         long now = System.nanoTime() / 1_000_000;
         Long lastRequest = requestedAt.get(instance);
-        if (!registration.has("subscription") && (lastRequest == null || now - lastRequest >= 30_000)) {
+        if ((!registration.has("subscription") || needsRegistration)
+                && (lastRequest == null || now - lastRequest >= 30_000)) {
             requestedAt.put(instance, now);
             try { connector.register(instance, vapid); }
             catch (RuntimeException error) { requestedAt.remove(instance); throw error; }
@@ -328,7 +334,10 @@ final class PushRegistry {
         }
 
         public void register(String instance, String vapid) {
-            UnifiedPush.register(context, instance, "Wynd", vapid);
+            String distributor = savedDistributor();
+            String message = "mixeme.wynd.push".equals(distributor) || "mixeme.wynd.push.debug".equals(distributor)
+                    ? "Wynd:" + instance : "Wynd";
+            UnifiedPush.register(context, instance, message, vapid);
         }
 
         public void unregister(String instance) { UnifiedPush.unregister(context, instance); }

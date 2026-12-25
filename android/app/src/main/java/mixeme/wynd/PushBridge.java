@@ -231,8 +231,9 @@ final class PushBridge {
             // только при настоящей смене адреса: повтор той же привязки не
             // снимает подписку (06.12.2026).
             String server = request.optString("server", "");
-            boolean moved = !server.isEmpty() && bindServer(instance, server);
-            result = registry.ensure(instance, accountOrigin, account, key, moved ? server : null);
+            ServerBinding binding = bindServer(instance, server);
+            result = registry.ensure(instance, accountOrigin, account, key,
+                    binding.changed ? server : null, binding.needsRegistration);
         } else {
             result = registry.get(instance);
             if (op.equals("remove")) registry.remove(instance);
@@ -258,12 +259,23 @@ final class PushBridge {
      * Stores the per-instance push server in the selected deliverer before
      * registration. The provider call binds only the caller's own token; the
      * deliverer validates the address and does not change its global default.
-     * Returns whether the deliverer reports a real change of the bound
-     * address. A deliverer without the method keeps using the default server
-     * and reports false, so an old deliverer never loses its subscription.
+     * Returns whether the address changed and whether the deliverer still needs
+     * the logical instance mapped to the connector UUID. Older deliverers do not
+     * report the mapping status and keep their existing registration behaviour.
      */
-    private boolean bindServer(String instance, String server) {
-        if (!server.startsWith("https://") || server.length() > 2048) return false;
+    private static final class ServerBinding {
+        final boolean changed;
+        final boolean needsRegistration;
+        ServerBinding(boolean changed, boolean needsRegistration) {
+            this.changed = changed;
+            this.needsRegistration = needsRegistration;
+        }
+    }
+
+    private ServerBinding bindServer(String instance, String server) {
+        if (!server.isEmpty() && (!server.startsWith("https://") || server.length() > 2048)) {
+            return new ServerBinding(false, false);
+        }
         String saved = UnifiedPush.getSavedDistributor(activity);
         // Разовый выбор доставщика (без «Больше не спрашивать») не попадает
         // в saved: без ack bind пропускался, первая REGISTER уходила без
@@ -282,12 +294,15 @@ final class PushBridge {
             try {
                 android.os.Bundle bound = activity.getContentResolver().call(
                         Uri.parse("content://" + pkg + ".servers/servers"), "bind", null, extras);
-                return bound != null && bound.getBoolean("bound") && bound.getBoolean("changed");
+                if (bound != null && bound.getBoolean("bound")) {
+                    return new ServerBinding(bound.getBoolean("changed"),
+                            bound.containsKey("mapped") && !bound.getBoolean("mapped"));
+                }
             } catch (RuntimeException ignored) {
                 // Older deliverer: the default server is used, as before.
             }
         }
-        return false;
+        return new ServerBinding(false, false);
     }
 
     /**
@@ -379,9 +394,10 @@ final class PushBridge {
         String origin = request.optString("origin", "");
         if (!account.isEmpty() && !origin.isEmpty()) {
             try {
-                instance = registry.instance(origin, account);
+                if (!account.matches("[A-Za-z0-9_-]{1,128}")) throw new IllegalArgumentException("Invalid account");
+                instance = registry.instance(ServerOrigin.parse(origin, BuildConfig.DEBUG).url(), account);
             } catch (IllegalArgumentException ignored) {
-                instance = "";
+                return new JSONObject().put("started", false);
             }
         }
         // Подтверждение открывает только выбранный доставщик: иначе при

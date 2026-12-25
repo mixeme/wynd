@@ -305,4 +305,23 @@ public final class PushRegistryTest {
         assertFalse(PushRegistry.endpointOnServer("", "https://push.example.net"));
         assertFalse(PushRegistry.endpointOnServer(null, "https://push.example.net"));
     }
+
+    @Test public void mappingMigrationKeepsSubscriptionAndRegistersOnlyNamedInstance() throws Exception {
+        PushRegistry.retryRequested();
+        Memory store = new Memory();
+        FakeConnector connector = new FakeConnector();
+        PushRegistry registry = new PushRegistry(store, connector);
+        registry.setEnabled(true);
+        String a = registry.instance("https://a.example/", "a");
+        String b = registry.instance("https://b.example/", "b");
+        subscribe(registry, a, "https://a.example/", "a", "https://push.example/a");
+        subscribe(registry, b, "https://b.example/", "b", "https://push.example/b");
+        JSONObject migration = registry.ensure(a, "https://a.example/", "a", VAPID, null, true);
+        assertNotNull(migration.optJSONObject("subscription"));
+        assertEquals(Arrays.asList(a, b, a), connector.registered);
+        assertNotNull(registry.get(b).optJSONObject("subscription"));
+        assertTrue(connector.unregistered.isEmpty());
+        PushRegistry.retryRequested();
+    }
+
 }

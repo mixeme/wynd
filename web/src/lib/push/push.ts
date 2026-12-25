@@ -385,10 +385,9 @@ export async function androidPushCurrentServer(origin?: string): Promise<string 
 	} catch {
 		return null;
 	}
-	// Вход текущего интерфейса первым: у разных входов могут быть разные
-	// push-серверы, а строка относится к открытому интерфейсу.
+	// Строка относится к входу текущего интерфейса; локальная сессия хранит пустой origin.
 	const ordered = origin
-		? [...sessions].sort((a, b) => (a.origin === origin ? -1 : b.origin === origin ? 1 : 0))
+		? sessions.filter((session) => (session.origin || window.location.origin) === origin)
 		: sessions;
 	for (const session of ordered) {
 		try {

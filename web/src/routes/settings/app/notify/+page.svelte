@@ -298,7 +298,11 @@
 		pushServerError = '';
 		try {
 			const sessions = await loadSessions();
-			const session = sessions.find((s) => s.origin === interfaceOrigin) ?? sessions[0];
+			const session = sessions.find((s) => (s.origin || interfaceOrigin) === interfaceOrigin);
+			if (!session) {
+				pushServerError = 'Не удалось открыть подтверждение. Попробуйте ещё раз.';
+				return false;
+			}
 			const result = await activateAndroidPushServer(address, session);
 			if (!result.started) {
 				pushServerError = 'Wynd Push не открылся. Установите приложение и попробуйте снова.';

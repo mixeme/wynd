@@ -412,6 +412,8 @@ it('androidPushCurrentServer: сервер подписки текущего в�
 		}
 	});
 	expect(await androidPushCurrentServer('')).toBe('https://push.first.example.invalid');
+	expect(await androidPushCurrentServer(window.location.origin)).toBe('https://push.first.example.invalid');
+	expect(await androidPushCurrentServer('https://missing.example.invalid')).toBeNull();
 	expect(await androidPushCurrentServer('https://second.example.invalid')).toBe(
 		'https://push.second.example.invalid'
 	);
