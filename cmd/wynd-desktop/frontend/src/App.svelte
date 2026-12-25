@@ -457,10 +457,13 @@ import ServerPlate from '$ui/data/ServerPlate.svelte';
 	}
 </script>
 
+<svelte:window onresize={() => void syncMaximised()} />
+
 <div class="desk-win" class:maximised>
 	<TitleBar
 		title={`Wynd Настольный${version ? ` [${version}]` : ''}`}
 		{maximised}
+		nativeSnapLayouts
 		onminimise={() => rt?.WindowMinimise()}
 		ontoggle={() => {
 			rt?.WindowToggleMaximise();
