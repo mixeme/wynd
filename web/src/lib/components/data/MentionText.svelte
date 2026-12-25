@@ -8,8 +8,4 @@
 	let { body, class: className = '' }: { body: string; class?: string } = $props();
 </script>
 
-<span class="mention-text {className}"
-	>{#each splitMentionBody(body) as part, i (i)}{#if part.kind === 'mention'}<span class="men"
-				>{part.value}</span
-			>{:else}{part.value}{/if}{/each}</span
->
+<span class="mention-text {className}">{#each splitMentionBody(body) as part, i (i)}{#if part.kind === 'mention'}<span class="men">{part.value}</span>{:else}{part.value}{/if}{/each}</span>
