@@ -287,6 +287,17 @@ test('unknown fingerprint of one auto-connection does not block another or disab
 	assert.equal(ui.elements('h2')[0].textContent, 'Wynd работает');
 });
 
+test('update completion displays the actual backup directory', async (t) => {
+	const ui = await open(t, [profile('a', { auto_connect: true })], {
+		ServerPage: () => ({ ...page, state: { ...page.state, root: '/opt/recheck 2512' } }),
+		StartUpdate: () => ({ running: false, done: true, steps: [], log: [] })
+	});
+	await ui.click('Обновить');
+	await ui.click('Обновить');
+	assert.equal(ui.elements('h2')[0].textContent, 'Wynd обновлён');
+	assert.match(ui.dom.window.document.body.textContent, /\/opt\/recheck 2512\/backups\/1\.0\.0/);
+});
+
 test('background update remains attached to its profile across server and archive navigation', async (t) => {
 	const progress = {
 		running: true,

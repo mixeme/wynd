@@ -337,6 +337,7 @@ export const SCENES: Scene[] = [
 		acts: [...go, { click: 'Обновить' }, { click: 'Обновить' }, { click: 'Полный вывод сборки' }]
 	},
 	{ name: '7g-udone', fake: { ...toPult(pult), StartUpdate: () => progress(doneSteps, { running: false, done: true }) }, acts: [...go, { click: 'Обновить' }, { click: 'Обновить' }] },
+	{ name: '7g-udone-custom-root', fake: { ...toPult(page({ root: '/opt/recheck 2512' })), StartUpdate: () => progress(doneSteps, { running: false, done: true }) }, acts: [...go, { click: 'Обновить' }, { click: 'Обновить' }] },
 	{ name: '8a-bplan', fake: toPult(pult), acts: [...go, { click: 'Сделать' }] },
 	{
 		name: '8a2-bplan-encrypt',

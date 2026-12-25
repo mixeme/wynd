@@ -859,7 +859,7 @@
 				: `Wynd ${p.upTo} поставлен, сайт остановлен.`}
 		</p>
 		<Notice>
-			Копия данных до обновления лежит на сервере в папке /opt/wynd/backups/{p.upFrom}{p.page
+			Копия данных до обновления лежит на сервере в папке {p.page?.state.root || p.actualRoot}/backups/{p.upFrom}{p.page
 				? ` — ${gb(p.page.copy_bytes)}`
 				: ''}.
 		</Notice>
