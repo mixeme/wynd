@@ -141,6 +141,7 @@ export interface UpdateMark {
 
 export interface ServerState {
 	installed: boolean;
+	root?: string;
 	version?: string;
 	image?: string;
 	domain?: string;

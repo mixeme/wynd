@@ -145,6 +145,15 @@ func mergePushEnv(content string) (string, error) {
 
 func installFilesForRun(ctx context.Context, r *Run, spec Spec) ([]installFile, string, error) {
 	files, dirs := installFilesAt(r.layout, spec)
+	if r.layout.defaultProjectName() == "" {
+		// Preserve an explicit project on retry, reinstall, or a full move.
+		previous, err := readPushFile(ctx, r.sess, r.layout.Compose())
+		if err != nil {
+			return nil, "", err
+		}
+		currentName := r.layout.installedProjectName(previous)
+		files[0].content = strings.Replace(files[0].content, "name: "+r.layout.projectName()+"\n", "name: "+currentName+"\n", 1)
+	}
 	if spec.PushDomain == "" {
 		return files, dirs, nil
 	}

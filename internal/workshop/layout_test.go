@@ -315,6 +315,46 @@ func TestComposeCarriesInstallMark(t *testing.T) {
 	}
 }
 
+func TestComposeProjectNameForNonLatinDirectory(t *testing.T) {
+	for _, root := range []string{"/opt/тест каталог", "/srv/другой каталог", "/opt/---___"} {
+		layout, err := NewLayout(root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		name := layout.projectName()
+		if !strings.HasPrefix(name, "wynd-") || layout.defaultProjectName() != "" {
+			t.Fatalf("invalid fallback for %q: %q", root, name)
+		}
+		for _, spec := range []Spec{
+			{Root: root}, {Root: root, Mode: ModeExternalProxy}, {Root: root, Proxy: ProxyCaddy},
+		} {
+			if !strings.HasPrefix(ComposeFile(spec), "name: "+name+"\n") {
+				t.Fatalf("project name missing for %+v", spec)
+			}
+		}
+	}
+	for _, root := range []string{"/opt/wynd", "/opt/Recheck 2512", "/srv/wynd-2"} {
+		if strings.HasPrefix(ComposeFile(Spec{Root: root}), "name:") {
+			t.Fatalf("existing Compose project name overridden for %q", root)
+		}
+	}
+	first, _ := NewLayout("/opt/тест каталог")
+	moved, _ := NewLayout("/srv/тест каталог")
+	if first.projectName() == moved.projectName() {
+		t.Fatal("distinct roots share a generated project name")
+	}
+	previous := ComposeFile(Spec{Root: first.Root()})
+	if moved.installedProjectName(previous) != first.projectName() {
+		t.Fatal("whole-directory move must preserve the existing explicit name")
+	}
+	// Reinstall through the normal files step after a move must keep that name.
+	sess := dialTestHost(t, func(_ string, _ []byte) (string, int) { return previous, 0 })
+	files, _, err := installFilesForRun(t.Context(), &Run{layout: moved, sess: sess}, Spec{Root: moved.Root()})
+	if err != nil || len(files) == 0 || !strings.HasPrefix(files[0].content, "name: "+first.projectName()+"\n") {
+		t.Fatalf("existing project name lost: %v", err)
+	}
+}
+
 // Переезд на каталог другого места: папка едет со своим именем, поэтому имя
 // каталога на новом сервере должно совпадать; для переезда одних данных имя
 // не важно. Архив собирается от размещения старого сервера.

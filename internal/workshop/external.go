@@ -230,24 +230,7 @@ func externalCheckStep(spec Spec) step {
 				// Сервер уже настроен: ссылки первого запуска у него нет.
 				return nil
 			}
-			// Ссылку в журнал не кладём: по ней становятся администратором.
-			out, err := r.sess.Exec(ctx, r.layout.ComposeCommand()+"logs --no-color wynd 2>&1 | grep -o 'bootstrap URL: [^ ]*' | tail -n 1", nil, shortTimeout)
-			if err != nil {
-				return err
-			}
-			link, ok := strings.CutPrefix(strings.TrimSpace(out.Output), "bootstrap URL: ")
-			site := "https://" + spec.Domain + "/"
-			if !ok || !strings.HasPrefix(link, site) {
-				return &StepError{
-					Message: "Wynd работает, но не назвал ссылку первого запуска",
-					Advice:  "Нажмите «Повторить».",
-				}
-			}
-			r.record("ссылка первого запуска", "получена — она на следующем экране")
-			r.mu.Lock()
-			r.link = link
-			r.mu.Unlock()
-			return nil
+			return r.readBootstrapLink(ctx, "https://"+spec.Domain)
 		},
 	}
 }

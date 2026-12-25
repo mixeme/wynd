@@ -424,6 +424,7 @@ func (w *Wizard) ReturnPrevious(ctx context.Context) ServiceResult {
 		}
 	}
 	sess := w.session
+	layout := w.layout()
 	var from string
 	start := true
 	if w.state != nil {
@@ -438,11 +439,11 @@ func (w *Wizard) ReturnPrevious(ctx context.Context) ServiceResult {
 	}
 	runCtx, cancel := context.WithTimeout(ctx, 30*time.Minute)
 	defer cancel()
-	log, err := ReturnPreviousAt(runCtx, sess, w.layout(), from, start)
+	log, err := ReturnPreviousAt(runCtx, sess, layout, from, start)
 	res := ServiceResult{OK: err == nil, Log: log}
 	if err != nil {
 		res.Message = "Вернуть не получилось"
-		res.Advice = "Что ответил сервер — в «подробностях». Копия данных на месте: /opt/wynd/backups/" + from + "."
+		res.Advice = "Что ответил сервер — в «подробностях». Копия данных на месте: " + layout.Backups() + "/" + from + "."
 	}
 	w.mu.Lock()
 	w.progress = Progress{}
