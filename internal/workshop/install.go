@@ -1556,7 +1556,15 @@ func startStep(spec Spec) step {
 				if err != nil {
 					return err
 				}
-				if name := networkConflict(out, r.layout.projectName()); name != "" {
+				project := r.layout.projectName()
+				if r.layout.defaultProjectName() == "" {
+					compose, err := readPushFile(ctx, r.sess, r.layout.Compose())
+					if err != nil {
+						return err
+					}
+					project = r.layout.installedProjectName(compose)
+				}
+				if name := networkConflict(out, project); name != "" {
 					return &StepError{
 						Message: "Сеть Docker для связи с прокси занята",
 						Advice:  "Диапазон " + proxySubnet + " уже использует сеть «" + name + "». Удалите чужую сеть или выберите другой сервер и нажмите «Повторить».",

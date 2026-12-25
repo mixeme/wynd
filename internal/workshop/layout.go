@@ -172,8 +172,20 @@ func (l Layout) projectName() string {
 	if name := l.defaultProjectName(); name != "" {
 		return name
 	}
-	// Whole-directory moves preserve the base name, including across hosts.
-	return "wynd-" + sum(path.Base(l.Root()))[:16]
+	// Different roots can have the same non-Latin base name. Give a fresh
+	// installation its own project; the explicit name travels in compose.yaml.
+	return "wynd-" + sum(l.Root())[:16]
+}
+
+var generatedProjectName = regexp.MustCompile(`^name: (wynd-[0-9a-f]{16})\r?\n`)
+
+func (l Layout) installedProjectName(compose string) string {
+	if l.defaultProjectName() == "" && strings.Contains(compose, installMark) {
+		if match := generatedProjectName.FindStringSubmatch(compose); match != nil {
+			return match[1]
+		}
+	}
+	return l.projectName()
 }
 
 // ComposeCommand — начало команды docker compose в этом каталоге.

@@ -340,8 +340,18 @@ func TestComposeProjectNameForNonLatinDirectory(t *testing.T) {
 	}
 	first, _ := NewLayout("/opt/тест каталог")
 	moved, _ := NewLayout("/srv/тест каталог")
-	if first.projectName() != moved.projectName() {
-		t.Fatal("whole-directory move changed the project name")
+	if first.projectName() == moved.projectName() {
+		t.Fatal("distinct roots share a generated project name")
+	}
+	previous := ComposeFile(Spec{Root: first.Root()})
+	if moved.installedProjectName(previous) != first.projectName() {
+		t.Fatal("whole-directory move must preserve the existing explicit name")
+	}
+	// Reinstall through the normal files step after a move must keep that name.
+	sess := dialTestHost(t, func(_ string, _ []byte) (string, int) { return previous, 0 })
+	files, _, err := installFilesForRun(t.Context(), &Run{layout: moved, sess: sess}, Spec{Root: moved.Root()})
+	if err != nil || len(files) == 0 || !strings.HasPrefix(files[0].content, "name: "+first.projectName()+"\n") {
+		t.Fatalf("existing project name lost: %v", err)
 	}
 }
 
