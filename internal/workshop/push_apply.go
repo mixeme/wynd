@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"strconv"
 	"strings"
 )
 
@@ -297,12 +298,18 @@ func activatePushAdd(ctx context.Context, r *Run, p pushSettings, files pushAddF
 	}
 	if files.caddy.content == files.baseCaddy {
 		caddy := installFile{files.caddy.path, files.baseCaddy + p.caddySite()}
-		check := compose + "run --rm -T --no-deps --pull never --entrypoint caddy caddy validate --config /dev/stdin --adapter caddyfile 2>&1"
+		// Compose 2.26 accepts --pull on up, but not on run. Use the existing
+		// Caddy container with its actual mounts; on a resumed addition it
+		// may need to be started first. Never fetch or recreate it here.
+		if _, err := r.must(ctx, compose+"up -d --no-deps --pull never --no-recreate caddy 2>&1", packageTimeout); err != nil {
+			return err
+		}
+		check := compose + "exec -T caddy caddy validate --config /dev/stdin --adapter caddyfile 2>&1"
 		result, err := r.sess.Exec(ctx, check, strings.NewReader(caddy.content), packageTimeout)
-		r.record("проверка настройки Caddy", "")
 		if err != nil {
 			return err
 		}
+		r.record("проверка настройки Caddy", "код завершения: "+strconv.Itoa(result.Code))
 		if result.Code != 0 {
 			return &StepError{Message: "Caddy не принял настройку сервера уведомлений"}
 		}

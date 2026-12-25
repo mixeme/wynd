@@ -70,6 +70,9 @@ func (h *pushApplyHost) exec(command string, input []byte) (string, int) {
 		_, exists := h.files[strings.TrimPrefix(command, "test -f ")]
 		return "", exit(!exists)
 	case strings.Contains(command, "caddy validate --config /dev/stdin"):
+		if !strings.Contains(command, "exec -T caddy caddy validate") {
+			return "unsupported validation command", 16
+		}
 		if !strings.Contains(string(input), "example.net") {
 			return "missing Caddy site", 1
 		}
@@ -89,6 +92,7 @@ func (h *pushApplyHost) exec(command string, input []byte) (string, int) {
 	case strings.Contains(command, "ps --all --quiet push"):
 		return fmt.Sprintf("%t %s", h.pushRunning, pushImage), 0
 	case strings.Contains(command, "config --quiet"), strings.Contains(command, "force-recreate caddy"),
+		strings.Contains(command, "up -d --no-deps --pull never --no-recreate caddy"),
 		strings.Contains(command, "State.Health.Status"):
 		return "", 0
 	default:
