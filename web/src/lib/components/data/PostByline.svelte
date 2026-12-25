@@ -46,14 +46,16 @@
 	>
 		<Avatar {initial} {color} {src} />
 	</button>
-	<button
-		type="button"
-		class="name-btn"
-		onclick={(e) => {
-			e.stopPropagation();
-			onprofile(identityId);
-		}}>{name}</button
-	>
+	<div>
+		<button
+			type="button"
+			class="name-btn"
+			onclick={(e) => {
+				e.stopPropagation();
+				onprofile(identityId);
+			}}>{name}</button
+		>
+	</div>
 {:else}
 	<Avatar {initial} {color} {src} />
 	<div class="n">{name}</div>
@@ -62,3 +64,17 @@
 	{#if icon}<Icon name={icon} size="xs" />{/if}{time}
 </div>
 {#if day}<div class="tm tm-icon"><Icon name="day" size="xs" />{day}</div>{/if}
+
+<style>
+	/* Кнопки профиля (dd103c5c) живут в .pa без обёртки: кнопка — не блок,
+	   имя и время рвались по словам («Olenu/ha», «декабр/я», дефект 25.12).
+	   Имя — снова в блочной обёртке; кнопке аватара — та же внешняя форма,
+	   что у Avatar в обычной ветке. */
+	.av-btn {
+		flex: 0 0 auto;
+		display: block;
+	}
+	.name-btn {
+		font-weight: 600;
+	}
+</style>
