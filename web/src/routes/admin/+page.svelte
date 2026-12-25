@@ -22,6 +22,8 @@
 	import Button from '$ui/forms/Button.svelte';
 	import AdminWideLayout from '$lib/layouts/AdminWideLayout.svelte';
 	import { authErrorHint } from '$lib/auth/auth';
+	import { fetchInstance } from '$lib/auth/auth';
+	import { getAdminSession } from '$lib/idb/db';
 	import { formatBytes } from '$lib/format/bytes';
 	import { WORD, plural } from '$lib/format/plural';
 	import { formatAdminDay } from '$lib/format/time';
@@ -60,6 +62,7 @@
 	let circles = $state<AdminStorageCircle[]>([]);
 	let requests = $state<QuotaRequest[]>([]);
 	let server = $state('');
+	let serverVersion = $state('');
 	let error = $state('');
 	let loading = $state(true);
 	let circleQuotaBytes = $state(0);
@@ -248,6 +251,18 @@
 			requests = list;
 			server = caption;
 			syncCircleField(selectedCircle, pendingForCircle);
+
+			// Версия сервера — из /api/v1/instance, а не из вшитой в
+			// клиента сборки (она может быть старше, чем сам сервер).
+			const session = await getAdminSession();
+			if (session?.origin) {
+				try {
+					const info = await fetchInstance(session.origin);
+					serverVersion = info.version ?? '';
+				} catch {
+					serverVersion = '';
+				}
+			}
 		} catch (err) {
 			error = authErrorHint(err);
 		} finally {
@@ -619,5 +634,5 @@
 			</div>
 		{/if}
 	</AdminSection>
-	<AboutFooter class="mt-16" />
+	<AboutFooter class="mt-16" serverVersion={serverVersion} />
 </AdminWideLayout>
