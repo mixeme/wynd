@@ -7,7 +7,9 @@ function makeTarget() {
 }
 
 describe('MentionText', () => {
-	// 1. simple text without mentions — рендер на месте, без лишних переносов
+	// 1. simple text without mentions — рендер на месте, без лишних переносов.
+	// Пробелы шаблона в этой позиции компилятор выбрасывает: разметка может
+	// быть многострочной (prettier), видимого whitespace это не добавляет.
 	it('renders plain text without extra whitespace from template markup', () => {
 		const target = makeTarget();
 		const instance = mount(MentionText, { target, props: { body: 'привет, мир' } });
