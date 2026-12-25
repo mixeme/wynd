@@ -17,7 +17,7 @@ describe('MentionText', () => {
 		expect(span).not.toBeNull();
 		expect(span?.textContent).toBe('привет, мир');
 		// Нет начального или конечного пробела/переноса от шаблона
-		expect(span?.textContent).not.toMatch(/^[\s﻿]+|[\s﻿]+$/);
+		expect(span?.textContent).not.toMatch(/^[\s\uFEFF]+|[\s\uFEFF]+$/);
 		unmount(instance);
 	});
 
