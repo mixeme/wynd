@@ -24,7 +24,7 @@ describe('DayCard', () => {
 		expect(placeholder).toBeNull(); // нет пустой placeholder — есть картинка
 		const img = target.querySelector('img');
 		expect(img).not.toBeNull();
-		expect(img.getAttribute('src')).toBe('https://example.com/cover.jpg');
+		expect(img!.getAttribute('src')).toBe('https://example.com/cover.jpg');
 		unmount(instance);
 	});
 
@@ -85,7 +85,7 @@ describe('DayCard', () => {
 		expect(placeholder).toBeNull(); // нет пустой placeholder
 		const img = target.querySelector('img');
 		expect(img).not.toBeNull();
-		expect(img.getAttribute('src')).toBe('  https://example.com/cover.jpg  ');
+		expect(img!.getAttribute('src')).toBe('  https://example.com/cover.jpg  ');
 		unmount(instance);
 	});
 

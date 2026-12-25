@@ -23,20 +23,20 @@
 </script>
 
 {#snippet body()}
-{#if coverUrl && coverUrl.trim()}
-  <PhotoPlaceholder {photoCount} compactCount style="aspect-ratio:1/1">
-    <img
-      draggable="false"
-      src={coverUrl}
-      alt=""
-      style="width:100%;height:100%;object-fit:cover;border-radius:inherit"
-    />
-  </PhotoPlaceholder>
-{:else if cover}
-  <PhotoPlaceholder variant={cover} {photoCount} compactCount style="aspect-ratio:1/1" />
-{:else}
-  <PhotoPlaceholder empty style="aspect-ratio:1/1" />
-{/if}
+	{#if coverUrl && coverUrl.trim()}
+		<PhotoPlaceholder {photoCount} compactCount style="aspect-ratio:1/1">
+			<img
+				draggable="false"
+				src={coverUrl}
+				alt=""
+				style="width:100%;height:100%;object-fit:cover;border-radius:inherit"
+			/>
+		</PhotoPlaceholder>
+	{:else if cover}
+		<PhotoPlaceholder variant={cover} {photoCount} compactCount style="aspect-ratio:1/1" />
+	{:else}
+		<PhotoPlaceholder empty style="aspect-ratio:1/1" />
+	{/if}
 	<div style="font-weight:600;margin-top:6px">{title}</div>
 	<div style="font-size:11.5px;color:var(--faint)">{subtitle}</div>
 {/snippet}
