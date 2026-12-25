@@ -100,3 +100,4 @@ wynd2 после правки C229).
 - `upConnectorToken` — UUID библиотеки UnifiedPush, логический instance Wynd — отдельный хеш. `message` несёт логический instance, `REGISTER` — UUID.
 ### Состояние дерева
 `wynd-push` main до `e3e02670`; Wynd main с парной правкой.
+- Очистка: основной `wynd-push` подтянут до `e3e02670`, временная ветка и регистрация worktree удалены. Git не смог удалить остаток дерева `D:/Local/Git/wynd-push-c229` из-за ограничения длины пути Windows; вся работа в main.
