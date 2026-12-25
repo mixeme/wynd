@@ -4318,18 +4318,10 @@ input.inp[type='number']::-webkit-outer-spin-button {
 .scroll-room {
 	padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
 }
-/* Узкий экран (первый запуск с телефона): ряд карточек — столбиком,
- * .form-grid-2 — «подпись · поле» в две колонки вместо четырёх. */
-@media (max-width: 600px) {
-	/* Панель на телефоне: две колонки — столбиком. Иначе каждой колонке
-	   остаётся ~142 px и строка приглашения сжимается до пары букв (C96). */
-	.cols {
-		flex-direction: column;
-		gap: 24px;
-	}
 	/* Страница панели выше экрана — даём прокрутку (C101): у экранов панели
 	   нет своего прокрутчика, хвост оставался за нижней границей. Полоса
-	   разделов остаётся наверху. */
+	   разделов остаётся наверху. Прокрутка нужна и на десктопе, не только
+	   на узком экране, иначе хвост страницы обрезается. */
 	.ph.app.adm-scroll {
 		overflow-y: auto;
 	}
@@ -4338,15 +4330,25 @@ input.inp[type='number']::-webkit-outer-spin-button {
 		top: 0;
 		background: var(--paper);
 	}
-	.col-narrow {
-		flex-direction: column;
-	}
-	.form-grid-2 {
-		grid-template-columns: auto minmax(0, 1fr);
-	}
-	.form-grid-2 > .ml-12 {
-		margin-left: 0;
-	}
+
+	/* Узкий экран (первый запуск с телефона): ряд карточек — столбиком,
+	 * .form-grid-2 — «подпись · поле» в две колонки вместо четырёх. */
+	@media (max-width: 600px) {
+		/* Панель на телефоне: две колонки — столбиком. Иначе каждой колонке
+		   остаётся ~142 px и строка приглашения сжимается до пары букв (C96). */
+		.cols {
+			flex-direction: column;
+			gap: 24px;
+		}
+		.col-narrow {
+			flex-direction: column;
+		}
+		.form-grid-2 {
+			grid-template-columns: auto minmax(0, 1fr);
+		}
+		.form-grid-2 > .ml-12 {
+			margin-left: 0;
+		}
 	.form-grid-2 > .grid-end {
 		grid-column: 1 / -1;
 	}
