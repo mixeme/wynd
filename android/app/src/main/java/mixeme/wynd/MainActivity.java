@@ -32,6 +32,7 @@ import java.util.Collections;
 public final class MainActivity extends Activity implements MediaChromeClient.InputClock {
     private static final String TAG = "WyndAndroid";
     private static final long COLD_RETRY_DELAY_MS = 250;
+    private static final long EMBEDDED_RESET_TIMEOUT_MS = 15_000;
     private volatile long lastInputAt;
 
     /** Когда человек последний раз касался экрана или нажимал клавишу (C186). */
@@ -202,7 +203,7 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
             Log.w(TAG, "interface page did not render, result=" + result);
             if (!pageCheckRecovered) {
                 pageCheckRecovered = true;
-                recoverPage(origin.url());
+                recoverPage(origin.url(), true);
                 final int fresh = ++pageCheckGeneration;
                 pageCheckPassed = false;
                 WebView rebuilt = webView;
@@ -223,7 +224,7 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
         Log.w(TAG, "interface check timed out");
         if (!pageCheckRecovered) {
             pageCheckRecovered = true;
-            recoverPage(origin.url());
+            recoverPage(origin.url(), true);
             final int fresh = ++pageCheckGeneration;
             pageCheckPassed = false;
             WebView rebuilt = webView;
@@ -288,7 +289,7 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
      * нельзя использовать; адрес остаётся тем же — страница перезагрузится,
      * сессия, очередь и кэш принадлежат профилю WebView и не теряются.
      */
-    private void recoverPage(String url) {
+    private void recoverPage(String url, boolean resetEmbedded) {
         ServerOrigin origin = server;
         boolean local = localStartup;
         if (origin == null) {
@@ -304,6 +305,9 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
             return;
         }
         if (webView == null) return;
+        // Пустой документ может быть следствием уцелевшего воркера даже
+        // после отметки об обновлении APK. При восстановлении повторяем сброс.
+        if (resetEmbedded && embedded != null) embeddedReset = true;
         webView.loadUrl(local ? StartupAssets.URL : origin.contains(url) ? url : origin.url());
     }
 
@@ -347,13 +351,13 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
         webView.setBackgroundColor(Color.rgb(244, 240, 233));
         webView.setWebViewClient(new WebViewClient() {
             private ColdLoad coldLoad = ColdLoad.FIRST;
+            private int documentGeneration;
+            private int resetGeneration = -1;
 
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 if (view != webView) return;
+                ++documentGeneration;
                 Log.d(TAG, "main frame started " + url);
-                // C197: сброс service worker выполняется до загрузки (showInterface),
-                // здесь он больше не нужен — иначе сброс повторился бы после каждого
-                // перехода и стирал бы кэш воркера.
                 if (coldUrl != null && coldLoad != ColdLoad.FINISHED) {
                     if (!coldUrl.equals(url)) finishColdLoad(view);
                     else if (coldLoad == ColdLoad.ISSUED) coldLoad = ColdLoad.STARTED;
@@ -425,26 +429,43 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
 
             @Override
             public void onPageFinished(WebView view, String url) {
-                if (!server.contains(url)) return;
+                if (view != webView || !server.contains(url)) return;
                 Log.i(TAG, "Selected interface loaded");
                 if (coldUrl != null && coldLoad != ColdLoad.FINISHED) finishColdLoad(view);
-                boolean switchReset = sourceSwitchPending();
-                if (switchReset || embeddedReset) {
-                    if (switchReset) clearSourceSwitchReset();
-                    // Старый сервис-воркер того же origin отдаёт свой index и
-                    // чанки прежнего источника либо прежней сборки APK (как
-                    // чистка Service Worker в Настольном). Снимаем регистрации
-                    // и кэши один раз — на обновление APK и на смену источника;
-                    // IndexedDB, сессии и очередь не трогаем.
-                    if (embeddedReset) {
-                        embeddedReset = false;
-                        markEmbeddedReset();
+                if (embedded == null || resetGeneration == documentGeneration) return;
+                if (!sourceSwitchPending() && !embeddedReset) return;
+                resetGeneration = documentGeneration;
+                // Снимаем регистрации и кэши только в документе выбранного
+                // origin. evaluateJavascript возвращает Promise сразу, поэтому
+                // подтверждение очистки читаем отдельно. Если процесс остановят
+                // или очистка завершится ошибкой, отметка останется ожидающей.
+                view.evaluateJavascript("window.__wyndEmbeddedReset='pending';"
+                        + "(async()=>{try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker"
+                        + ".getRegistrations();await Promise.all(rs.map(r=>r.unregister()));}"
+                        + "if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}"
+                        + "window.__wyndEmbeddedReset='done';}catch(e){window.__wyndEmbeddedReset='failed';}})()", null);
+                awaitEmbeddedReset(view, resetGeneration,
+                        android.os.SystemClock.elapsedRealtime() + EMBEDDED_RESET_TIMEOUT_MS);
+            }
+
+            private void awaitEmbeddedReset(WebView view, int generation, long deadline) {
+                if (view != webView || generation != documentGeneration || isFinishing() || isDestroyed()) return;
+                view.evaluateJavascript("window.__wyndEmbeddedReset", result -> {
+                    if (view != webView || generation != documentGeneration || isFinishing() || isDestroyed()) return;
+                    if ("\"done\"".equals(result)) {
+                        if (sourceSwitchPending()) clearSourceSwitchReset();
+                        if (embeddedReset) {
+                            embeddedReset = false;
+                            markEmbeddedReset();
+                        }
+                        Log.i(TAG, "embedded reset: completed");
+                        view.reload();
+                    } else if ("\"failed\"".equals(result) || android.os.SystemClock.elapsedRealtime() >= deadline) {
+                        Log.w(TAG, "embedded reset: incomplete, will retry");
+                    } else {
+                        view.postDelayed(() -> awaitEmbeddedReset(view, generation, deadline), 200);
                     }
-                    view.evaluateJavascript("(async()=>{try{const rs=await navigator.serviceWorker"
-                            + ".getRegistrations();await Promise.all(rs.map(r=>r.unregister()));"
-                            + "const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}"
-                            + "catch(e){}location.reload();})()", null);
-                }
+                });
             }
 
             @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
@@ -461,7 +482,7 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
                 boolean crashed = false;
                 if (Build.VERSION.SDK_INT >= 26) crashed = detail.didCrash();
                 Log.w(TAG, "WebView renderer gone, crashed=" + crashed);
-                recoverPage(view.getUrl());
+                recoverPage(view.getUrl(), false);
                 return true;
             }
 
