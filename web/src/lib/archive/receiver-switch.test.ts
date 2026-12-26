@@ -275,7 +275,14 @@ describe('revive: «Сервер собирает круг»', () => {
 			...archive,
 			owner: undefined,
 			blobs: [
-				{ id: 'b1', sha256: 'aa', size: 5000, mime: 'image/jpeg', filename: 'a.jpg', entry: 'media/b1.jpg' }
+				{
+					id: 'b1',
+					sha256: 'aa',
+					size: 5000,
+					mime: 'image/jpeg',
+					filename: 'a.jpg',
+					entry: 'media/b1.jpg'
+				}
 			],
 			bytes: 5000
 		} as unknown as LoadedArchive);

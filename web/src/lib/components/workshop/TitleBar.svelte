@@ -35,7 +35,12 @@
 		<button type="button" aria-label="Свернуть" onclick={onminimise}>
 			<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5.5h10" /></svg>
 		</button>
-		<button type="button" style:--wails-non-client-region={nativeSnapLayouts ? 'maximize' : undefined} aria-label={maximised ? 'Восстановить' : 'Развернуть'} onclick={ontoggle}>
+		<button
+			type="button"
+			style:--wails-non-client-region={nativeSnapLayouts ? 'maximize' : undefined}
+			aria-label={maximised ? 'Восстановить' : 'Развернуть'}
+			onclick={ontoggle}
+		>
 			{#if maximised}
 				<svg viewBox="0 0 10 10" aria-hidden="true"
 					><path d="M2.5 2.5V.5h7v7h-2" /><rect x=".5" y="2.5" width="7" height="7" /></svg

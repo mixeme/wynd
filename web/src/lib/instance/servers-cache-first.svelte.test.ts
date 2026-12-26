@@ -172,5 +172,4 @@ describe('servers screen cache first', () => {
 		await vi.waitFor(() => expect(target.textContent).not.toContain('one.example'));
 		expect(target.textContent).toContain('two.example');
 	});
-
 });

@@ -48,11 +48,20 @@ it('Wynd Push не установлен — это не «сервер не вы
 	expect(isPushServerUnset(null)).toBe(false);
 });
 
-
 it('C228: активная или старая подписка без сервера выключает тумблер и показывает пояснение', () => {
 	const enabled = { enabled: true, allowed: true, reason: '' } as const;
-	expect(pushRegistrationState(enabled, state(), true)).toEqual({ enabled: false, missing: false, unsetNotice: true });
-	expect(pushRegistrationState({ ...enabled, enabled: false }, state(), false).unsetNotice).toBe(true);
-	expect(pushRegistrationState(enabled, state({ active: server }), true)).toEqual({ enabled: true, missing: false, unsetNotice: false });
+	expect(pushRegistrationState(enabled, state(), true)).toEqual({
+		enabled: false,
+		missing: false,
+		unsetNotice: true
+	});
+	expect(pushRegistrationState({ ...enabled, enabled: false }, state(), false).unsetNotice).toBe(
+		true
+	);
+	expect(pushRegistrationState(enabled, state({ active: server }), true)).toEqual({
+		enabled: true,
+		missing: false,
+		unsetNotice: false
+	});
 	expect(pushRegistrationState(enabled, state({ selected: false }), true).enabled).toBe(true);
 });

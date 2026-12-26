@@ -601,21 +601,21 @@
 				onerror={(message) => (error = message)}
 			/>
 			<Button variant="colored" onclick={() => void revive(true)}>Оживить круг</Button>
-			{:else if step === 'upload'}
-				<Label>Загружаем круг</Label>
-				<Meter value={total ? sent / total : 0} max={1} />
-				<Hint class="mt-8">
-					{formatBytes(sent)} из {formatBytes(total)}. Не закрывайте страницу, пока круг загружается.
-				</Hint>
-			{:else if step === 'collecting'}
-				<!-- Сервер сверяет загруженные блобы с архивом, считает текстовые
+		{:else if step === 'upload'}
+			<Label>Загружаем круг</Label>
+			<Meter value={total ? sent / total : 0} max={1} />
+			<Hint class="mt-8">
+				{formatBytes(sent)} из {formatBytes(total)}. Не закрывайте страницу, пока круг загружается.
+			</Hint>
+		{:else if step === 'collecting'}
+			<!-- Сервер сверяет загруженные блобы с архивом, считает текстовые
 				     байты (R4) и вставляет круг. Это может занять несколько минут. -->
-				<StatusCard
-					class="mt-16"
-					title="Сервер собирает круг"
-					text="Файлы на сервере — подождите, пока круг оживёт. Страницу можно не держать открытой."
-				/>
-			{:else if step === 'done' && result}
+			<StatusCard
+				class="mt-16"
+				title="Сервер собирает круг"
+				text="Файлы на сервере — подождите, пока круг оживёт. Страницу можно не держать открытой."
+			/>
+		{:else if step === 'done' && result}
 			<!-- 7.33 / 7.34. -->
 			<StatusCard
 				title="Круг на месте"
