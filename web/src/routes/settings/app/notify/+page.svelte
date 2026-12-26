@@ -555,7 +555,7 @@
 				/>
 			{/snippet}
 		</SettingsRow>
-		{#if notificationsOn}
+		{#if notificationsOn || pushServerUnsetNotice}
 			{#if distributorPresent}
 				{#if pushDistributorMissing}
 					<Hint class="mt-8">
