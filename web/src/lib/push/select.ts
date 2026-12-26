@@ -1,4 +1,4 @@
-import type { AndroidPushServers } from '$lib/android/push';
+import type { AndroidPushServers, AndroidPushStatus } from '$lib/android/push';
 
 /**
  * Адрес сервера уведомлений, который нужно активировать при включении.
@@ -29,4 +29,19 @@ export function pushServerToActivate(server: string, state: AndroidPushServers |
  */
 export function isPushServerUnset(state: AndroidPushServers | null): boolean {
 	return state?.installed === true && state.selected === true && !state.active;
+}
+
+/** State of the notification switch and its existing missing-server explanation. */
+export function pushRegistrationState(
+	status: AndroidPushStatus,
+	state: AndroidPushServers | null,
+	hasRegistration: boolean
+) {
+	const unset = isPushServerUnset(state);
+	const requested = status.enabled && status.allowed;
+	return {
+		enabled: requested && hasRegistration && !unset,
+		missing: requested && !hasRegistration && !unset,
+		unsetNotice: unset
+	};
 }

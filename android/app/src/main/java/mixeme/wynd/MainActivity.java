@@ -659,8 +659,8 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
         if (webView != null && !localStartup && !pageCheckPassed) watchInterface();
         UpdateController.get(this).resume(this);
         PushInstallController.get(this).resume(this);
-        // Вернулись из системного диалога/списка батареи — перечитываем состояние.
-        if (push != null) push.batteryResult();
+        // Настройки доставщика или батареи могли измениться, пока Wynd был в фоне.
+        if (push != null) push.resumed();
     }
 
     private void resumePage() {

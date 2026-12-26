@@ -549,6 +549,13 @@ final class PushBridge {
         changed();
     }
 
+    void resumed() {
+        batteryResult();
+        if (trusted()) {
+            web.evaluateJavascript("window.dispatchEvent(new Event('wynd:android-resume'))", null);
+        }
+    }
+
     /**
      * Истёк ли срок ожидания ответа доставщика: кнопка включения не должна
      * оставаться залипшей, если колбэк UnifiedPush не пришёл (например,

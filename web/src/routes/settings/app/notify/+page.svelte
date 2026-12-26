@@ -20,7 +20,7 @@
 		type AndroidPushServers
 	} from '$lib/android/push';
 	import { PUSH_RELEASES_PAGE, installView, type PushInstallView } from '$lib/push/install';
-	import { isPushServerUnset, pushServerToActivate } from '$lib/push/select';
+	import { pushRegistrationState, pushServerToActivate } from '$lib/push/select';
 	import { syncFailureHint as syncFailedHint } from '$lib/push/feedback';
 	import {
 		androidPushCurrentServer,
@@ -63,14 +63,18 @@
 	let pushServerUnsetNotice = $state(false);
 	let pushRunning = $state(false);
 	let pushAwaitingAddress = $state(false);
-	const pushServerRowHidden = $derived(pushSync !== null && pushSync.failures.length > 0);
+	const pushServerRowHidden = $derived(
+		!pushServerUnsetNotice && pushSync !== null && pushSync.failures.length > 0
+	);
 	let pushServer = $state('');
 	let pushServerState = $state<AndroidPushServers | null>(null);
 	let pushCurrentServer = $state<string | null>(null);
 	let pushServerBusy = $state(false);
 	let pushServerError = $state('');
 	const pushServerInstalled = $derived(pushServerState?.installed === true);
-	const pushCurrent = $derived(pushCurrentServer || pushServerState?.active || '');
+	const pushCurrent = $derived(
+		pushServerUnsetNotice ? '' : pushCurrentServer || pushServerState?.active || ''
+	);
 	const delivererName = $derived(pushServerState?.label || pushServerState?.package || 'доставщик');
 	const missingHint = $derived(
 		pushServerState?.label || pushServerState?.package
@@ -256,11 +260,19 @@
 	async function refreshPushState() {
 		await refreshPushServers();
 		if (pushBusy) return;
-		const hasRegistration = await androidPushHasRegistration();
-		const unset = isPushServerUnset(pushServerState);
-		pushEnabled = hasRegistration && !unset;
-		pushMissing = !hasRegistration;
-		pushServerUnsetNotice = unset && hasRegistration;
+		try {
+			const [status, hasRegistration] = await Promise.all([
+				androidPushStatus(),
+				androidPushHasRegistration()
+			]);
+			if (pushBusy) return;
+			const state = pushRegistrationState(status, pushServerState, hasRegistration);
+			pushEnabled = state.enabled;
+			pushMissing = state.missing;
+			pushServerUnsetNotice = state.unsetNotice;
+		} catch {
+			/* Мост временно недоступен. */
+		}
 	}
 
 	async function loadPushOptions() {
@@ -389,16 +401,15 @@
 	async function loadPushStatus() {
 		if (!nativePush) return;
 		try {
-			const status = await androidPushStatus();
-			if (!status.enabled || !status.allowed) return;
-			const [hasRegistration] = await Promise.all([
+			const [status, hasRegistration] = await Promise.all([
+				androidPushStatus(),
 				androidPushHasRegistration(),
 				loadPushServers()
 			]);
-			const unset = isPushServerUnset(pushServerState);
-			pushEnabled = hasRegistration && !unset;
-			pushMissing = !hasRegistration;
-			pushServerUnsetNotice = unset && hasRegistration;
+			const state = pushRegistrationState(status, pushServerState, hasRegistration);
+			pushEnabled = state.enabled;
+			pushMissing = state.missing;
+			pushServerUnsetNotice = state.unsetNotice;
 		} catch {
 			pushError = 'Не удалось прочитать настройку уведомлений.';
 		} finally {
@@ -432,11 +443,11 @@
 			return;
 		}
 		window.addEventListener('wynd:android-push', onPushChanged);
+		window.addEventListener('wynd:android-resume', onResume);
 		void (async () => {
 			await loadInterfaceCard().catch(() => {});
 			await Promise.allSettled([
 				loadPushStatus(),
-				loadPushServers(),
 				androidBuiltinStatus()
 					.then((status) => (builtin = status))
 					.catch(() => (builtin = null))
@@ -511,8 +522,12 @@
 			.catch(() => {});
 		if (pushAwaitingAddress) void resumePushEnable();
 	};
+	const onResume = () => {
+		if (!pushBusy && !pushAwaitingAddress) void refreshPushState();
+	};
 	onDestroy(() => {
 		window.removeEventListener('wynd:android-push', onPushChanged);
+		window.removeEventListener('wynd:android-resume', onResume);
 		stopInstallPolling();
 	});
 </script>

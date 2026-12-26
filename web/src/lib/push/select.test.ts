@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { isPushServerUnset, pushServerToActivate } from './select';
+import { isPushServerUnset, pushRegistrationState, pushServerToActivate } from './select';
 import type { AndroidPushServers } from '$lib/android/push';
 
 const server = 'https://push.wynd.example';
@@ -46,4 +46,13 @@ it('чужой доставщик — не наша забота, даже бе�
 it('Wynd Push не установлен — это не «сервер не выбран»', () => {
 	expect(isPushServerUnset(state({ installed: false }))).toBe(false);
 	expect(isPushServerUnset(null)).toBe(false);
+});
+
+
+it('C228: активная или старая подписка без сервера выключает тумблер и показывает пояснение', () => {
+	const enabled = { enabled: true, allowed: true, reason: '' } as const;
+	expect(pushRegistrationState(enabled, state(), true)).toEqual({ enabled: false, missing: false, unsetNotice: true });
+	expect(pushRegistrationState({ ...enabled, enabled: false }, state(), false).unsetNotice).toBe(true);
+	expect(pushRegistrationState(enabled, state({ active: server }), true)).toEqual({ enabled: true, missing: false, unsetNotice: false });
+	expect(pushRegistrationState(enabled, state({ selected: false }), true).enabled).toBe(true);
 });
