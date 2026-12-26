@@ -4,7 +4,7 @@ import { flushSync, mount, unmount, type Component } from 'svelte';
 import { getDb, putSnapshot, snapshotKey, type SessionRecord } from '$lib/idb/db';
 import { fetchInstance, type InstanceInfo } from '$lib/auth/auth';
 import { fetchCircles, type CircleListItem } from '$lib/circles/circles';
-import { loadSessions } from '$lib/session/session.svelte';
+import { loadSessions, removeSession } from '$lib/session/session.svelte';
 import ServersPage from '../../routes/settings/servers/+page.svelte';
 
 // C100, «Серверы»: сессии и снимки локальны — экран не ждёт сеть. Первый
@@ -22,9 +22,10 @@ vi.mock('$app/state', async () => {
 vi.mock('$lib/navigation/up', () => ({ navigateBack: vi.fn(), closePanel: vi.fn() }));
 vi.mock('$lib/desktop/bridge', () => ({ desktopBridge: () => undefined }));
 vi.mock('$lib/android/bridge', () => ({ androidPort: () => undefined }));
+const earlyLogout = vi.hoisted(() => vi.fn());
 vi.mock('$lib/auth/auth', () => ({
 	fetchInstance: vi.fn(),
-	logoutSession: vi.fn(),
+	logoutSession: earlyLogout,
 	authErrorHint: () => 'Не получилось'
 }));
 vi.mock('$lib/session/session.svelte', () => ({
@@ -101,6 +102,8 @@ beforeEach(async () => {
 	vi.mocked(fetchInstance).mockReset();
 	vi.mocked(fetchCircles).mockReset();
 	vi.mocked(loadSessions).mockReset();
+	vi.mocked(removeSession).mockReset();
+	earlyLogout.mockClear();
 });
 
 afterEach(async () => {
@@ -147,4 +150,27 @@ describe('servers screen cache first', () => {
 		expect(target.textContent).toContain('Число кругов неизвестно');
 		expect(target.textContent).not.toContain('Дом Ани');
 	});
+
+	it('при выходе отдаёт удаление подписки и отзыв токена общей операции', async () => {
+		const first = localSession('https://one.example');
+		const second = localSession('https://two.example');
+		vi.mocked(loadSessions).mockResolvedValue([first, second]);
+		vi.mocked(fetchInstance).mockResolvedValue(INSTANCE);
+		vi.mocked(fetchCircles).mockResolvedValue([]);
+		vi.mocked(removeSession).mockImplementation(async () => {
+			vi.mocked(loadSessions).mockResolvedValue([second]);
+		});
+		await show();
+		await waitForText('one.example');
+		const button = [...target.querySelectorAll('button')].find((item) =>
+			item.textContent?.includes('Выйти на этом устройстве')
+		);
+		expect(button).toBeTruthy();
+		button?.click();
+		await vi.waitFor(() => expect(removeSession).toHaveBeenCalledWith(first.origin));
+		expect(earlyLogout).not.toHaveBeenCalled();
+		await vi.waitFor(() => expect(target.textContent).not.toContain('one.example'));
+		expect(target.textContent).toContain('two.example');
+	});
+
 });

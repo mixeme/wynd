@@ -289,13 +289,3 @@ export async function completeBootstrap(input: {
 	const session = await loginAdmin(input.password);
 	await putAdminSession({ origin: '', token: session.token });
 }
-
-/** Revoke the participant session on the server. Errors are swallowed: the
- * local record is removed regardless, and an already-dead token is fine. */
-export async function logoutSession(origin: string): Promise<void> {
-	try {
-		await apiJson(origin, '/auth/logout', { method: 'POST' });
-	} catch {
-		/* token already invalid or server unreachable */
-	}
-}

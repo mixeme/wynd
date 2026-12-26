@@ -11,7 +11,6 @@
 	import CollapsibleRows from '$ui/data/CollapsibleRows.svelte';
 	import FormLayout from '$lib/layouts/FormLayout.svelte';
 	import Button from '$ui/forms/Button.svelte';
-	import { logoutSession } from '$lib/auth/auth';
 	import { displayHost } from '$lib/auth/origin';
 	import { loadSessions, removeSession } from '$lib/session/session.svelte';
 	import { serverBlockExpandedDefault } from '$lib/session/serversCollapse';
@@ -105,7 +104,6 @@
 
 	async function logout(origin: string) {
 		stopSync(origin);
-		await logoutSession(origin);
 		await removeSession(origin);
 		// Другие серверы остаются — список по-прежнему про них. Вышел
 		// последний — экран входа, как ждёт владелец, а не пустые «Серверы»
