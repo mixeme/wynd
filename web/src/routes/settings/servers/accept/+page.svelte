@@ -82,7 +82,7 @@
 	});
 
 	// 'who' — 7.29в: почты нет в архиве, на «Аня — это вы?» ответили «Нет».
-	type Step = 'choose' | 'password' | 'review' | 'who' | 'upload' | 'done';
+	type Step = 'choose' | 'password' | 'review' | 'who' | 'upload' | 'collecting' | 'done';
 	let step = $state<Step>('choose');
 	let serverName = $state('');
 	const host = $derived(displayHost(origin));
@@ -325,6 +325,10 @@
 				sent = s;
 				total = t;
 			});
+			// Файлы загружены на сервер — теперь он собирает круг из архива:
+			// вставляет записи, сверяет суммы/длины, считает текстовые байты
+			// (R4). Этот этап занимает до пары минут — показываем статус.
+			step = 'collecting';
 			result = await reviveCircle(
 				origin,
 				archive,
@@ -597,13 +601,21 @@
 				onerror={(message) => (error = message)}
 			/>
 			<Button variant="colored" onclick={() => void revive(true)}>Оживить круг</Button>
-		{:else if step === 'upload'}
-			<Label>Загружаем круг</Label>
-			<Meter value={total ? sent / total : 0} max={1} />
-			<Hint class="mt-8">
-				{formatBytes(sent)} из {formatBytes(total)}. Не закрывайте страницу, пока круг загружается.
-			</Hint>
-		{:else if step === 'done' && result}
+			{:else if step === 'upload'}
+				<Label>Загружаем круг</Label>
+				<Meter value={total ? sent / total : 0} max={1} />
+				<Hint class="mt-8">
+					{formatBytes(sent)} из {formatBytes(total)}. Не закрывайте страницу, пока круг загружается.
+				</Hint>
+			{:else if step === 'collecting'}
+				<!-- Сервер сверяет загруженные блобы с архивом, считает текстовые
+				     байты (R4) и вставляет круг. Это может занять несколько минут. -->
+				<StatusCard
+					class="mt-16"
+					title="Сервер собирает круг"
+					text="Файлы на сервере — подождите, пока круг оживёт. Страницу можно не держать открытой."
+				/>
+			{:else if step === 'done' && result}
 			<!-- 7.33 / 7.34. -->
 			<StatusCard
 				title="Круг на месте"
