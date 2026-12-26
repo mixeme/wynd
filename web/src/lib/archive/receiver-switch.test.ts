@@ -5,6 +5,7 @@ import RevivePage from '../../routes/settings/servers/accept/+page.svelte';
 import { apiJson, ApiError } from '$lib/api/client';
 import { replaceState } from '$app/navigation';
 import { loadArchive, openFile, archiveOperationKey, type LoadedArchive } from './revive';
+import { uploadArchiveFiles, reviveCircle } from './revive';
 
 vi.mock('$app/navigation', () => ({
 	goto: vi.fn(),
@@ -22,7 +23,9 @@ vi.mock('$lib/api/client', async (original) => ({
 vi.mock('$lib/archive/revive', async (original) => ({
 	...(await original<typeof import('$lib/archive/revive')>()),
 	openFile: vi.fn(),
-	loadArchive: vi.fn()
+	loadArchive: vi.fn(),
+	uploadArchiveFiles: vi.fn(),
+	reviveCircle: vi.fn()
 }));
 vi.mock('$lib/instance/serverCard', () => ({
 	loadServerCard: vi.fn(async (origin: string) => ({
@@ -67,7 +70,6 @@ beforeEach(() => {
 	vi.mocked(loadArchive).mockClear();
 	vi.mocked(openFile).mockClear();
 	withdrawn = false;
-	failWithdrawal = false;
 	requestKey = 'move:source-circle';
 	vi.mocked(openFile).mockResolvedValue({ encrypted: false, src: {} } as never);
 	vi.mocked(loadArchive).mockResolvedValue(archive);
@@ -135,7 +137,7 @@ async function open(kind: 'move' | 'archive') {
 		const field = target.querySelector('input[type=file]')!;
 		Object.defineProperty(field, 'files', { value: [new File(['archive'], 'family.wynd')] });
 		field.dispatchEvent(new Event('change', { bubbles: true }));
-		await vi.waitFor(() => expect(target.textContent).toContain('Место попросили'));
+		await vi.waitFor(() => expect(target.textContent).toMatch(/Оживить круг|Место попросили/));
 	}
 	return target;
 }
@@ -262,5 +264,55 @@ describe('receiving server', () => {
 		button(target, 'Прежний сервер').click();
 		await vi.waitFor(() => expect(target.textContent).not.toContain('Ваши серверы'));
 		expect(withdrawn).toBe(false);
+	});
+});
+
+describe('revive: «Сервер собирает круг»', () => {
+	// Файлы загружены, но сервер ещё собирает круг — экран обязан сказать об
+	// этом, а не молчать на полной полосе загрузки (7.29, 25.12).
+	it('после загрузки файлов показывает статус «Сервер собирает круг», пока POST /revive идёт', async () => {
+		vi.mocked(loadArchive).mockResolvedValue({
+			...archive,
+			owner: undefined,
+			blobs: [
+				{ id: 'b1', sha256: 'aa', size: 5000, mime: 'image/jpeg', filename: 'a.jpg', entry: 'media/b1.jpg' }
+			],
+			bytes: 5000
+		} as unknown as LoadedArchive);
+		const run = vi.mocked(apiJson).getMockImplementation()!;
+		vi.mocked(apiJson).mockImplementation(async (origin, path, init) => {
+			// В этом тесте сервер даёт место, чтобы дойти до оживления.
+			if (path.startsWith('/revive/room')) {
+				return { room_bytes: 8000, fits: true, limit: 'quota' };
+			}
+			return run(origin, path, init);
+		});
+		let finishUpload!: (v: Record<string, string>) => void;
+		let finishRevive!: (v: Record<string, unknown>) => void;
+		vi.mocked(uploadArchiveFiles).mockReturnValueOnce(
+			new Promise((resolve) => (finishUpload = resolve))
+		);
+		vi.mocked(reviveCircle).mockReturnValueOnce(
+			new Promise((resolve) => (finishRevive = resolve)) as never
+		);
+		const target = await open('archive');
+		await vi.waitFor(() => expect(target.textContent).toContain('Оживить круг'));
+		button(target, 'Оживить круг').click();
+		await vi.waitFor(() => expect(target.textContent).toContain('Загружаем круг'));
+		finishUpload({ b1: 'server-blob-id' });
+		await vi.waitFor(() => expect(target.textContent).toContain('Сервер собирает круг'));
+		expect(target.textContent).not.toContain('Загружаем круг');
+		finishRevive({
+			circle_id: 'new-circle',
+			posts: 3,
+			names: 2,
+			bytes: 5000,
+			verified: true,
+			invited: 0,
+			not_joined: 0,
+			already_here: 0
+		});
+		await vi.waitFor(() => expect(target.textContent).toContain('Круг на месте'));
+		expect(vi.mocked(reviveCircle)).toHaveBeenCalledTimes(1);
 	});
 });
