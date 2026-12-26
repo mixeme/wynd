@@ -566,4 +566,4 @@ HEAD — `018de5c0` (main, не отправлен в Gitea); незакомми
 - В worktree `rows.test.ts.snap` меняет только переводы строк (LF→CRLF) — в коммит не брать.
 
 ### Состояние дерева
-Ветка `revive-collecting-status` (ребейз на `1f0e1406`), worktree `dev/wynd-revive-collecting-status`; влито в `main` `git push origin revive-collecting-status:main`.
+Ветка `revive-collecting-status` (ребейз на `1f0e1406`), worktree `dev/wynd-revive-collecting-status`; влито в `main` `git push origin revive-collecting-status:main` (`1f0e1406..0a6c3a81`), worktree и ветка убраны. Основная копия `D:\Local\Git\wynd` не подтянута: её `main` разошёлся с origin (локальный коммит `c11e591d` «Remove B4 task» не в origin, отставание 38), плюс в ней чужие незакоммиченные правки (`cmd/wynd-desktop/embedded-interface.json`, `docs/testing/live-2026-12-25-pc/`) — не трогал.
