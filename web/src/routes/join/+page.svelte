@@ -62,9 +62,7 @@
 	// и из снимка в кеше (C100): при недоступном сервере `instance` заполнен, и
 	// по одному ему кнопка стояла тёмной под плашкой «Сервер не отвечает»
 	// (C240). «Устарел» (C123) тоже не пускает: вход с этого адреса не откроется.
-	const canSendCode = $derived(
-		instance !== undefined && serverConnection !== 'unavailable' && serverConnection !== 'outdated'
-	);
+	const canSendCode = $derived(instance !== undefined && serverConnection === undefined);
 
 	async function checkServer() {
 		const generation = ++checkGeneration;
@@ -211,7 +209,7 @@
 	async function onSubmit() {
 		error = '';
 		// Проверка состояния — не только у кнопки: Enter в поле идёт сюда же.
-		if (!instance || serverConnection === 'unavailable' || serverConnection === 'outdated') return;
+		if (!canSendCode) return;
 		const trimmed = email.trim();
 		if (!trimmed) {
 			error = 'Введите почту';
@@ -255,7 +253,7 @@
 		     стартовых экранах обёрток. Резерв высоты теперь несёт ServerPlate
 		     (план 85): поле и кнопки не прыгают при появлении состояния. -->
 		<ServerPlate
-			state={checking ? 'checking' : instance ? 'ready' : serverError ? 'unavailable' : 'empty'}
+			state={serverConnection ?? (instance ? 'ready' : serverError ? 'unavailable' : 'empty')}
 			name={instance ? instance.name : 'Сервер'}
 			subtitle={instance ? serverAddress : address || serverAddress}
 			detail={instance ? registrationCaption(instance.registration_mode) : undefined}
@@ -291,7 +289,7 @@
 			/>
 			<!-- То же действие, что «Получить код» на остальных формах входа:
 			     закрыт приём новых, но своя учётка входит почтой. -->
-			<Button {loading} onclick={onSubmit}>Получить код</Button>
+			<Button {loading} disabled={!canSendCode} onclick={onSubmit}>Получить код</Button>
 		{:else}
 			<Label class="mt-16">Почта</Label>
 			<Input

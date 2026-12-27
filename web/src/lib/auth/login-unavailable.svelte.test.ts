@@ -1,8 +1,18 @@
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import LoginPage from '../../routes/+page.svelte';
+import JoinPage from '../../routes/join/+page.svelte';
 
-vi.mock('$app/navigation', () => ({ goto: vi.fn(async () => {}) }));
+vi.mock('$app/state', () => ({
+	page: { url: new URL('https://server.example/join?from=servers') }
+}));
+vi.mock('$lib/session/addServer', () => ({ ADD_SERVER_IN_APP: true }));
+
+vi.mock('$app/navigation', () => ({
+	goto: vi.fn(async () => {}),
+	beforeNavigate: vi.fn(),
+	afterNavigate: vi.fn()
+}));
 vi.mock('$lib/navigation/up', () => ({ navigateBack: vi.fn(), closePanel: vi.fn() }));
 vi.mock('$lib/session/session.svelte', async (importOriginal) => {
 	const real = await importOriginal<typeof import('$lib/session/session.svelte')>();
@@ -78,5 +88,52 @@ describe('вход при недоступном сервере', () => {
 		);
 		await new Promise((resolve) => setTimeout(resolve, 20));
 		expect(sendAuthCode).not.toHaveBeenCalled();
+	});
+
+	it('при добавлении сервера из кеша плашка и кнопка отражают связь, а не режим приёма новых', async () => {
+		const { loadServerCard } = await import('$lib/instance/serverCard');
+		const { sendAuthCode } = await import('$lib/auth/auth');
+		vi.mocked(sendAuthCode).mockClear();
+		target = document.createElement('div');
+		document.body.append(target);
+		instance = mount(JoinPage, { target });
+		const button = () =>
+			Array.from(target!.querySelectorAll('button')).find(
+				(b) => b.textContent?.trim() === 'Получить код'
+			)!;
+		await vi.waitFor(() => {
+			flushSync();
+			expect(target?.textContent).toContain('Сервер не отвечает');
+			expect(button().disabled).toBe(true);
+		});
+		const email = target.querySelector<HTMLInputElement>('input[type="email"]')!;
+		email.value = 'test@example.org';
+		email.dispatchEvent(new Event('input', { bubbles: true }));
+		flushSync();
+		email.dispatchEvent(
+			new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+		);
+		expect(sendAuthCode).not.toHaveBeenCalled();
+		const cached = await loadServerCard('');
+		let resolveCheck!: (card: Awaited<ReturnType<typeof loadServerCard>>) => void;
+		vi.mocked(loadServerCard).mockImplementationOnce(
+			() =>
+				new Promise((resolve) => {
+					resolveCheck = resolve;
+				})
+		);
+		target
+			.querySelector<HTMLInputElement>('input[type="text"]')!
+			.dispatchEvent(new Event('change', { bubbles: true }));
+		await vi.waitFor(() => {
+			flushSync();
+			expect(resolveCheck).toBeTypeOf('function');
+		});
+		expect(button().disabled).toBe(true);
+		resolveCheck({ info: cached.info });
+		await vi.waitFor(() => {
+			flushSync();
+			expect(button().disabled).toBe(false);
+		});
 	});
 });

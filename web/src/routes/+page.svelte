@@ -162,9 +162,7 @@
 	// и из снимка в кеше (C100): при недоступном сервере `instance` заполнен, и
 	// по одному ему кнопка стояла тёмной под плашкой «Сервер не отвечает»
 	// (C240). «Устарел» (C123) тоже не пускает: вход с этого адреса не откроется.
-	const canSendCode = $derived(
-		instance !== undefined && serverConnection !== 'unavailable' && serverConnection !== 'outdated'
-	);
+	const canSendCode = $derived(instance !== undefined && serverConnection === undefined);
 
 	// Назад с экрана входа — к вводу адреса сервера (план 50). В окне — экран
 	// оболочки «Войти в Wynd» с прежним адресом, в Android — стартовый экран
