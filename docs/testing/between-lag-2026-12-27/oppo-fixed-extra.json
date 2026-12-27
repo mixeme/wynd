@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Лента → вкладка «Дни» (повтор с точным условием)",
+    "readyMs": 1761,
+    "wallMs": 1761,
+    "timedOut": false,
+    "maxLT": 440,
+    "sumLT": 1317,
+    "ltCount": 8,
+    "maxGap": 820,
+    "feedPosts": 0,
+    "allPosts": 0,
+    "dayButtons": 916,
+    "imgsOk": 31,
+    "imgs": 192,
+    "path": "/circles/01a2abfe-3fc5-7c51-bff5-bbde5346e581/days",
+    "domNodes": 14993,
+    "listeners": 4950
+  },
+  {
+    "name": "Лента → открытие записи (карточка поста)",
+    "readyMs": -1,
+    "wallMs": 60031,
+    "timedOut": true,
+    "maxLT": 228,
+    "sumLT": 515,
+    "ltCount": 5,
+    "maxGap": 569,
+    "feedPosts": 1,
+    "allPosts": 1,
+    "dayButtons": 0,
+    "imgsOk": 1,
+    "imgs": 1,
+    "path": "/circles/01a2abfe-3fc5-7c51-bff5-bbde5346e581/posts/01a2abfe-3fd0-7802-8546-cd792b56d027",
+    "domNodes": 1297,
+    "listeners": 88
+  }
+]
