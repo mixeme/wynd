@@ -1,0 +1,150 @@
+{
+  "domStats": {
+    "totalEls": 4756,
+    "postsCount": 50,
+    "inPosts": 801,
+    "outsidePosts": 3955,
+    "daycCount": 644,
+    "hDay": 286.859375,
+    "hPosts": [
+      406,
+      406,
+      406,
+      406,
+      406,
+      406,
+      406,
+      406,
+      406,
+      406
+    ]
+  },
+  "baseMapFeed": [
+    {
+      "domMs": 1497,
+      "paintMs": 1560,
+      "maxLT": 1286,
+      "maxGap": 1372
+    },
+    {
+      "domMs": 1468,
+      "paintMs": 1527,
+      "maxLT": 1259,
+      "maxGap": 1337
+    },
+    {
+      "domMs": 1820,
+      "paintMs": 1887,
+      "maxLT": 1585,
+      "maxGap": 1671,
+      "top": [
+        "(program):1086ms",
+        "get offsetWidth:481ms",
+        "(idle):379ms",
+        "before:328ms",
+        "(garbage collector):136ms",
+        "(anon):127ms",
+        "put:75ms",
+        "get:68ms",
+        "createObjectURL:64ms",
+        "cloneNode:49ms",
+        "d:44ms",
+        "f:42ms",
+        "arrayBuffer:39ms",
+        "kr:36ms",
+        "fetch:29ms",
+        "Gi:27ms",
+        "Mr:25ms",
+        "J:24ms"
+      ]
+    }
+  ],
+  "baseStreet": [
+    {
+      "domMs": 1578,
+      "paintMs": 1710,
+      "maxLT": 797,
+      "maxGap": 1287
+    },
+    {
+      "domMs": 1750,
+      "paintMs": 1883,
+      "maxLT": 927,
+      "maxGap": 1487,
+      "top": [
+        "(program):1595ms",
+        "before:211ms",
+        "(garbage collector):209ms",
+        "(anon):183ms",
+        "get:116ms",
+        "d:72ms",
+        "(idle):70ms",
+        "f:61ms",
+        "cloneNode:55ms",
+        "createObjectURL:47ms",
+        "kr:47ms",
+        "J:42ms",
+        "Mr:40ms",
+        "B:39ms",
+        "Br:38ms",
+        "yo:37ms",
+        "yr:35ms",
+        "put:30ms"
+      ]
+    }
+  ],
+  "cvMapFeed": [
+    {
+      "domMs": 1161,
+      "paintMs": 1221,
+      "maxLT": 972,
+      "maxGap": 1019
+    },
+    {
+      "domMs": 1199,
+      "paintMs": 1264,
+      "maxLT": 982,
+      "maxGap": 1019
+    },
+    {
+      "domMs": 1117,
+      "paintMs": 1169,
+      "maxLT": 966,
+      "maxGap": 1002
+    }
+  ],
+  "cvStreet": [
+    {
+      "domMs": 1067,
+      "paintMs": 1218,
+      "maxLT": 737,
+      "maxGap": 820
+    },
+    {
+      "domMs": 1042,
+      "paintMs": 1155,
+      "maxLT": 696,
+      "maxGap": 784
+    }
+  ],
+  "cvNoVtStreet": [
+    {
+      "domMs": 1165,
+      "paintMs": 1253,
+      "maxLT": 775,
+      "maxGap": 853
+    },
+    {
+      "domMs": 1215,
+      "paintMs": 1322,
+      "maxLT": 812,
+      "maxGap": 919
+    },
+    {
+      "domMs": 1057,
+      "paintMs": 1159,
+      "maxLT": 726,
+      "maxGap": 819
+    }
+  ]
+}
