@@ -1,0 +1,258 @@
+{
+  "device": "OPPO CPH1931 (Android 10, WebView 159, 2.7 GB RAM)",
+  "targetUrl": "http://127.0.0.1:7676/circles",
+  "memBefore": "Native Heap     5891     5432      428     9563    28672    19940     8731 | TOTAL   156000    90252    15480    35006    32270    22639     9630 | Native Heap:     5432 | Graphics:    27440 | TOTAL:   156000       TOTAL SWAP PSS:    35006",
+  "steps": [
+    {
+      "label": "street->Between (cold session)",
+      "wallMs": 20238,
+      "windowMs": 33886,
+      "longTaskCount": 15,
+      "longTaskSumMs": 31788,
+      "longTaskMaxMs": 13275,
+      "longTasksTop": [
+        13275,
+        10476,
+        4894,
+        1964,
+        179,
+        161,
+        143,
+        113
+      ],
+      "frameCount": 94,
+      "maxFrameGapMs": 18162,
+      "framesOver100": 10,
+      "framesOver300": 4,
+      "domElements": 35479,
+      "postCards": 2000,
+      "imgs": 32,
+      "imgsComplete": 16,
+      "heapMB": 257,
+      "url": "/circles/01a2abfe-3fc5-7c51-bff5-bbde5346e581",
+      "net": {
+        "blobs": 6,
+        "api": 4,
+        "bytes": 0
+      },
+      "domNodes": 198702,
+      "jsListeners": 2570,
+      "profile": null
+    },
+    {
+      "label": "feed->post #1",
+      "error": "Error: No visible clean point for tap: document.querySelectorAll('.feed .post')",
+      "curUrl": "/circles/01a2abfe-3fc5-7c51-bff5-bbde5346e581"
+    },
+    {
+      "label": "post->Back->feed #1",
+      "error": "Error: undefined: {\"code\":-32000,\"message\":\"Cannot change sampling interval when profiling.\"}",
+      "curUrl": "/circles/01a2abfe-3fc5-7c51-bff5-bbde5346e581"
+    },
+    {
+      "label": "feed->post #2 (warm)",
+      "error": "Error: undefined: {\"code\":-32000,\"message\":\"Cannot change sampling interval when profiling.\"}",
+      "curUrl": "/circles/01a2abfe-3fc5-7c51-bff5-bbde5346e581"
+    },
+    {
+      "label": "post->Back->feed #2 (warm)",
+      "error": "Error: undefined: {\"code\":-32000,\"message\":\"Cannot change sampling interval when profiling.\"}",
+      "curUrl": "/circles/01a2abfe-3fc5-7c51-bff5-bbde5346e581"
+    },
+    {
+      "label": "feed->Дни tab",
+      "wallMs": 12870,
+      "windowMs": 17551,
+      "longTaskCount": 38,
+      "longTaskSumMs": 13505,
+      "longTaskMaxMs": 5800,
+      "longTasksTop": [
+        5800,
+        1337,
+        701,
+        571,
+        310,
+        224,
+        195,
+        193
+      ],
+      "frameCount": 45,
+      "maxFrameGapMs": 5848,
+      "framesOver100": 36,
+      "framesOver300": 16,
+      "domElements": 3501,
+      "postCards": 0,
+      "imgs": 56,
+      "imgsComplete": 56,
+      "heapMB": 257,
+      "url": "/circles/01a2abfe-3fc5-7c51-bff5-bbde5346e581/days",
+      "net": {
+        "blobs": 0,
+        "api": 2,
+        "bytes": 0
+      },
+      "domNodes": 214732,
+      "jsListeners": 9678,
+      "profile": null
+    },
+    {
+      "label": "Дни->Сетка tab",
+      "wallMs": 2819,
+      "windowMs": 11417,
+      "longTaskCount": 13,
+      "longTaskSumMs": 4421,
+      "longTaskMaxMs": 1471,
+      "longTasksTop": [
+        1471,
+        1267,
+        717,
+        315,
+        109,
+        86,
+        80,
+        69
+      ],
+      "frameCount": 53,
+      "maxFrameGapMs": 3242,
+      "framesOver100": 39,
+      "framesOver300": 4,
+      "domElements": 3357,
+      "postCards": 0,
+      "imgs": 216,
+      "imgsComplete": 216,
+      "heapMB": 257,
+      "url": "/circles/01a2abfe-3fc5-7c51-bff5-bbde5346e581/grid",
+      "net": {
+        "blobs": 0,
+        "api": 2,
+        "bytes": 0
+      },
+      "domNodes": 27711,
+      "jsListeners": 4799,
+      "profile": null
+    },
+    {
+      "label": "Сетка->Карта tab",
+      "wallMs": 4709,
+      "windowMs": 8740,
+      "longTaskCount": 13,
+      "longTaskSumMs": 2123,
+      "longTaskMaxMs": 678,
+      "longTasksTop": [
+        678,
+        272,
+        175,
+        156,
+        148,
+        143,
+        140,
+        93
+      ],
+      "frameCount": 198,
+      "maxFrameGapMs": 1783,
+      "framesOver100": 21,
+      "framesOver300": 2,
+      "domElements": 401,
+      "postCards": 0,
+      "imgs": 8,
+      "imgsComplete": 8,
+      "heapMB": 257,
+      "url": "/circles/01a2abfe-3fc5-7c51-bff5-bbde5346e581/map",
+      "net": {
+        "blobs": 1,
+        "api": 2,
+        "bytes": 0
+      },
+      "domNodes": 24003,
+      "jsListeners": 9971,
+      "profile": null
+    },
+    {
+      "label": "Карта->Хронология tab",
+      "wallMs": 32490,
+      "windowMs": 37582,
+      "longTaskCount": 25,
+      "longTaskSumMs": 32971,
+      "longTaskMaxMs": 28491,
+      "longTasksTop": [
+        28491,
+        923,
+        575,
+        274,
+        202,
+        200,
+        197,
+        196
+      ],
+      "frameCount": 80,
+      "maxFrameGapMs": 29941,
+      "framesOver100": 18,
+      "framesOver300": 10,
+      "domElements": 35335,
+      "postCards": 2000,
+      "imgs": 804,
+      "imgsComplete": 608,
+      "heapMB": 257,
+      "url": "/circles/01a2abfe-3fc5-7c51-bff5-bbde5346e581",
+      "net": {
+        "blobs": 0,
+        "api": 1,
+        "bytes": 0
+      },
+      "domNodes": 199076,
+      "jsListeners": 6441,
+      "profile": null
+    },
+    {
+      "label": "Between feed->Back->street",
+      "wallMs": 1143,
+      "windowMs": 9053,
+      "longTaskCount": 7,
+      "longTaskSumMs": 8702,
+      "longTaskMaxMs": 5362,
+      "longTasksTop": [
+        5362,
+        2289,
+        680,
+        141,
+        114,
+        60,
+        56
+      ],
+      "frameCount": 17,
+      "maxFrameGapMs": 7703,
+      "framesOver100": 4,
+      "framesOver300": 2,
+      "domElements": 429,
+      "postCards": 0,
+      "imgs": 0,
+      "imgsComplete": 0,
+      "heapMB": 257,
+      "url": "/circles",
+      "net": {
+        "blobs": 0,
+        "api": 1,
+        "bytes": 0
+      },
+      "domNodes": 199475,
+      "jsListeners": 8724,
+      "profile": null
+    },
+    {
+      "label": "street->Нановайб (control, 22 posts)",
+      "error": "Error: No visible clean point for tap: [...document.querySelectorAll('button.r')].filter(e => e.textContent.includes('Нановайб'))",
+      "curUrl": "/circles"
+    },
+    {
+      "label": "Нановайб feed->post",
+      "error": "Error: JS exception: \"TypeError: el.scrollIntoView is not a function\\n    at <anonymous>:7:21\\n    at <anonymous>:22:7\"",
+      "curUrl": "/circles"
+    },
+    {
+      "label": "Нановайб post->Back->feed",
+      "error": "Error: No visible clean point for tap: [...document.querySelectorAll('button[aria-label=\"Назад\"]')].filter(b => b.getBoundingClientRect().width > 0)",
+      "curUrl": "/circles"
+    }
+  ],
+  "memAfter": "Native Heap     7670     6636     1008    11741    30720    23238     7481 | TOTAL   187703    98068    41956    41058    34482    26060     8421 | Native Heap:     6636 | Graphics:    35432 | TOTAL:   187703       TOTAL SWAP PSS:    41058"
+}

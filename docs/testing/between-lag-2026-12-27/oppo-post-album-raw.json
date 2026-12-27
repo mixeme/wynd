@@ -1,0 +1,159 @@
+{
+  "device": "OPPO CPH1931",
+  "targetUrl": "http://127.0.0.1:7676/circles",
+  "steps": [
+    {
+      "label": "feed->post A",
+      "wallMs": 31910,
+      "windowMs": 35170,
+      "longTaskCount": 75,
+      "longTaskSumMs": 28562,
+      "longTaskMaxMs": 6306,
+      "longTasksTop": [
+        6306,
+        4912,
+        4007,
+        1361,
+        979,
+        821,
+        719,
+        646
+      ],
+      "frameCount": 75,
+      "maxFrameGapMs": 12899,
+      "framesOver100": 63,
+      "framesOver300": 23,
+      "domElements": 370,
+      "postCards": 0,
+      "imgs": 2,
+      "imgsComplete": 2,
+      "heapMB": 257,
+      "url": "/circles/01a2abfe-3fc5-7c51-bff5-bbde5346e581/posts/01a2abfe-3fd0-7806-be15-72530ca8308e/album?lb=0&single=1",
+      "net": {
+        "blobs": 7,
+        "api": 2,
+        "bytes": 0
+      },
+      "domNodes": 198559,
+      "jsListeners": 7401,
+      "profile": {
+        "sampledMs": 33287,
+        "topSelf": [
+          {
+            "fn": "(program) (:-1)",
+            "ms": 15142,
+            "pct": 45.5
+          },
+          {
+            "fn": "createObjectURL (:-1)",
+            "ms": 4627,
+            "pct": 13.9
+          },
+          {
+            "fn": "Br (DFSdFMY5.js:0)",
+            "ms": 4533,
+            "pct": 13.6
+          },
+          {
+            "fn": "(garbage collector) (:-1)",
+            "ms": 1914,
+            "pct": 5.7
+          },
+          {
+            "fn": "remove (:-1)",
+            "ms": 997,
+            "pct": 3
+          },
+          {
+            "fn": "mark (DFSdFMY5.js:0)",
+            "ms": 851,
+            "pct": 2.6
+          },
+          {
+            "fn": "#d (DFSdFMY5.js:0)",
+            "ms": 487,
+            "pct": 1.5
+          },
+          {
+            "fn": "Blob (:-1)",
+            "ms": 429,
+            "pct": 1.3
+          },
+          {
+            "fn": "#C (DFSdFMY5.js:0)",
+            "ms": 318,
+            "pct": 1
+          },
+          {
+            "fn": "get (DFSdFMY5.js:0)",
+            "ms": 261,
+            "pct": 0.8
+          },
+          {
+            "fn": "#h (DFSdFMY5.js:0)",
+            "ms": 252,
+            "pct": 0.8
+          },
+          {
+            "fn": "Vr (DFSdFMY5.js:0)",
+            "ms": 250,
+            "pct": 0.8
+          },
+          {
+            "fn": "schedule (DFSdFMY5.js:0)",
+            "ms": 231,
+            "pct": 0.7
+          },
+          {
+            "fn": "i (DtVyKJ-m.js:0)",
+            "ms": 216,
+            "pct": 0.6
+          },
+          {
+            "fn": "Mr (DFSdFMY5.js:0)",
+            "ms": 155,
+            "pct": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "label": "post->Back->feed A",
+      "error": "Error: Error: No visible clean point for tap: [...document.querySelectorAll('button[aria-label=\"Назад\"]')].filter(b => b.getBoundingClientRect().width > 0) | partial={\"wallMs\":1344,\"windowMs\":1904,\"longTaskCount\":5,\"longTaskSumMs\":544,\"longTaskMaxMs\":130,\"longTasksTop\":[130,119,107,105,83],\"frameCount\":18,\"maxFrameGapMs\":302,\"framesOver100\":10,\"framesOver300\":1,\"domElements\":370,\"postCards\":0,\"imgs\":2,\"imgsComplete\":2,\"heapMB\":257,\"url\":\"/circles/01a2abfe-3fc5-7c51-bff5-bbde5346e581/posts/01a2abfe-3fd0-7806-be15-72530ca8308e/album?lb=0&single=1\"} | prof={\"sampledMs\":1635,\"topSelf\":[{\"fn\":\"(program) (:-1)\",\"ms\":729,\"pct\":44.6},{\"fn\":\"createObjectURL (:-1)\",\"ms\":314,\"pct\":19.2},{\"fn\":\"i (DtVyK",
+      "curUrl": "/circles/01a2abfe-3fc5-7c51-bff5-bbde5346e581/posts/01a2abfe-3fd0-7806-be15-72530ca8308e/album?lb=0&single=1"
+    },
+    {
+      "label": "feed->post B (warm)",
+      "error": "Error: Error: No visible clean point for tap: document.querySelectorAll('.feed .post') | partial={\"wallMs\":1227,\"windowMs\":1935,\"longTaskCount\":1,\"longTaskSumMs\":69,\"longTaskMaxMs\":69,\"longTasksTop\":[69],\"frameCount\":21,\"maxFrameGapMs\":267,\"framesOver100\":10,\"framesOver300\":0,\"domElements\":370,\"postCards\":0,\"imgs\":2,\"imgsComplete\":2,\"heapMB\":257,\"url\":\"/circles/01a2abfe-3fc5-7c51-bff5-bbde5346e581/posts/01a2abfe-3fd0-7806-be15-72530ca8308e/album?lb=0&single=1\"} | prof={\"sampledMs\":1621,\"topSelf\":[{\"fn\":\"(program) (:-1)\",\"ms\":551,\"pct\":34},{\"fn\":\"createObjectURL (:-1)\",\"ms\":427,\"pct\":26.3},{\"fn\":\"Blob (:-1)\",\"ms\":98,\"pct\":6.1},{\"fn\":\"(anon) (DAbj_mPy.js:0)\",\"ms\":95,\"pct\":5.9},{\"fn\":\"i.onProgr",
+      "curUrl": "/circles/01a2abfe-3fc5-7c51-bff5-bbde5346e581/posts/01a2abfe-3fd0-7806-be15-72530ca8308e/album?lb=0&single=1"
+    },
+    {
+      "label": "post->Back->feed B (warm)",
+      "error": "Error: Error: No visible clean point for tap: [...document.querySelectorAll('button[aria-label=\"Назад\"]')].filter(b => b.getBoundingClientRect().width > 0) | partial={\"wallMs\":1250,\"windowMs\":1768,\"longTaskCount\":0,\"longTaskSumMs\":0,\"longTaskMaxMs\":0,\"longTasksTop\":[],\"frameCount\":40,\"maxFrameGapMs\":285,\"framesOver100\":7,\"framesOver300\":0,\"domElements\":370,\"postCards\":0,\"imgs\":2,\"imgsComplete\":2,\"heapMB\":257,\"url\":\"/circles/01a2abfe-3fc5-7c51-bff5-bbde5346e581/posts/01a2abfe-3fd0-7806-be15-72530ca8308e/album?lb=0&single=1\"} | prof={\"sampledMs\":1302,\"topSelf\":[{\"fn\":\"(program) (:-1)\",\"ms\":403,\"pct\":31},{\"fn\":\"createObjectURL (:-1)\",\"ms\":244,\"pct\":18.7},{\"fn\":\"(idle) (:-1)\",\"ms\":221,\"pct\":17},",
+      "curUrl": "/circles/01a2abfe-3fc5-7c51-bff5-bbde5346e581/posts/01a2abfe-3fd0-7806-be15-72530ca8308e/album?lb=0&single=1"
+    },
+    {
+      "label": "feed->Настройки круга (через аватар имя)",
+      "error": "Error: Error: JS exception: \"SyntaxError: Unexpected token '.'\" | partial={\"wallMs\":947,\"windowMs\":1729,\"longTaskCount\":1,\"longTaskSumMs\":51,\"longTaskMaxMs\":51,\"longTasksTop\":[51],\"frameCount\":19,\"maxFrameGapMs\":250,\"framesOver100\":7,\"framesOver300\":0,\"domElements\":370,\"postCards\":0,\"imgs\":2,\"imgsComplete\":2,\"heapMB\":257,\"url\":\"/circles/01a2abfe-3fc5-7c51-bff5-bbde5346e581/posts/01a2abfe-3fd0-7806-be15-72530ca8308e/album?lb=0&single=1\"} | prof={\"sampledMs\":1555,\"topSelf\":[{\"fn\":\"(program) (:-1)\",\"ms\":477,\"pct\":30.7},{\"fn\":\"createObjectURL (:-1)\",\"ms\":392,\"pct\":25.2},{\"fn\":\"i.onProgress.mediaProgress (DAbj_mPy.js:0)\",\"ms\":143,\"pct\":9.2},{\"fn\":\"(anon) (DAbj_mPy.js:0)\",\"ms\":121,\"pct\":7.8},{\"fn\"",
+      "curUrl": "/circles/01a2abfe-3fc5-7c51-bff5-bbde5346e581/posts/01a2abfe-3fd0-7806-be15-72530ca8308e/album?lb=0&single=1"
+    },
+    {
+      "label": "Настройки->Back->feed",
+      "error": "Error: Error: No visible clean point for tap: [...document.querySelectorAll('button[aria-label=\"Назад\"]')].filter(b => b.getBoundingClientRect().width > 0) | partial={\"wallMs\":1598,\"windowMs\":2348,\"longTaskCount\":7,\"longTaskSumMs\":418,\"longTaskMaxMs\":87,\"longTasksTop\":[87,74,53,52,52,50,50],\"frameCount\":23,\"maxFrameGapMs\":302,\"framesOver100\":9,\"framesOver300\":1,\"domElements\":370,\"postCards\":0,\"imgs\":2,\"imgsComplete\":2,\"heapMB\":257,\"url\":\"/circles/01a2abfe-3fc5-7c51-bff5-bbde5346e581/posts/01a2abfe-3fd0-7806-be15-72530ca8308e/album?lb=0&single=1\"} | prof={\"sampledMs\":1901,\"topSelf\":[{\"fn\":\"(program) (:-1)\",\"ms\":673,\"pct\":35.4},{\"fn\":\"createObjectURL (:-1)\",\"ms\":428,\"pct\":22.5},{\"fn\":\"i.onProg",
+      "curUrl": "/circles/01a2abfe-3fc5-7c51-bff5-bbde5346e581/posts/01a2abfe-3fd0-7806-be15-72530ca8308e/album?lb=0&single=1"
+    },
+    {
+      "label": "feed->Поиск круга",
+      "error": "Error: Error: JS exception: \"SyntaxError: Unexpected token '.'\" | partial={\"wallMs\":1454,\"windowMs\":2362,\"longTaskCount\":9,\"longTaskSumMs\":514,\"longTaskMaxMs\":104,\"longTasksTop\":[104,54,52,52,51,51,50,50],\"frameCount\":24,\"maxFrameGapMs\":252,\"framesOver100\":13,\"framesOver300\":0,\"domElements\":370,\"postCards\":0,\"imgs\":2,\"imgsComplete\":2,\"heapMB\":257,\"url\":\"/circles/01a2abfe-3fc5-7c51-bff5-bbde5346e581/posts/01a2abfe-3fd0-7806-be15-72530ca8308e/album?lb=0&single=1\"} | prof={\"sampledMs\":1793,\"topSelf\":[{\"fn\":\"(program) (:-1)\",\"ms\":583,\"pct\":32.5},{\"fn\":\"createObjectURL (:-1)\",\"ms\":358,\"pct\":20},{\"fn\":\"i.onProgress.mediaProgress (DAbj_mPy.js:0)\",\"ms\":174,\"pct\":9.7},{\"fn\":\"(anon) (DAbj_mPy.js:0)\",\"",
+      "curUrl": "/circles/01a2abfe-3fc5-7c51-bff5-bbde5346e581/posts/01a2abfe-3fd0-7806-be15-72530ca8308e/album?lb=0&single=1"
+    },
+    {
+      "label": "Поиск->Back->feed",
+      "error": "Error: Error: No visible clean point for tap: [...document.querySelectorAll('button[aria-label=\"Назад\"]')].filter(b => b.getBoundingClientRect().width > 0) | partial={\"wallMs\":716,\"windowMs\":1477,\"longTaskCount\":11,\"longTaskSumMs\":639,\"longTaskMaxMs\":112,\"longTasksTop\":[112,56,56,54,54,54,51,51],\"frameCount\":16,\"maxFrameGapMs\":167,\"framesOver100\":9,\"framesOver300\":0,\"domElements\":370,\"postCards\":0,\"imgs\":2,\"imgsComplete\":2,\"heapMB\":257,\"url\":\"/circles/01a2abfe-3fc5-7c51-bff5-bbde5346e581/posts/01a2abfe-3fd0-7806-be15-72530ca8308e/album?lb=0&single=1\"} | prof=null",
+      "curUrl": "/circles/01a2abfe-3fc5-7c51-bff5-bbde5346e581/posts/01a2abfe-3fd0-7806-be15-72530ca8308e/album?lb=0&single=1"
+    }
+  ],
+  "rendererPids": [
+    "21841"
+  ]
+}
