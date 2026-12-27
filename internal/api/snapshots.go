@@ -115,6 +115,26 @@ func (s *Server) handleFeed(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
+// handleGetPost — одна запись тем же JSON, что элемент `posts` ленты.
+func (s *Server) handleGetPost(w http.ResponseWriter, r *http.Request) {
+	circleID := r.PathValue("circle_id")
+	sess, ok := requireSession(w, r)
+	if !ok {
+		return
+	}
+	post, err := s.Chronicle.FeedPostByID(r.Context(), circleID, sess.AccountID, r.PathValue("post_id"))
+	if err != nil {
+		writeDomainError(w, err)
+		return
+	}
+	avatars, err := s.Chronicle.IdentityAvatarBlobIDs(r.Context(), chronicle.IdentityIDsFromFeed([]chronicle.FeedPost{*post}))
+	if err != nil {
+		writeDomainError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, feedPostResponse(*post, avatars))
+}
+
 func (s *Server) handleGrid(w http.ResponseWriter, r *http.Request) {
 	circleID := r.PathValue("circle_id")
 	sess, ok := requireSession(w, r)

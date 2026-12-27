@@ -52,7 +52,7 @@ func beforeSQL(alias string, before *PageCursor) (string, []any) {
 		[]any{before.CreatedAt, before.CreatedAt, before.ID}
 }
 
-// FeedPage — порция ленты: до SnapshotPostLimit записей старше before
+// FeedPage — порция ленты: до FeedPageLimit записей старше before
 // (nil — самые новые) и курсор следующей порции, если она есть.
 func (c *Chronicle) FeedPage(ctx context.Context, circleID, accountID string, before *PageCursor) ([]FeedPost, *PageCursor, error) {
 	if err := c.requireReader(ctx, circleID, accountID); err != nil {
@@ -72,7 +72,7 @@ func (c *Chronicle) FeedPage(ctx context.Context, circleID, accountID string, be
 		LIMIT ?
 	`, where, sqlVisibleAt("posts.created_at"))
 	all := append([]any{circleID}, args...)
-	all = append(all, circleID, accountID, SnapshotPostLimit+1)
+	all = append(all, circleID, accountID, FeedPageLimit+1)
 	rows, err := c.db.QueryContext(ctx, query, all...)
 	if err != nil {
 		return nil, nil, err
@@ -93,9 +93,9 @@ func (c *Chronicle) FeedPage(ctx context.Context, circleID, accountID string, be
 		return nil, nil, err
 	}
 	var next *PageCursor
-	if len(ids) > SnapshotPostLimit {
-		ids = ids[:SnapshotPostLimit]
-		last := SnapshotPostLimit - 1
+	if len(ids) > FeedPageLimit {
+		ids = ids[:FeedPageLimit]
+		last := FeedPageLimit - 1
 		next = &PageCursor{CreatedAt: created[last], ID: ids[last]}
 	}
 	posts, err := c.buildFeedPosts(ctx, ids, circleID, scope)
@@ -103,6 +103,29 @@ func (c *Chronicle) FeedPage(ctx context.Context, circleID, accountID string, be
 		return nil, nil, err
 	}
 	return posts, next, nil
+}
+
+// FeedPostByID — одна запись круга с теми же проверками чтения и окна
+// видимости, что у порции ленты. Нужна экрану записи, альбому и правке, когда
+// запись старше первой порции ленты: открывать её отдельным запросом дешевле,
+// чем перелистывать сотни порций. Нет записи, чужой круг, удалена или вне окна
+// видимости — ErrNotFound.
+func (c *Chronicle) FeedPostByID(ctx context.Context, circleID, accountID, postID string) (*FeedPost, error) {
+	if err := c.requireReader(ctx, circleID, accountID); err != nil {
+		return nil, err
+	}
+	scope, err := c.newReadScope(ctx, circleID, accountID)
+	if err != nil {
+		return nil, err
+	}
+	posts, err := c.buildFeedPosts(ctx, []string{postID}, circleID, scope)
+	if err != nil {
+		return nil, err
+	}
+	if len(posts) == 0 {
+		return nil, ErrNotFound
+	}
+	return &posts[0], nil
 }
 
 // mediaRow — строка «Сетки» или «Карты» с границей своей записи.
@@ -138,7 +161,7 @@ func (c *Chronicle) GridPage(ctx context.Context, circleID, accountID string, be
 	}
 	where, args := beforeSQL("p", before)
 	all := append([]any{circleID}, args...)
-	all = append(all, circleID, accountID, SnapshotPostLimit+1)
+	all = append(all, circleID, accountID, GridPageLimit+1)
 	rows, err := c.db.QueryContext(ctx, fmt.Sprintf(`
 		SELECT p.id, pm.blob_id, p.entry_date, p.created_at, pm.is_cover, pm.kind,
 			COALESCE(pm.video_poster_blob_id, ''), COALESCE(pm.video_duration_ms, 0)
@@ -172,7 +195,7 @@ func (c *Chronicle) GridPage(ctx context.Context, circleID, accountID string, be
 	if err := rows.Err(); err != nil {
 		return nil, nil, err
 	}
-	keep, next := trimPartialPost(bounds, SnapshotPostLimit)
+	keep, next := trimPartialPost(bounds, GridPageLimit)
 	items = items[:keep]
 	seen := make(map[string]bool, len(items))
 	out := items[:0]

@@ -10,9 +10,17 @@ import (
 // Порции ленты, «Сетки» и «Карты» (C18): курсор ведёт к старшим записям без
 // пропусков и повторов; запись с несколькими фото не рвётся между порциями.
 func TestSnapshotPages(t *testing.T) {
-	old := chronicle.SnapshotPostLimit
+	oldSnap := chronicle.SnapshotPostLimit
+	oldFeed := chronicle.FeedPageLimit
+	oldGrid := chronicle.GridPageLimit
 	chronicle.SnapshotPostLimit = 3
-	t.Cleanup(func() { chronicle.SnapshotPostLimit = old })
+	chronicle.FeedPageLimit = 3
+	chronicle.GridPageLimit = 3
+	t.Cleanup(func() {
+		chronicle.SnapshotPostLimit = oldSnap
+		chronicle.FeedPageLimit = oldFeed
+		chronicle.GridPageLimit = oldGrid
+	})
 
 	e := newTestEnv(t)
 	circle := e.createCircle("owner", "Аня", chronicle.DurationWindow(24*time.Hour))

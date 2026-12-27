@@ -236,6 +236,7 @@ func (s *Server) routes() {
 	s.Mux.HandleFunc("GET /api/v1/blobs/{blob_id}", paid(s.handleServeBlob))
 
 	s.Mux.HandleFunc("POST /api/v1/circles/{circle_id}/posts", paid(s.handleCreatePost))
+	s.Mux.HandleFunc("GET /api/v1/circles/{circle_id}/posts/{post_id}", paid(s.handleGetPost))
 	s.Mux.HandleFunc("PATCH /api/v1/circles/{circle_id}/posts/{post_id}", paid(s.handleEditPost))
 	s.Mux.HandleFunc("DELETE /api/v1/circles/{circle_id}/posts/{post_id}", paid(s.handleDeletePost))
 	s.Mux.HandleFunc("POST /api/v1/circles/{circle_id}/posts/{post_id}/comments", paid(s.handleCreateComment))

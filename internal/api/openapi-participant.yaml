@@ -891,6 +891,26 @@ paths:
           description: Post created
 
   /circles/{circle_id}/posts/{post_id}:
+    get:
+      summary: Single post with media, comments and reactions (same shape as feed item)
+      parameters:
+        - name: circle_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: post_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Post item
+        "403":
+          description: Not a circle member
+        "404":
+          description: Post not found, deleted or outside visible span
     patch:
       summary: Edit post
       requestBody:
