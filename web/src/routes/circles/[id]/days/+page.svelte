@@ -43,15 +43,20 @@
 	let freshApplied = false;
 	let cachedRequested = false;
 
-	// Обложки пачками по 8, каждая пачка на экране сразу — как в ленте и
-	// «Сетке»: карточки дней раньше ждали последовательный цикл по всем
-	// обложкам (замер 24.11, передача «задержка вкладки "Сетка"»).
+	// Обложки порциями по 64: скачивание идёт пачками batch-хелпера, а в словарь
+	// ($state) пишется раз на порцию — мутация на каждый блоб перерисовывала
+	// весь список дней на каждую скачанную картинку. Между порциями уступаем кадр.
 	async function resolveCovers(items: DayView[]) {
 		const withCover = items.map((d) => d.coverBlobId).filter((id): id is string => !!id);
 		const ids = [...new Set(withCover)].filter((id) => !coverUrls[id]);
-		await resolveMediaUrls(circle.origin, ids, (blobId, url) => {
-			coverUrls[blobId] = url;
-		});
+		for (let i = 0; i < ids.length; i += 64) {
+			const chunkUrls: Record<string, string> = {};
+			await resolveMediaUrls(circle.origin, ids.slice(i, i + 64), (blobId, url) => {
+				chunkUrls[blobId] = url;
+			});
+			if (Object.keys(chunkUrls).length) coverUrls = { ...coverUrls, ...chunkUrls };
+			await new Promise((resolve) => setTimeout(resolve, 0));
+		}
 	}
 
 	// Запасную обложку и число фото считает сервер по всем записям дня (C17):

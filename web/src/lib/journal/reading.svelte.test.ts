@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FeedPost, FeedSnapshot } from '$lib/journal/types';
+import { resolveMediaUrls } from '$lib/media/batch';
 import { circleReading, dropCircleReading } from './reading.svelte';
 
 vi.mock('$lib/media/batch', () => ({
@@ -116,5 +117,40 @@ describe('чтение круга (C95-1)', () => {
 		expect(again).toBe(reading);
 		again.redrawDivider();
 		expect(again.feed.dividerAt).toBe(1);
+	});
+});
+
+describe('порционная отдача обложек (большой круг)', () => {
+	it('показывает первую порцию обложек до окончания скачивания остальных', async () => {
+		const posts = Array.from({ length: 130 }, (_, i) =>
+			post(`p${i}`, 200 - i, { media: [{ blob_id: `m${i}`, kind: 'photo', is_cover: true }] })
+		);
+		loadFeedMock.mockResolvedValue(snapshot(posts));
+		let releaseSecond!: () => void;
+		const secondGate = new Promise<void>((resolve) => {
+			releaseSecond = resolve;
+		});
+		const resolveMock = vi.mocked(resolveMediaUrls);
+		// Аватаров в тестовых записях нет — первый вызов пустой.
+		resolveMock.mockImplementationOnce(async () => {});
+		resolveMock.mockImplementationOnce(
+			async (_o: string, ids: string[], cb: (b: string, u: string) => void) => {
+				for (const id of ids) cb(id, 'blob:' + id);
+			}
+		);
+		resolveMock.mockImplementationOnce(
+			async (_o: string, ids: string[], cb: (b: string, u: string) => void) => {
+				await secondGate;
+				for (const id of ids) cb(id, 'blob:' + id);
+			}
+		);
+
+		const r = circleReading(...KEY, () => 0);
+		await r.feed.load();
+		await vi.waitFor(() => expect(Object.keys(r.mediaUrls)).toHaveLength(64));
+		expect(r.mediaUrls['m64']).toBeUndefined();
+
+		releaseSecond();
+		await vi.waitFor(() => expect(Object.keys(r.mediaUrls)).toHaveLength(130));
 	});
 });

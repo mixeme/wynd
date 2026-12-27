@@ -40,7 +40,7 @@
 	} from '$lib/format/time';
 	import { isPostArchiveLocked } from '$lib/journal/archive';
 	import { CIRCLE_CTX, type CircleContext } from '$lib/journal/context';
-	import { loadFeed, loadFeedCached } from '$lib/journal/feed';
+	import { fetchPost, findPostDeep } from '$lib/journal/feed';
 	import { circleReading } from '$lib/journal/reading.svelte';
 	import {
 		attachmentMedia,
@@ -437,23 +437,16 @@
 			post = cached;
 			loading = false;
 		} else {
-			// Прямой вход (поиск, пуш, ссылка): снимок ленты — первый кадр
-			// (C100-7), свежесть приносит фоновая загрузка ниже.
-			const snap = await loadFeedCached(circle.origin, circle.circleId).catch(() => undefined);
-			const found = snap ? findPost(snap.posts, postId) : undefined;
+			// Прямой вход (поиск, пуш, ссылка): снимок на устройстве и уже
+			// загруженная лента — сначала, иначе точечный запрос одной записи:
+			// листать порции ленты в поисках старой записи не нужно.
+			const found = await findPostDeep(circle.origin, circle.circleId, postId, shared.feed.posts);
 			if (found) {
 				post = found;
-				loading = false;
 			} else {
-				try {
-					const fresh = await loadFeed(circle.origin, circle.circleId);
-					post = findPost(fresh.posts, postId);
-				} catch {
-					error = 'Не удалось загрузить запись';
-				} finally {
-					loading = false;
-				}
+				error = 'Не удалось загрузить запись';
 			}
+			loading = false;
 		}
 		void resolvePostMedia();
 		void refreshSilently();
@@ -496,17 +489,27 @@
 				if (!mediaUrls[id]) photoIds.add(id);
 			}
 		}
-		void resolveMediaUrls(circle.origin, [...photoIds], (blobId, url) => {
-			mediaUrls = { ...mediaUrls, [blobId]: url };
+		const photoUrls: Record<string, string> = {};
+		await resolveMediaUrls(circle.origin, [...photoIds], (blobId, url) => {
+			photoUrls[blobId] = url;
 		});
+		if (Object.keys(photoUrls).length) mediaUrls = { ...mediaUrls, ...photoUrls };
 	}
 
 	// Обновление в фоне тем же контроллером, что у экрана ленты (C95-1):
 	// сервер мог добавить ответы, пока читали ленту.
 	async function refreshSilently() {
 		try {
-			await shared.feed.load();
-			post = findPost(shared.feed.posts, postId);
+			if (findPost(shared.feed.posts, postId)) {
+				// Догруженные старшие порции не перечитываем: запись в них остаётся.
+				await shared.feed.load({ refreshOlder: false });
+				const fresh = findPost(shared.feed.posts, postId);
+				if (fresh) post = fresh;
+			} else {
+				// Запись старше загруженной ленты — обновляем её одну, не ленту.
+				const fresh = await fetchPost(circle.origin, circle.circleId, postId);
+				post = fresh;
+			}
 			if (post) void resolvePostMedia();
 		} catch {
 			/* фон: обрыв сети не сбрасывает экран */

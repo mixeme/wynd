@@ -16,7 +16,7 @@
 	import { formatBytes } from '$lib/format/bytes';
 	import { formatPostTime, pluralPhotos } from '$lib/format/time';
 	import { CIRCLE_CTX, type CircleContext } from '$lib/journal/context';
-	import { loadFeed, loadFeedCached } from '$lib/journal/feed';
+	import { findPostDeep, loadFeed, loadFeedCached } from '$lib/journal/feed';
 	import { paintFromSnapshots } from '$lib/journal/snapshot-first';
 	import {
 		albumCompressionHint,
@@ -102,7 +102,10 @@
 		try {
 			const snap = await loadFeed(circle.origin, circle.circleId);
 			freshApplied = true;
-			post = findPost(snap.posts, postId);
+			// Запись может быть старше первой порции ленты — добираем её одну.
+			post =
+				findPost(snap.posts, postId) ??
+				(await findPostDeep(circle.origin, circle.circleId, postId, snap.posts));
 			photos = post ? photoMedia(post.media) : [];
 			urls = {};
 			videoAsked.clear();

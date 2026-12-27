@@ -41,14 +41,18 @@
 	let freshApplied = false;
 	let cachedRequested = false;
 
-	// Обложки пачками по 8, каждая пачка на экране сразу: раньше плитки ждали
-	// последовательный цикл по всем обложкам — до 2000 ответов за индикатором
-	// (замер 24.11, передача «задержка вкладки "Сетка"»).
+	// Обложки порциями по 64: скачивание пачками batch-хелпера, запись в $state
+	// раз на порцию, а не мутацией на каждый блоб. Между порциями уступаем кадр.
 	async function resolveUrls(items: GridTile[]) {
 		const ids = [...new Set(items.map((t) => t.tileId))].filter((id) => !mediaUrls[id]);
-		await resolveMediaUrls(circle.origin, ids, (blobId, url) => {
-			mediaUrls[blobId] = url;
-		});
+		for (let i = 0; i < ids.length; i += 64) {
+			const chunkUrls: Record<string, string> = {};
+			await resolveMediaUrls(circle.origin, ids.slice(i, i + 64), (blobId, url) => {
+				chunkUrls[blobId] = url;
+			});
+			if (Object.keys(chunkUrls).length) mediaUrls = { ...mediaUrls, ...chunkUrls };
+			await new Promise((resolve) => setTimeout(resolve, 0));
+		}
 	}
 
 	// Снимки сетки и сводки дней — первый кадр вкладки (C100-1): «Сетка» не

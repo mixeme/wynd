@@ -26,6 +26,8 @@
 	{#if coverUrl && coverUrl.trim()}
 		<PhotoPlaceholder {photoCount} compactCount style="aspect-ratio:1/1">
 			<img
+				loading="lazy"
+				decoding="async"
 				draggable="false"
 				src={coverUrl}
 				alt=""

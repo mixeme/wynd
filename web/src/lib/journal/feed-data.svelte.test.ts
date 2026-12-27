@@ -296,3 +296,34 @@ describe('FeedData', () => {
 		expect(feed.posts[1].reactions).toHaveLength(0);
 	});
 });
+
+describe('FeedData.load({ refreshOlder: false })', () => {
+	it('обновляет первую порцию без перечитывания догруженных старших и не теряет их', async () => {
+		let firstLoad = true;
+		const loadOlder = vi.fn(async () => ({ items: [post('older-1', 2)], next: 'cur-2' }));
+		const feed = new FeedData(
+			deps({
+				load: async () => {
+					if (firstLoad) {
+						firstLoad = false;
+						return snapshot([post('a', 4)], 'cur-1');
+					}
+					return snapshot([post('b', 5)], 'new-cur-1');
+				},
+				loadOlder
+			})
+		);
+		await feed.load();
+		await feed.loadOlder();
+		expect(feed.olderPosts.map((p) => p.id)).toEqual(['older-1']);
+		loadOlder.mockClear();
+
+		await feed.load({ refreshOlder: false });
+		expect(loadOlder).not.toHaveBeenCalled();
+		expect(feed.olderPosts.map((p) => p.id)).toEqual(['older-1']);
+		expect(feed.posts.map((p) => p.id)).toEqual(['b', 'older-1']);
+
+		await feed.load();
+		expect(loadOlder).toHaveBeenCalledWith('new-cur-1');
+	});
+});

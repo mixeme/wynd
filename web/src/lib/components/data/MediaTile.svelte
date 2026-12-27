@@ -161,6 +161,8 @@
 		{#if props.src}
 			{#if cropStyle}
 				<img
+					loading="lazy"
+					decoding="async"
 					draggable="false"
 					class="cropped"
 					src={props.src}
@@ -171,7 +173,7 @@
 					style:top={cropStyle.top}
 				/>
 			{:else}
-				<img draggable="false" src={props.src} alt="" />
+				<img draggable="false" loading="lazy" decoding="async" src={props.src} alt="" />
 			{/if}
 		{:else if props.videoSrc && isVideo}
 			<!-- Кадр файла в canvas на Firefox Android пуст; сам ролик браузер
@@ -205,7 +207,7 @@
 {:else if props.variant === 'grid'}
 	<button type="button" class="pic" onclick={() => props.onclick()}>
 		{#if props.src}
-			<img draggable="false" src={props.src} alt="" />
+			<img draggable="false" loading="lazy" decoding="async" src={props.src} alt="" />
 		{/if}
 		{#if isVideo}
 			<Icon name="play" class="vid-mark" />

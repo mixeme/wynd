@@ -14,6 +14,17 @@ import { fetchOlderPage } from './pages';
 import type { FeedEvent, FeedPost } from './types';
 
 /**
+ * Сколько обложек попадает в словарь одним присваиванием. Раньше лента ждала
+ * все ~2000 обложек до единственного flush: на экране долго нет картинок, а
+ * на телефоне идёт шторм скачиваний и декодирования разом.
+ */
+const COVER_FLUSH_CHUNK = 64;
+
+function yieldToUI(): Promise<void> {
+	return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+/**
  * Лента круга на время чтения (C95-1): экран ленты и экран записи делят один
  * контроллер и одни словари медиа. Запись открывается из загруженного без
  * сети, возврат в ленту сразу восстанавливает карточки и обложки, а
@@ -68,6 +79,8 @@ export class CircleReading {
 	// Лента не ждёт картинок: пачки — общий хелпер $lib/media/batch (REF-6).
 	// Лица и обложки — общие словари чтения: запись открывается с готовыми
 	// адресами, возврат в ленту не перезагружает картинки.
+	private inFlightCovers = new Set<string>();
+
 	private async resolveMedia(feedPosts: FeedPost[]): Promise<void> {
 		const avatarJobs = new Map<string, string>();
 		const coverJobs = new Map<string, string>();
@@ -120,26 +133,36 @@ export class CircleReading {
 				rememberAvatar(this.origin, identityId, blobId, url);
 			}
 		});
-		await resolveMediaUrls(
-			this.origin,
-			[...coverJobs.keys()],
-			(blobId, url) => {
-				urls[blobId] = url;
-				urlsDirty = true;
-			},
-			undefined,
-			{
-				onProgress: (blobId, received, total) => {
-					progress[blobId] = { received, total };
-					progressDirty = true;
-				},
-				onFail: (blobId) => {
-					failed[blobId] = true;
-					failedDirty = true;
-				}
+		const coverIds = [...coverJobs.keys()].filter((id) => !this.inFlightCovers.has(id));
+		for (let i = 0; i < coverIds.length; i += COVER_FLUSH_CHUNK) {
+			const chunk = coverIds.slice(i, i + COVER_FLUSH_CHUNK);
+			for (const id of chunk) this.inFlightCovers.add(id);
+			try {
+				await resolveMediaUrls(
+					this.origin,
+					chunk,
+					(blobId, url) => {
+						urls[blobId] = url;
+						urlsDirty = true;
+					},
+					undefined,
+					{
+						onProgress: (blobId, received, total) => {
+							progress[blobId] = { received, total };
+							progressDirty = true;
+						},
+						onFail: (blobId) => {
+							failed[blobId] = true;
+							failedDirty = true;
+						}
+					}
+				);
+			} finally {
+				for (const id of chunk) this.inFlightCovers.delete(id);
 			}
-		);
-		flush();
+			flush();
+			if (i + COVER_FLUSH_CHUNK < coverIds.length) await yieldToUI();
+		}
 	}
 
 	// Обложки открыток дня (3.20) — в тот же словарь, что обложки записей.
@@ -147,13 +170,23 @@ export class CircleReading {
 		const ids = new Set<string>();
 		for (const ev of events) {
 			const id = ev.day ? dayCoverTileId(ev.day) : undefined;
-			if (id && !this.mediaUrls[id]) ids.add(id);
+			if (id && !this.mediaUrls[id] && !this.inFlightCovers.has(id)) ids.add(id);
 		}
-		const urls: Record<string, string> = {};
-		await resolveMediaUrls(this.origin, [...ids], (blobId, url) => {
-			urls[blobId] = url;
-		});
-		if (Object.keys(urls).length) this.mediaUrls = { ...this.mediaUrls, ...urls };
+		const all = [...ids];
+		for (let i = 0; i < all.length; i += COVER_FLUSH_CHUNK) {
+			const chunk = all.slice(i, i + COVER_FLUSH_CHUNK);
+			for (const id of chunk) this.inFlightCovers.add(id);
+			const urls: Record<string, string> = {};
+			try {
+				await resolveMediaUrls(this.origin, chunk, (blobId, url) => {
+					urls[blobId] = url;
+				});
+			} finally {
+				for (const id of chunk) this.inFlightCovers.delete(id);
+			}
+			if (Object.keys(urls).length) this.mediaUrls = { ...this.mediaUrls, ...urls };
+			if (i + COVER_FLUSH_CHUNK < all.length) await yieldToUI();
+		}
 	}
 
 	// Фото событий смены идентичности (82): карточка показывает лицо на момент

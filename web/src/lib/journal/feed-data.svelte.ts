@@ -47,6 +47,7 @@ export class FeedData {
 	private cachedFlight: Promise<void> | undefined;
 	private cachedApplied = false;
 	private freshApplied = false;
+	private skipOlderOnce = false;
 
 	constructor(deps: FeedDataDeps) {
 		this.deps = deps;
@@ -57,8 +58,13 @@ export class FeedData {
 		this.deps = deps;
 	}
 
-	/** Первая порция; догруженные старшие перечитываются от новой границы. */
-	async load(): Promise<void> {
+	/**
+	 * Первая порция; по умолчанию догруженные старшие перечитываются от новой
+	 * границы. `refreshOlder: false` (фоновое открытие одной записи) оставляет
+	 * догруженные старшие на месте — `posts` всё равно собирается слиянием.
+	 */
+	async load(options?: { refreshOlder?: boolean }): Promise<void> {
+		if (options?.refreshOlder === false) this.skipOlderOnce = true;
 		// Первый запрос уже идёт (стартовал при проверке доступа, C95-2) —
 		// параллельный вызов ставит догоняющий и ждёт его завершения.
 		return this.live.request();
@@ -90,12 +96,14 @@ export class FeedData {
 	}
 
 	private async doLoad(): Promise<void> {
+		const skipOlder = this.skipOlderOnce;
+		this.skipOlderOnce = false;
 		this.error = '';
 		try {
 			const snap = await this.deps.load();
 			this.freshApplied = true;
 			this.nextBefore = snap.next_before;
-			if (this.olderPosts.length) {
+			if (!skipOlder && this.olderPosts.length) {
 				// Граница первой порции сдвинулась — перечитываем догруженное от неё.
 				const again = await refetchOlder(
 					this.deps.loadOlder,
