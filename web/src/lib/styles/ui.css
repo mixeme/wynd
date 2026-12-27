@@ -880,6 +880,10 @@ html.wide-readable .ph.app.split .split-main > .ph {
 	padding: 14px;
 	overflow-wrap: anywhere;
 	min-width: 0;
+	/* Внеэкранные карточки длинной ленты раскладываются при подходе к экрану;
+	   auto хранит фактическую высоту уже показанной карточки. */
+	content-visibility: auto;
+	contain-intrinsic-size: auto 420px;
 }
 .post:has(+ .cm) {
 	margin-bottom: 0;
@@ -1753,6 +1757,10 @@ a.resp + a.resp {
 	font: inherit;
 	text-align: left;
 	cursor: pointer;
+	/* Сотни открыток вне экрана браузер не раскладывает и не рисует заранее;
+	   auto запоминает фактическую высоту карточки после первого показа. */
+	content-visibility: auto;
+	contain-intrinsic-size: auto 287px;
 }
 .ph.dark .dayc {
 	background: #3a2e29;

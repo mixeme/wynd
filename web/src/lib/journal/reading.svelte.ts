@@ -7,7 +7,6 @@ import {
 	commentPhotoIds,
 	commentPreview,
 	coverMedia,
-	dayCoverTileId,
 	tileBlobId
 } from './present';
 import { fetchOlderPage } from './pages';
@@ -71,7 +70,8 @@ export class CircleReading {
 			},
 			lastRead,
 			resolveMedia: (items) => void this.resolveMedia(items),
-			resolveDayMedia: (events) => void this.resolveDayMedia(events),
+			// Обложки открыток дней приходят лениво через ensureMedia от карточек
+			// у экрана — сотни скрытых карточек не качают все обложки сразу.
 			resolveEventMedia: (events) => void this.resolveEventMedia(events)
 		};
 	}
@@ -165,28 +165,24 @@ export class CircleReading {
 		}
 	}
 
-	// Обложки открыток дня (3.20) — в тот же словарь, что обложки записей.
-	private async resolveDayMedia(events: FeedEvent[]): Promise<void> {
-		const ids = new Set<string>();
-		for (const ev of events) {
-			const id = ev.day ? dayCoverTileId(ev.day) : undefined;
-			if (id && !this.mediaUrls[id] && !this.inFlightCovers.has(id)) ids.add(id);
-		}
-		const all = [...ids];
-		for (let i = 0; i < all.length; i += COVER_FLUSH_CHUNK) {
-			const chunk = all.slice(i, i + COVER_FLUSH_CHUNK);
-			for (const id of chunk) this.inFlightCovers.add(id);
-			const urls: Record<string, string> = {};
-			try {
-				await resolveMediaUrls(this.origin, chunk, (blobId, url) => {
-					urls[blobId] = url;
-				});
-			} finally {
-				for (const id of chunk) this.inFlightCovers.delete(id);
-			}
-			if (Object.keys(urls).length) this.mediaUrls = { ...this.mediaUrls, ...urls };
-			if (i + COVER_FLUSH_CHUNK < all.length) await yieldToUI();
-		}
+	/**
+	 * Обложка открытки дня (3.20) по факту подхода карточки к экрану — в общий
+	 * словарь `mediaUrls`. Раньше лента качала адреса всех ~650 обложек дней
+	 * сразу: на слабом телефоне сотни `Blob` и `createObjectURL` забивали
+	 * главный поток уже после отрисовки первого кадра.
+	 */
+	ensureMedia(id: string): void {
+		if (!id || this.mediaUrls[id] || this.inFlightCovers.has(id)) return;
+		this.inFlightCovers.add(id);
+		void this.resolveOneMedia(id).finally(() => this.inFlightCovers.delete(id));
+	}
+
+	private async resolveOneMedia(id: string): Promise<void> {
+		await resolveMediaUrls(this.origin, [id], (blobId, url) => {
+			// Точечная запись в $state-прокси будит только карточку с этим ключом;
+			// переприсваивание всего словаря перерисовывало все 644 открытки.
+			this.mediaUrls[blobId] = url;
+		});
 	}
 
 	// Фото событий смены идентичности (82): карточка показывает лицо на момент

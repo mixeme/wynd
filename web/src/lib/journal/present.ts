@@ -414,3 +414,24 @@ export function serviceEventsAboveNewest(
 	}
 	return events.filter((e) => e.seq > newestPostSeq).sort((a, b) => b.seq - a.seq);
 }
+
+/**
+ * Группы служебных событий для одного прохода `$derived` ленты: ровно те же
+ * массивы, что дают `serviceEventsAboveNewest` и `serviceEventsBetween`,
+ * но посчитанные один раз, а не заново в разметке на каждую карточку.
+ */
+export function serviceEventGroups(
+	events: FeedEvent[],
+	posts: Pick<FeedPost, 'event_seq'>[]
+): { above: FeedEvent[]; between: FeedEvent[][] } {
+	return {
+		above: serviceEventsAboveNewest(events, posts[0]?.event_seq),
+		between: posts.map((post, i) =>
+			serviceEventsBetween(
+				events,
+				post.event_seq,
+				i + 1 < posts.length ? posts[i + 1].event_seq : 0
+			)
+		)
+	};
+}

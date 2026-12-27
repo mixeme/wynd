@@ -64,25 +64,50 @@ export function formatClock(createdAt: string): string {
  * если он другой, показывается отдельно значком календаря (C49): склейка
  * дня записи со временем внесения давала время, которого не было.
  */
+// Мемоизация форматов ленты: сотни карточек форматируют одни и те же даты на
+// каждом монтировании и проходе реактивности. У formatPostTime ключ включает
+// текущий календарный день — «сегодня/вчера» верны и после полуночи.
+const postTimeCache = new Map<string, string>();
+const entryDateCache = new Map<string, string>();
+
+function cachedPut(cache: Map<string, string>, key: string, value: string, max: number): string {
+	if (cache.size >= max) {
+		const oldest = cache.keys().next().value;
+		if (oldest !== undefined) cache.delete(oldest);
+	}
+	cache.set(key, value);
+	return value;
+}
+
 export function formatPostTime(createdAt: string): string {
 	if (!createdAt) return '';
-	const created = new Date(createdAt);
 	const now = new Date();
+	const key = `${createdAt}|${startOfDay(now).getTime()}`;
+	const hit = postTimeCache.get(key);
+	if (hit !== undefined) return hit;
+	const created = new Date(createdAt);
 	const diff = daysBetween(now, created);
 	const time = timeFmt.format(created);
 
-	if (diff === 0) return `сегодня, ${time}`;
-	if (diff === 1) return `вчера, ${time}`;
-	return `${dateFmt.format(created)}, ${time}`;
+	if (diff === 0) return cachedPut(postTimeCache, key, `сегодня, ${time}`, 8192);
+	if (diff === 1) return cachedPut(postTimeCache, key, `вчера, ${time}`, 8192);
+	return cachedPut(postTimeCache, key, `${dateFmt.format(created)}, ${time}`, 8192);
 }
 
 /** Короткая дата для бейджа «задним числом». */
 export function formatEntryDate(entryDate: string): string {
 	if (!entryDate) return '';
+	const hit = entryDateCache.get(entryDate);
+	if (hit !== undefined) return hit;
 	const [y, m, d] = entryDate.split('-').map(Number);
 	const date = new Date(y, m - 1, d);
 	// Не дата — пустая строка, а не RangeError на весь экран.
-	return Number.isNaN(date.getTime()) ? '' : dateFmt.format(date);
+	return cachedPut(
+		entryDateCache,
+		entryDate,
+		Number.isNaN(date.getTime()) ? '' : dateFmt.format(date),
+		8192
+	);
 }
 
 /** Отсечка архивации: «30 июня», с годом — если год не нынешний («30 июня 2025»). */

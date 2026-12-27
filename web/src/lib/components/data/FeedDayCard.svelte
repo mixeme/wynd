@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Icon from '$ui/Icon.svelte';
+	import { lazyOnce } from '$lib/media/lazy-visible';
 
 	// Открытка дня в ленте (3.20): день, каким он стал после записи журнала.
 	// Названия нет — на его месте дата. Обложку не выбирали — сервер ставит ту
@@ -12,6 +13,7 @@
 		video = false,
 		caption,
 		onclick,
+		oncoverview,
 		class: className = '',
 		style = ''
 	}: {
@@ -24,12 +26,20 @@
 		/** Кто, что и когда: «Мама назвала день · вчера, 21:44». */
 		caption: string;
 		onclick: () => void;
+		/** Запрос адреса обложки при подходе карточки к экрану (ленивая загрузка). */
+		oncoverview?: () => void;
 		class?: string;
 		style?: string;
 	} = $props();
 </script>
 
-<button type="button" class="dayc {className}" {style} {onclick}>
+<button
+	type="button"
+	class="dayc {className}"
+	{style}
+	{onclick}
+	use:lazyOnce={coverUrl ? undefined : oncoverview}
+>
 	{#if hasCover}
 		<span class="pic" style={!coverUrl ? 'background:var(--tint)' : undefined}>
 			{#if coverUrl}

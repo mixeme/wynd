@@ -191,21 +191,35 @@
 	// fromInput — набор человека. Полный экран открывает только он: замер
 	// при монтировании шёл до раскладки (ширина 0), подсказка ломалась по
 	// буквам, и лента сама уходила на экран записи.
+	let fieldMetrics: { line: number; pad: number } | undefined;
+	let resizeRaf = 0;
+
+	function setBox(el: HTMLElement, height: string, overflowY: string) {
+		if (el.style.height !== height) el.style.height = height;
+		if (el.style.overflowY !== overflowY) el.style.overflowY = overflowY;
+	}
+
 	function resizeField(fromInput = false) {
 		const el = bodyInput;
 		if (!el || el.offsetWidth === 0) return;
-		el.style.height = 'auto';
-		const cs = getComputedStyle(el);
-		const line = parseFloat(cs.lineHeight) || 20;
-		// Отступ сверху и снизу — место под курсор (ui.css .comp .f .inp);
-		// scrollHeight и height (border-box) его включают.
-		const pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+		if (!fieldMetrics) {
+			const cs = getComputedStyle(el);
+			const line = parseFloat(cs.lineHeight) || 20;
+			// Отступ сверху и снизу — место под курсор (ui.css .comp .f .inp);
+			// scrollHeight и height (border-box) его включают.
+			const pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+			fieldMetrics = { line, pad };
+		}
+		const { line, pad } = fieldMetrics;
+		// Для уменьшения высоты поля сначала снимаем фиксированную высоту: один
+		// замер scrollHeight на готовом DOM в кадре, а не серия пересчётов всей
+		// ленты в микрозадачах во время монтирования карточек.
+		if (el.style.height !== 'auto') el.style.height = 'auto';
 		const cap = line * barLines + pad;
 		const full = el.scrollHeight;
 		if (full > cap + 1) {
 			if (oncompose) {
-				el.style.height = `${cap}px`;
-				el.style.overflowY = 'hidden';
+				setBox(el, `${cap}px`, 'hidden');
 				if (fromInput && value.trim() && !openedCompose) {
 					openedCompose = true;
 					// После кадра, чтобы в полный экран ушёл уже дописанный текст.
@@ -215,19 +229,27 @@
 			}
 			// У комментария нет экрана записи: после трёх строк поле растёт дальше.
 			const room = Math.min(full, line * 8 + pad);
-			el.style.height = `${room}px`;
-			el.style.overflowY = full > room ? 'auto' : 'hidden';
+			setBox(el, `${room}px`, full > room ? 'auto' : 'hidden');
 			return;
 		}
 		openedCompose = false;
-		el.style.overflowY = 'hidden';
-		el.style.height = `${Math.max(full, line + pad)}px`;
+		setBox(el, `${Math.max(full, line + pad)}px`, 'hidden');
 	}
 
 	$effect(() => {
 		void value;
 		void bodyInput;
-		queueMicrotask(() => resizeField());
+		// Считаем один раз на кадр после вставки DOM, а не пачкой микрозадач,
+		// каждая из которых дёргала раскладку ещё строящейся ленты.
+		if (resizeRaf) cancelAnimationFrame(resizeRaf);
+		resizeRaf = requestAnimationFrame(() => {
+			resizeRaf = 0;
+			resizeField();
+		});
+		return () => {
+			if (resizeRaf) cancelAnimationFrame(resizeRaf);
+			resizeRaf = 0;
+		};
 	});
 
 	function onInput() {

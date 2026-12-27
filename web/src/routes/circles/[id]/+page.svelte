@@ -69,8 +69,7 @@
 		ownReaction,
 		reactionEmoji,
 		REACTION_OPTIONS,
-		serviceEventsBetween,
-		serviceEventsAboveNewest,
+		serviceEventGroups,
 		albumHref,
 		photoMedia,
 		tileBlobId
@@ -199,6 +198,7 @@
 	let posts = $derived(feed.posts);
 	let loadingOlder = $derived(feed.loadingOlder);
 	let feedEvents = $derived(feed.feedEvents);
+	let serviceGroups = $derived(serviceEventGroups(feedEvents, posts));
 	let visibleFrom = $derived(feed.visibleFrom);
 	let circleStartedAt = $derived(feed.circleStartedAt);
 	let loading = $derived(feed.loading);
@@ -997,6 +997,7 @@
 						video={ev.day.cover_is_video}
 						caption="{ev.day.caption} · {formatPostTime(ev.created_at)}"
 						onclick={() => openDay(ev.day!.entry_date)}
+						oncoverview={coverId ? () => reading.ensureMedia(coverId) : undefined}
 					/>
 				{:else if ev.kind === 'identity.renamed' || ev.kind === 'identity.avatar_set' || ev.kind === 'identity.avatar_cleared' || ev.kind === 'circle.renamed' || ev.kind === 'circle.avatar_set' || ev.kind === 'circle.avatar_cleared'}
 					{@const avatarUrl =
@@ -1042,7 +1043,7 @@
 				{/if}
 			{/snippet}
 
-			{#each serviceEventsAboveNewest(feedEvents, posts[0]?.event_seq) as ev (ev.seq)}
+			{#each serviceGroups.above as ev (ev.seq)}
 				{@render feedEvent(ev)}
 			{/each}
 
@@ -1165,7 +1166,7 @@
 						кого есть за него запись.
 					</FeedDayPromptCard>
 				{/if}
-				{#each serviceEventsBetween(feedEvents, post.event_seq, i + 1 < posts.length ? posts[i + 1].event_seq : 0) as ev (ev.seq)}
+				{#each serviceGroups.between[i] as ev (ev.seq)}
 					{@render feedEvent(ev)}
 				{/each}
 			{/each}

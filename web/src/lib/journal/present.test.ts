@@ -25,6 +25,7 @@ import {
 	REACTION_OPTIONS,
 	serviceEventsAboveNewest,
 	serviceEventsBetween,
+	serviceEventGroups,
 	unreadDividerIndex
 } from './present';
 import type { Comment, FeedPost, Reaction } from './types';
@@ -284,6 +285,22 @@ describe('present', () => {
 		expect(serviceEventsAboveNewest(events, 5).map((e) => e.seq)).toEqual([]);
 		expect(serviceEventsAboveNewest(events, undefined).map((e) => e.seq)).toEqual([5, 3]);
 		expect(serviceEventsBetween(events, 10, 0).map((e) => e.seq)).toEqual([5, 3]);
+	});
+
+	it('serviceEventGroups gives the exact same placement as the per-row functions', () => {
+		const seqs = [40, 35, 30, 20, 20, 10, 5];
+		const evs = seqs.map((seq, i) => ({ seq, summary: 's' + i, created_at: at }));
+		const postsList = [{ event_seq: 30 }, { event_seq: 10 }, { event_seq: 0 }];
+		const g = serviceEventGroups(evs, postsList);
+		expect(g.above).toEqual(serviceEventsAboveNewest(evs, 30));
+		expect(g.between).toEqual([
+			serviceEventsBetween(evs, 30, 10),
+			serviceEventsBetween(evs, 10, 0),
+			serviceEventsBetween(evs, 0, 0)
+		]);
+		expect(serviceEventGroups(evs, []).above.map((e) => e.seq)).toEqual([
+			40, 35, 30, 20, 20, 10, 5
+		]);
 	});
 
 	it('treats audio mime and sound extensions as playable, and a pdf as a file', () => {

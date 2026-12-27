@@ -154,3 +154,19 @@ describe('порционная отдача обложек (большой кр�
 		await vi.waitFor(() => expect(Object.keys(r.mediaUrls)).toHaveLength(130));
 	});
 });
+
+describe('ensureMedia — ленивая обложка открытки дня', () => {
+	it('достаёт адрес только для подошедшей карточки и не дублирует запрос', async () => {
+		const r = circleReading(...KEY, () => 0);
+		expect(r.mediaUrls['day-blob']).toBeUndefined();
+		r.ensureMedia('day-blob');
+		r.ensureMedia('day-blob');
+		await vi.waitFor(() => expect(r.mediaUrls['day-blob']).toBe('blob:day-blob'));
+
+		const mock = vi.mocked(resolveMediaUrls);
+		mock.mockClear();
+		r.ensureMedia('day-blob');
+		await new Promise((res) => setTimeout(res, 10));
+		expect(mock).not.toHaveBeenCalled();
+	});
+});

@@ -69,5 +69,9 @@
 		color: inherit;
 		text-align: left;
 		cursor: pointer;
+		/* На экране «Дни» сотни карточек сетки: внеэкранные раскладываются при
+		   подходе, фактическая высота показанной запоминается. */
+		content-visibility: auto;
+		contain-intrinsic-size: auto 223px;
 	}
 </style>
