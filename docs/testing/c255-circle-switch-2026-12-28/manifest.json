@@ -1,0 +1,1005 @@
+{
+  "sourceCommit": "07a5415c2d91db795d8c373098d940549f942373",
+  "dirtyWebSrc": [],
+  "theme": "light",
+  "deviceScaleFactor": 1,
+  "frames": [
+    {
+      "file": "1-a-before.png",
+      "label": "Круг A («Большой семейный круг») до переключения, окно 1440×900",
+      "sha256": "9a945f15ed7759c69765289e3375dfc4267aefd2004f5092bb2b1d61c11f263b",
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "dtStartMs": null,
+      "dtEndMs": null,
+      "pre": {
+        "dt": null,
+        "path": "/circles/c1",
+        "panelTransition": false,
+        "screenTransition": false,
+        "header": "Большой семейный круг",
+        "posts": 3,
+        "firstPost": "А Аня сегодня, 11:10 Аня: фотографии с зимней прогулки уже в",
+        "loadingDom": 0,
+        "loadingVisible": 0,
+        "sideX": 0,
+        "mainX": 340,
+        "sideWidth": 340,
+        "oldPanelOpacity": null,
+        "newPanelOpacity": null,
+        "feedResp": {
+          "c1": 2,
+          "c2": 2
+        }
+      },
+      "post": {
+        "dt": null,
+        "path": "/circles/c1",
+        "panelTransition": false,
+        "screenTransition": false,
+        "header": "Большой семейный круг",
+        "posts": 3,
+        "firstPost": "А Аня сегодня, 11:10 Аня: фотографии с зимней прогулки уже в",
+        "loadingDom": 0,
+        "loadingVisible": 0,
+        "sideX": 0,
+        "mainX": 340,
+        "sideWidth": 340,
+        "oldPanelOpacity": null,
+        "newPanelOpacity": null,
+        "feedResp": {
+          "c1": 2,
+          "c2": 2
+        }
+      }
+    },
+    {
+      "file": "2-a-to-b-crossfade-early.png",
+      "label": "A → B: начало кроссфейда правой колонки (кривая CSS на 12 мс, прогон 1)",
+      "sha256": "a4144ab5526b820ac6aca18d01f6c932556237aaa0d26c891b18e7a5e4029419",
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "afterReadyRequestedMs": 0,
+      "scrubMs": 12,
+      "matchedVtAnimations": 2,
+      "matchedVtAnimationNames": [
+        "circle-panel-in",
+        "circle-panel-out"
+      ],
+      "captureReturnedMs": 267,
+      "afterReadyReturnedMs": 278,
+      "panelStillActiveAfterCapture": true,
+      "tReadyAfterClickMs": 83
+    },
+    {
+      "file": "4-a-to-b-after-crossfade.png",
+      "label": "A → B: кроссфейд завершён — шапка и лента B из снимка, сеть ещё молчит",
+      "sha256": "ddedcc6c536f7dbe36082b22126a592c4d8cacc2819d6cb061db74b8e024aa1a",
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "dtStartMs": 575.3,
+      "dtEndMs": 708.7,
+      "pre": {
+        "dt": 575.3,
+        "path": "/circles/c2",
+        "panelTransition": false,
+        "screenTransition": false,
+        "header": "Дача и соседи",
+        "posts": 3,
+        "firstPost": "П Петя сегодня, 11:10 Петя: ключ от калитки у Вити, заезжайт",
+        "loadingDom": 0,
+        "loadingVisible": 0,
+        "sideX": 0,
+        "mainX": 340,
+        "sideWidth": 340,
+        "oldPanelOpacity": null,
+        "newPanelOpacity": null,
+        "feedResp": {
+          "c1": 2,
+          "c2": 2
+        }
+      },
+      "post": {
+        "dt": 708.7,
+        "path": "/circles/c2",
+        "panelTransition": false,
+        "screenTransition": false,
+        "header": "Дача и соседи",
+        "posts": 3,
+        "firstPost": "П Петя сегодня, 11:10 Петя: ключ от калитки у Вити, заезжайт",
+        "loadingDom": 0,
+        "loadingVisible": 0,
+        "sideX": 0,
+        "mainX": 340,
+        "sideWidth": 340,
+        "oldPanelOpacity": null,
+        "newPanelOpacity": null,
+        "feedResp": {
+          "c1": 2,
+          "c2": 2
+        }
+      }
+    },
+    {
+      "file": "5-a-to-b-network-pending.png",
+      "label": "A → B: сеть ленты всё ещё задержана — кадр B стоит без мигания (совпадает с кадром 4)",
+      "sha256": "ddedcc6c536f7dbe36082b22126a592c4d8cacc2819d6cb061db74b8e024aa1a",
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "dtStartMs": 956.8,
+      "dtEndMs": 1064,
+      "pre": {
+        "dt": 956.8,
+        "path": "/circles/c2",
+        "panelTransition": false,
+        "screenTransition": false,
+        "header": "Дача и соседи",
+        "posts": 3,
+        "firstPost": "П Петя сегодня, 11:10 Петя: ключ от калитки у Вити, заезжайт",
+        "loadingDom": 0,
+        "loadingVisible": 0,
+        "sideX": 0,
+        "mainX": 340,
+        "sideWidth": 340,
+        "oldPanelOpacity": null,
+        "newPanelOpacity": null,
+        "feedResp": {
+          "c1": 2,
+          "c2": 2
+        }
+      },
+      "post": {
+        "dt": 1064,
+        "path": "/circles/c2",
+        "panelTransition": false,
+        "screenTransition": false,
+        "header": "Дача и соседи",
+        "posts": 3,
+        "firstPost": "П Петя сегодня, 11:10 Петя: ключ от калитки у Вити, заезжайт",
+        "loadingDom": 0,
+        "loadingVisible": 0,
+        "sideX": 0,
+        "mainX": 340,
+        "sideWidth": 340,
+        "oldPanelOpacity": null,
+        "newPanelOpacity": null,
+        "feedResp": {
+          "c1": 2,
+          "c2": 2
+        }
+      }
+    },
+    {
+      "file": "6-a-to-b-network-done.png",
+      "label": "A → B: после ответа сети ленты — свежая запись поверх снимка",
+      "sha256": "bc0ae00254d8fcb64ceb80d2306b6d0c135cb85936d9a7d6c7a38fad3ae37e08",
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "dtStartMs": 1524.1,
+      "dtEndMs": 1678.5,
+      "pre": {
+        "dt": 1524.1,
+        "path": "/circles/c2",
+        "panelTransition": false,
+        "screenTransition": false,
+        "header": "Дача и соседи",
+        "posts": 4,
+        "firstPost": "М Михаил сегодня, 13:05 Свежее сообщение из сети: ответ серв",
+        "loadingDom": 0,
+        "loadingVisible": 0,
+        "sideX": 0,
+        "mainX": 340,
+        "sideWidth": 340,
+        "oldPanelOpacity": null,
+        "newPanelOpacity": null,
+        "feedResp": {
+          "c1": 2,
+          "c2": 3
+        }
+      },
+      "post": {
+        "dt": 1678.5,
+        "path": "/circles/c2",
+        "panelTransition": false,
+        "screenTransition": false,
+        "header": "Дача и соседи",
+        "posts": 4,
+        "firstPost": "М Михаил сегодня, 13:05 Свежее сообщение из сети: ответ серв",
+        "loadingDom": 0,
+        "loadingVisible": 0,
+        "sideX": 0,
+        "mainX": 340,
+        "sideWidth": 340,
+        "oldPanelOpacity": null,
+        "newPanelOpacity": null,
+        "feedResp": {
+          "c1": 2,
+          "c2": 3
+        }
+      }
+    },
+    {
+      "file": "3-a-to-b-crossfade-mid.png",
+      "label": "A → B: середина кроссфейда правой панели (кривая CSS на 75 мс, прогон 2)",
+      "sha256": "518454703a913de593c5fdd276e8ac81e2c7216c62e6f46e7eb8c33d136cef17",
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "afterReadyRequestedMs": 0,
+      "scrubMs": 75,
+      "matchedVtAnimations": 2,
+      "matchedVtAnimationNames": [
+        "circle-panel-in",
+        "circle-panel-out"
+      ],
+      "captureReturnedMs": 267,
+      "afterReadyReturnedMs": 280,
+      "panelStillActiveAfterCapture": true,
+      "tReadyAfterClickMs": 71
+    },
+    {
+      "file": "7-settings-a-before.png",
+      "label": "Настройки круга A до нажатия «Назад» к кругу B (окно 1440×900)",
+      "sha256": "a9a6a51c15fa09d41d183084d04ee42f3f91c3c968750d55a4291b971ca58d26",
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "dtStartMs": 1567.7,
+      "dtEndMs": 1695.9,
+      "pre": {
+        "dt": 1567.7,
+        "path": "/circles/c1/settings",
+        "panelTransition": false,
+        "screenTransition": false,
+        "header": null,
+        "posts": 0,
+        "firstPost": "",
+        "loadingDom": 0,
+        "loadingVisible": 0,
+        "sideX": 0,
+        "mainX": 340,
+        "sideWidth": 340,
+        "oldPanelOpacity": null,
+        "newPanelOpacity": null,
+        "feedResp": {
+          "c1": 3,
+          "c2": 4
+        }
+      },
+      "post": {
+        "dt": 1695.9,
+        "path": "/circles/c1/settings",
+        "panelTransition": false,
+        "screenTransition": false,
+        "header": null,
+        "posts": 0,
+        "firstPost": "",
+        "loadingDom": 0,
+        "loadingVisible": 0,
+        "sideX": 0,
+        "mainX": 340,
+        "sideWidth": 340,
+        "oldPanelOpacity": null,
+        "newPanelOpacity": null,
+        "feedResp": {
+          "c1": 3,
+          "c2": 4
+        }
+      }
+    },
+    {
+      "file": "8-settings-a-to-b-crossfade.png",
+      "label": "Настройки A → круг B (popstate): середина кроссфейда правой панели (кривая CSS на 75 мс)",
+      "sha256": "3a23f8a55fa84e2e7423213de21f8c5d0d3e337f2bb7a7dc64ead05273975baa",
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "afterReadyRequestedMs": 0,
+      "scrubMs": 75,
+      "matchedVtAnimations": 2,
+      "matchedVtAnimationNames": [
+        "circle-panel-in",
+        "circle-panel-out"
+      ],
+      "captureReturnedMs": 309,
+      "afterReadyReturnedMs": 389,
+      "panelStillActiveAfterCapture": true,
+      "tReadyAfterClickMs": 94
+    },
+    {
+      "file": "9-settings-a-to-b-after.png",
+      "label": "Настройки A → круг B: кроссфейд завершён — слева улочка, справа лента B, сеть ещё молчит",
+      "sha256": "bc0ae00254d8fcb64ceb80d2306b6d0c135cb85936d9a7d6c7a38fad3ae37e08",
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "dtStartMs": 612.3,
+      "dtEndMs": 747.6,
+      "pre": {
+        "dt": 612.3,
+        "path": "/circles/c2",
+        "panelTransition": false,
+        "screenTransition": false,
+        "header": "Дача и соседи",
+        "posts": 4,
+        "firstPost": "М Михаил сегодня, 13:05 Свежее сообщение из сети: ответ серв",
+        "loadingDom": 0,
+        "loadingVisible": 0,
+        "sideX": 0,
+        "mainX": 340,
+        "sideWidth": 340,
+        "oldPanelOpacity": null,
+        "newPanelOpacity": null,
+        "feedResp": {
+          "c1": 4,
+          "c2": 4
+        }
+      },
+      "post": {
+        "dt": 747.6,
+        "path": "/circles/c2",
+        "panelTransition": false,
+        "screenTransition": false,
+        "header": "Дача и соседи",
+        "posts": 4,
+        "firstPost": "М Михаил сегодня, 13:05 Свежее сообщение из сети: ответ серв",
+        "loadingDom": 0,
+        "loadingVisible": 0,
+        "sideX": 0,
+        "mainX": 340,
+        "sideWidth": 340,
+        "oldPanelOpacity": null,
+        "newPanelOpacity": null,
+        "feedResp": {
+          "c1": 4,
+          "c2": 4
+        }
+      }
+    },
+    {
+      "file": "10-cold-c3-crossfade.png",
+      "label": "Холодный круг C без снимка: кадр кроссфейда в шапку C (кривая CSS на 60 мс)",
+      "sha256": "9d700fbf2007e5664137424e0a94121c90726fd7ea1d83ad49f9704be0cf5cc3",
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "afterReadyRequestedMs": 0,
+      "scrubMs": 60,
+      "matchedVtAnimations": 2,
+      "matchedVtAnimationNames": [
+        "circle-panel-in",
+        "circle-panel-out"
+      ],
+      "captureReturnedMs": 254,
+      "afterReadyReturnedMs": 256,
+      "panelStillActiveAfterCapture": true,
+      "tReadyAfterClickMs": 69
+    },
+    {
+      "file": "11-cold-c3-network-pending.png",
+      "label": "Холодный круг C: ~1200 мс — шапка и поле ввода C на месте, внутри панели знак ожидания сети",
+      "sha256": "9650ac3a9f812a2525faf05622211f0afad10a651954d7132712b4121fb60b88",
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "dtStartMs": 1203.3,
+      "dtEndMs": 1342.3,
+      "pre": {
+        "dt": 1203.3,
+        "path": "/circles/c3",
+        "panelTransition": false,
+        "screenTransition": false,
+        "header": "Походы выходного дня",
+        "posts": 0,
+        "firstPost": "",
+        "loadingDom": 1,
+        "loadingVisible": 1,
+        "sideX": 0,
+        "mainX": 340,
+        "sideWidth": 340,
+        "oldPanelOpacity": null,
+        "newPanelOpacity": null,
+        "feedResp": {
+          "c1": 5,
+          "c2": 5
+        }
+      },
+      "post": {
+        "dt": 1342.3,
+        "path": "/circles/c3",
+        "panelTransition": false,
+        "screenTransition": false,
+        "header": "Походы выходного дня",
+        "posts": 0,
+        "firstPost": "",
+        "loadingDom": 1,
+        "loadingVisible": 1,
+        "sideX": 0,
+        "mainX": 340,
+        "sideWidth": 340,
+        "oldPanelOpacity": null,
+        "newPanelOpacity": null,
+        "feedResp": {
+          "c1": 5,
+          "c2": 5
+        }
+      }
+    },
+    {
+      "file": "12-cold-c3-loaded.png",
+      "label": "Холодный круг C: сеть ответила — лента C на экране",
+      "sha256": "f18fc6481099b246762695581ea9fedafa9e830040afa58771da096827ef841d",
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "dtStartMs": 2567.3,
+      "dtEndMs": 2715.9,
+      "pre": {
+        "dt": 2567.3,
+        "path": "/circles/c3",
+        "panelTransition": false,
+        "screenTransition": false,
+        "header": "Походы выходного дня",
+        "posts": 3,
+        "firstPost": "М Михаил сегодня, 13:05 Свежее сообщение из сети: ответ серв",
+        "loadingDom": 0,
+        "loadingVisible": 0,
+        "sideX": 0,
+        "mainX": 340,
+        "sideWidth": 340,
+        "oldPanelOpacity": null,
+        "newPanelOpacity": null,
+        "feedResp": {
+          "c1": 5,
+          "c2": 5,
+          "c3": 1
+        }
+      },
+      "post": {
+        "dt": 2715.9,
+        "path": "/circles/c3",
+        "panelTransition": false,
+        "screenTransition": false,
+        "header": "Походы выходного дня",
+        "posts": 3,
+        "firstPost": "М Михаил сегодня, 13:05 Свежее сообщение из сети: ответ серв",
+        "loadingDom": 0,
+        "loadingVisible": 0,
+        "sideX": 0,
+        "mainX": 340,
+        "sideWidth": 340,
+        "oldPanelOpacity": null,
+        "newPanelOpacity": null,
+        "feedResp": {
+          "c1": 5,
+          "c2": 5,
+          "c3": 1
+        }
+      }
+    },
+    {
+      "file": "13-step200-a-to-b-crossfade.png",
+      "label": "Ступень 200 px (окно 1280×860): кадр кроссфейда A → B (кривая CSS на 65 мс)",
+      "sha256": "ac9d2b126300419762ddf73ef6ce81a538ac16df2de0141407ca251d5fe752b3",
+      "viewport": {
+        "w": 1280,
+        "h": 860
+      },
+      "afterReadyRequestedMs": 0,
+      "scrubMs": 65,
+      "matchedVtAnimations": 2,
+      "matchedVtAnimationNames": [
+        "circle-panel-in",
+        "circle-panel-out"
+      ],
+      "captureReturnedMs": 246,
+      "afterReadyReturnedMs": 380,
+      "panelStillActiveAfterCapture": true,
+      "tReadyAfterClickMs": 78
+    }
+  ],
+  "scenarios": {
+    "A → B (тёплый снимок, сеть 1400 мс)": {
+      "label": "A → B (тёплый снимок, сеть 1400 мс)",
+      "samplesCount": 207,
+      "samplesAfterCommit": 205,
+      "samplesWithPanelClass": 61,
+      "samplesWithScreenClass": 0,
+      "afterCommitLoadingVisibleMax": 0,
+      "afterTransitionIdleLoadingDomMax": 0,
+      "afterCommitWrongHeader": 1,
+      "afterVtDoneWrongHeader": 0,
+      "afterVtDoneLoadingDomMax": 0,
+      "wrongHeaderSamples": [
+        {
+          "dt": 27.8,
+          "header": "Большой семейный круг",
+          "posts": 3,
+          "panel": true
+        }
+      ],
+      "sideXRange": [
+        0,
+        0
+      ],
+      "mainXRange": [
+        340,
+        340
+      ],
+      "vtCount": 1,
+      "framesEqual4And5": true,
+      "viewTransition": {
+        "clsAtStart": "wide-stretch circle-panel-transition",
+        "tReadyAfterClickMs": 83,
+        "durationMs": 509,
+        "opacityCurve": [
+          [
+            38,
+            "0.870373",
+            "0.129627"
+          ],
+          [
+            65,
+            "0.870373",
+            "0.129627"
+          ],
+          [
+            87,
+            "0.870373",
+            "0.129627"
+          ],
+          [
+            99,
+            "0.870373",
+            "0.129627"
+          ],
+          [
+            117,
+            "0.870373",
+            "0.129627"
+          ],
+          [
+            137,
+            "0.870373",
+            "0.129627"
+          ],
+          [
+            183,
+            "0.870373",
+            "0.129627"
+          ],
+          [
+            203,
+            "0.870373",
+            "0.129627"
+          ],
+          [
+            215,
+            "0.870373",
+            "0.129627"
+          ],
+          [
+            233,
+            "0.870373",
+            "0.129627"
+          ],
+          [
+            249,
+            "0.870373",
+            "0.129627"
+          ],
+          [
+            265,
+            "0.870373",
+            "0.129627"
+          ],
+          [
+            283,
+            "0.870373",
+            "0.129627"
+          ],
+          [
+            300,
+            "0.704777",
+            "0.295223"
+          ],
+          [
+            322,
+            "0.552023",
+            "0.447977"
+          ],
+          [
+            344,
+            "0.413088",
+            "0.586912"
+          ],
+          [
+            365,
+            "0.182756",
+            "0.817244"
+          ],
+          [
+            387,
+            "0.095638",
+            "0.904362"
+          ],
+          [
+            408,
+            "0.0332515",
+            "0.966748"
+          ],
+          [
+            429,
+            "0.00177799",
+            "0.998222"
+          ],
+          [
+            450,
+            "0",
+            "1"
+          ],
+          [
+            471,
+            "1",
+            "1"
+          ],
+          [
+            486,
+            "1",
+            "1"
+          ],
+          [
+            499,
+            "1",
+            "1"
+          ],
+          [
+            515,
+            "1",
+            "1"
+          ],
+          [
+            534,
+            "1",
+            "1"
+          ]
+        ]
+      }
+    },
+    "A → B (второй прогон, кадр середины кроссфейда)": {
+      "label": "A → B (второй прогон, кадр середины кроссфейда)",
+      "samplesCount": 54,
+      "samplesAfterCommit": 52,
+      "samplesWithPanelClass": 50,
+      "samplesWithScreenClass": 0,
+      "afterCommitLoadingVisibleMax": 0,
+      "afterTransitionIdleLoadingDomMax": 0,
+      "afterCommitWrongHeader": 1,
+      "afterVtDoneWrongHeader": 0,
+      "afterVtDoneLoadingDomMax": 0,
+      "wrongHeaderSamples": [
+        {
+          "dt": 17.9,
+          "header": "Большой семейный круг",
+          "posts": 3,
+          "panel": true
+        }
+      ],
+      "sideXRange": [
+        0,
+        0
+      ],
+      "mainXRange": [
+        340,
+        340
+      ],
+      "viewTransition": {
+        "clsAtStart": "wide-stretch circle-panel-transition",
+        "tReadyAfterClickMs": 71,
+        "opacityCurve": [
+          [
+            48,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            82,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            98,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            115,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            136,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            184,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            206,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            216,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            231,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            249,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            265,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            283,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            298,
+            "0.204662",
+            "0.795337"
+          ],
+          [
+            320,
+            "0.11333",
+            "0.88667"
+          ],
+          [
+            342,
+            "0.0446469",
+            "0.955353"
+          ],
+          [
+            365,
+            "0",
+            "1"
+          ],
+          [
+            386,
+            "1",
+            "1"
+          ]
+        ]
+      }
+    },
+    "Настройки A → круг B (popstate)": {
+      "label": "Настройки A → круг B (popstate)",
+      "samplesCount": 89,
+      "samplesAfterCommit": 88,
+      "samplesWithPanelClass": 65,
+      "samplesWithScreenClass": 0,
+      "afterCommitLoadingVisibleMax": 0,
+      "afterTransitionIdleLoadingDomMax": 0,
+      "afterCommitWrongHeader": 5,
+      "afterVtDoneWrongHeader": 0,
+      "afterVtDoneLoadingDomMax": 0,
+      "wrongHeaderSamples": [
+        {
+          "dt": 5.7,
+          "header": null,
+          "posts": 0,
+          "panel": false
+        },
+        {
+          "dt": 10.7,
+          "header": null,
+          "posts": 0,
+          "panel": false
+        },
+        {
+          "dt": 48.7,
+          "header": null,
+          "posts": 0,
+          "panel": true
+        },
+        {
+          "dt": 52.4,
+          "header": null,
+          "posts": 0,
+          "panel": true
+        },
+        {
+          "dt": 58.4,
+          "header": null,
+          "posts": 0,
+          "panel": true
+        }
+      ],
+      "sideXRange": [
+        0,
+        0
+      ],
+      "mainXRange": [
+        340,
+        340
+      ],
+      "viewTransition": {
+        "clsAtStart": "wide-stretch circle-panel-transition",
+        "tReadyAfterClickMs": 94,
+        "opacityCurve": [
+          [
+            26,
+            "1",
+            "0"
+          ],
+          [
+            35,
+            "1",
+            "0"
+          ],
+          [
+            54,
+            "0.821955",
+            "0.178045"
+          ],
+          [
+            86,
+            "0.511523",
+            "0.488477"
+          ],
+          [
+            108,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            134,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            151,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            168,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            183,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            201,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            223,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            273,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            284,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            300,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            317,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            333,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            353,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            367,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            384,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            402,
+            "0.315357",
+            "0.684643"
+          ],
+          [
+            424,
+            "0.204614",
+            "0.795386"
+          ],
+          [
+            446,
+            "0.112805",
+            "0.887195"
+          ],
+          [
+            467,
+            "0.00549725",
+            "0.994503"
+          ],
+          [
+            488,
+            "0",
+            "1"
+          ],
+          [
+            510,
+            "1",
+            "1"
+          ],
+          [
+            517,
+            "1",
+            "1"
+          ]
+        ]
+      }
+    },
+    "Холодный круг C без снимка (сеть 2000 мс)": {
+      "afterCommitWrongHeader": 1,
+      "afterCommitLoadingDomMax": 1,
+      "loadingVisibleInShot11": 1
+    },
+    "prefers-reduced-motion: reduce": {
+      "viewTransitionsStarted": 0,
+      "finalHeader": "Дача и соседи",
+      "panelTransition": false
+    }
+  },
+  "runtimeErrors": []
+}

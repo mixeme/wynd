@@ -772,3 +772,40 @@ HEAD — `b72285e8` (ветка `pc-2512-issues`); в main не влито, не
 
 ### Состояние дерева
 - На Gitea `main` содержит код лестницы, тесты, обновлённые маркеры и закрывающие правки документов. Свои worktree и ветки убраны.
+
+## 28.12.2026 — C255: переход между кругами на широком окне без пустого листа (ветка `fix-c255-switch`)
+
+### Сделано
+- Взята задача C255 по «Да, бери» владельца. Найденная причина пустого листа: в `web/src/routes/circles/[id]/+layout.svelte` `ready` сбрасывался при смене `circleId` до конца `loadMeta` (сиды читались только при первом монтировании, `seededFor`), страница по `{#key pathname}` монтировалась в заставке `PlainLayout`+`Loading`; из настроек/записей добавлялся кроссфейд всего root `screen-transition`.
+- Код в ветке `fix-c255-switch` (отправлена в Gitea): коммиты `fe75c7d3228f56c341a69d8182b4fe64c61740af` (код + тесты + скрипт съёмки) и `07a5415c2d91db795d8c373098d940549f942373` (правка скрипта). В `main` код не влит.
+  - `web/src/lib/navigation/transitions.ts`: `isCirclePanelTransition(from, to)` — широкий режим, оба пути широкой поверхности круга/улочки (кроме `/join` и `/new`), разный id круга. `shouldAnimateScreenTransition` для них возвращает `false`.
+  - `web/src/routes/+layout.svelte`: `panelSwitch` ставит класс `circle-panel-transition`, без `screen-transition` и без узкого слайда; View Transition ждёт `waitCircleFirstPaint(to.pathname, 200)`; при `prefers-reduced-motion` или отсутствии `startViewTransition` — мгновенный переход.
+  - `web/src/routes/circles/[id]/+layout.svelte`: `$effect.pre` при смене круга с сидом кладёт его в `ctx` (`applySeedToCtx`) и держит `ready = true`; без сида (`popstate`) ставит `ready = false` и ждёт `paintCachedMeta` (она сама ставит `ready = true`), не затирая имя пустой строкой; `seededFor` удалён; `signalFirstPaint` вызывается после `Promise.allSettled([metaCacheFlight, cachedFeedFlight])` (иначе в `finally` только при раннем выходе, `cachePending`). `noteCircleFirstPaint` также зовётся при сбое/прерывании VT.
+  - `web/src/lib/navigation/circleSwitchPaint.ts` (+ тест) — одноразовые ожидатели первой отрисовки по ключу пути с `Promise.race` таймером.
+  - `web/src/lib/styles/ui.css`: `.circle-panel-transition .ph.app.split .split-main { view-transition-name: circle-panel }`; root и group анимации выключены, `old/new(circle-panel)` — `circle-panel-out`/`circle-panel-in` 150 мс, `mix-blend-mode: normal`, медиа `prefers-reduced-motion: reduce` отключает анимацию.
+- Проверки кода: `svelte-check` 0/0, `npm run check:ui` OK, ESLint/Prettier чисто, Vitest `src/lib/navigation` 126/126 и `src/lib/journal` 122/122.
+- Настоящий рендер на чистом коммите `07a5415c` (`dirtyWebSrc: []`, `runtimeErrors: []`): 13 кадров, протокол `docs/testing/c255-circle-switch-2026-12-28/README.md` (`manifest.json`, `traces.json`). Кроссфейд только правой колонки (`sideX=0`, `mainX=340` на всех сэмплах), кадры 4 и 5 побайтово равны при задержанной сети, кадр 9 равен кадру 6, `reduced-motion` запускает 0 VT. Кадры сняты в headless Edge (Chromium CDP) с моком `window.fetch` и паузой CSS-анимаций VT на точном `currentTime` для кадров фаз кроссфейда (иначе скриншот CDP по 300–500 мс не ловит 150-мс переход); осмотрены агентом.
+
+### Открыто и дальше
+1. Показать кадры владельцу (вставки PNG в ответе + ссылка на README протокола), получить явное «Принимаем».
+2. После «Принимаем» — влить код и закрыть C255:
+   - В отдельном чистом worktree от свежего `origin/main` выполнить `git merge --no-ff origin/fix-c255-switch` (сохраняя коммиты `fe75c7d3` и `07a5415c` в истории — протокол ссылается на `07a5415c`); `npm ci` в `web/` (или проверить наличие `node_modules`), `npm run check:ui`, `npm run check` (0/0), `npx vitest run src/lib/navigation src/lib/journal`.
+   - Обновить маркеры вшитого интерфейса: `npm run embed:write` и `npm run workshop-embed:write` в `web/` (как в `24d50219` после плана 89), проверить `check:desktop-embed` / `check:workshop-embed` зелёные; версии окна и `whatsnew.md` не поднимать.
+   - Удалить карточку `- [ ] **C255.` из `docs/plans/debt.plans.md` и строку `C255` из `docs/registry/tasks.md` с пересчётом `(N)` в `### в работе (N)`. В `docs/testing/c255-circle-switch-2026-12-28/README.md` обновить статус на «утверждено и влито в `main`» с указанием merge-коммита.
+   - `node docs/tools/check-docs.mjs` → 0 ошибок, push `HEAD:main` (при auth-ошибке Gitea повторить). Удалить ветку `fix-c255-switch` на Gitea и свои временные worktree.
+3. Если владелец попросит правку анимации — править в новом worktree от `origin/fix-c255-switch` (или от `main` и перенести ветку), до принятия не вливать код в `main`.
+- Отдельно в очереди владельца остаются записанные ранее C254 (зависание удаления большого круга, в «в работе», сессии на ней нет), план 88 (объединённое поле адреса/ссылок, строка в «в работе» с пометкой «активной сессии нет») и вопрос владельца про поле адреса/ссылок — эта сессия их не трогала.
+
+### Решения
+- Принято: пока нет решения владельца по анимации C255 (ждём «Принимаем» кадров).
+- Оставлено намеренно: на холодном круге без кэша при медленной сети шапка и ввод нового круга появляются сразу, а внутри правой панели штатно проявляется `Loading` (знак Wynd, задержка 300 мс); на «настройки A → круг B» левая колонка настроек меняется на улочку сразу (слой root не анимируется).
+
+### Грабли
+- `Page.captureScreenshot` в этом окружении возвращается через 250–500 мс: «таймерный» снимок середину 150-мс кроссфейда почти всегда пропускает. Для точных фаз используется `document.getAnimations({subtree:true})` + `document.documentElement.getAnimations({subtree:true})` по имени `circle-panel-*`/`pseudoElement view-transition`: пауза и `currentTime` на время снимка, затем `play()` (код приложения не меняется). Замеры opacity в манифесте на таких прогонах — следствие паузы инспектора.
+- `location.pathname` при `popstate` меняется на ~10 мс раньше, чем SvelteKit вызывает `onNavigate` и ставит класс VT: сэмплер трейса ловит этот разрыв (`header: null` на DOM старых настроек) — это не экранная вспышка. Проверять надо состояние после снятия класса перехода (`afterVtDone*`) и видимую opacity Loading, а не только наличие DOM-узла `.loading` в первые 10 мс под слоем `old`.
+- Перед каждым сценарием съёмки сбрасывать `window.__vtRecords = []`, иначе опрос `tReady !== null` берёт `tReady` предыдущего перехода и снимает кадр до старта нового.
+- `npx prettier --write` вне `web/` применяет дефолтный конфиг (2 пробела, двойные кавычки), а не `web/.prettierrc`.
+
+### Состояние дерева
+- На Gitea: `main` — кадры/протокол/скрипт C255 и документы без UI-кода C255; `origin/fix-c255-switch` = `07a5415c2d91db795d8c373098d940549f942373` (содержит код C255, на 1 коммит правки скрипта поверх кода — код идентичен `fe75c7d3`).
+- Основная копия `D:\Local\Git\wynd` подтянута ff-only до документного коммита C255; чужие untracked папки живых проверок в `docs/testing/live-*` не тронуты. Все свои worktree (`dev/wynd-c255`, `dev/wynd-c255-docs`) и локальные ветки удалены после пуша.
