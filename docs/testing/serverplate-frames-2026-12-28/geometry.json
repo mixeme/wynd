@@ -1,0 +1,955 @@
+{
+  "sourceCommit": "c2b11882df05a47aeee42f26c434478139b059f3",
+  "baselineCommit": "d4f2d402",
+  "metrics": {
+    "smoke": [
+      {
+        "scene": "start",
+        "labelY": 334.5,
+        "inputY": 355.1,
+        "buttonY": 416.7,
+        "gapTitleToSlot": 8,
+        "slotH": 86,
+        "cardText": ""
+      },
+      {
+        "scene": "checking",
+        "labelY": 334.5,
+        "inputY": 355.1,
+        "buttonY": 416.7,
+        "gapTitleToSlot": 8,
+        "cardH": 86,
+        "slotH": 86,
+        "cardText": "Сервер home.example.org Проверяем связь…"
+      },
+      {
+        "scene": "ready",
+        "labelY": 334.5,
+        "inputY": 355.1,
+        "buttonY": 416.7,
+        "gapTitleToSlot": 8,
+        "cardH": 86,
+        "slotH": 86,
+        "cardText": "Дом Ани home.example.org Сервер доступен"
+      },
+      {
+        "scene": "error",
+        "labelY": 334.5,
+        "inputY": 355.1,
+        "buttonY": 416.7,
+        "gapTitleToSlot": 8,
+        "cardH": 86,
+        "slotH": 86,
+        "cardText": "Сервер home.example.org Сервер не отвечает"
+      },
+      {
+        "scene": "long",
+        "labelY": 334.5,
+        "inputY": 355.1,
+        "buttonY": 416.7,
+        "gapTitleToSlot": 8,
+        "cardH": 86,
+        "slotH": 86,
+        "cardText": "Семейный сервер на даче family-photos-and-stories.example.org:8443 Сервер доступен"
+      }
+    ],
+    "desktop": [
+      {
+        "scene": "start",
+        "labelY": 348.2,
+        "inputY": 368.9,
+        "buttonY": 430.5,
+        "gapTitleToSlot": 8,
+        "slotH": 86,
+        "cardText": ""
+      },
+      {
+        "scene": "checking",
+        "labelY": 348.2,
+        "inputY": 368.9,
+        "buttonY": 430.5,
+        "gapTitleToSlot": 8,
+        "cardH": 86,
+        "slotH": 86,
+        "cardText": "Сервер home.example.org Проверяем связь…"
+      },
+      {
+        "scene": "ready",
+        "labelY": 348.2,
+        "inputY": 368.9,
+        "buttonY": 430.5,
+        "gapTitleToSlot": 8,
+        "cardH": 86,
+        "slotH": 86,
+        "cardText": "Дом Ани home.example.org Сервер доступен"
+      },
+      {
+        "scene": "error",
+        "labelY": 348.2,
+        "inputY": 368.9,
+        "buttonY": 430.5,
+        "gapTitleToSlot": 8,
+        "cardH": 86,
+        "slotH": 86,
+        "cardText": "Сервер other.example.org Сервер не отвечает"
+      }
+    ],
+    "join": [
+      {
+        "scene": "checking",
+        "labelY": 164,
+        "inputY": 184.7,
+        "buttonY": 353.8,
+        "buttonDisabled": true,
+        "cardY": 62,
+        "cardBottom": 148,
+        "gapSlotToLabel": 16,
+        "gapCardToLabel": 16,
+        "cardH": 86,
+        "slotH": 100,
+        "cardText": "Сервер checking.example.org Проверяем связь…"
+      },
+      {
+        "scene": "ready",
+        "labelY": 164,
+        "inputY": 184.7,
+        "buttonY": 353.8,
+        "buttonDisabled": false,
+        "cardY": 62,
+        "cardBottom": 148,
+        "gapSlotToLabel": 16,
+        "gapCardToLabel": 16,
+        "cardH": 86,
+        "slotH": 100,
+        "cardText": "Дом Ани home.example.org Открыт для новых"
+      },
+      {
+        "scene": "invite",
+        "labelY": 164,
+        "inputY": 184.7,
+        "buttonY": 380.5,
+        "buttonDisabled": false,
+        "cardY": 62,
+        "cardBottom": 148,
+        "gapSlotToLabel": 16,
+        "gapCardToLabel": 16,
+        "cardH": 86,
+        "slotH": 100,
+        "cardText": "Дом Ани invite.example.org Только по приглашению"
+      },
+      {
+        "scene": "unavailable",
+        "labelY": 164,
+        "inputY": 184.7,
+        "buttonY": 353.8,
+        "buttonDisabled": true,
+        "cardY": 62,
+        "cardBottom": 148,
+        "gapSlotToLabel": 16,
+        "gapCardToLabel": 16,
+        "cardH": 86,
+        "slotH": 100,
+        "cardText": "Сервер offline.example.org Сервер не отвечает"
+      },
+      {
+        "scene": "offline-cached",
+        "labelY": 164,
+        "inputY": 184.7,
+        "buttonY": 353.8,
+        "buttonDisabled": true,
+        "cardY": 62,
+        "cardBottom": 148,
+        "gapSlotToLabel": 16,
+        "gapCardToLabel": 16,
+        "cardH": 86,
+        "slotH": 100,
+        "cardText": "Дом Ани home.example.org Сервер не отвечает"
+      }
+    ]
+  },
+  "baselineHashes": {
+    "android-390-start.png": "2e72a0c870d15f375b2e2aaacf7aad28815e075075c0575e27c83b1c1bb15b3a",
+    "android-390-checking.png": "10c6651857f3f3aba96e469bdb0f4a44ae9c266fddd3bbeff1fab0855ebf4e13",
+    "android-390-ready.png": "370e7ad09f81cec7f9857e87c283be8645c0da687d5d34a574faf8dd2e34463d",
+    "android-390-error.png": "55fa98190b286dabe17b98777ddf5d9147df8a9d7670804402a4350b4053b930",
+    "desktop-900-start.png": "8439c62852cf7261eafce2827fa429a87ad4d6d82a0ae8de273891ce22666872",
+    "desktop-900-ready.png": "fb04b762720e80ea2e891c6c939e4e0671c23627e78905ee7942897d56b20052",
+    "desktop-900-error.png": "29b5815c7ce0fc5bf38f4aa646868834fcd9c16f6f387fde3b6f8724cf806bf6",
+    "join-390-proposal.png": "ef0eaa8b0d4232ce5c6c5d00bbeb1c42862dc9d41c75e3f9b810998dc393e11d"
+  },
+  "manifest": [
+    {
+      "file": "smoke-390-start.png",
+      "width": 390,
+      "height": 780,
+      "sha256": "2e72a0c870d15f375b2e2aaacf7aad28815e075075c0575e27c83b1c1bb15b3a",
+      "geometry": {
+        "title": "Войти",
+        "titleBottom": 224.5,
+        "slot": {
+          "x": 0,
+          "y": 232.5,
+          "w": 390,
+          "h": 86,
+          "bottom": 318.5
+        },
+        "slotHeight": 86,
+        "card": null,
+        "cardText": "",
+        "reserveHeight": 86,
+        "gapTitleToSlot": 8,
+        "gapSlotToLabel": 16,
+        "gapCardToLabel": null,
+        "label": {
+          "x": 16,
+          "y": 334.5,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 351.1
+        },
+        "input": {
+          "x": 16,
+          "y": 355.1,
+          "w": 358,
+          "h": 45.6,
+          "bottom": 400.7
+        },
+        "inputValue": "",
+        "button": {
+          "x": 16,
+          "y": 416.7,
+          "w": 358,
+          "h": 49.6,
+          "bottom": 466.3
+        },
+        "buttonText": "Проверить",
+        "buttonDisabled": true,
+        "overflowX": false,
+        "text": "Войти АДРЕС СЕРВЕРА ИЛИ ПРИГЛАШЕНИЕ Проверить Сканировать QR-код Фото с QR-кодом Ссылку из QR-кода можно вставить прямо в поле."
+      }
+    },
+    {
+      "file": "smoke-390-checking.png",
+      "width": 390,
+      "height": 780,
+      "sha256": "10c6651857f3f3aba96e469bdb0f4a44ae9c266fddd3bbeff1fab0855ebf4e13",
+      "geometry": {
+        "title": "Войти",
+        "titleBottom": 224.5,
+        "slot": {
+          "x": 0,
+          "y": 232.5,
+          "w": 390,
+          "h": 86,
+          "bottom": 318.5
+        },
+        "slotHeight": 86,
+        "card": {
+          "x": 16,
+          "y": 232.5,
+          "w": 358,
+          "h": 86,
+          "bottom": 318.5
+        },
+        "cardText": "Сервер home.example.org Проверяем связь…",
+        "reserveHeight": 86,
+        "gapTitleToSlot": 8,
+        "gapSlotToLabel": 16,
+        "gapCardToLabel": 16,
+        "label": {
+          "x": 16,
+          "y": 334.5,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 351.1
+        },
+        "input": {
+          "x": 16,
+          "y": 355.1,
+          "w": 358,
+          "h": 45.6,
+          "bottom": 400.7
+        },
+        "inputValue": "home.example.org",
+        "button": {
+          "x": 16,
+          "y": 416.7,
+          "w": 358,
+          "h": 49.6,
+          "bottom": 466.3
+        },
+        "buttonText": "Проверяем…",
+        "buttonDisabled": true,
+        "overflowX": false,
+        "text": "Войти Сервер home.example.org Проверяем связь… АДРЕС СЕРВЕРА ИЛИ ПРИГЛАШЕНИЕ Проверяем… Сканировать QR-код Фото с QR-кодом Ссылку из QR-кода можно вставить прямо в поле."
+      }
+    },
+    {
+      "file": "smoke-390-ready.png",
+      "width": 390,
+      "height": 780,
+      "sha256": "370e7ad09f81cec7f9857e87c283be8645c0da687d5d34a574faf8dd2e34463d",
+      "geometry": {
+        "title": "Войти",
+        "titleBottom": 224.5,
+        "slot": {
+          "x": 0,
+          "y": 232.5,
+          "w": 390,
+          "h": 86,
+          "bottom": 318.5
+        },
+        "slotHeight": 86,
+        "card": {
+          "x": 16,
+          "y": 232.5,
+          "w": 358,
+          "h": 86,
+          "bottom": 318.5
+        },
+        "cardText": "Дом Ани home.example.org Сервер доступен",
+        "reserveHeight": 86,
+        "gapTitleToSlot": 8,
+        "gapSlotToLabel": 16,
+        "gapCardToLabel": 16,
+        "label": {
+          "x": 16,
+          "y": 334.5,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 351.1
+        },
+        "input": {
+          "x": 16,
+          "y": 355.1,
+          "w": 358,
+          "h": 45.6,
+          "bottom": 400.7
+        },
+        "inputValue": "home.example.org",
+        "button": {
+          "x": 16,
+          "y": 416.7,
+          "w": 358,
+          "h": 49.6,
+          "bottom": 466.3
+        },
+        "buttonText": "Дальше",
+        "buttonDisabled": false,
+        "overflowX": false,
+        "text": "Войти Дом Ани home.example.org Сервер доступен АДРЕС СЕРВЕРА ИЛИ ПРИГЛАШЕНИЕ Дальше Сканировать QR-код Фото с QR-кодом Ссылку из QR-кода можно вставить прямо в поле."
+      }
+    },
+    {
+      "file": "smoke-390-error.png",
+      "width": 390,
+      "height": 780,
+      "sha256": "55fa98190b286dabe17b98777ddf5d9147df8a9d7670804402a4350b4053b930",
+      "geometry": {
+        "title": "Войти",
+        "titleBottom": 224.5,
+        "slot": {
+          "x": 0,
+          "y": 232.5,
+          "w": 390,
+          "h": 86,
+          "bottom": 318.5
+        },
+        "slotHeight": 86,
+        "card": {
+          "x": 16,
+          "y": 232.5,
+          "w": 358,
+          "h": 86,
+          "bottom": 318.5
+        },
+        "cardText": "Сервер home.example.org Сервер не отвечает",
+        "reserveHeight": 86,
+        "gapTitleToSlot": 8,
+        "gapSlotToLabel": 16,
+        "gapCardToLabel": 16,
+        "label": {
+          "x": 16,
+          "y": 334.5,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 351.1
+        },
+        "input": {
+          "x": 16,
+          "y": 355.1,
+          "w": 358,
+          "h": 45.6,
+          "bottom": 400.7
+        },
+        "inputValue": "home.example.org",
+        "button": {
+          "x": 16,
+          "y": 416.7,
+          "w": 358,
+          "h": 49.6,
+          "bottom": 466.3
+        },
+        "buttonText": "Проверить",
+        "buttonDisabled": false,
+        "overflowX": false,
+        "text": "Войти Сервер home.example.org Сервер не отвечает АДРЕС СЕРВЕРА ИЛИ ПРИГЛАШЕНИЕ Проверить Сканировать QR-код Фото с QR-кодом Ссылку из QR-кода можно вставить прямо в поле."
+      }
+    },
+    {
+      "file": "smoke-390-long.png",
+      "width": 390,
+      "height": 780,
+      "sha256": "ed2fb2db100a8e8e8254692eb421069d8990ca5c0afe2a1df772c25f149a05f0",
+      "geometry": {
+        "title": "Войти",
+        "titleBottom": 224.5,
+        "slot": {
+          "x": 0,
+          "y": 232.5,
+          "w": 390,
+          "h": 86,
+          "bottom": 318.5
+        },
+        "slotHeight": 86,
+        "card": {
+          "x": 16,
+          "y": 232.5,
+          "w": 358,
+          "h": 86,
+          "bottom": 318.5
+        },
+        "cardText": "Семейный сервер на даче family-photos-and-stories.example.org:8443 Сервер доступен",
+        "reserveHeight": 86,
+        "gapTitleToSlot": 8,
+        "gapSlotToLabel": 16,
+        "gapCardToLabel": 16,
+        "label": {
+          "x": 16,
+          "y": 334.5,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 351.1
+        },
+        "input": {
+          "x": 16,
+          "y": 355.1,
+          "w": 358,
+          "h": 45.6,
+          "bottom": 400.7
+        },
+        "inputValue": "family-photos-and-stories.example.org:8443",
+        "button": {
+          "x": 16,
+          "y": 416.7,
+          "w": 358,
+          "h": 49.6,
+          "bottom": 466.3
+        },
+        "buttonText": "Дальше",
+        "buttonDisabled": false,
+        "overflowX": false,
+        "text": "Войти Семейный сервер на даче family-photos-and-stories.example.org:8443 Сервер доступен АДРЕС СЕРВЕРА ИЛИ ПРИГЛАШЕНИЕ Дальше Сканировать QR-код Фото с QR-кодом Ссылку из QR-кода можно вставить прямо в поле."
+      }
+    },
+    {
+      "file": "desktop-900-start.png",
+      "width": 900,
+      "height": 700,
+      "sha256": "8439c62852cf7261eafce2827fa429a87ad4d6d82a0ae8de273891ce22666872",
+      "geometry": {
+        "title": "Войти",
+        "titleBottom": 238.2,
+        "slot": {
+          "x": 255,
+          "y": 246.2,
+          "w": 390,
+          "h": 86,
+          "bottom": 332.2
+        },
+        "slotHeight": 86,
+        "card": null,
+        "cardText": "",
+        "reserveHeight": 86,
+        "gapTitleToSlot": 8,
+        "gapSlotToLabel": 16,
+        "gapCardToLabel": null,
+        "label": {
+          "x": 271,
+          "y": 348.2,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 364.9
+        },
+        "input": {
+          "x": 271,
+          "y": 368.9,
+          "w": 358,
+          "h": 45.6,
+          "bottom": 414.5
+        },
+        "inputValue": "",
+        "button": {
+          "x": 271,
+          "y": 430.5,
+          "w": 358,
+          "h": 49.6,
+          "bottom": 480
+        },
+        "buttonText": "Проверить",
+        "buttonDisabled": true,
+        "overflowX": false,
+        "text": "● Wynd Настольный Войти АДРЕС СЕРВЕРА ИЛИ ПРИГЛАШЕНИЕ Проверить Фото с QR-кодом Ссылку из QR-кода можно вставить прямо в поле."
+      }
+    },
+    {
+      "file": "desktop-900-checking.png",
+      "width": 900,
+      "height": 700,
+      "sha256": "7beca0de462f7dcd363b371ce061fdce47879dec0efef0c69443911450dfb609",
+      "geometry": {
+        "title": "Войти",
+        "titleBottom": 238.2,
+        "slot": {
+          "x": 255,
+          "y": 246.2,
+          "w": 390,
+          "h": 86,
+          "bottom": 332.2
+        },
+        "slotHeight": 86,
+        "card": {
+          "x": 271,
+          "y": 246.2,
+          "w": 358,
+          "h": 86,
+          "bottom": 332.2
+        },
+        "cardText": "Сервер home.example.org Проверяем связь…",
+        "reserveHeight": 86,
+        "gapTitleToSlot": 8,
+        "gapSlotToLabel": 16,
+        "gapCardToLabel": 16,
+        "label": {
+          "x": 271,
+          "y": 348.2,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 364.9
+        },
+        "input": {
+          "x": 271,
+          "y": 368.9,
+          "w": 358,
+          "h": 45.6,
+          "bottom": 414.5
+        },
+        "inputValue": "home.example.org",
+        "button": {
+          "x": 271,
+          "y": 430.5,
+          "w": 358,
+          "h": 49.6,
+          "bottom": 480
+        },
+        "buttonText": "Проверяем…",
+        "buttonDisabled": true,
+        "overflowX": false,
+        "text": "● Wynd Настольный Войти Сервер home.example.org Проверяем связь… АДРЕС СЕРВЕРА ИЛИ ПРИГЛАШЕНИЕ Проверяем… Фото с QR-кодом Ссылку из QR-кода можно вставить прямо в поле."
+      }
+    },
+    {
+      "file": "desktop-900-ready.png",
+      "width": 900,
+      "height": 700,
+      "sha256": "b2d3d0a5c3c1d0b06ddc8da210e6db06f3c8ef294cb00d2bf9fc985a5b880107",
+      "geometry": {
+        "title": "Войти",
+        "titleBottom": 238.2,
+        "slot": {
+          "x": 255,
+          "y": 246.2,
+          "w": 390,
+          "h": 86,
+          "bottom": 332.2
+        },
+        "slotHeight": 86,
+        "card": {
+          "x": 271,
+          "y": 246.2,
+          "w": 358,
+          "h": 86,
+          "bottom": 332.2
+        },
+        "cardText": "Дом Ани home.example.org Сервер доступен",
+        "reserveHeight": 86,
+        "gapTitleToSlot": 8,
+        "gapSlotToLabel": 16,
+        "gapCardToLabel": 16,
+        "label": {
+          "x": 271,
+          "y": 348.2,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 364.9
+        },
+        "input": {
+          "x": 271,
+          "y": 368.9,
+          "w": 358,
+          "h": 45.6,
+          "bottom": 414.5
+        },
+        "inputValue": "home.example.org",
+        "button": {
+          "x": 271,
+          "y": 430.5,
+          "w": 358,
+          "h": 49.6,
+          "bottom": 480
+        },
+        "buttonText": "Дальше",
+        "buttonDisabled": false,
+        "overflowX": false,
+        "text": "● Wynd Настольный Войти Дом Ани home.example.org Сервер доступен АДРЕС СЕРВЕРА ИЛИ ПРИГЛАШЕНИЕ Дальше Фото с QR-кодом Ссылку из QR-кода можно вставить прямо в поле."
+      }
+    },
+    {
+      "file": "desktop-900-error.png",
+      "width": 900,
+      "height": 700,
+      "sha256": "e6979526ca4ab0b85f4bfa6a90d062acb42e7edd1820dccb789d0035ee8dcd88",
+      "geometry": {
+        "title": "Войти",
+        "titleBottom": 238.2,
+        "slot": {
+          "x": 255,
+          "y": 246.2,
+          "w": 390,
+          "h": 86,
+          "bottom": 332.2
+        },
+        "slotHeight": 86,
+        "card": {
+          "x": 271,
+          "y": 246.2,
+          "w": 358,
+          "h": 86,
+          "bottom": 332.2
+        },
+        "cardText": "Сервер other.example.org Сервер не отвечает",
+        "reserveHeight": 86,
+        "gapTitleToSlot": 8,
+        "gapSlotToLabel": 16,
+        "gapCardToLabel": 16,
+        "label": {
+          "x": 271,
+          "y": 348.2,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 364.9
+        },
+        "input": {
+          "x": 271,
+          "y": 368.9,
+          "w": 358,
+          "h": 45.6,
+          "bottom": 414.5
+        },
+        "inputValue": "other.example.org",
+        "button": {
+          "x": 271,
+          "y": 430.5,
+          "w": 358,
+          "h": 49.6,
+          "bottom": 480
+        },
+        "buttonText": "Проверить",
+        "buttonDisabled": false,
+        "overflowX": false,
+        "text": "● Wynd Настольный Войти Сервер other.example.org Сервер не отвечает АДРЕС СЕРВЕРА ИЛИ ПРИГЛАШЕНИЕ Проверить Фото с QR-кодом Ссылку из QR-кода можно вставить прямо в поле."
+      }
+    },
+    {
+      "file": "join-390-checking.png",
+      "width": 390,
+      "height": 780,
+      "sha256": "a63d6f92518b5f83d5bfbd7a2f5ad6c020ee7187e1127bf0a7a34ab08181892f",
+      "geometry": {
+        "title": "",
+        "titleBottom": null,
+        "slot": {
+          "x": 0,
+          "y": 48,
+          "w": 390,
+          "h": 100,
+          "bottom": 148
+        },
+        "slotHeight": 100,
+        "card": {
+          "x": 16,
+          "y": 62,
+          "w": 358,
+          "h": 86,
+          "bottom": 148
+        },
+        "cardText": "Сервер checking.example.org Проверяем связь…",
+        "reserveHeight": 86,
+        "gapTitleToSlot": null,
+        "gapSlotToLabel": 16,
+        "gapCardToLabel": 16,
+        "label": {
+          "x": 16,
+          "y": 164,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 180.7
+        },
+        "input": {
+          "x": 16,
+          "y": 184.7,
+          "w": 358,
+          "h": 44.1,
+          "bottom": 228.8
+        },
+        "inputValue": "checking.example.org",
+        "button": {
+          "x": 16,
+          "y": 353.8,
+          "w": 358,
+          "h": 49.6,
+          "bottom": 403.3
+        },
+        "buttonText": "Получить код",
+        "buttonDisabled": true,
+        "overflowX": false,
+        "text": "Войти на сервер Сервер checking.example.org Проверяем связь… АДРЕС СЕРВЕРА ПОЧТА Пришлём код для входа. Пароля нет. Получить код Сервер хранит данные незашифрованными. Выбирайте сервер, которому доверяете, или запустите свой."
+      }
+    },
+    {
+      "file": "join-390-ready.png",
+      "width": 390,
+      "height": 780,
+      "sha256": "651408767dd54f38eec9ccdf4fb647cbc62763bb8d5d65e7845e52d2e9edb37e",
+      "geometry": {
+        "title": "",
+        "titleBottom": null,
+        "slot": {
+          "x": 0,
+          "y": 48,
+          "w": 390,
+          "h": 100,
+          "bottom": 148
+        },
+        "slotHeight": 100,
+        "card": {
+          "x": 16,
+          "y": 62,
+          "w": 358,
+          "h": 86,
+          "bottom": 148
+        },
+        "cardText": "Дом Ани home.example.org Открыт для новых",
+        "reserveHeight": 86,
+        "gapTitleToSlot": null,
+        "gapSlotToLabel": 16,
+        "gapCardToLabel": 16,
+        "label": {
+          "x": 16,
+          "y": 164,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 180.7
+        },
+        "input": {
+          "x": 16,
+          "y": 184.7,
+          "w": 358,
+          "h": 44.1,
+          "bottom": 228.8
+        },
+        "inputValue": "home.example.org",
+        "button": {
+          "x": 16,
+          "y": 353.8,
+          "w": 358,
+          "h": 47.6,
+          "bottom": 401.3
+        },
+        "buttonText": "Получить код",
+        "buttonDisabled": false,
+        "overflowX": false,
+        "text": "Войти на сервер Дом Ани home.example.org Открыт для новых АДРЕС СЕРВЕРА ПОЧТА Пришлём код для входа. Пароля нет. Получить код Сервер хранит данные незашифрованными. Выбирайте сервер, которому доверяете, или запустите свой. ЕСТЬ ПРИГЛАШЕНИЕ Сканировать QR-код Фото с QR-кодом"
+      }
+    },
+    {
+      "file": "join-390-invite.png",
+      "width": 390,
+      "height": 780,
+      "sha256": "af0467773ee6cd9cf7ab73ae7443699d0d96d17ac7dca8f02325f52d1481c07c",
+      "geometry": {
+        "title": "",
+        "titleBottom": null,
+        "slot": {
+          "x": 0,
+          "y": 48,
+          "w": 390,
+          "h": 100,
+          "bottom": 148
+        },
+        "slotHeight": 100,
+        "card": {
+          "x": 16,
+          "y": 62,
+          "w": 358,
+          "h": 86,
+          "bottom": 148
+        },
+        "cardText": "Дом Ани invite.example.org Только по приглашению",
+        "reserveHeight": 86,
+        "gapTitleToSlot": null,
+        "gapSlotToLabel": 16,
+        "gapCardToLabel": 16,
+        "label": {
+          "x": 16,
+          "y": 164,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 180.7
+        },
+        "input": {
+          "x": 16,
+          "y": 184.7,
+          "w": 358,
+          "h": 44.1,
+          "bottom": 228.8
+        },
+        "inputValue": "invite.example.org",
+        "button": {
+          "x": 16,
+          "y": 380.5,
+          "w": 358,
+          "h": 47.6,
+          "bottom": 428.1
+        },
+        "buttonText": "Получить код",
+        "buttonDisabled": false,
+        "overflowX": false,
+        "text": "Войти на сервер Дом Ани invite.example.org Только по приглашению АДРЕС СЕРВЕРА Для регистрации нужна ссылка-приглашение. Если вы уже на этом сервере — войдите своей почтой. ПОЧТА Получить код ЕСТЬ ПРИГЛАШЕНИЕ Ссылку в круг даёт любой его участник, на сервер — тот, кто его держит. Сканировать QR-код Фото с QR-кодом"
+      }
+    },
+    {
+      "file": "join-390-unavailable.png",
+      "width": 390,
+      "height": 780,
+      "sha256": "a635b2d9be5282fea1ddd92c62dd8f4f4aabd38ae85db702d232634aa134dd7a",
+      "geometry": {
+        "title": "",
+        "titleBottom": null,
+        "slot": {
+          "x": 0,
+          "y": 48,
+          "w": 390,
+          "h": 100,
+          "bottom": 148
+        },
+        "slotHeight": 100,
+        "card": {
+          "x": 16,
+          "y": 62,
+          "w": 358,
+          "h": 86,
+          "bottom": 148
+        },
+        "cardText": "Сервер offline.example.org Сервер не отвечает",
+        "reserveHeight": 86,
+        "gapTitleToSlot": null,
+        "gapSlotToLabel": 16,
+        "gapCardToLabel": 16,
+        "label": {
+          "x": 16,
+          "y": 164,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 180.7
+        },
+        "input": {
+          "x": 16,
+          "y": 184.7,
+          "w": 358,
+          "h": 44.1,
+          "bottom": 228.8
+        },
+        "inputValue": "offline.example.org",
+        "button": {
+          "x": 16,
+          "y": 353.8,
+          "w": 358,
+          "h": 49.6,
+          "bottom": 403.3
+        },
+        "buttonText": "Получить код",
+        "buttonDisabled": true,
+        "overflowX": false,
+        "text": "Войти на сервер Сервер offline.example.org Сервер не отвечает АДРЕС СЕРВЕРА ПОЧТА Пришлём код для входа. Пароля нет. Получить код Сервер хранит данные незашифрованными. Выбирайте сервер, которому доверяете, или запустите свой."
+      }
+    },
+    {
+      "file": "join-390-offline-cached.png",
+      "width": 390,
+      "height": 780,
+      "sha256": "95050599035467b6fc7c64bb806b5452c3667d7b1d5d9644c9fd8f8f976e8964",
+      "geometry": {
+        "title": "",
+        "titleBottom": null,
+        "slot": {
+          "x": 0,
+          "y": 48,
+          "w": 390,
+          "h": 100,
+          "bottom": 148
+        },
+        "slotHeight": 100,
+        "card": {
+          "x": 16,
+          "y": 62,
+          "w": 358,
+          "h": 86,
+          "bottom": 148
+        },
+        "cardText": "Дом Ани home.example.org Сервер не отвечает",
+        "reserveHeight": 86,
+        "gapTitleToSlot": null,
+        "gapSlotToLabel": 16,
+        "gapCardToLabel": 16,
+        "label": {
+          "x": 16,
+          "y": 164,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 180.7
+        },
+        "input": {
+          "x": 16,
+          "y": 184.7,
+          "w": 358,
+          "h": 44.1,
+          "bottom": 228.8
+        },
+        "inputValue": "home.example.org",
+        "button": {
+          "x": 16,
+          "y": 353.8,
+          "w": 358,
+          "h": 49.6,
+          "bottom": 403.3
+        },
+        "buttonText": "Получить код",
+        "buttonDisabled": true,
+        "overflowX": false,
+        "text": "Войти на сервер Дом Ани home.example.org Сервер не отвечает АДРЕС СЕРВЕРА ПОЧТА Пришлём код для входа. Пароля нет. Получить код Сервер хранит данные незашифрованными. Выбирайте сервер, которому доверяете, или запустите свой. ЕСТЬ ПРИГЛАШЕНИЕ Сканировать QR-код Фото с QR-кодом"
+      }
+    }
+  ],
+  "runtimeErrors": []
+}
