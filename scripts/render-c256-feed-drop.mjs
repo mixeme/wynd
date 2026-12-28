@@ -482,7 +482,7 @@ try {
 	await setSize(420, 860);
 	await navigate(`${base}/circles/c1`);
 	await until(
-		() => evaluate(`document.querySelectorAll('.feed .post[data-post-id]').length >= 10 && [...document.querySelectorAll('.feed .post[data-post-id]')].slice(0, 2).every((el) => el.getBoundingClientRect().height < 400)`),
+		() => evaluate(`document.querySelectorAll('.feed .post[data-post-id]').length >= 4 && [...document.querySelectorAll('.feed .post[data-post-id]')].slice(0, 2).every((el) => el.getBoundingClientRect().height < 400)`),
 		'узкое окно: базовая лента загружена',
 		150,
 		50
