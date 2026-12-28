@@ -17,7 +17,7 @@ const base = process.env.WYND_BASE ?? `http://127.0.0.1:${portNum}`;
 const profile = path.join(tmpdir(), `wynd-c256-edge-${process.pid}`);
 mkdirSync(outDir, { recursive: true });
 for (const f of readdirSync(outDir)) {
-	if ((f.endsWith('.png') && f !== 'push-icon.png') || f === 'manifest.json' || f === 'README.md') {
+	if ((f.endsWith('.png') && f !== 'push-icon.png') || f === 'manifest.json') {
 		rmSync(path.join(outDir, f), { force: true });
 	}
 }
@@ -249,10 +249,17 @@ try {
 						mk('rm2', 'Второй мгновенный лист: запись сразу стоит на своём месте.', 'Михаил', 12, 24, 40, 'i2'),
 						mk('rm3', 'Третий мгновенный лист: движение отключено настройкой системы.', 'Аня', 12, 23, 39, 'i1')
 					];
+					const batchNarrow = [
+						mk('nw1', 'Узкое окно: первая новая запись падает в общую ленту.', 'Аня', 13, 9, 50, 'i1'),
+						mk('nw2', 'Вторая запись идёт следом в общей стопке пачки.', 'Михаил', 13, 8, 49, 'i2'),
+						mk('nw3', 'Третья запись выпрямляется при приземлении на слот.', 'Аня', 13, 7, 48, 'i1'),
+						mk('nw4', 'Четвёртая запись встаёт над чертой «выше — новое».', 'Михаил', 13, 6, 47, 'i2')
+					];
 					let posts = basePosts;
 					if (st === 'batch1') posts = [...batch1, ...basePosts];
 					else if (st === 'batch2') posts = [...batch2, ...batch1, ...basePosts];
 					else if (st === 'fresh-rm') posts = [...batchRM, ...batch2, ...batch1, ...basePosts];
+					else if (st === 'batch-narrow') posts = [...batchNarrow, ...batch2, ...batch1, ...basePosts];
 					return json({ circle_id: cid, posts, events: [] });
 				}
 				if (seg[1] === 'circles' && seg.length === 3 && seg[2]) {
@@ -465,6 +472,71 @@ try {
 	};
 	await rawShot('9-reduced-motion-instant.png', 'prefers-reduced-motion: reduce — новые записи на месте мгновенно, без падения и сдвига-анимации');
 
+	// ── Сценарий 4: узкое окно 420×860 — та же лента, пачка выпадает и на узком интерфейсе ──
+	await send('Emulation.setEmulatedMedia', {
+		features: [
+			{ name: 'prefers-color-scheme', value: 'light' },
+			{ name: 'prefers-reduced-motion', value: 'no-preference' }
+		]
+	});
+	await setSize(420, 860);
+	await navigate(`${base}/circles/c1`);
+	await until(
+		() => evaluate(`document.querySelectorAll('.feed .post[data-post-id]').length >= 10 && [...document.querySelectorAll('.feed .post[data-post-id]')].every((el) => el.getBoundingClientRect().height < 400)`),
+		'узкое окно: базовая лента загружена',
+		150,
+		50
+	);
+	await sleep(600);
+	await evaluate(`(() => {
+		window.__heldTimers = [];
+		const origSet = window.setTimeout.bind(window);
+		window.__origSetTimeout = origSet;
+		window.setTimeout = (fn, ms, ...args) => {
+			if (ms >= 180 && ms <= 800) { window.__heldTimers.push(() => origSet(fn, 0, ...args)); return 999999; }
+			return origSet(fn, ms, ...args);
+		};
+		window.__stage = 'batch-narrow';
+	})()`);
+	const deliveredN = await evaluate(`window.__pushSyncEvent('c1')`);
+	await until(
+		() => evaluate(`document.querySelectorAll('.feed .post.feed-drop').length >= 4`),
+		'пачка в узком окне в DOM',
+		120,
+		4
+	);
+	const nSetup = await evaluate(`(() => {
+		const list = document.getAnimations({ subtree: true }).filter((a) => String(a.animationName || '') === 'feed-drop-in' || a.id === 'feed-flip');
+		for (const a of list) a.pause();
+		for (const a of list) a.currentTime = 140;
+		window.__waapiN = list;
+		return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r({
+			dropCount: list.filter((a) => String(a.animationName || '') === 'feed-drop-in').length,
+			allPausedAt140: list.every((a) => a.playState === 'paused' && Math.abs(Number(a.currentTime) - 140) < 0.5)
+		}))));
+	})()`);
+	assert.ok(nSetup.allPausedAt140 && nSetup.dropCount >= 4, `узкое окно: анимации пачки на паузе 140 мс: ${JSON.stringify(nSetup)}`);
+	await rawShot('10-narrow-drop-140ms.png', 'Узкое окно 420×860, T = 140 мс: пачка из четырёх записей выпадает сверху стопкой', {
+		viewport: { w: 420, h: 860 },
+		waapi: nSetup
+	});
+	await evaluate(`(() => {
+		for (const a of (window.__waapiN || [])) { try { a.play(); } catch {} }
+		window.__waapiN = [];
+		const fns = window.__heldTimers || []; window.__heldTimers = [];
+		window.setTimeout = window.__origSetTimeout;
+		for (const f of fns) f();
+	})()`);
+	await sleep(1300);
+	const nSettled = await measureFeed();
+	scenarios['narrow-420x860'] = {
+		deliveredSyncStreams: deliveredN,
+		pause140: nSetup,
+		settledDropClassesLeft: nSettled.dropCards.length,
+		firstIds: nSettled.allCards.slice(0, 4).map((c) => c.id),
+		settledNonIdentityTransforms: nSettled.allCards.filter((c) => c.transform !== 'none' && !c.transform.includes('matrix(1, 0, 0, 1, 0, 0)')).length
+	};
+
 	const dirtyWebSrc = execFileSync('git', ['status', '--porcelain', '--', 'web/src'], { cwd: root }).toString().trim();
 	writeFileSync(
 		path.join(outDir, 'manifest.json'),
@@ -492,6 +564,8 @@ try {
 	assert.equal(afterRM.animations.filter((a) => a.playState !== 'finished').length, 0, 'при reduced motion активных анимаций нет');
 	assert.deepEqual(await evaluate('window.__rejects || []'), [], 'unhandled rejections отсутствуют');
 	assert.equal(runtimeErrors.length, 0, `Runtime errors: ${JSON.stringify(runtimeErrors)}`);
+assert.deepEqual(scenarios['narrow-420x860'].firstIds, ['nw1', 'nw2', 'nw3', 'nw4'], 'узкое окно: пачка встала сверху');
+assert.equal(scenarios['narrow-420x860'].settledDropClassesLeft, 0, 'узкое окно: классы пачки сняты');
 
 	console.log('OK');
 } catch (err) {
