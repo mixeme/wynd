@@ -735,3 +735,23 @@ HEAD — `b72285e8` (ветка `pc-2512-issues`); в main не влито, не
 ### Состояние дерева
 - На Gitea: `main` — кадры/протокол `impl5` и документы без UI-кода; `origin/plan89-ladder` = `0a1bfd023c578204452b3bc6faf76e12f37f32bb`; `origin/compact-side-ladder` = `fc4bca81`.
 - Основная копия `D:\Local\Git\wynd` содержит чужую работу параллельной сессии (untracked папка проверок устройства) — не трогалась и не подтягивалась в этом раунде. PNG для чата доступны в worktree `dev/wynd-ladder-show` (стоит на `origin/main` с кадрами `impl5`).
+
+## 28.12.2026 — план 89: «в группу» со строчной буквы (серия impl6)
+
+### Сделано
+- Владелец спросил: «"В группу" с большой или с маленькой буквы будем писать?» Ответ: со строчной («Дом и ремонт — в группу») — обычный оборот после тире внутри строки. Сразу применено.
+- В `StreetLayout.svelte` заголовок `{mCircle.name} — в группу`; обновлены тест и assert в скрипте, `outDir` → `compact-ladder-impl6-2026-12-28`.
+- Коммит кода в `origin/plan89-ladder`: `41c701cbecb3458ee424f8da8d790ac44ab934f5`, запушен на Gitea. Съёмка `impl6` (18 кадров) на этом коммите — `OK`, `runtimeErrors` пуст, 6 светлых кадров побайтово равны `banners3`, кадр 18 осмотрен. `check:ui` OK, `svelte-check` 0/0, ESLint 0, тест `StreetLayout` 5/5.
+- В `main` влиты только кадры/скрипт/документы. Страж `check-docs.mjs` — 0 ошибок.
+
+### Открыто и дальше
+1. Ждать «Принимаем» серии `impl6`.
+2. После «Принимаем» — влить код в `main` и закрыть план 89:
+   - в отдельном worktree от свежего `origin/main` сделать merge ветки `origin/plan89-ladder` (`41c701cbecb3458ee424f8da8d790ac44ab934f5`) в `main` (сохраняя коммиты ветки в истории — протоколы ссылаются на хеши), прогнать `npm ci` в `web/`, `check:ui`, `svelte-check`, vitest; push `HEAD:main` (при auth повторить).
+   - Удалить раздел плана 89 из `docs/plans/desktop.plans.md` (от `\n# 89 — ` до следующего `\n# ` или конца файла), строку 89 из `docs/plans/desktop/index.md` и `docs/ROADMAP.md` (посмотреть, как удалены прежние закрытые планы — закрытые живут в истории git), строку с ref `docs/plans/desktop.plans.md · «89»` из «ждёт кадров» в `docs/registry/tasks.md` и уменьшить `(N)` в `### ждёт кадров (N)` на 1. Обновить статус `impl6/README.md` на «утверждено и влито в main» (с коммитом слияния) и передачу. Прогнать `node docs/tools/check-docs.mjs` → 0 ошибок, отдельным коммитом документов push `HEAD:main`, подтянуть основную копию (`merge --ff-only` если нет пересечений с чужими незакоммиченными файлами — чужие untracked в `docs/testing/live-*` не мешают ff, но саму чужую работу не трогать).
+   - Маркер `cmd/wynd-desktop/embedded-interface.json`: обновляется сборкой окна `scripts\build-desktop.bat`; версии окна и `whatsnew.md` без решения владельца не поднимать (выпуск окна отдельный — отметить в реестре/передаче, что окно ждёт пересборки при выпуске, проверить по `docs/regulations/` перед ручной правкой маркера).
+   - Удалить на Gitea ветки `plan89-ladder` и `compact-side-ladder` (`git push origin --delete ...`), убрать оставшиеся свои worktree (`dev/wynd-ladder-show` — последний оставленный worktree, стоит на `origin/main`) и временные ветки.
+
+### Состояние дерева
+- На Gitea: `main` — кадры/протокол `impl6` и документы без UI-кода; `origin/plan89-ladder` = `41c701cbecb3458ee424f8da8d790ac44ab934f5`; `origin/compact-side-ladder` = `fc4bca81`.
+- Основная копия `D:\Local\Git\wynd` не тронута (там чужие untracked проверки устройства). Для показа кадров в чате PNG доступны в detached worktree `dev/wynd-ladder-show` (чистый, на `origin/main` с кадрами `impl6`).
