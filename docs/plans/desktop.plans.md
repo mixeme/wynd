@@ -60,7 +60,7 @@
 ## Этап 1. Компиляция, окно и замер WebKit
 
 1. **Платформенные точки** в `cmd/wynd-desktop`:
-   - `w32.GetCursorPos` и показ окна tray-menu — `tray_windows.go`; Linux — нативное меню (этап 2);
+   - трей: на обеих платформах нативное меню (`tray.SetMenu` в `platform_windows.go` и `platform_linux.go`); отдельное окно `tray-menu` снято, `tray_windows.go` окно не показывает;
    - иконка трея: ICO на Windows, PNG на Linux;
    - `WindowsOptions`/`WindowsWindow`, удаление `EBWebView/.../Service Worker`, `explorer.exe` — под Windows-хелперы; на Linux — `App.Env.OpenFileManager`/`xdg-open`;
    - `startInTray`/`--from-startup`: на Linux не прятать окно, если трей недоступен.
@@ -69,7 +69,7 @@
 
 ## Этап 2. Системная интеграция
 
-1. **Трей.** Linux: PNG-иконка, `SetLabel("Wynd")`, нативное `SetMenu` с «Открыть»/«Выход»; кастомное окно 92×56 остаётся только на Windows. Если трея/хоста нет — окно не прячется.
+1. **Трей.** Linux: PNG-иконка, `SetLabel("Wynd")`, нативное `SetMenu` с «Открыть»/«Выход»; на Windows тоже системное меню — кастомное окно 92×56 снято. Если трея/хоста нет — окно не прячется.
 2. **Уведомления.** Wails `pkg/services/notifications` (D-Bus) или прямой D-Bus; сохранить `ShouldNotify` и дедуп. Заглушки не возвращают ложный успех.
 3. **Автозапуск.** `autostart_linux.go`: XDG `~/.config/autostart/wynd.desktop`, `--from-startup`, чтение/удаление; тесты. Текст — «при входе в систему» на всех платформах (решение владельца).
 4. **Токены.** `secrets_linux.go` на `go-keyring`/Secret Service; лимит 1024 байта только для Windows; при отказе хранилища — ошибка, чтобы клиент оставлял копию в IndexedDB.
