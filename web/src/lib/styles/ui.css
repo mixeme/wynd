@@ -5286,9 +5286,9 @@ select {
 	}
 }
 
-/* C256: пачка новых записей падает сверху в ленту — по мотиву листов на иконке
-   Wynd Push. Наклон небольшой (1,4–2,6°): на ширине карточки в сотню символов
-   большой градус поднимал бы угол на сотни пикселей и срезал соседний текст. */
+/* C256: пачка новых записей падает сверху в ленту — как стопка листов на иконке
+   Wynd Push. Стартовый --drop-y разнесён по высоте слотов: все листы пачки
+   стартуют над шапкой ленты одной небольшой стопкой и идут вниз не пересекаясь. */
 .feed .post.feed-cv-now {
 	content-visibility: visible;
 }
@@ -5300,54 +5300,61 @@ select {
 	z-index: 2;
 	transform-origin: 50% 0%;
 	will-change: transform, opacity;
-	animation: feed-drop-in var(--anim-feed-drop-dur) cubic-bezier(0.2, 0.85, 0.28, 1)
+	animation: feed-drop-in var(--anim-feed-drop-dur) cubic-bezier(0.24, 0.82, 0.3, 1)
 		var(--drop-delay, 0ms) both;
 }
 .feed .post.feed-drop-0 {
 	--drop-tilt: -2.2deg;
-	--drop-x: -8px;
+	--drop-x: -7px;
+	--drop-y: -150px;
 	--drop-delay: 0ms;
 }
 .feed .post.feed-drop-1 {
-	--drop-tilt: 2.6deg;
-	--drop-x: 10px;
-	--drop-delay: 45ms;
+	--drop-tilt: 2.4deg;
+	--drop-x: 9px;
+	--drop-y: -265px;
+	--drop-delay: 35ms;
 }
 .feed .post.feed-drop-2 {
-	--drop-tilt: -1.8deg;
+	--drop-tilt: -1.6deg;
 	--drop-x: -6px;
-	--drop-delay: 85ms;
+	--drop-y: -380px;
+	--drop-delay: 70ms;
 }
 .feed .post.feed-drop-3 {
-	--drop-tilt: 2.2deg;
+	--drop-tilt: 2deg;
 	--drop-x: 8px;
-	--drop-delay: 125ms;
+	--drop-y: -495px;
+	--drop-delay: 105ms;
 }
 .feed .post.feed-drop-4 {
-	--drop-tilt: -1.5deg;
+	--drop-tilt: -1.4deg;
 	--drop-x: -5px;
-	--drop-delay: 160ms;
+	--drop-y: -610px;
+	--drop-delay: 135ms;
 }
 .feed .post.feed-drop-5 {
 	--drop-tilt: 1.4deg;
 	--drop-x: 5px;
-	--drop-delay: 195ms;
+	--drop-y: -725px;
+	--drop-delay: 160ms;
 }
 @keyframes feed-drop-in {
 	0% {
 		opacity: 0;
-		transform: translate3d(var(--drop-x, 0px), -175px, 0) rotate(var(--drop-tilt, -2deg)) scale(1);
+		transform: translate3d(var(--drop-x, 0px), var(--drop-y, -150px), 0)
+			rotate(var(--drop-tilt, -2deg));
 	}
-	14% {
+	16% {
 		opacity: 1;
 	}
-	76% {
+	78% {
 		opacity: 1;
-		transform: translate3d(0, 3px, 0) rotate(0deg) scale(1);
+		transform: translate3d(0, 3px, 0) rotate(0deg);
 	}
 	100% {
 		opacity: 1;
-		transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+		transform: translate3d(0, 0, 0) rotate(0deg);
 	}
 }
 @media (prefers-reduced-motion: reduce) {

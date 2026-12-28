@@ -15,7 +15,7 @@ export const MAX_FEED_DROP = 6;
 /** Длительность полёта одной карточки (совпадает с --anim-feed-drop-dur в tokens.css). */
 export const FEED_DROP_DUR_MS = 420;
 /** Когда можно снять классы пачки с экрана: самая поздняя задержка 225 мс + 440 мс + запас. */
-export const FEED_DROP_CLEAR_MS = 640;
+export const FEED_DROP_CLEAR_MS = 620;
 /** Запас у верха ленты, при котором новая пачка видна глазам без прокрутки. */
 export const FEED_DROP_NEAR_TOP_PX = 120;
 
@@ -123,7 +123,7 @@ export function animateShiftDown(
 		if (Math.abs(dy) < 1) continue;
 		el.animate(
 			[{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
-			{ duration: durationMs, easing: 'cubic-bezier(0.45, 0, 0.35, 1)', id: 'feed-flip' }
+			{ duration: durationMs, easing: 'cubic-bezier(0.3, 0.75, 0.3, 1)', id: 'feed-flip' }
 		);
 	}
 }

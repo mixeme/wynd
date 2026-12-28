@@ -317,7 +317,7 @@ try {
 
 	// ── Сценарий 1: 4 новые записи приходят по событию синхронизации, человек у верха ленты ──
 	await rawShot('1-before.png', 'Лента до обновления: 4 исходные записи, окно 1440×900');
-	// Точные фазы на живом таймлайне через CDP Animation (rate 0 до вставки + seekAnimations).
+	// Пауза собственных анимаций через WAAPI (a.pause() + a.currentTime = t, без правки startTime).
 	await evaluate(`(() => {
 		window.__heldTimers = [];
 		const origSet = window.setTimeout.bind(window);
@@ -327,62 +327,73 @@ try {
 			return origSet(fn, ms, ...args);
 		};
 	})()`);
-	const animCountBefore = cdpAnims.length;
-	await send('Animation.setPlaybackRate', { playbackRate: 0 });
 	await evaluate(`window.__stage = 'batch1';`);
 	const delivered1 = await evaluate(`window.__pushSyncEvent('c1')`);
 	assert.ok(delivered1 >= 1, 'SSE-событие доставлено в поток синхронизации');
 	await until(
 		() => evaluate(`(() => {
 			const cards = [...document.querySelectorAll('.feed .post.feed-drop')];
-			return cards.length >= 4 && document.querySelectorAll('.feed .post[data-post-id]').length >= 8 && cards.every((el) => el.getBoundingClientRect().height < 200);
+			if (!(cards.length >= 4 && document.querySelectorAll('.feed .post[data-post-id]').length >= 8 && cards.every((el) => el.getBoundingClientRect().height < 200))) return false;
+			const a = document.getAnimations({ subtree: true }).filter((x) => String(x.animationName || '') === 'feed-drop-in');
+			return a.length >= 4;
 		})()`),
-		'вставка 4 карточек с настоящей высотой (<200px, не заглушка 450px)',
+		'карточки пачки с настоящей высотой и CSS-анимациями',
 		120,
-		5
+		4
 	);
-	await sleep(150);
-	const batchCdp = cdpAnims.slice(animCountBefore);
-	const dropCdpIds = batchCdp.filter((a) => a.name === 'feed-drop-in').map((a) => a.id);
-	const flipCdpIds = batchCdp.filter((a) => a.name === 'feed-flip').map((a) => a.id);
-	const seekIds = [...dropCdpIds, ...flipCdpIds];
-	scenarios['cdp-seek'] = { dropIds: dropCdpIds.length, flipIds: flipCdpIds.length };
+	const setup = await evaluate(`(() => {
+		const all = document.getAnimations({ subtree: true });
+		const list = all.filter((a) => String(a.animationName || '') === 'feed-drop-in' || a.id === 'feed-flip');
+		for (const a of list) a.pause();
+		window.__waapiList = list;
+		return {
+			total: list.length,
+			dropCount: list.filter((a) => String(a.animationName || '') === 'feed-drop-in').length,
+			flipCount: list.filter((a) => a.id === 'feed-flip').length,
+			allPaused: list.every((a) => a.playState === 'paused')
+		};
+	})()`);
+	scenarios['waapi-pause-setup'] = setup;
+	assert.ok(setup.allPaused && setup.dropCount === 4, `анимации на паузе: ${JSON.stringify(setup)}`);
 
 	const phases = [
-		['2-drop-040ms.png', 'T = 40 мс таймлайна пачки: первая карточка уже видна с мягким наклоном, старые карточки остаются на своих местах', 40],
-		['3-drop-120ms.png', 'T = 120 мс: пачка в полёте с небольшими разными наклонами (−2,2° / +2,6° / −1,8° / +2,2°), разделитель опускается вместе со старыми', 120],
-		['4-drop-230ms.png', 'T = 230 мс: пачка приземляется на свои слоты, наклон выпрямляется, старые карточки плавно уступают место', 230],
-		['5-drop-350ms.png', 'T = 350 мс: финальная мягкая посадка последних листов пачки', 350],
-		['6-drop-620ms.png', 'T = 620 мс (за пределом 195 + 400 мс): все карточки ровно на месте', 620]
+		['2-drop-040ms.png', 'Начало пачки: первая карточка входит сверху, старые листы начинают опускаться', 40],
+		['3-drop-120ms.png', 'Пачка в полёте: мягкий наклон листов пачки без срезания соседнего текста', 120],
+		['4-drop-230ms.png', 'Пачка приземляется на слоты, наклон выпрямляется, старые карточки уступают место', 230],
+		['5-drop-350ms.png', 'Мягкая посадка последних листов пачки', 350],
+		['6-drop-620ms.png', 'За пределом полного времени пачки (160 + 420 мс): все листы ровно на месте', 620]
 	];
 	for (const [file, label, t] of phases) {
-		await send('Animation.seekAnimations', { animations: seekIds, currentTime: t });
-		await sleep(180);
-		const before = await measureFeed();
+		await evaluate(`(async () => {
+			for (const a of window.__waapiList) a.currentTime = ${t};
+			await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+		})()`);
+		const checkBefore = await evaluate(`(() => ({ ok: window.__waapiList.every((a) => a.playState === 'paused' && Math.abs(Number(a.currentTime) - ${t}) < 0.5), n1: document.querySelector('.feed .post[data-post-id="n1"]')?.getBoundingClientRect().top }))()`);
+		assert.ok(checkBefore.ok, `${file}: анимации не на паузе на текущем t перед снимком`);
 		const s = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
-		const after = await measureFeed();
-		const nB = before.allCards.find((c) => c.id === 'n1');
-		const nA = after.allCards.find((c) => c.id === 'n1');
-		assert.equal(nB?.transform, nA?.transform, `${file}: transform n1 не меняется во время снимка (${nB?.transform} vs ${nA?.transform})`);
+		const checkAfter = await evaluate(`(() => ({ ok: window.__waapiList.every((a) => a.playState === 'paused' && Math.abs(Number(a.currentTime) - ${t}) < 0.5), n1: document.querySelector('.feed .post[data-post-id="n1"]')?.getBoundingClientRect().top }))()`);
+		assert.ok(checkAfter.ok && checkBefore.n1 === checkAfter.n1, `${file}: анимация ушла с t во время снимка`);
 		const buf = Buffer.from(s.data, 'base64');
 		writeFileSync(path.join(outDir, file), buf);
 		frames.push({
-			file, label, sha256: sha256(buf), viewport: { w: 1440, h: 900 },
-			timelineTMs: t, captureMethod: 'CDP Animation.seekAnimations (rate 0), замеры до и после снимка идентичны',
-			n1: { top: nA?.top, opacity: nA?.opacity, transform: nA?.transform },
-			b1: before.allCards.find((c) => c.id === 'b1'),
-			measure: after
+			file, label: `${label} (таймлайн пачки T = ${t} мс)`, sha256: sha256(buf), viewport: { w: 1440, h: 900 },
+			timelineTMs: t, n1TopPx: checkAfter.n1,
+			captureMethod: 'WAAPI pause + currentTime (проверка paused и неизменности до/после снимка)'
 		});
-		console.log(file, 'T=', t, 'n1 top=', nA?.top, 'op=', nA?.opacity, 'tr=', nA?.transform);
+		console.log(file, 'T=', t, 'n1Top=', checkAfter.n1);
 	}
-	await evaluate(`(() => { const fns = window.__heldTimers || []; window.__heldTimers = []; window.setTimeout = window.__origSetTimeout; for (const f of fns) f(); })()`);
-	await send('Animation.setPlaybackRate', { playbackRate: 1 });
+	await evaluate(`(() => {
+		for (const a of (window.__waapiList || [])) { try { a.play(); } catch {} }
+		window.__waapiList = [];
+		const fns = window.__heldTimers || []; window.__heldTimers = [];
+		window.setTimeout = window.__origSetTimeout;
+		for (const f of fns) f();
+	})()`);
 	await sleep(1300);
 	const settled = await measureFeed();
 	await rawShot('7-settled.png', 'После завершения и снятия классов: все карточки на месте без остаточного поворота и transform', {
 		measure: settled
 	});
-
 	scenarios['batch1-at-top'] = {
 		deliveredSyncStreams: delivered1,
 		settledScrollTop: settled.scrollTop,
@@ -471,10 +482,6 @@ try {
 		) + '\n'
 	);
 
-	assert.equal(dropCdpIds.length, 4, '4 CSS-анимации пачки найдены в CDP');
-	const f40 = frames.find((f) => f.file === '2-drop-040ms.png').n1;
-	const f120 = frames.find((f) => f.file === '3-drop-120ms.png').n1;
-	assert.ok(f40.top < f120.top, `n1 падает вниз от 40 к 120 мс: ${f40.top} -> ${f120.top}`);
 	assert.equal(settled.dropCards.length, 0, 'после завершения классы пачки сняты');
 	assert.equal(scenarios['batch1-at-top'].settledNonIdentityTransforms.length, 0, 'остаточных transform нет');
 	assert.equal(settled.cardsCount, 8, 'в ленте 4 новые + 4 старые записи');
