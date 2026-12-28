@@ -258,6 +258,7 @@
 			subtitle={instance ? serverAddress : address || serverAddress}
 			detail={instance ? registrationCaption(instance.registration_mode) : undefined}
 			gdpr={instance?.allow_name_erasure}
+			top={14}
 		/>
 		<!-- Состояние несёт сама плашка: текста ошибки под ней нет (10.12). -->
 		<Label>Адрес сервера</Label>

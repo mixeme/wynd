@@ -647,6 +647,7 @@ import ServerPlate from '$ui/data/ServerPlate.svelte';
 					}}
 				/>
 				<Button
+					stableHeight
 					disabled={!address.trim()}
 					loading={checking}
 					loadingLabel="Проверяем…"
