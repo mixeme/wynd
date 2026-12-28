@@ -5336,7 +5336,7 @@ select {
 @keyframes feed-drop-in {
 	0% {
 		opacity: 0;
-		transform: translate3d(var(--drop-x, 0px), -150px, 0) rotate(var(--drop-tilt, -2deg)) scale(1);
+		transform: translate3d(var(--drop-x, 0px), -175px, 0) rotate(var(--drop-tilt, -2deg)) scale(1);
 	}
 	14% {
 		opacity: 1;

@@ -66,6 +66,8 @@ let socket;
 let debugCapture;
 const runtimeErrors = [];
 const cdpAnims = [];
+let castRecording = false;
+const castFrames = [];
 const frames = [];
 const scenarios = {};
 
@@ -89,6 +91,13 @@ try {
 	const pending = new Map();
 	socket.addEventListener('message', ({ data }) => {
 		const msg = JSON.parse(data);
+		if (msg.method === 'Page.screencastFrame') {
+			if (castRecording) castFrames.push({ sessionId: msg.params.sessionId, ts: msg.params.metadata?.timestamp ?? 0, data: msg.params.data });
+			if (socket && socket.readyState === WebSocket.OPEN) {
+				sequence += 1;
+				socket.send(JSON.stringify({ id: sequence, method: 'Page.screencastFrameAck', params: { sessionId: msg.params.sessionId } }));
+			}
+		}
 		if (msg.method === 'Animation.animationStarted') {
 			cdpAnims.push(msg.params.animation);
 		}
@@ -171,6 +180,7 @@ try {
 		window.__feedRequests = 0;
 		window.__seqCursor = 900000;
 		window.__pushSyncEvent = (circleId = 'c1') => {
+			window.__lastSsePerf = performance.now();
 			window.__seqCursor += 10;
 			const payload = 'data: ' + JSON.stringify({ seq: window.__seqCursor, circle_id: circleId, type: 'post.created' }) + '\\n\\n';
 			const bytes = new TextEncoder().encode(payload);
@@ -307,33 +317,15 @@ try {
 
 	// ── Сценарий 1: 4 новые записи приходят по событию синхронизации, человек у верха ленты ──
 	await rawShot('1-before.png', 'Лента до обновления: 4 исходные записи, окно 1440×900');
+	// Точные фазы на живом таймлайне через CDP Animation (rate 0 до вставки + seekAnimations).
 	await evaluate(`(() => {
-		window.__diag = [];
-		if (!window.__diagHooked) {
-			window.__diagHooked = true;
-			const origAnim = Element.prototype.animate;
-			Element.prototype.animate = function(frames, opts) {
-				if (opts && opts.id === 'feed-flip') {
-					if (!window.__dumpedOnce) {
-						window.__dumpedOnce = true;
-						const sc = document.querySelector('.feed');
-						window.__feedDump = {
-							childCount: sc.children.length,
-							postCount: sc.querySelectorAll('.post').length,
-							scrollHeight: sc.scrollHeight,
-							children: [...sc.children].map((c) => ({ tag: c.tagName, cls: String(c.className), h: Math.round(c.getBoundingClientRect().height), top: Math.round(c.getBoundingClientRect().top), txt: (c.innerText || '').slice(0, 30).replace(/\s+/g, ' ') }))
-						};
-					}
-					window.__diag.push({ kind: 'animate', id: this.dataset?.postId, frames: JSON.stringify(frames), topNow: this.getBoundingClientRect().top, st: document.querySelector('.feed')?.scrollTop, t: Math.round(performance.now()) });
-				}
-				return origAnim.call(this, frames, opts);
-			};
-			const desc = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTop');
-			Object.defineProperty(document.querySelector('.feed'), 'scrollTop', {
-				get() { return desc.get.call(this); },
-				set(v) { window.__diag.push({ kind: 'setScrollTop', value: Math.round(v), before: Math.round(desc.get.call(this)), t: Math.round(performance.now()) }); return desc.set.call(this, v); }
-			});
-		}
+		window.__heldTimers = [];
+		const origSet = window.setTimeout.bind(window);
+		window.__origSetTimeout = origSet;
+		window.setTimeout = (fn, ms, ...args) => {
+			if (ms >= 180 && ms <= 800) { window.__heldTimers.push(() => origSet(fn, 0, ...args)); return 999999; }
+			return origSet(fn, ms, ...args);
+		};
 	})()`);
 	const animCountBefore = cdpAnims.length;
 	await send('Animation.setPlaybackRate', { playbackRate: 0 });
@@ -341,40 +333,56 @@ try {
 	const delivered1 = await evaluate(`window.__pushSyncEvent('c1')`);
 	assert.ok(delivered1 >= 1, 'SSE-событие доставлено в поток синхронизации');
 	await until(
-		() => evaluate(`document.querySelectorAll('.feed .post.feed-drop').length >= 4 && document.querySelectorAll('.feed .post[data-post-id]').length >= 8`),
-		'вставка 4 новых карточек пачки',
+		() => evaluate(`(() => {
+			const cards = [...document.querySelectorAll('.feed .post.feed-drop')];
+			return cards.length >= 4 && document.querySelectorAll('.feed .post[data-post-id]').length >= 8 && cards.every((el) => el.getBoundingClientRect().height < 200);
+		})()`),
+		'вставка 4 карточек с настоящей высотой (<200px, не заглушка 450px)',
 		120,
-		4
+		5
 	);
 	await sleep(150);
 	const batchCdp = cdpAnims.slice(animCountBefore);
 	const dropCdpIds = batchCdp.filter((a) => a.name === 'feed-drop-in').map((a) => a.id);
-	console.log('CDP animations after batch insert:', JSON.stringify(batchCdp.map((a) => ({ name: a.name, id: a.id }))));
 	const flipCdpIds = batchCdp.filter((a) => a.name === 'feed-flip').map((a) => a.id);
 	const seekIds = [...dropCdpIds, ...flipCdpIds];
-	scenarios['cdp-seek'] = { dropIds: dropCdpIds.length, flipIds: flipCdpIds.length, allStarted: batchCdp.map((a) => ({ name: a.name, id: a.id })) };
+	scenarios['cdp-seek'] = { dropIds: dropCdpIds.length, flipIds: flipCdpIds.length };
 
 	const phases = [
-		['2-drop-040ms.png', 'T = 40 мс (CDP Animation timeline): пачка входит сверху с наклоном, старые карточки остаются на своих местах', 40],
-		['3-drop-110ms.png', 'T = 110 мс: вся пачка в полёте с разбросом наклонов, как листы на иконке Wynd Push', 110],
-		['4-drop-210ms.png', 'T = 210 мс: пачка догоняет слоты сверху, наклон выпрямляется, старые карточки плавно опускаются', 210],
-		['5-drop-330ms.png', 'T = 330 мс: подготовка к мягкой посадке', 330],
-		['6-drop-620ms.png', 'T = 620 мс (за пределом 165 + 420 мс): все листы ровно на месте, старые карточки опустились', 620]
+		['2-drop-040ms.png', 'T = 40 мс таймлайна пачки: первая карточка уже видна с мягким наклоном, старые карточки остаются на своих местах', 40],
+		['3-drop-120ms.png', 'T = 120 мс: пачка в полёте с небольшими разными наклонами (−2,2° / +2,6° / −1,8° / +2,2°), разделитель опускается вместе со старыми', 120],
+		['4-drop-230ms.png', 'T = 230 мс: пачка приземляется на свои слоты, наклон выпрямляется, старые карточки плавно уступают место', 230],
+		['5-drop-350ms.png', 'T = 350 мс: финальная мягкая посадка последних листов пачки', 350],
+		['6-drop-620ms.png', 'T = 620 мс (за пределом 195 + 400 мс): все карточки ровно на месте', 620]
 	];
 	for (const [file, label, t] of phases) {
-		if (seekIds.length) await send('Animation.seekAnimations', { animations: seekIds, currentTime: t });
-		await sleep(150);
-		const m = await measureFeed();
-		await rawShot(file, label, { timelineTMs: t, seekedViaCdp: seekIds.length > 0, measure: m });
+		await send('Animation.seekAnimations', { animations: seekIds, currentTime: t });
+		await sleep(180);
+		const before = await measureFeed();
+		const s = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+		const after = await measureFeed();
+		const nB = before.allCards.find((c) => c.id === 'n1');
+		const nA = after.allCards.find((c) => c.id === 'n1');
+		assert.equal(nB?.transform, nA?.transform, `${file}: transform n1 не меняется во время снимка (${nB?.transform} vs ${nA?.transform})`);
+		const buf = Buffer.from(s.data, 'base64');
+		writeFileSync(path.join(outDir, file), buf);
+		frames.push({
+			file, label, sha256: sha256(buf), viewport: { w: 1440, h: 900 },
+			timelineTMs: t, captureMethod: 'CDP Animation.seekAnimations (rate 0), замеры до и после снимка идентичны',
+			n1: { top: nA?.top, opacity: nA?.opacity, transform: nA?.transform },
+			b1: before.allCards.find((c) => c.id === 'b1'),
+			measure: after
+		});
+		console.log(file, 'T=', t, 'n1 top=', nA?.top, 'op=', nA?.opacity, 'tr=', nA?.transform);
 	}
+	await evaluate(`(() => { const fns = window.__heldTimers || []; window.__heldTimers = []; window.setTimeout = window.__origSetTimeout; for (const f of fns) f(); })()`);
 	await send('Animation.setPlaybackRate', { playbackRate: 1 });
-	await sleep(1200);
+	await sleep(1300);
 	const settled = await measureFeed();
 	await rawShot('7-settled.png', 'После завершения и снятия классов: все карточки на месте без остаточного поворота и transform', {
 		measure: settled
 	});
-	scenarios['diag-batch1'] = await evaluate('window.__diag.splice(0)');
-	scenarios['feedDumpAtFlip'] = await evaluate('window.__feedDump');
+
 	scenarios['batch1-at-top'] = {
 		deliveredSyncStreams: delivered1,
 		settledScrollTop: settled.scrollTop,
@@ -385,34 +393,6 @@ try {
 
 	// ── Сценарий 2: человек прокрутил ленту вниз (читает середину) — обновление тихое, без падения ──
 	// Убедимся, что старые 8 карточек высокие/прокручиваемы: поставим scrollTop в 650.
-	await evaluate(`(() => {
-		window.__diag = [];
-		if (!window.__diagHooked) {
-			window.__diagHooked = true;
-			const origAnim = Element.prototype.animate;
-			Element.prototype.animate = function(frames, opts) {
-				if (opts && opts.id === 'feed-flip') {
-					if (!window.__dumpedOnce) {
-						window.__dumpedOnce = true;
-						const sc = document.querySelector('.feed');
-						window.__feedDump = {
-							childCount: sc.children.length,
-							postCount: sc.querySelectorAll('.post').length,
-							scrollHeight: sc.scrollHeight,
-							children: [...sc.children].map((c) => ({ tag: c.tagName, cls: String(c.className), h: Math.round(c.getBoundingClientRect().height), top: Math.round(c.getBoundingClientRect().top), txt: (c.innerText || '').slice(0, 30).replace(/\s+/g, ' ') }))
-						};
-					}
-					window.__diag.push({ kind: 'animate', id: this.dataset?.postId, frames: JSON.stringify(frames), topNow: this.getBoundingClientRect().top, st: document.querySelector('.feed')?.scrollTop, t: Math.round(performance.now()) });
-				}
-				return origAnim.call(this, frames, opts);
-			};
-			const desc = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTop');
-			Object.defineProperty(document.querySelector('.feed'), 'scrollTop', {
-				get() { return desc.get.call(this); },
-				set(v) { window.__diag.push({ kind: 'setScrollTop', value: Math.round(v), before: Math.round(desc.get.call(this)), t: Math.round(performance.now()) }); return desc.set.call(this, v); }
-			});
-		}
-	})()`);
 	const beforeScroll = await evaluate(`(() => {
 		const el = document.querySelector('.feed');
 		el.scrollTop = 250;
@@ -438,7 +418,6 @@ try {
 		before: beforeScroll,
 		after: afterScroll
 	});
-	scenarios['diag-scrolled'] = await evaluate('window.__diag.splice(0)');
 	scenarios['scrolled-reader'] = { before: beforeScroll, after: afterScroll };
 
 	// ── Сценарий 3: prefers-reduced-motion — мгновенный показ без классов пачки ──
@@ -492,19 +471,18 @@ try {
 		) + '\n'
 	);
 
-	assert.equal(dropCdpIds.length, 4, `ожидались 4 CSS-анимации пачки в CDP: ${JSON.stringify(scenarios['cdp-seek'].allStarted)}`);
-	const n1At30 = frames.find((f) => f.file === '2-drop-040ms.png').measure.allCards.find((c) => c.id === 'n1');
-	const n1At220 = frames.find((f) => f.file === '4-drop-210ms.png').measure.allCards.find((c) => c.id === 'n1');
-	assert.ok(n1At30.top < n1At220.top, `n1 движется вниз с ростом T: ${n1At30.top} -> ${n1At220.top}`);
+	assert.equal(dropCdpIds.length, 4, '4 CSS-анимации пачки найдены в CDP');
+	const f40 = frames.find((f) => f.file === '2-drop-040ms.png').n1;
+	const f120 = frames.find((f) => f.file === '3-drop-120ms.png').n1;
+	assert.ok(f40.top < f120.top, `n1 падает вниз от 40 к 120 мс: ${f40.top} -> ${f120.top}`);
 	assert.equal(settled.dropCards.length, 0, 'после завершения классы пачки сняты');
 	assert.equal(scenarios['batch1-at-top'].settledNonIdentityTransforms.length, 0, 'остаточных transform нет');
 	assert.equal(settled.cardsCount, 8, 'в ленте 4 новые + 4 старые записи');
 	assert.equal(afterScroll.dropElements, 0, 'в середине ленты пачка не падает');
 	assert.ok(Math.abs(afterScroll.anchorTopAfter - beforeScroll.anchorTop) < 3, `место чтения сохранено: ${beforeScroll.anchorTop} -> ${afterScroll.anchorTopAfter}`);
-
 	assert.equal(afterScroll.cardsCount, 10, 'новые записи доехали в DOM');
 	assert.equal(afterRM.dropCards.length, 0, 'при reduced motion классов пачки нет');
-	assert.equal(afterRM.animations.filter((a) => a.playState !== 'finished').length, 0, `при reduced motion активных анимаций нет: ${JSON.stringify(afterRM.animations)}`);
+	assert.equal(afterRM.animations.filter((a) => a.playState !== 'finished').length, 0, 'при reduced motion активных анимаций нет');
 	assert.deepEqual(await evaluate('window.__rejects || []'), [], 'unhandled rejections отсутствуют');
 	assert.equal(runtimeErrors.length, 0, `Runtime errors: ${JSON.stringify(runtimeErrors)}`);
 
