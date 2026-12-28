@@ -1,0 +1,257 @@
+{
+  "sourceCommit": "e9c2f451c947069bac4d4613833e93d6c3bc8c39",
+  "dirtyWebSrc": [],
+  "theme": "light",
+  "frames": [
+    {
+      "file": "1-before.png",
+      "label": "Лента до обновления: 4 исходные записи, окно 1440×900",
+      "sha256": "7e9509318848139b0cb18eb78acf6f6d74bcb595d0e819524f34faa3513acb01",
+      "viewport": {
+        "w": 1440,
+        "h": 900,
+        "dpr": 1
+      }
+    },
+    {
+      "file": "2-drop-060ms.png",
+      "label": "Пачка входит из-под шапки компактной стопкой с лёгким разным наклоном листов (таймлайн пачки T = 60 мс)",
+      "sha256": "c132e0305768aca90e409fc6505a6b32f59a10c2c36b987a25edfedfd292ffdd",
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "timelineTMs": 60,
+      "n1TopPx": -70.8055419921875,
+      "captureMethod": "WAAPI pause + currentTime (проверка paused и неизменности до/после снимка)"
+    },
+    {
+      "file": "3-drop-140ms.png",
+      "label": "Пачка в полёте: листы разворачиваются по порядку и не пересекаются по тексту (таймлайн пачки T = 140 мс)",
+      "sha256": "ba4fab7b4d5e5214ea8031d185cea80e47378ce83087177492f464da1407265e",
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "timelineTMs": 140,
+      "n1TopPx": 36.05811309814453,
+      "captureMethod": "WAAPI pause + currentTime (проверка paused и неизменности до/после снимка)"
+    },
+    {
+      "file": "4-drop-230ms.png",
+      "label": "Середина полёта: старые карточки синхронно уступают место без пустой полосы (таймлайн пачки T = 230 мс)",
+      "sha256": "59573974477fbc760a83f3e99eed1e648f083e519023a782831a911c22b48bcd",
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "timelineTMs": 230,
+      "n1TopPx": 76.55014038085938,
+      "captureMethod": "WAAPI pause + currentTime (проверка paused и неизменности до/после снимка)"
+    },
+    {
+      "file": "5-drop-330ms.png",
+      "label": "Финальная фаза: наклон выпрямляется, пачка встаёт на свои слоты (таймлайн пачки T = 330 мс)",
+      "sha256": "cef1f631965070468d90d218b35a88ae25591b18fbfc47d94414d3da49722a12",
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "timelineTMs": 330,
+      "n1TopPx": 89.72001647949219,
+      "captureMethod": "WAAPI pause + currentTime (проверка paused и неизменности до/после снимка)"
+    },
+    {
+      "file": "6-drop-460ms.png",
+      "label": "После завершения полёта (420 мс): все листы ровно на месте (таймлайн пачки T = 460 мс)",
+      "sha256": "2094b82fe86b68cda0b687807110b697ec3c5a0d3aae3e37ac86761c676d62c2",
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "timelineTMs": 460,
+      "n1TopPx": 92,
+      "captureMethod": "WAAPI pause + currentTime (проверка paused и неизменности до/после снимка)"
+    },
+    {
+      "file": "7-settled.png",
+      "label": "После завершения и снятия классов: все карточки на месте без остаточного поворота и transform",
+      "sha256": "7245203b357632e5a11d21997f2c8e4d9acdcaa0f84cf6851dc63920cc5d075e",
+      "viewport": {
+        "w": 1440,
+        "h": 900,
+        "dpr": 1
+      },
+      "measure": {
+        "scrollTop": 0,
+        "cardsCount": 8,
+        "dropCards": [],
+        "allCards": [
+          {
+            "id": "n1",
+            "top": 92,
+            "h": 124,
+            "opacity": "1",
+            "transform": "none",
+            "cls": "post  "
+          },
+          {
+            "id": "n2",
+            "top": 223.6,
+            "h": 124,
+            "opacity": "1",
+            "transform": "none",
+            "cls": "post  "
+          },
+          {
+            "id": "n3",
+            "top": 355.1,
+            "h": 124,
+            "opacity": "1",
+            "transform": "none",
+            "cls": "post  "
+          },
+          {
+            "id": "n4",
+            "top": 486.7,
+            "h": 124,
+            "opacity": "1",
+            "transform": "none",
+            "cls": "post  "
+          },
+          {
+            "id": "b1",
+            "top": 660.9,
+            "h": 124,
+            "opacity": "1",
+            "transform": "none",
+            "cls": "post  "
+          },
+          {
+            "id": "b2",
+            "top": 792.5,
+            "h": 124,
+            "opacity": "1",
+            "transform": "none",
+            "cls": "post  "
+          },
+          {
+            "id": "b3",
+            "top": 924,
+            "h": 124,
+            "opacity": "1",
+            "transform": "none",
+            "cls": "post  "
+          },
+          {
+            "id": "b4",
+            "top": 1055.6,
+            "h": 124,
+            "opacity": "1",
+            "transform": "none",
+            "cls": "post  "
+          }
+        ],
+        "animations": []
+      }
+    },
+    {
+      "file": "8-scrolled-reader-quiet.png",
+      "label": "Человек читает середину ленты: новые записи приходят без анимации выпадения, чтение не дёргается",
+      "sha256": "6713cb048703fabe0b92cd537abc1f77e85505802fe30739f87aa7988b964854",
+      "viewport": {
+        "w": 1440,
+        "h": 900,
+        "dpr": 1
+      },
+      "before": {
+        "scrollTop": 250,
+        "anchorId": "n2",
+        "anchorTop": -26
+      },
+      "after": {
+        "scrollTop": 513,
+        "dropElements": 0,
+        "flipRunning": 0,
+        "anchorTopAfter": -26,
+        "cardsCount": 10
+      }
+    },
+    {
+      "file": "9-reduced-motion-instant.png",
+      "label": "prefers-reduced-motion: reduce — новые записи на месте мгновенно, без падения и сдвига-анимации",
+      "sha256": "9758076fa543f1bff486b00c0f4fbecab8782adf18d4e4512a7d8e0e2af09280",
+      "viewport": {
+        "w": 1440,
+        "h": 900,
+        "dpr": 1
+      }
+    },
+    {
+      "file": "10-narrow-drop-140ms.png",
+      "label": "Узкое окно 420×860, T = 140 мс: пачка из четырёх записей выпадает сверху стопкой",
+      "sha256": "b2b2b56fa66b31fd1b79422babfcb1adbca9ce96f1cd35540d3dec3a1b3f3b32",
+      "viewport": {
+        "w": 420,
+        "h": 860
+      },
+      "waapi": {
+        "dropCount": 6,
+        "allPausedAt140": true
+      }
+    }
+  ],
+  "scenarios": {
+    "waapi-pause-setup": {
+      "total": 8,
+      "dropCount": 4,
+      "flipCount": 4,
+      "allPaused": true
+    },
+    "batch1-at-top": {
+      "deliveredSyncStreams": 1,
+      "settledScrollTop": 0,
+      "settledCardsCount": 8,
+      "settledDropClassesLeft": 0,
+      "settledNonIdentityTransforms": []
+    },
+    "scrolled-reader": {
+      "before": {
+        "scrollTop": 250,
+        "anchorId": "n2",
+        "anchorTop": -26
+      },
+      "after": {
+        "scrollTop": 513,
+        "dropElements": 0,
+        "flipRunning": 0,
+        "anchorTopAfter": -26,
+        "cardsCount": 10
+      }
+    },
+    "prefers-reduced-motion": {
+      "mediaMatches": true,
+      "beforeCount": 10,
+      "afterCount": 13,
+      "dropElements": 0,
+      "activeAnimations": 0,
+      "allMatchingAnimations": []
+    },
+    "narrow-420x860": {
+      "deliveredSyncStreams": 1,
+      "pause140": {
+        "dropCount": 6,
+        "allPausedAt140": true
+      },
+      "settledDropClassesLeft": 0,
+      "firstIds": [
+        "nw1",
+        "nw2",
+        "nw3",
+        "nw4"
+      ],
+      "settledNonIdentityTransforms": 0
+    }
+  },
+  "runtimeErrors": []
+}
