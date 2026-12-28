@@ -336,7 +336,9 @@ describe('StreetLayout: лестница на ступени рейла 76 (пл
 
 		items = [...document.querySelectorAll<HTMLButtonElement>('.rail-menu-groups .fab-menu-item')];
 		expect(items.map((b) => b.textContent?.trim())).toEqual(['Семья']);
-		expect(document.querySelector('.rail-menu-title')?.textContent?.trim()).toContain('В группу —');
+		expect(document.querySelector('.rail-menu-title')?.textContent?.trim()).toBe(
+			'Круг: Дача и соседи'
+		);
 		items[0].click();
 		await settle();
 
