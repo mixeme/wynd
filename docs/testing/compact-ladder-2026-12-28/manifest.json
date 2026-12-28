@@ -1,0 +1,154 @@
+{
+  "sourceCommit": "9d6277f9ae34d4c6b35d20ab9d170c7b987e1133",
+  "manifest": [
+    {
+      "file": "1-rail-76-at-1120.png",
+      "label": "Лестница, нижняя ступень: окно 1120 px — рейл 76 px",
+      "sha256": "b86def24cb25b3cca130d0555094160a1b0dd771c23971c572b42f4d60af79be",
+      "viewport": {
+        "w": 1120,
+        "h": 800
+      },
+      "splitPresent": true,
+      "sideWidth": 76,
+      "sideX": 0,
+      "mainWidth": 1044,
+      "mainX": 76,
+      "rows": 7,
+      "sideHovered": false,
+      "popPresent": false,
+      "popBox": null,
+      "popText": null
+    },
+    {
+      "file": "2-rail-card-hover.png",
+      "label": "Лестница, рейл 76 px: наведение показывает карточку круга, колонка не раскрывается",
+      "sha256": "1a83b17da8d24017b2b400bbde7ecfcee6aa06e71863ed0905be0bfe6a5a283b",
+      "viewport": {
+        "w": 1120,
+        "h": 800
+      },
+      "splitPresent": true,
+      "sideWidth": 76,
+      "sideX": 0,
+      "mainWidth": 1044,
+      "mainX": 76,
+      "rows": 7,
+      "sideHovered": true,
+      "popPresent": true,
+      "popBox": {
+        "x": 84,
+        "y": 160,
+        "w": 340,
+        "h": 117
+      },
+      "popText": "Друзья и дела К Коллеги по мастерской Саша: инструменты уже в шкафу 26 декабря, 18:30"
+    },
+    {
+      "file": "3-rail-card-family.png",
+      "label": "Лестница, рейл 76 px: карточка круга из группы «Семья» под указателем",
+      "sha256": "a366cafa00922ea594a28bff3ed89f53aa2f6885bf4e68c3c4371237a5e0d6b9",
+      "viewport": {
+        "w": 1120,
+        "h": 800
+      },
+      "splitPresent": true,
+      "sideWidth": 76,
+      "sideX": 0,
+      "mainWidth": 1044,
+      "mainX": 76,
+      "rows": 7,
+      "sideHovered": true,
+      "popPresent": true,
+      "popBox": {
+        "x": 84,
+        "y": 292,
+        "w": 340,
+        "h": 104
+      },
+      "popText": "Семья Д Дача и соседи Петя: ключ от калитки у Вити вчера, 21:10"
+    },
+    {
+      "file": "4-list-200-at-1280.png",
+      "label": "Лестница, средняя ступень: окно 1280 px — компактный список 200 px",
+      "sha256": "9811b1c4667bea764c802c536443053b9310c63665e20fd96230b0e72657f839",
+      "viewport": {
+        "w": 1280,
+        "h": 800
+      },
+      "splitPresent": true,
+      "sideWidth": 200,
+      "sideX": 0,
+      "mainWidth": 1080,
+      "mainX": 200,
+      "rows": 7,
+      "sideHovered": false,
+      "popPresent": false,
+      "popBox": null,
+      "popText": null
+    },
+    {
+      "file": "5-full-list-340-at-1600.png",
+      "label": "Лестница, верхняя ступень: окно 1600 px — штатный список 340 px",
+      "sha256": "e5a47697a448f8b2ed30fa77b4e915ed7c2b51937899ec5b313bb0c7ce551a78",
+      "viewport": {
+        "w": 1600,
+        "h": 900
+      },
+      "splitPresent": true,
+      "sideWidth": 340,
+      "sideX": 0,
+      "mainWidth": 1260,
+      "mainX": 340,
+      "rows": 7,
+      "sideHovered": false,
+      "popPresent": false,
+      "popBox": null,
+      "popText": null
+    }
+  ],
+  "boundaryChecks": [
+    {
+      "windowWidth": 1059,
+      "splitPresent": false,
+      "sideWidth": null,
+      "mainWidth": null
+    },
+    {
+      "windowWidth": 1060,
+      "splitPresent": true,
+      "sideWidth": 76,
+      "mainX": 76,
+      "mainWidth": 984
+    },
+    {
+      "windowWidth": 1199,
+      "splitPresent": true,
+      "sideWidth": 76,
+      "mainX": 76,
+      "mainWidth": 1123
+    },
+    {
+      "windowWidth": 1200,
+      "splitPresent": true,
+      "sideWidth": 200,
+      "mainX": 200,
+      "mainWidth": 1000
+    },
+    {
+      "windowWidth": 1439,
+      "splitPresent": true,
+      "sideWidth": 200,
+      "mainX": 200,
+      "mainWidth": 1239
+    },
+    {
+      "windowWidth": 1440,
+      "splitPresent": true,
+      "sideWidth": 340,
+      "mainX": 340,
+      "mainWidth": 1100
+    }
+  ],
+  "runtimeErrors": []
+}
