@@ -570,7 +570,7 @@ func (w *Wizard) specLocked(plan Plan) Spec {
 	if plan.Build && w.Source != nil {
 		image = w.Source
 	}
-	spec := Spec{Domain: plan.Domain, PushDomain: plan.PushDomain, Version: plan.Version, Image: image, FixClock: plan.FixClock, Proxy: plan.Proxy, TestCert: w.TestCert, Probe: w.Probe, Root: w.Root}
+	spec := Spec{Domain: plan.Domain, PushDomain: plan.PushDomain, Version: plan.Version, Image: image, FixClock: plan.FixClock, Proxy: plan.Proxy, TestCert: w.TestCert, Probe: w.Probe, Root: w.Root, Legacy: append([]string(nil), plan.Legacy...)}
 	if w.external != nil {
 		spec.Mode, spec.Bind, spec.ProxyAddr = ModeExternalProxy, w.external.Bind, w.external.ProxyAddr
 	}

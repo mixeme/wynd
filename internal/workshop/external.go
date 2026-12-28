@@ -441,6 +441,18 @@ func (w *Wizard) MakeExternalPlan(ctx context.Context, bind, proxyAddr, siteKind
 		CanBuild: w.Source != nil,
 		FixClock: spec.FixClock,
 	}
+	if rep.LegacyUnknown {
+		return Plan{Message: "Не удалось определить схему данных Wynd", Advice: "Проверьте доступность исходной базы и повторите осмотр. Мастерская не начнёт обновление с неизвестной схемой."}
+	}
+	if len(rep.Legacy) > 0 && !legacyTargetAllowed(wynd) {
+		return Plan{Message: "Этот выпуск Wynd не подходит для обновления старой базы", Advice: "Для автоматического обновления данных нужен Wynd 0.53.8 или новее."}
+	}
+	if len(rep.Legacy) > 0 {
+		plan.Legacy = append([]string(nil), rep.Legacy...)
+		chain := append(append([]string(nil), rep.Legacy...), wynd)
+		plan.Install = append(plan.Install, "Сделаем резервную копию исходных данных Wynd", "Обновим данные по очереди: Wynd "+strings.Join(chain, " → "))
+		plan.Duration = "зависит от размера данных"
+	}
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	if w.session == nil || w.report == nil {

@@ -73,6 +73,9 @@ type Report struct {
 	Certs map[string]int64 `json:"certs,omitempty"`
 	// Raw — вывод команд осмотра, для «подробнее, что проверили».
 	Raw string `json:"raw"`
+	// Legacy is the exact chain for a recognised database in the installation.
+	Legacy        []string `json:"-"`
+	LegacyUnknown bool     `json:"-"`
 }
 
 // Blocked сообщает, есть ли помеха, с которой ставить нельзя.
@@ -179,7 +182,9 @@ func InspectAt(ctx context.Context, s *Session, l Layout) (Report, error) {
 	// Часы сервера сверяем с серединой запроса: команда идёт доли секунды,
 	// но на медленной связи — секунды.
 	mid := sent.Add(time.Since(sent) / 2)
-	return ParseInspectionAt(out, s.User, mid, l), nil
+	rep := ParseInspectionAt(out, s.User, mid, l)
+	inspectLegacy(ctx, s, l, &rep)
+	return rep, nil
 }
 
 // inspectionComplete — скрипт осмотра доехал до последней метки: вывод не

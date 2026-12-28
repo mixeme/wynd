@@ -112,6 +112,8 @@ type Spec struct {
 	// Probe открывает адрес с этого компьютера и возвращает тело ответа.
 	// Пусто — обычный HTTPS-запрос.
 	Probe func(ctx context.Context, url string) (string, error)
+	// Legacy contains only the recognised official bridge releases from the plan.
+	Legacy []string
 }
 
 // imageTag — имя образа, как оно записано в compose.yaml. Образ из реестра
@@ -617,13 +619,26 @@ func steps(spec Spec) []step {
 	if spec.FixClock {
 		list = append(list, clockStep())
 	}
-	list = append(list, placeStep(spec), imageStep(spec), filesStep(spec))
+	list = append(list, placeStep(spec), imageStep(spec))
+	if len(spec.Legacy) > 0 {
+		if validLegacyChain(legacyChainText(spec.Legacy)) == nil || !legacyTargetAllowed(spec.Version) {
+			return []step{rootStep(fmt.Errorf("не распознана цепочка обновления данных"))}
+		}
+		list = append(list, legacyBackupStep(spec))
+		for _, version := range spec.Legacy {
+			list = append(list, legacyMigrationStep(version))
+		}
+	}
+	list = append(list, filesStep(spec))
 	if spec.Mode == ModeExternalProxy {
 		// C70: правило ограничения источника — до открытия порта, Caddy и
 		// сертификата здесь нет, сайт проверяется отдельно (кадры C70.4–C70.7).
 		list = append(list, externalGuardStep(spec), startStep(spec), externalCheckStep(spec))
 		if push.Domain != "" {
 			list = append(list, pushHealthStep(push))
+		}
+		if len(spec.Legacy) > 0 {
+			list = finishLegacySteps(list)
 		}
 		return list
 	}
@@ -639,7 +654,11 @@ func steps(spec Spec) []step {
 	if push.Domain != "" {
 		list = append(list, pushHealthStep(push))
 	}
-	return append(list, linkStep(spec))
+	list = append(list, linkStep(spec))
+	if len(spec.Legacy) > 0 {
+		list = finishLegacySteps(list)
+	}
+	return list
 }
 
 // StepTitles — шаги установки по порядку, для окна до её начала.
@@ -1908,6 +1927,14 @@ func Rollback(ctx context.Context, sess *Session, spec Spec, keepData bool) ([]L
 	guard := ""
 	if !keepData {
 		guard = rootIdentityGuard(layout)
+	} else {
+		guard = "if [ -d " + shQuote(legacyBackup(layout)) + " ]; then\n" + rootIdentityGuard(layout) + "\nfi\n"
+	}
+	legacyCleanup := ""
+	if keepData {
+		legacyCleanup = restoreLegacyScript(layout)
+	} else {
+		legacyCleanup = "if [ -d " + shQuote(legacyBackup(layout)) + " ]; then\n" + legacyIdentityGuard(layout) + "\n" + stopLegacyContainer(layout) + "\nfi\n"
 	}
 	// Режим C70: служба и правило ограничения принадлежат установке — снимаем
 	// их вместе с Wynd, иначе после удаления они останутся на сервере.
@@ -1925,7 +1952,7 @@ if [ -f ` + ShellPath(layout.Compose()) + ` ] && command -v docker >/dev/null 2>
 ` + revoke + `
   ` + down + ` 2>&1
 fi
-` + guardRemove + `cd /
+` + legacyCleanup + guardRemove + `cd /
 ` + clear + `
 if command -v docker >/dev/null 2>&1; then
   for i in $imgs; do docker image rm "$i" >/dev/null 2>&1 || true; done
@@ -1942,7 +1969,7 @@ fi
 	if err != nil {
 		return log, nil, err
 	}
-	if !keepData && strings.Contains(res.Output, "WYND_ROOT_CHANGED") {
+	if strings.Contains(res.Output, "WYND_ROOT_CHANGED") {
 		return log, nil, &StepError{
 			Message: "Каталог установки изменился",
 			Advice:  "Похоже, поверх каталога " + layout.Root() + " смонтировано другое — данные не тронуты. Проверьте, что смонтировано, и повторите.",
@@ -2025,9 +2052,10 @@ type Plan struct {
 	// сервер соберёт сам.
 	Unpublished bool `json:"unpublished"`
 	// FixClock и Proxy уходят в Spec.
-	FixClock   bool   `json:"-"`
-	Proxy      string `json:"-"`
-	PushDomain string `json:"push_domain,omitempty"`
+	FixClock   bool     `json:"-"`
+	Proxy      string   `json:"-"`
+	PushDomain string   `json:"push_domain,omitempty"`
+	Legacy     []string `json:"-"`
 }
 
 func isASCIIDomain(d string) bool {
@@ -2061,6 +2089,14 @@ func BuildPlanAt(rep Report, domain, version string, build bool, l Layout) Plan 
 	switch {
 	case rep.Blocked():
 		p.Message = "Сначала нужно убрать помеху, которую нашёл осмотр"
+		return p
+	case rep.LegacyUnknown:
+		p.Message = "Не удалось определить схему данных Wynd"
+		p.Advice = "Проверьте доступность исходной базы и повторите осмотр. Мастерская не начнёт обновление с неизвестной схемой."
+		return p
+	case len(rep.Legacy) > 0 && !legacyTargetAllowed(version):
+		p.Message = "Этот выпуск Wynd не подходит для обновления старой базы"
+		p.Advice = "Для автоматического обновления данных нужен Wynd 0.53.8 или новее."
 		return p
 	case !isASCIIDomain(domain):
 		p.Message = "Адрес с нелатинскими буквами Мастерская пока не умеет"
@@ -2109,5 +2145,12 @@ func BuildPlanAt(rep Report, domain, version string, build bool, l Layout) Plan 
 		p.Keep = append(p.Keep, name+" и его сайты: чужие файлы не правим, "+name+" перечитает настройку без остановки")
 	}
 	p.Keep = append(p.Keep, "Всё, что на сервере уже есть: Wynd займёт свою папку "+l.Root())
+	if len(rep.Legacy) > 0 {
+		p.Legacy = append([]string(nil), rep.Legacy...)
+		chain := append(append([]string(nil), rep.Legacy...), version)
+		p.Change = append(p.Change, "Сделаем резервную копию исходных данных Wynd", "Обновим данные по очереди: Wynd "+strings.Join(chain, " → "))
+		p.Keep = append(p.Keep[:len(p.Keep)-1], "Записи, фотографии и учётные записи Wynd", "SSH и пользователи сервера")
+		p.Duration = "зависит от размера данных"
+	}
 	return p
 }

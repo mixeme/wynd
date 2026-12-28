@@ -30,6 +30,18 @@ const key: Act = { click: 'Подключиться' };
 const go: Act[] = [key];
 const domain: Act[] = [{click:'Установить Wynd'}, { fill: 'family.example.ru', value: 'family.example.ru' }, { click: 'Проверить' }];
 
+const legacyPlan = {
+	...plan,
+	version: '0.77.3',
+	install: ['Wynd 0.77.3 и Caddy — контейнерами'],
+	change: [
+		'Сделаем резервную копию исходных данных Wynd',
+		'Обновим данные по очереди: Wynd 0.53.4 → 0.53.8 → 0.77.3'
+	],
+	keep: ['Записи, фотографии и учётные записи Wynd', 'SSH и пользователи сервера'],
+	duration: 'зависит от размера данных'
+};
+
 const blocks = {
 	...report,
 	report: {
@@ -201,6 +213,17 @@ export const SCENES: Scene[] = [
 	{ name: '2e-raw', fake: { Inspect: () => blocks }, acts: [...go, { click: 'подробнее, что проверили' }] },
 	{ name: '2b-remove', fake: { Inspect: () => wyndHere, ServerPage: () => page({ container: false }) }, acts: [...go, { click: 'Убрать Wynd с сервера' }] },
 	{ name: '3-plan', acts: [...go, ...domain, { click: 'Дальше — план' }, { click: 'Выбрать этот способ' }] },
+	{ name: '3-legacy-chain', fake: { MakePlan: () => legacyPlan }, acts: [...go, ...domain, { click: 'Дальше — план' }, { click: 'Выбрать этот способ' }] },
+	{
+		name: '4-legacy-progress',
+		fake: { MakePlan: () => legacyPlan, StartInstall: () => progress(steps(['Резервная копия исходных данных', 'done'], ['Обновление данных — Wynd 0.53.4', 'done'], ['Обновление данных — Wynd 0.53.8', 'running'], ['Запуск Wynd 0.77.3', 'pending'], ['Проверка сайта', 'pending'])) },
+		acts: [...go, ...domain, { click: 'Дальше — план' }, { click: 'Выбрать этот способ' }, { click: 'Установить' }]
+	},
+	{
+		name: '4a-legacy-failure',
+		fake: { MakePlan: () => legacyPlan, StartInstall: () => progress(steps(['Резервная копия исходных данных', 'done'], ['Обновление данных — Wynd 0.53.4', 'done'], ['Обновление данных — Wynd 0.53.8', 'failed']), { running: false, failure: { step: 'legacy-0538', message: 'Не удалось обновить данные до Wynd 0.53.8', advice: 'Резервная копия исходных данных сохранена. При откате установки Мастерская вернёт из неё исходные данные.' } }) },
+		acts: [...go, ...domain, { click: 'Дальше — план' }, { click: 'Выбрать этот способ' }, { click: 'Установить' }]
+	},
 	{ name: '3-plan-blocked', fake: { MakePlan: () => ({ ...plan, ok: false, message: 'Эту версию ещё нельзя поставить', advice: 'Подождите выпуска.' }) }, acts: [...go, ...domain, { click: 'Дальше — план' }, { click: 'Выбрать этот способ' }] },
 	{ name: '4-install', acts: [...go, ...domain, { click: 'Дальше — план' }, { click: 'Выбрать этот способ' }, { click: 'Установить' }] },
 	{
