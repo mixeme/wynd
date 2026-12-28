@@ -577,3 +577,30 @@ HEAD — main; Realme 0.1.30 + Push 0.1.14 (вход wynd2 вышел), OPPO 0.1
 
 ### Открыто и дальше
 - Следующий вопрос владельцу — **№6: C222** (правка instrumentation-теста `alreadyActiveAddressOffersCloseOnly` и чем проверять живого чужого вызывающего — probe-APK vs shell) и остаток §38 `PARTIAL`. Далее №7 §58/§39 «Системная тёмная тема», №8 §56 «Приложение: первый кадр».
+
+## 28.12.2026 — C222 и §38 закрыты: правка теста, unit-тест PARTIAL и живой чужой UP-probe на подписанной Push 0.1.14
+
+### Сделано
+- Владелец одобрил вариант А по C222 + остатку PARTIAL в §38. Протокол и 6 кадров: `docs/testing/live-2026-12-28-oppo-c222-foreign-caller/README.md`.
+- Причина падения `alreadyActiveAddressOffersCloseOnly` доказана повторным воспроизведением на OPPO до правки (6/7, падение ровно на тексте `server_confirm_already_active`): `ActivityScenario.launchActivityForResult` на Android даёт ненулевой `getCallingPackage()`, а тест ждал ветки `caller == null`. Ветка `caller == null` в проде проверена отдельно: старт из shell без явного вызывающего показывает «Этот сервер уже используется.» + «Закрыть».
+- В форке `wynd-push` в `main` влит коммит **`528c257c`** (без выпуска, прод-код не менялся, только два файла тестов):
+  - `alreadyActiveAddressOffersCloseOnly` запускает явный компонент `<targetPackage>/io.heckel.ntfy.servers.ServerConfirmActivity` через UiAutomation shell `am start` (явный компонент обязателен, иначе при установленных release+debug пакетах implicit action уходит в соседний пакет) и проверяет тексты, кнопку «Закрыть», исчезновение активности из `RESUMED` и неизменный `active`.
+  - В `ServerSwitcherTest` добавлен `partialFailureThenRetryCompletesRemainingSubscriptions` (частичный сбой → PARTIAL и старый активный; повтор доделывает только остаток, не трогает ручные подписки и не шлёт endpoint повторно первой строке).
+- Прогоны фактические: `ServerSwitcherTest` 6/6 и `SubscriptionSwitcherTest` 9/9 unit-тестов (0 failures/errors); `connectedStandardDebugAndroidTest` на OPPO CPH1931 — **16/16** (XML: tests=16, failures=0, errors=0, skipped=0), BUILD SUCCESSFUL.
+- Живой чужой UP-вызывающий на подписанной Push 0.1.14: временный probe-APK `mixeme.foreignprobe` с отдельным ключом (SHA-256 серт `1fc6cd0f…1967`) и библиотекой `org.unifiedpush.android:connector:3.3.5` (`ProbePushService extends PushService`, action `org.unifiedpush.android.connector.PUSH_EVENT` — именно через `PushService` connector v3 доставляет события, не через обычный `MessagingReceiver`) зарегистрировал реальную UP-подписку на `push.wynd.mixfed.ru`. С подделанным `EXTRA_REFERRER` экран подтверждения открылся и остался висеть (не авто-закрылся), «Отмена» ничего не изменила (`resultCode=0`), «Использовать» дала `RESULT_OK` и новый endpoint на `push.wynd2.mixfed.ru` только для probe (в Push probe на `push.wynd2`, Wynd остался на `push.wynd.mixfed.ru`), сервером по умолчанию стал целевой адрес (так по коду `caller != null` ветки).
+- Закрыто в `wynd`: C222 удалена из `debt.plans.md` и строка `| C222 |` из `tasks.md`; последний чекбокс §38 «Переключение с реальными UP-подписками» отмечен `[x]` и строка `| §38 |` удалена из `tasks.md`; счётчик `### ждёт живого прогона` пересчитан (70 → 68). `check-docs.mjs` — 0 ошибок.
+- Очистка: probe-подписка удалена из Push через UI, умолчание возвращено «Сделать сервером по умолчанию» на `push.wynd.mixfed.ru`, `mixeme.foreignprobe` удалён (`Success`), debug-пакеты Push удалены. Worktree `D:\Local\Git\wynd-push-c222` и ветка `c222-test-contract` удалены, основной чекаут `D:\Local\Git\wynd-push` подтянут до `528c257c`, `D:\tmp\probe60` удалён.
+
+### Открыто и дальше
+1. Следующий вопрос владельцу по одному — **№7: §58 и §39 «Системная тёмная тема»** (на OPPO ColorOS `mNightModeLocked=true`; варианты: разобраться с настройками/энергосбережением ColorOS на OPPO vs использовать realme 8 / планшет SM-T725 — для §39 на планшете оставалась проверка листа «Сменить сервер» при системной тёмной и включённых уведомлениях с живым входом). Далее **№8: §56 «Приложение: первый кадр»** (переформулировка под вшитый интерфейс 0.1.30 без «Встроенного»/принудительного медленного моста на подписанном APK).
+2. Отложенное закрытие после общего выпуска всех продуктов и живого прогона на выпущенном подписанном APK: §59 «Смена из Wynd» (код в `72cf8ce3`) и §60 «Строка Wynd» (формулировка записана). В §59 также остаётся открытым «Удаление используемого» (не обсуждали).
+
+### Решения
+- Код продакшена в Push не менялся — правились только тесты и новый unit-тест. Частичный сбой `PARTIAL` на живой БД не индуцировали — закрыт unit-тестом с разрешения владельца.
+
+### Грабли
+- Полная первая компиляция форка в свежем worktree на этой машине идёт очень долго (12+ мин) из-за активного сканирования Windows Defender (`MsMpEng`), последующие инкрементальные прогоны — 2 мин. Gradle 9.2.1 кэш дистрибутива и зависимостей лежит в `GRADLE_USER_HOME=D:\android-env\gradle-user-home`, JDK 17 — `D:\android-env\jdk\jdk-17.0.21.0.3`; `--offline` на свежем worktree упирался в отсутствующую в кэше версию плагина KSP `2.3.2`, без `--offline` прошло. На хосте `gradle-home` в `D:\android-env` нет KSP 2.3.2.
+- На OPPO ColorOS `adb uninstall` иногда печатает `Failure [DELETE_FAILED_INTERNAL_ERROR]`, но пакет фактически удаляется — проверять по `pm list packages`, а не только по stdout.
+
+### Состояние дерева
+Работа в основной копии `D:\Local\Git\wynd` (коммит закрытия C222/§38 отправлен в `origin/main` Gitea). Форк `wynd-push` `origin/main` на `528c257c` (тесты, без выпуска). На OPPO CPH1931: подписанные Wynd 0.1.30 и Push 0.1.14, только пакеты `mixeme.wynd` и `mixeme.wynd.push`, 1 вход `wynd.mixfed.ru` (0 кругов), Push умолчание и 1 подписка Wynd на `push.wynd.mixfed.ru`, уведомления включены. Временные папки probe и worktree форка убраны.
