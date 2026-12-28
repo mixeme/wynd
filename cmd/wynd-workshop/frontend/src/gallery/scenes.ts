@@ -209,6 +209,16 @@ export const SCENES: Scene[] = [
 		acts: [...go, ...domain, { click: 'Дальше — план' }, { click: 'Выбрать этот способ' }, { click: 'Установить' }]
 	},
 	{
+		name: '4a-install-schema-before',
+		fake: { StartInstall: () => progress(steps(['Docker', 'done'], ['Запуск', 'failed']), { running: false, failure: { step: 'start', message: 'Wynd запустился, но не отвечает', advice: 'Нажмите «Повторить». Если не поможет — в «подробностях» видно, что пишет сам Wynd.' } }) },
+		acts: [...go, ...domain, { click: 'Дальше — план' }, { click: 'Выбрать этот способ' }, { click: 'Установить' }]
+	},
+	{
+		name: '4a-install-schema-after',
+		fake: { StartInstall: () => progress(steps(['Docker', 'done'], ['Запуск', 'failed']), { running: false, failure: { step: 'start', message: 'Данные Wynd из старой версии', advice: 'Сначала запустите на этой базе Wynd 0.53.4, затем Wynd 0.53.8. После этого повторите установку. Данные не тронуты.' } }) },
+		acts: [...go, ...domain, { click: 'Дальше — план' }, { click: 'Выбрать этот способ' }, { click: 'Установить' }]
+	},
+	{
 		name: '4a-install-rollback',
 		fake: { Rollback: () => ({ ok: false, message: 'Откат не прошёл', advice: 'Docker не ответил', log: [{ command: 'docker compose down', output: 'Cannot connect to the Docker daemon' }] }), StartInstall: () => progress(steps(['Docker', 'done'], ['Wynd', 'failed']), { running: false, failure: { step: 's1', message: 'Wynd не скачался', advice: 'Хранилище образов не ответило.' } }) },
 		acts: [...go, ...domain, { click: 'Дальше — план' }, { click: 'Выбрать этот способ' }, { click: 'Установить' }, { click: 'Откатить установку' }, { click: 'Удалить данные Wynd — записи, фотографии, учётные записи — и сертификат сайта' }, { click: 'Да, откатить' }, { click: 'подробности' }]

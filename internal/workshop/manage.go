@@ -187,28 +187,39 @@ func ServiceActionAt(ctx context.Context, sess *Session, l Layout, action string
 	return r.log, nil
 }
 
-// schemaReleaseRe — выпуск, которым база старой нумерации доводится до
-// точки свёртки (сообщение internal/store).
-var schemaReleaseRe = regexp.MustCompile(`сначала Wynd ([0-9]+\.[0-9]+\.[0-9]+)`)
+var (
+	schemaReleaseRe = regexp.MustCompile(`сначала Wynd ([0-9]+\.[0-9]+\.[0-9]+)`)
+	schemaChainRe   = regexp.MustCompile(`обновите её цепочкой Wynd ([0-9]+\.[0-9]+\.[0-9]+) \(до схемы [0-9]+\) → Wynd ([0-9]+\.[0-9]+\.[0-9]+) \(свёртка\)`)
+)
 
-// schemaUpgradeAdvice узнаёт в журнале отказ из-за старой схемы базы и
-// объясняет следующий шаг. Иначе повтор установки выглядит рабочим советом,
-// хотя он заведомо не поможет (C132).
-func schemaUpgradeAdvice(output string) string {
+// schemaHealthFailure объясняет отказ store при запуске несовместимой базы.
+// Выпуски в совете берём из журнала сервера, включая оба моста прежней схемы.
+func schemaHealthFailure(output string) *StepError {
 	if !strings.Contains(output, "схема БД версии") {
-		return ""
+		return nil
 	}
-	release := "0.53.4"
+	if m := schemaChainRe.FindStringSubmatch(output); m != nil {
+		return &StepError{
+			Message: "Данные Wynd из старой версии",
+			Advice:  "Сначала запустите на этой базе Wynd " + m[1] + ", затем Wynd " + m[2] + ". После этого повторите установку. Данные не тронуты.",
+		}
+	}
 	if m := schemaReleaseRe.FindStringSubmatch(output); m != nil {
-		release = m[1]
+		return &StepError{
+			Message: "Данные Wynd из старой версии",
+			Advice: "Данные на сервере от старой версии Wynd: эта версия их не обновляет. " +
+				"Сначала запустите на этой базе Wynd " + m[1] + " — он доведёт схему, затем повторите установку. Данные не тронуты.",
+		}
 	}
-	return "Данные на сервере от старой версии Wynd: эта версия их не обновляет. " +
-		"Сначала запустите на этой базе Wynd " + release +
-		" — он доведёт схему, затем повторите установку. Данные не тронуты."
+	return nil
 }
 
 // waitHealthy ждёт, пока Wynd ответит.
 func waitHealthy(ctx context.Context, r *Run) error {
+	return waitHealthyWithAdvice(ctx, r, "В «подробностях» видно, что пишет сам Wynd.")
+}
+
+func waitHealthyWithAdvice(ctx context.Context, r *Run, advice string) error {
 	compose := r.layout.ComposeCommand()
 	healthy := compose + `ps -q wynd | xargs -r docker inspect -f '{{.State.Health.Status}}' | grep -qx healthy`
 	deadline := time.Now().Add(healthWait)
@@ -222,12 +233,12 @@ func waitHealthy(ctx context.Context, r *Run) error {
 		}
 		if time.Now().After(deadline) {
 			res, _ := r.sh(ctx, compose+"ps; "+compose+"logs --no-color --tail 20 wynd 2>&1 | grep -v 'bootstrap URL'", shortTimeout)
-			if advice := schemaUpgradeAdvice(res.Output); advice != "" {
-				return &StepError{Message: "Данные Wynd из старой версии", Advice: advice}
+			if failure := schemaHealthFailure(res.Output); failure != nil {
+				return failure
 			}
 			return &StepError{
 				Message: "Wynd запустился, но не отвечает",
-				Advice:  "В «подробностях» видно, что пишет сам Wynd.",
+				Advice:  advice,
 			}
 		}
 		if err := sleep(ctx, pollInterval); err != nil {

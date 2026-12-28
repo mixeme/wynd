@@ -1588,28 +1588,7 @@ func startStep(spec Spec) step {
 		},
 		verify: func(ctx context.Context, r *Run) error {
 			r.note("ждём, пока Wynd ответит")
-			compose := r.layout.ComposeCommand()
-			healthy := compose + `ps -q wynd | xargs -r docker inspect -f '{{.State.Health.Status}}' | grep -qx healthy`
-			deadline := time.Now().Add(healthWait)
-			for {
-				up, err := r.ok(ctx, healthy)
-				if err != nil {
-					return err
-				}
-				if up {
-					return nil
-				}
-				if time.Now().After(deadline) {
-					_, _ = r.sh(ctx, compose+"ps; "+compose+"logs --no-color --tail 20 wynd 2>&1 | grep -v 'bootstrap URL'", shortTimeout)
-					return &StepError{
-						Message: "Wynd запустился, но не отвечает",
-						Advice:  "Нажмите «Повторить». Если не поможет — в «подробностях» видно, что пишет сам Wynd.",
-					}
-				}
-				if err := sleep(ctx, pollInterval); err != nil {
-					return err
-				}
-			}
+			return waitHealthyWithAdvice(ctx, r, "Нажмите «Повторить». Если не поможет — в «подробностях» видно, что пишет сам Wynd.")
 		},
 		explain: func(_ error, output string) *StepError {
 			busy := containsAny(output, "address already in use", "port is already allocated")
