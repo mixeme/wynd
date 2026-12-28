@@ -221,6 +221,7 @@
 	// первой отрисовки кадра). На время вставки выключаем браузерный
 	// overflow-anchor, чтобы он не менял scrollTop под нами.
 	let dropClasses = $state<Record<string, string>>({});
+	let cvHoldClasses = $state<Record<string, string>>({});
 	let prevRenderedIds: string[] | null = null;
 	let preDrop: {
 		prevTops: Map<string, number>;
@@ -266,6 +267,19 @@
 				added,
 				new Set(nextIds)
 			);
+		} else {
+			// Тихая вставка тоже не должна видеть заглушку 420px на момент замера:
+			// держим content-visibility: visible до отрисовки реального контента.
+			const cur = untrack(() => cvHoldClasses);
+			const nextHold = { ...cur };
+			for (const id of added) nextHold[id] = 'feed-cv-now';
+			cvHoldClasses = nextHold;
+			const holdTimer = setTimeout(() => {
+				dropTimers.delete(holdTimer);
+				const now = untrack(() => cvHoldClasses);
+				cvHoldClasses = withoutFeedDropIds(now, added);
+			}, 200);
+			dropTimers.add(holdTimer);
 		}
 		preDrop = { prevTops, anchorId, anchorPrevTop, prevScrollTop: st, added };
 	});
@@ -1208,7 +1222,7 @@
 				{/snippet}
 				<PostCard
 					onclick={() => openPost(post.id)}
-					class={dropClasses[post.id] ?? ''}
+					class={`${dropClasses[post.id] ?? ''} ${cvHoldClasses[post.id] ?? ''}`.trim()}
 					headerRight={isBackdated(post) ? postDate : undefined}
 					text={post.body ? postText : undefined}
 					copyTextValue={post.body || undefined}
