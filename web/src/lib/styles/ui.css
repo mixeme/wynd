@@ -5287,9 +5287,12 @@ select {
 }
 
 /* C256: пачка новых записей падает сверху в ленту — как листы на иконке
-   Wynd Push (лёгкий наклон и разброс в пачке, выпрямление и мягкая посадка
-   с перелётом в 5 px на месте). Классы раздаёт экран только на обновление
+   Wynd Push (лёгкий наклон и разброс пачки, выпрямление и мягкая посадка
+   с перелётом в 4 px на месте). Классы раздаёт экран только на обновление
    уже показанной ленты и только у её верха; prefers-reduced-motion — без движения. */
+.feed.anchor-lock {
+	overflow-anchor: none;
+}
 .feed .post.feed-drop {
 	position: relative;
 	z-index: 2;
@@ -5306,40 +5309,40 @@ select {
 .feed .post.feed-drop-1 {
 	--drop-tilt: 10deg;
 	--drop-x: 16px;
-	--drop-delay: 55ms;
+	--drop-delay: 40ms;
 }
 .feed .post.feed-drop-2 {
 	--drop-tilt: -6deg;
 	--drop-x: -9px;
-	--drop-delay: 105ms;
+	--drop-delay: 75ms;
 }
 .feed .post.feed-drop-3 {
 	--drop-tilt: 7deg;
 	--drop-x: 11px;
-	--drop-delay: 150ms;
+	--drop-delay: 110ms;
 }
 .feed .post.feed-drop-4 {
 	--drop-tilt: -5deg;
 	--drop-x: -8px;
-	--drop-delay: 190ms;
+	--drop-delay: 140ms;
 }
 .feed .post.feed-drop-5 {
 	--drop-tilt: 4deg;
 	--drop-x: 7px;
-	--drop-delay: 225ms;
+	--drop-delay: 165ms;
 }
 @keyframes feed-drop-in {
 	0% {
 		opacity: 0;
-		transform: translate3d(var(--drop-x, 0px), -260px, 0) rotate(var(--drop-tilt, -6deg))
-			scale(1.02);
+		transform: translate3d(var(--drop-x, 0px), -190px, 0) rotate(var(--drop-tilt, -6deg))
+			scale(1.01);
 	}
-	18% {
+	14% {
 		opacity: 1;
 	}
-	78% {
+	76% {
 		opacity: 1;
-		transform: translate3d(0, 5px, 0) rotate(0deg) scale(1);
+		transform: translate3d(0, 4px, 0) rotate(0deg) scale(1);
 	}
 	100% {
 		opacity: 1;

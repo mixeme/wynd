@@ -54,6 +54,7 @@
 		FEED_DROP_CLEAR_MS,
 		FEED_DROP_NEAR_TOP_PX,
 		animateShiftDown,
+		nextScrollTopAfterPrepend,
 		assignFeedDropClasses,
 		pickNewLeadingIds,
 		withoutFeedDropIds
@@ -216,9 +217,13 @@
 
 	// C256: пачка новых записей сверху при обновлении уже показанной ленты.
 	// Первое наполнение пустого списка, догрузка старших снизу и смена реакций
-	// класс не получают. Если человек читает середину ленты или перешёл к
-	// конкретной записи — обновление тихое, чтобы не уводить из чтения.
+	// класс не получают. У верха ленты пачка выпадает, а старые карточки
+	// плавно опускаются; при чтении середины ленты новые записи доходят тихо
+	// с сохранением места карточки-якоря на экране. На время вставки
+	// выключаем браузерный overflow-anchor, чтобы он не двигал прокрутку сам.
 	let dropClasses = $state<Record<string, string>>({});
+	let anchorLock = $state(false);
+	const hasDropClasses = $derived(Object.keys(dropClasses).length > 0);
 	let prevRenderedIds: string[] | null = null;
 	const dropTimers = new Set<ReturnType<typeof setTimeout>>();
 	$effect.pre(() => {
@@ -228,39 +233,70 @@
 		if (!prevIds) return;
 		const added = pickNewLeadingIds(prevIds, nextIds);
 		if (!added.length) return;
+		const scroller = untrack(() => feedEl);
+		const prevScrollTop = scroller ? scroller.scrollTop : 0;
 		const reduced =
 			typeof window !== 'undefined' &&
 			window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		const scroller = untrack(() => feedEl);
-		const nearTop = !scroller || scroller.scrollTop < FEED_DROP_NEAR_TOP_PX;
+		const nearTop = prevScrollTop < FEED_DROP_NEAR_TOP_PX;
 		const jumpToPost = untrack(() => focusPostId);
-		if (reduced || !nearTop || jumpToPost) return;
+		const animatePack = !reduced && nearTop && !jumpToPost;
 		const prevTops = new Map<string, number>();
-		scroller?.querySelectorAll<HTMLElement>('.post[data-post-id]').forEach((el) => {
-			const id = el.dataset.postId;
-			if (id && prevIds.includes(id)) prevTops.set(id, el.getBoundingClientRect().top);
-		});
-		dropClasses = assignFeedDropClasses(
-			untrack(() => dropClasses),
-			added,
-			new Set(nextIds)
-		);
+		let anchorId = '';
+		let anchorPrevTop = 0;
+		if (scroller) {
+			const st = scroller.scrollTop;
+			const feedTop = scroller.getBoundingClientRect().top;
+			for (const el of scroller.querySelectorAll<HTMLElement>('.post[data-post-id]')) {
+				const id = el.dataset.postId;
+				if (!id || !prevIds.includes(id)) continue;
+				const r = el.getBoundingClientRect();
+				prevTops.set(id, r.top + st);
+				if (!anchorId && r.bottom > feedTop + 8) {
+					anchorId = id;
+					anchorPrevTop = r.top;
+				}
+			}
+		}
+		anchorLock = true;
+		if (animatePack) {
+			dropClasses = assignFeedDropClasses(
+				untrack(() => dropClasses),
+				added,
+				new Set(nextIds)
+			);
+		}
 		void tick().then(() => {
 			const el = untrack(() => feedEl);
 			if (!el) return;
-			// Новая пачка падает в верх ленты: остаёмся у верха, а старые карточки
-			// плавно уступают ей место с прежних позиций (FLIP), а не прыжком.
-			el.scrollTop = 0;
-			animateShiftDown(el.querySelectorAll<HTMLElement>('.post[data-post-id]'), prevTops);
+			if (nearTop && !jumpToPost) {
+				el.scrollTop = 0;
+			} else if (!jumpToPost && anchorId) {
+				const anchorEl = el.querySelector<HTMLElement>(`.post[data-post-id="${anchorId}"]`);
+				if (anchorEl) {
+					el.scrollTop = nextScrollTopAfterPrepend(
+						el.scrollTop,
+						anchorPrevTop,
+						anchorEl.getBoundingClientRect().top
+					);
+				}
+			}
+			if (animatePack) {
+				animateShiftDown(el.querySelectorAll<HTMLElement>('.post[data-post-id]'), prevTops, el);
+			}
+			if (!animatePack) anchorLock = false;
 		});
-		const timer = setTimeout(() => {
-			dropTimers.delete(timer);
-			dropClasses = withoutFeedDropIds(
-				untrack(() => dropClasses),
-				added
-			);
-		}, FEED_DROP_CLEAR_MS);
-		dropTimers.add(timer);
+		if (animatePack) {
+			const timer = setTimeout(() => {
+				dropTimers.delete(timer);
+				dropClasses = withoutFeedDropIds(
+					untrack(() => dropClasses),
+					added
+				);
+				anchorLock = false;
+			}, FEED_DROP_CLEAR_MS);
+			dropTimers.add(timer);
+		}
 	});
 	// Автомат жеста живёт в $lib и покрыт тестами (GUI-5).
 	// Обновление жестом (3.5): тянешь ленту от верха — она перечитывается.
@@ -904,6 +940,7 @@
 
 	<div
 		class="feed"
+		class:anchor-lock={anchorLock || hasDropClasses}
 		role="feed"
 		aria-label="Лента"
 		bind:this={feedEl}

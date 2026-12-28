@@ -13,9 +13,9 @@
 /** Сколько карточек падают в одной пачке: больше шести — верхние шесть падают, остальные уже на месте. */
 export const MAX_FEED_DROP = 6;
 /** Длительность полёта одной карточки (совпадает с --anim-feed-drop-dur в tokens.css). */
-export const FEED_DROP_DUR_MS = 440;
+export const FEED_DROP_DUR_MS = 420;
 /** Когда можно снять классы пачки с экрана: самая поздняя задержка 225 мс + 440 мс + запас. */
-export const FEED_DROP_CLEAR_MS = 760;
+export const FEED_DROP_CLEAR_MS = 650;
 /** Запас у верха ленты, при котором новая пачка видна глазам без прокрутки. */
 export const FEED_DROP_NEAR_TOP_PX = 120;
 
@@ -95,9 +95,24 @@ export function withoutFeedDropIds(
  * экране (`prevTops`) к новой. Без `fill` по окончании стиль не остаётся.
  * `durationMs = 0` — мгновенно (без анимации).
  */
+export function nextScrollTopAfterPrepend(
+	currentScrollTop: number,
+	prevAnchorTop: number,
+	nextAnchorTop: number
+): number {
+	return Math.max(0, currentScrollTop + (nextAnchorTop - prevAnchorTop));
+}
+
+/**
+ * FLIP для старых карточек после вставки сверху: от их прежней позиции в
+ * контенте (`prevTops` = rect.top + scrollTop до обновления) к новой позиции
+ * в контенте. Координаты контента не зависят от изменения scrollTop.
+ * Без `fill` по окончании стиль не остаётся.
+ */
 export function animateShiftDown(
 	nodes: Iterable<HTMLElement>,
 	prevTops: ReadonlyMap<string, number>,
+	scroller: HTMLElement,
 	durationMs: number = FEED_DROP_DUR_MS
 ): void {
 	if (durationMs <= 0 || typeof Element === 'undefined' || !('animate' in Element.prototype))
@@ -107,7 +122,7 @@ export function animateShiftDown(
 		if (!id) continue;
 		const prevTop = prevTops.get(id);
 		if (prevTop === undefined) continue;
-		const dy = prevTop - el.getBoundingClientRect().top;
+		const dy = prevTop - (el.getBoundingClientRect().top + scroller.scrollTop);
 		if (Math.abs(dy) < 1) continue;
 		el.animate(
 			[{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],

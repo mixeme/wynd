@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	MAX_FEED_DROP,
 	assignFeedDropClasses,
+	nextScrollTopAfterPrepend,
 	pickNewLeadingIds,
 	withoutFeedDropIds
 } from './feedDrop';
@@ -57,5 +58,13 @@ describe('assignFeedDropClasses и withoutFeedDropIds', () => {
 			['a']
 		);
 		expect(afterDone).toEqual({ b: 'feed-drop feed-drop-1' });
+	});
+});
+
+describe('nextScrollTopAfterPrepend', () => {
+	it('сохраняет положение карточки-якоря на экране после вставки сверху', () => {
+		expect(nextScrollTopAfterPrepend(363, -8, 255)).toBe(626);
+		expect(nextScrollTopAfterPrepend(100, 20, -30)).toBe(50);
+		expect(nextScrollTopAfterPrepend(10, 0, -60)).toBe(0);
 	});
 });
