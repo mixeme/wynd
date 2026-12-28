@@ -110,14 +110,22 @@ vi.mock('$lib/sync/live-read', () => ({
 	}
 }));
 
-function installRailMatchMedia(rail: boolean) {
-	const mqs = new Map<string, { matches: boolean; listeners: Set<() => void>; obj: unknown }>();
+function installRailMatchMedia(initial: boolean) {
+	let mode: 'rail' | '200' | 'full' = initial ? 'rail' : 'full';
+	const mqs = new Map<string, { listeners: Set<() => void>; obj: Record<string, unknown> }>();
+	const matchesQuery = (query: string) => {
+		const isRail = query.includes('1060px') && query.includes('1199.98px');
+		const isCompact = query.includes('1060px') && query.includes('1439.98px');
+		if (isRail) return mode === 'rail';
+		if (isCompact) return mode === 'rail' || mode === '200';
+		return false;
+	};
 	const getEntry = (query: string) => {
 		let entry = mqs.get(query);
 		if (!entry) {
 			const listeners = new Set<() => void>();
 			const obj: Record<string, unknown> = {
-				matches: query.includes('1060px') && query.includes('1199.98px') ? rail : false,
+				matches: matchesQuery(query),
 				media: query,
 				onchange: null,
 				addEventListener: (_type: string, cb: () => void) => listeners.add(cb),
@@ -126,19 +134,24 @@ function installRailMatchMedia(rail: boolean) {
 				removeListener: (cb: () => void) => listeners.delete(cb),
 				dispatchEvent: () => true
 			};
-			entry = { matches: false, listeners, obj };
+			entry = { listeners, obj };
 			mqs.set(query, entry);
 		}
 		return entry;
 	};
-	const fn = ((query: string) => getEntry(query).obj) as typeof window.matchMedia;
+	const fn = ((query: string) => getEntry(query).obj) as unknown as typeof window.matchMedia;
 	Object.defineProperty(window, 'matchMedia', { writable: true, configurable: true, value: fn });
 	return {
 		setRail(next: boolean) {
-			rail = next;
-			const entry = getEntry('(min-width: 1060px) and (max-width: 1199.98px)');
-			(entry.obj as { matches: boolean }).matches = next;
-			for (const cb of entry.listeners) cb();
+			this.setMode(next ? 'rail' : 'full');
+		},
+		setMode(next: 'rail' | '200' | 'full') {
+			mode = next;
+			for (const entry of mqs.values()) {
+				const q = String(entry.obj.media);
+				(entry.obj as { matches: boolean }).matches = matchesQuery(q);
+				for (const cb of entry.listeners) cb();
+			}
 		}
 	};
 }
@@ -256,7 +269,7 @@ describe('StreetLayout: лестница на ступени рейла 76 (пл
 		);
 		expect(menu?.querySelector('.circle-row-card')).toBeNull();
 		const actions = [...menu!.querySelectorAll('.fab-menu-item')].map((b) => b.textContent?.trim());
-		expect(actions).toEqual(['Закрепить', 'Убрать из группы']);
+		expect(actions).toEqual(['Закрепить', 'В группу…', 'Убрать из группы']);
 		// Строка внутри колонки осталась обычной строкой, а не карточкой меню.
 		expect(findRow('Большой семейный круг').closest('.circle-row-card')).toBeNull();
 
@@ -304,6 +317,49 @@ describe('StreetLayout: лестница на ступени рейла 76 (пл
 		await settle();
 		expect(document.body.querySelector('.rail-banners-pop')).toBeNull();
 	});
+
+	it('«В группу…» открывает однострочный список групп и кладёт круг в выбранную группу (рейл и 200)', async () => {
+		const { listStreetOps } = await import('$lib/idb/db');
+		await mountStreet();
+
+		// Открываем меню долгим нажатием по кругу вне группы («Дача и соседи»).
+		const row = findRow('Дача и соседи');
+		row.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
+		await new Promise((r) => setTimeout(r, 560));
+		row.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+		await settle();
+
+		let items = [...document.querySelectorAll<HTMLButtonElement>('.rail-menu-pop .fab-menu-item')];
+		expect(items.map((b) => b.textContent?.trim())).toEqual(['Закрепить', 'В группу…']);
+		items.find((b) => b.textContent?.trim() === 'В группу…')!.click();
+		await settle();
+
+		items = [...document.querySelectorAll<HTMLButtonElement>('.rail-menu-groups .fab-menu-item')];
+		expect(items.map((b) => b.textContent?.trim())).toEqual(['Семья']);
+		expect(document.querySelector('.rail-menu-title')?.textContent?.trim()).toContain('В группу —');
+		items[0].click();
+		await settle();
+
+		expect(document.body.querySelector('.rail-menu-pop')).toBeNull();
+		const ops = await listStreetOps();
+		expect(
+			ops.some((op) => op.op === 'group' && op.circle_id === 'c2' && op.name === 'Семья')
+		).toBe(true);
+
+		// На ступени 200 меню открывается тем же плавающим списком, а не карточкой внутри колонки.
+		mm.setMode('200');
+		await settle();
+		const row2 = findRow('Дача и соседи');
+		row2.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
+		await new Promise((r) => setTimeout(r, 560));
+		row2.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+		await settle();
+		expect(document.body.querySelector('.rail-menu-pop')).toBeTruthy();
+		expect(document.querySelector('.rail-menu-pop .fab-menu-item')?.textContent?.trim()).toBe(
+			'Закрепить'
+		);
+		expect(findRow('Дача и соседи').closest('.circle-row-card')).toBeNull();
+	}, 10000);
 
 	it('уход ширины из диапазона рейла закрывает карточку и панель, а на другой ступени наведение их не открывает', async () => {
 		await mountStreet();

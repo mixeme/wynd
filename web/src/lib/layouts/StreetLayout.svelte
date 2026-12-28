@@ -403,9 +403,20 @@
 		top: number;
 		left: number;
 	} | null>(null);
-	// Меню строки/группы на рейле рисуется штатной карточкой рядом с рейлом,
-	// а не сжатой внутри колонки 76 px (railMenu = null — меню в обычном потоке).
+	// Меню строки/группы на компактных ступенях (76 и 200) рисуется плавающим меню
+	// рядом с колонкой, а не сжатой карточкой внутри неё (railMenu = null — в потоке).
+	const COMPACT_MENU_QUERY = '(min-width: 1060px) and (max-width: 1439.98px)';
+	let menuPopStep = $state(false);
+	let railMenuView = $state<'main' | 'groups'>('main');
 	let railMenu = $state<{ top: number; left: number; circle: StreetCircle | null } | null>(null);
+
+	function ladderMenuMatches(): boolean {
+		return (
+			typeof window !== 'undefined' &&
+			typeof window.matchMedia === 'function' &&
+			window.matchMedia(COMPACT_MENU_QUERY).matches
+		);
+	}
 
 	// Денежные/подписка (приоритет важности) отдельно от информационных подсказок.
 	const hasMoneyBanners = $derived(
@@ -479,15 +490,25 @@
 	function openRailMenuForRow(rowEl: HTMLElement | null, circle: StreetCircle | null = null) {
 		railHover = null;
 		closeRailBannersNow();
-		if (!rowEl || !railLadderMatches()) {
+		railMenuView = 'main';
+		if (!rowEl || !ladderMenuMatches()) {
 			railMenu = null;
 			return;
 		}
 		const rect = rowEl.getBoundingClientRect();
 		const panelRight = rowEl.closest('.split-side')?.getBoundingClientRect().right ?? rect.right;
-		const reservedH = circle ? 170 : 150;
+		const reservedH = circle ? 230 : 170;
 		const top = Math.max(8, Math.min(rect.top - 8, window.innerHeight - reservedH - 8));
 		railMenu = { top, left: Math.round(panelRight) + 8, circle };
+	}
+
+	// Кладёт круг в выбранную группу штатной функцией улочки (круг живёт в одной
+	// группе; из закреплённых переезжает в группу — A13) и закрывает меню.
+	async function pickMenuGroup(circle: StreetCircle, name: string) {
+		pinMenuKey = null;
+		railMenu = null;
+		railMenuView = 'main';
+		await addCircleToGroup(circle, name);
 	}
 
 	// Портал в body: всплывающая карточка не обрезается overflow прокручиваемого списка.
@@ -504,25 +525,29 @@
 	$effect(() => {
 		if (typeof window === 'undefined') return;
 		const mq = window.matchMedia(RAIL_LADDER_QUERY);
+		const cmq = window.matchMedia(COMPACT_MENU_QUERY);
 		const hideFloaters = () => {
 			railStep = mq.matches;
+			menuPopStep = cmq.matches;
 			railHover = null;
 			closeRailBannersNow();
-			if (!mq.matches) railMenu = null;
+			if (!cmq.matches) railMenu = null;
 		};
 		hideFloaters();
 		mq.addEventListener?.('change', hideFloaters);
+		cmq.addEventListener?.('change', hideFloaters);
 		window.addEventListener('scroll', hideFloaters, true);
 		window.addEventListener('resize', hideFloaters);
 		return () => {
 			mq.removeEventListener?.('change', hideFloaters);
+			cmq.removeEventListener?.('change', hideFloaters);
 			window.removeEventListener('scroll', hideFloaters, true);
 			window.removeEventListener('resize', hideFloaters);
 		};
 	});
 
 	$effect(() => {
-		if (!railStep || (pinMenuKey === null && groupMenuName === null)) railMenu = null;
+		if (!menuPopStep || (pinMenuKey === null && groupMenuName === null)) railMenu = null;
 		if (pinMenuKey !== null || groupMenuName !== null) railHover = null;
 		if (railBannersOpen === 'light' && lightBannerCount === 0) closeRailBannersNow();
 		if (railBannersOpen === 'money' && !hasMoneyBanners) closeRailBannersNow();
@@ -694,7 +719,7 @@
 		longPressTimer = setTimeout(() => {
 			pressMark = markLongPress();
 			pinMenuKey = menuKey(section, circle);
-			if (railLadderMatches()) openRailMenuForRow(rowEl, circle);
+			if (ladderMenuMatches()) openRailMenuForRow(rowEl, circle);
 		}, LONG_PRESS_MS);
 	}
 
@@ -803,7 +828,7 @@
 			groupMenuName = name;
 			groupMenuOpenedAt = Date.now();
 			editingGroupName = null;
-			if (railLadderMatches()) openRailMenuForRow(headEl);
+			if (ladderMenuMatches()) openRailMenuForRow(headEl);
 		}, LONG_PRESS_MS);
 	}
 
@@ -821,7 +846,7 @@
 		pinMenuKey = menuKey(section, circle);
 		groupMenuName = null;
 		fabMenuOpen = false;
-		if (railLadderMatches()) openRailMenuForRow(e.currentTarget as HTMLElement, circle);
+		if (ladderMenuMatches()) openRailMenuForRow(e.currentTarget as HTMLElement, circle);
 	}
 
 	function onGroupContextMenu(group: StreetGroupView, e: MouseEvent) {
@@ -831,7 +856,7 @@
 		groupMenuName = group.name;
 		groupMenuOpenedAt = Date.now();
 		editingGroupName = null;
-		if (railLadderMatches()) openRailMenuForRow(e.currentTarget as HTMLElement);
+		if (ladderMenuMatches()) openRailMenuForRow(e.currentTarget as HTMLElement);
 	}
 
 	function onFabContextMenu(e: MouseEvent) {
@@ -1190,7 +1215,7 @@
 							badge={circle.unread || undefined}
 							dot={circle.responses}
 							color={circle.color}
-							card={pinMenuKey === menuKey('pin', circle) && !railStep}
+							card={pinMenuKey === menuKey('pin', circle) && !menuPopStep}
 							selected={isSelected(circle)}
 							actionLabel={door.actionLabel}
 							actionLabel2={door.actionLabel2}
@@ -1229,7 +1254,7 @@
 							}}
 							onblur={() => void saveRenameGroup()}
 						/>
-					{:else if groupMenuName === group.name && !railStep}
+					{:else if groupMenuName === group.name && !menuPopStep}
 						<GroupFoldCard
 							label={group.name}
 							count={groupMemberCount(group)}
@@ -1255,7 +1280,7 @@
 							oncontextmenu={(e) => onGroupContextMenu(group, e)}
 						/>
 					{/if}
-					{#if !group.collapsed && (groupMenuName !== group.name || railStep)}
+					{#if !group.collapsed && (groupMenuName !== group.name || menuPopStep)}
 						{#each circlesInGroup(group) as circle (circleKey(circle))}
 							{@const door = doorRowActions(circle)}
 							<CircleRow
@@ -1269,7 +1294,7 @@
 								badge={circle.unread || undefined}
 								dot={circle.responses}
 								color={circle.color}
-								card={pinMenuKey === menuKey(`g:${group.name}`, circle) && !railStep}
+								card={pinMenuKey === menuKey(`g:${group.name}`, circle) && !menuPopStep}
 								selected={isSelected(circle)}
 								actionLabel={door.actionLabel}
 								actionLabel2={door.actionLabel2}
@@ -1343,7 +1368,7 @@
 							badge={circle.unread || undefined}
 							dot={circle.responses}
 							color={circle.color}
-							card={pinMenuKey === menuKey('rest', circle) && !railStep}
+							card={pinMenuKey === menuKey('rest', circle) && !menuPopStep}
 							selected={isSelected(circle)}
 							actionLabel={door.actionLabel}
 							actionLabel2={door.actionLabel2}
@@ -1403,7 +1428,7 @@
 	</div>
 {/if}
 
-{#if railStep && railMenu && (pinMenuKey !== null || groupMenuName !== null)}
+{#if menuPopStep && railMenu && (pinMenuKey !== null || groupMenuName !== null)}
 	{@const menu = railMenu}
 	<div
 		class="rail-menu-pop"
@@ -1415,14 +1440,36 @@
 		{#if pinMenuKey !== null && menu.circle}
 			{@const mCircle = menu.circle}
 			{@const door = doorRowActions(mCircle)}
-			<div class="rail-menu-title">{mCircle.name}</div>
-			<button type="button" class="fab-menu-item" onclick={() => void confirmPin(mCircle)}>
-				{door.actionLabel}
-			</button>
-			{#if door.actionLabel2 && door.onaction2}
-				<button type="button" class="fab-menu-item" onclick={() => door.onaction2?.()}>
-					{door.actionLabel2}
+			{#if railMenuView === 'main'}
+				<div class="rail-menu-title">{mCircle.name}</div>
+				<button type="button" class="fab-menu-item" onclick={() => void confirmPin(mCircle)}>
+					{door.actionLabel}
 				</button>
+				<button type="button" class="fab-menu-item" onclick={() => (railMenuView = 'groups')}>
+					В группу…
+				</button>
+				{#if door.actionLabel2 && door.onaction2}
+					<button type="button" class="fab-menu-item" onclick={() => door.onaction2?.()}>
+						{door.actionLabel2}
+					</button>
+				{/if}
+			{:else}
+				<div class="rail-menu-title">В группу — {mCircle.name}</div>
+				{#if groups.length}
+					<div class="rail-menu-groups">
+						{#each groups as g (g.name)}
+							<button
+								type="button"
+								class="fab-menu-item"
+								onclick={() => void pickMenuGroup(mCircle, g.name)}
+							>
+								{g.name}
+							</button>
+						{/each}
+					</div>
+				{:else}
+					<div class="rail-menu-empty">Нет групп — создайте через «+»</div>
+				{/if}
 			{/if}
 		{:else if groupMenuName !== null}
 			{@const mGroup = groups.find((g) => g.name === groupMenuName)}

@@ -4911,6 +4911,19 @@ select {
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
+.rail-menu-groups {
+	max-height: 240px;
+	overflow-y: auto;
+}
+.rail-menu-empty {
+	padding: 8px 16px 12px;
+	font-size: 12px;
+	line-height: 16px;
+	color: var(--muted);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
 
 @media (min-width: 1060px) and (max-width: 1439.98px) {
 	.ph.app.split.side-ladder .split-divider {

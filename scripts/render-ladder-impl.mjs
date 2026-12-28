@@ -11,7 +11,7 @@ import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const outDir = path.join(root, 'docs/testing/compact-ladder-impl2-2026-12-28');
+const outDir = path.join(root, 'docs/testing/compact-ladder-impl3-2026-12-28');
 const approvedDir = path.join(root, 'docs/testing/compact-ladder-banners3-2026-12-28');
 const portNum = Number(process.env.WYND_PORT || 5207);
 const base = process.env.WYND_BASE ?? `http://127.0.0.1:${portNum}`;
@@ -185,6 +185,30 @@ try {
 				if (seg[1] === 'circles' && seg.length === 3 && seg[2]) {
 					const c = circles.find((x) => x.id === seg[2]) || circles[1];
 					return json({ id: c.id, name: c.name, color: c.color, status: 'active', edit_window_sec: null, is_owner: true, can_settings: true, identity_id: 'i1', identity_name: 'Аня', has_others: true, responses_unread: 0 });
+				}
+				if (seg[1] === 'circles' && seg.length === 4 && seg[3] === 'group') {
+					const cid = seg[2];
+					const method = (init.method || 'GET').toUpperCase();
+					for (const g of groups) g.circle_ids = g.circle_ids.filter((id) => id !== cid);
+					if (method === 'PUT') {
+						const body = init.body ? JSON.parse(init.body) : {};
+						let g = groups.find((x) => x.name === body.name);
+						if (!g) { g = { name: body.name, circle_ids: [] }; groups.push(g); }
+						if (!g.circle_ids.includes(cid)) g.circle_ids.push(cid);
+						const c = circles.find((x) => x.id === cid);
+						if (c) delete c.pinned_at;
+					}
+					return json({ status: 'ok' });
+				}
+				if (seg[1] === 'circles' && seg.length === 4 && seg[3] === 'pin') {
+					const cid = seg[2];
+					const c = circles.find((x) => x.id === cid);
+					const method = (init.method || 'GET').toUpperCase();
+					if (c) {
+						if (method === 'PUT') c.pinned_at = (init.body && JSON.parse(init.body).pinned_at) || '2026-12-28T12:00:00Z';
+						if (method === 'DELETE') delete c.pinned_at;
+					}
+					return json({ status: 'ok' });
 				}
 				if (seg[1] === 'circles' && seg.length === 4 && seg[3] === 'feed') {
 					const cid = seg[2];
@@ -485,21 +509,47 @@ try {
 		menuM = await evaluate(measureJs);
 	}
 	assert.equal(menuM.menuPopPresent, true, 'меню круга открылось на рейле');
-	assert.ok(menuM.menuActions.includes('Закрепить'), `действия меню: ${menuM.menuActions}`);
+	assert.deepEqual(menuM.menuActions, ['Закрепить', 'В группу…', 'Убрать из группы'], `пункты меню круга: ${JSON.stringify(menuM.menuActions)}`);
 	assert.equal(menuM.menuAllSingleLine, true, 'заголовок и пункты меню в одну строку без переносов');
 	assert.equal(menuM.inlineCardCount, 0, 'строка внутри рейла не раздута в карточку меню');
 	assert.equal(menuM.circlePopPresent, false, 'при меню карточка наведения закрыта');
-	await shot('7-rail-menu-pop.png', `Рейл 76 px: упрощённое меню круга (одна строка заголовка, пункты без переносов) — ${menuMethod}`, { menuMethod });
-	// Клик по «Закрепить» в меню работает и закрывает меню.
-	const actionPos = await evaluate(`(() => {
-		const b = [...document.querySelectorAll('.rail-menu-pop .fab-menu-item')].find((el) => el.textContent.trim() === 'Закрепить');
+	await shot('7-rail-menu-pop.png', `Рейл 76 px: меню круга с пунктом «В группу…» (${menuMethod})`, { menuMethod });
+
+	// Переход «В группу…» внутри того же поповера — кадр 16 со списком групп.
+	const toGroupPos = await evaluate(`(() => {
+		const b = [...document.querySelectorAll('.rail-menu-pop .fab-menu-item')].find((el) => el.textContent.trim() === 'В группу…');
 		const r = b.getBoundingClientRect();
 		return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
 	})()`);
-	await clickAt(actionPos.x, actionPos.y);
-	await sleep(400);
-	assert.equal((await evaluate(measureJs)).menuPopPresent, false, 'после действия меню закрылось');
-	// Перезагружаем улочку на исходных данных мока, чтобы последующие кадры шли в эталонной раскладке.
+	await clickAt(toGroupPos.x, toGroupPos.y);
+	await sleep(300);
+	const pickM = await evaluate(measureJs);
+	assert.equal(pickM.menuPopPresent, true, 'список групп открыт в поповере');
+	assert.deepEqual(pickM.menuActions, ['Друзья и дела', 'Семья'], `список групп: ${JSON.stringify(pickM.menuActions)}`);
+	assert.equal(pickM.menuAllSingleLine, true, 'пункты групп однострочные');
+	await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1000, y: 700 });
+	await sleep(120);
+	await shot('16-rail-group-picker.png', 'Рейл 76 px: выбор группы после пункта «В группу…»');
+
+	// Выбираем «Друзья и дела» — круг должен перейти из «Семьи» в «Друзья и дела», меню закрывается.
+	const targetGroupPos = await evaluate(`(() => {
+		const b = [...document.querySelectorAll('.rail-menu-pop .rail-menu-groups .fab-menu-item')].find((el) => el.textContent.trim() === 'Друзья и дела');
+		const r = b.getBoundingClientRect();
+		return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
+	})()`);
+	await clickAt(targetGroupPos.x, targetGroupPos.y);
+	await sleep(800);
+	assert.equal((await evaluate(measureJs)).menuPopPresent, false, 'после выбора группы меню закрылось');
+	const groupOrderOk = await evaluate(`(() => {
+		const seq = [...document.querySelectorAll('.split-side .fold, .split-side button.r')].map((el) => el.classList.contains('fold') ? 'G:' + el.textContent.trim() : 'R:' + el.textContent.trim());
+		const gi = seq.findIndex((t) => t.startsWith('G:Друзья и дела'));
+		const si = seq.findIndex((t) => t.startsWith('G:Семья'));
+		const ci = seq.findIndex((t) => t.includes('Большой семейный круг'));
+		return gi >= 0 && si > gi && ci > gi && ci < si;
+	})()`);
+	assert.equal(groupOrderOk, true, 'после выбора группы круг стоит внутри раздела «Друзья и дела» (мок принял PUT group)');
+
+	// Чистая перезагрузка маршрута возвращает мок улочки к исходным группам для остальных кадров.
 	await setSize(1120, 800);
 	await navigate(`${base}/circles/c1`);
 	await waitScreen('after pin action reload');
@@ -576,6 +626,42 @@ try {
 	const pinCardM = await shot('15-rail-pinned-card-hover.png', 'Рейл 76 px: карточка закреплённого круга с меткой «Закреплён» над строкой');
 	assert.equal(pinCardM.circlePopPresent, true, 'карточка закреплённого круга открыта');
 	assert.ok(pinCardM.circlePopLabel?.includes('Закреплён'), `метка закрепления видна: ${pinCardM.circlePopLabel}`);
+
+	// 17–18. Ступень 200: то же упрощённое меню с «В группу…» плавающим слоем рядом с колонкой 200.
+	await evaluate(`sessionStorage.removeItem('__donateToo')`);
+	await setSize(1280, 860);
+	await navigate(`${base}/circles/c1`);
+	await waitScreen('200 menu');
+	await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1100, y: 740 });
+	await sleep(250);
+	const mainX200Before = (await evaluate(measureJs)).mainX;
+	const r200pos = await rowCenter('Дом и ремонт');
+	await clickAt(r200pos.x, r200pos.y, 'right');
+	await sleep(300);
+	const menu200M = await shot('17-list-200-menu-pop.png', 'Ступень 200 px: плавающее меню круга с «В группу…» (правый клик)');
+	assert.equal(menu200M.menuPopPresent, true, 'на ступени 200 меню открылось плавающим слоем');
+	assert.deepEqual(menu200M.menuActions, ['Закрепить', 'В группу…'], `меню круга вне группы на 200: ${JSON.stringify(menu200M.menuActions)}`);
+	assert.equal(menu200M.menuAllSingleLine, true, 'пункты меню на 200 без переносов');
+	assert.equal(menu200M.inlineCardCount, 0, 'на 200 строка не превращается в сжатую карточку меню');
+	assert.equal(menu200M.sideWidth, 200);
+	assert.equal(menu200M.mainX, mainX200Before, 'правая панель не сдвинулась при меню');
+
+	const toG200Pos = await evaluate(`(() => {
+		const b = [...document.querySelectorAll('.rail-menu-pop .fab-menu-item')].find((el) => el.textContent.trim() === 'В группу…');
+		const r = b.getBoundingClientRect();
+		return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
+	})()`);
+	await clickAt(toG200Pos.x, toG200Pos.y);
+	await sleep(300);
+	await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1100, y: 740 });
+	await sleep(120);
+	const pick200M = await shot('18-list-200-group-picker.png', 'Ступень 200 px: выбор группы для круга в поповере');
+	assert.deepEqual(pick200M.menuActions, ['Друзья и дела', 'Семья'], 'список групп на 200 открыт');
+	assert.equal(pick200M.menuAllSingleLine, true, 'пункты групп на 200 однострочные');
+	// Закрываем без изменения, чтобы раскладка оставалась эталонной.
+	await evaluate(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
+	await sleep(200);
+	assert.equal((await evaluate(measureJs)).menuPopPresent, false, 'Esc закрывает выбор группы на 200');
 
 	// ── Тёмная тема (prefers-color-scheme: dark) — те же ступени и состояния в тех же размерах ──
 	await evaluate(`sessionStorage.removeItem('__donateToo')`);
