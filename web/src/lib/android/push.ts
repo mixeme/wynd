@@ -123,14 +123,15 @@ export function ensureAndroidPushServer(address: string) {
 	return request<{ started: boolean }>('ensureServer', { address });
 }
 
-/** Ask the deliverer to switch delivery to the address; the user confirms there. */
-export function activateAndroidPushServer(address: string, session?: SessionRecord) {
-	const args: { address: string; account?: string; origin?: string } = { address };
-	if (session) {
-		args.account = session.account_id;
-		args.origin = session.origin || window.location.origin;
-	}
-	return request<{ started: boolean }>('activateServer', args);
+/**
+ * Смена сервера уведомлений с общего экрана «Уведомления на этом телефоне».
+ * На экране нет выбора входа, поэтому сервер переключается для всех подписок Wynd
+ * в доставщике сразу: без `account`/`origin` мост передаёт пустой `instance`, и
+ * доставщик переводит все подписки этого пакета и ставит адрес по умолчанию.
+ * Подписки других приложений в доставщике не трогаются (решение владельца 28.12).
+ */
+export function activateAndroidPushServer(address: string) {
+	return request<{ started: boolean }>('activateServer', { address });
 }
 
 /** Ask the deliverer to open Android notification settings for itself. */

@@ -309,13 +309,9 @@
 		pushServerBusy = true;
 		pushServerError = '';
 		try {
-			const sessions = await loadSessions();
-			const session = sessions.find((s) => (s.origin || interfaceOrigin) === interfaceOrigin);
-			if (!session) {
-				pushServerError = 'Не удалось открыть подтверждение. Попробуйте ещё раз.';
-				return false;
-			}
-			const result = await activateAndroidPushServer(address, session);
+			// Экран один на телефон и не выбирает вход — переводим все подписки Wynd
+			// в доставщике, а не подписку только входа текущего интерфейса.
+			const result = await activateAndroidPushServer(address);
 			if (!result.started) {
 				pushServerError = 'Wynd Push не открылся. Установите приложение и попробуйте снова.';
 				return false;
