@@ -4814,3 +4814,162 @@ select {
 	color: var(--faint);
 	padding: 4px 0;
 }
+
+/* Прототип плана 89 (компактный список кругов на текущей базе). Снят только
+   для кадров ветки через ?compact=list|rail; не вливать без приёмки владельца. */
+@media (min-width: 1060px) {
+	/* Общее для обоих вариантов: кнопка «+» встаёт в поток под списком и не
+	   накрывает строки, ссылки «положить ещё» в узкой колонке не дублируются
+	   (управление группами остаётся по длинному нажатию и в полной ширине). */
+	.ph.app.split.side-compact-list .fab-wrap,
+	.ph.app.split.side-compact-rail .fab-wrap {
+		position: relative;
+		right: auto;
+		bottom: auto;
+		margin: 4px 8px 8px;
+		display: flex;
+		justify-content: center;
+		flex: none;
+	}
+	.ph.app.split.side-compact-list .shell-body > div > button.m-8-16-0,
+	.ph.app.split.side-compact-rail .shell-body > div > button.m-8-16-0 {
+		display: none;
+	}
+
+	/* Вариант А: колонка 200 px — аватар, имя в одну строку, счётчик непрочитанного
+	   и заголовки групп. Вторичные баннеры в колонку не помещаются и убраны. */
+	.ph.app.split.side-compact-list .split-side {
+		width: 200px;
+		border-right: 1px solid var(--line);
+	}
+	.ph.app.split.side-compact-list .split-divider {
+		display: none;
+	}
+	.ph.app.split.side-compact-list .split-side .pay-banner {
+		display: none;
+	}
+	.ph.app.split.side-compact-list .split-side .lab {
+		margin: 8px 8px 4px;
+		font-size: 11px;
+	}
+	.ph.app.split.side-compact-list .split-side .fold {
+		padding: 8px;
+		font-size: 12px;
+		gap: 4px;
+	}
+	.ph.app.split.side-compact-list .split-side .fold > span {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.ph.app.split.side-compact-list .split-side .fold .cnt2 {
+		margin-left: auto;
+	}
+	.ph.app.split.side-compact-list .split-side .r {
+		padding: 8px;
+		gap: 8px;
+	}
+	.ph.app.split.side-compact-list .split-side .r .sq {
+		width: 32px;
+		height: 32px;
+		border-radius: 8px;
+		font-size: 14px;
+		flex: none;
+	}
+	.ph.app.split.side-compact-list .split-side .r .n {
+		font-size: 13px;
+		line-height: 16px;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.ph.app.split.side-compact-list .split-side .r .p,
+	.ph.app.split.side-compact-list .split-side .r .rt > span:first-child {
+		display: none;
+	}
+	.ph.app.split.side-compact-list .split-side .r .rt {
+		flex: none;
+	}
+
+	/* Вариант Б: узкий рейл 76 px без баннеров и шапки в свёрнутом состоянии;
+	   наведение/фокус раскрывает полный список 340 px поверх правой панели
+	   без её сдвига — имена, группы, управление и баннеры видны как сейчас. */
+	.ph.app.split.side-compact-rail {
+		position: relative;
+	}
+	.ph.app.split.side-compact-rail .split-side {
+		position: absolute;
+		left: 0;
+		top: 0;
+		bottom: 0;
+		width: 76px;
+		z-index: 5;
+		background: var(--paper);
+		border-right: 1px solid var(--line);
+	}
+	.ph.app.split.side-compact-rail .split-side:hover,
+	.ph.app.split.side-compact-rail .split-side:focus-within {
+		width: 340px;
+		box-shadow: 0 0 16px rgba(0, 0, 0, 0.12);
+	}
+	.ph.app.split.side-compact-rail .split-divider {
+		display: none;
+	}
+	.ph.app.split.side-compact-rail .split-main {
+		flex: 0 0 calc(100% - 76px);
+		margin-left: 76px;
+	}
+	.ph.app.split.side-compact-rail .split-side:not(:hover):not(:focus-within) .appbar,
+	.ph.app.split.side-compact-rail .split-side:not(:hover):not(:focus-within) .pay-banner,
+	.ph.app.split.side-compact-rail .split-side:not(:hover):not(:focus-within) .sep {
+		display: none;
+	}
+	.ph.app.split.side-compact-rail .split-side:not(:hover):not(:focus-within) .shell-body {
+		padding-top: 8px;
+	}
+	.ph.app.split.side-compact-rail .split-side:not(:hover):not(:focus-within) .lab {
+		font-size: 0;
+		line-height: 4px;
+		height: 4px;
+		margin: 8px 16px;
+		background: var(--line);
+		border-radius: 4px;
+	}
+	.ph.app.split.side-compact-rail .split-side:not(:hover):not(:focus-within) .fold {
+		margin: 8px 16px;
+		padding: 0;
+		height: 4px;
+		font-size: 0;
+		background: var(--line);
+		border-radius: 4px;
+		border: none;
+	}
+	.ph.app.split.side-compact-rail .split-side:not(:hover):not(:focus-within) .fold * {
+		display: none;
+	}
+	.ph.app.split.side-compact-rail .split-side:not(:hover):not(:focus-within) .r {
+		position: relative;
+		padding: 8px 0;
+		gap: 0;
+		justify-content: center;
+		border-top: none;
+	}
+	.ph.app.split.side-compact-rail .split-side:not(:hover):not(:focus-within) .r .sq {
+		width: 40px;
+		height: 40px;
+		border-radius: 12px;
+		font-size: 16px;
+	}
+	.ph.app.split.side-compact-rail .split-side:not(:hover):not(:focus-within) .r .m {
+		display: none;
+	}
+	.ph.app.split.side-compact-rail .split-side:not(:hover):not(:focus-within) .r .rt {
+		position: absolute;
+		right: 4px;
+		top: 4px;
+	}
+	.ph.app.split.side-compact-rail .split-side:not(:hover):not(:focus-within) .r .rt > span:first-child {
+		display: none;
+	}
+}

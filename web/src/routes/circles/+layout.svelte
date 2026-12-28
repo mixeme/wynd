@@ -22,6 +22,16 @@
 	// Настройки круга и их разделы получают слева пункты настроек, остальные
 	// экраны круга — улицу.
 	const settings = $derived(Boolean(id) && isCircleSettingsPath(path, id));
+	// Прототип плана 89 только для стенда и кадров: переключатель компактного
+	// режима через ?compact=list|rail, в прод-сборке параметр игнорируется.
+	const compactParam = $derived(import.meta.env.DEV ? page.url.searchParams.get('compact') : null);
+	const modeClass = $derived(
+		compactParam === 'list'
+			? 'side-compact-list'
+			: compactParam === 'rail'
+				? 'side-compact-rail'
+				: ''
+	);
 	// Круг открыт из поиска: слева остаются результаты, а не улица. Источник
 	// читаем при смене круга, а не на каждую правку запроса: иначе левая
 	// колонка пересоздавала бы правую и поиск с кругом не догружались.
@@ -33,7 +43,7 @@
 
 <PayGateLayout>
 	{#if split}
-		<CirclesSplitLayout empty={street}>
+		<CirclesSplitLayout empty={street} {modeClass}>
 			{#snippet sidebar()}
 				{#if settings}
 					<CircleSettingsNav />

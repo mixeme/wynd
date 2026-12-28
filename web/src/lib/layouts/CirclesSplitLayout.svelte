@@ -14,6 +14,7 @@
 		empty = false,
 		emptyTitle = 'Выберите круг',
 		emptyText = 'Откройте круг в списке слева — он появится здесь.',
+		modeClass = '',
 		children
 	}: {
 		sidebar: Snippet;
@@ -21,6 +22,8 @@
 		empty?: boolean;
 		emptyTitle?: string;
 		emptyText?: string;
+		/** Модификатор компактного режима левой панели (прототип плана 89). */
+		modeClass?: string;
 		children: Snippet;
 	} = $props();
 
@@ -122,7 +125,7 @@
 	}
 </script>
 
-<PhoneFrame app class="split">
+<PhoneFrame app class={`split${modeClass ? ` ${modeClass}` : ''}`}>
 	<aside class="split-side" style:--split-side-w="{sideWidth}px">{@render sidebar()}</aside>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
