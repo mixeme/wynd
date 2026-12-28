@@ -1454,7 +1454,7 @@
 					</button>
 				{/if}
 			{:else}
-				<div class="rail-menu-title">Круг: {mCircle.name}</div>
+				<div class="rail-menu-title">{mCircle.name} — В группу</div>
 				{#if groups.length}
 					<div class="rail-menu-groups">
 						{#each groups as g (g.name)}
