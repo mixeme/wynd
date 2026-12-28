@@ -20,6 +20,9 @@
 		actionLabel2,
 		onaction2,
 		onclick,
+		onmouseenter,
+		onfocus,
+		onblur,
 		onmousedown,
 		onmouseup,
 		onmouseleave,
@@ -50,6 +53,9 @@
 		actionLabel2?: string;
 		onaction2?: () => void;
 		onclick?: () => void;
+		onmouseenter?: (e: MouseEvent) => void;
+		onfocus?: (e: FocusEvent) => void;
+		onblur?: (e: FocusEvent) => void;
 		onmousedown?: (e: MouseEvent) => void;
 		onmouseup?: (e: MouseEvent) => void;
 		onmouseleave?: (e: MouseEvent) => void;
@@ -103,6 +109,9 @@
 			style={rowStyle}
 			aria-current={selected ? 'page' : undefined}
 			{onclick}
+			{onmouseenter}
+			{onfocus}
+			{onblur}
 			{onmousedown}
 			{onmouseup}
 			{onmouseleave}

@@ -29,11 +29,14 @@
 		void id;
 		return untrack(() => wideSource());
 	});
+	// План 89: лестница ширины — только для списка кругов слева, а не для
+	// настроек круга и результатов поиска в той же колонке.
+	const ladder = $derived(!settings && !(circle && Boolean(searchSource)));
 </script>
 
 <PayGateLayout>
 	{#if split}
-		<CirclesSplitLayout empty={street}>
+		<CirclesSplitLayout empty={street} {ladder}>
 			{#snippet sidebar()}
 				{#if settings}
 					<CircleSettingsNav />

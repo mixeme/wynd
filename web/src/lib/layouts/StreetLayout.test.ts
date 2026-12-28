@@ -1,0 +1,299 @@
+import { flushSync, mount, tick, unmount } from 'svelte';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import StreetLayout from './StreetLayout.svelte';
+import { goto } from '$app/navigation';
+
+vi.mock('$app/navigation', () => ({
+	goto: vi.fn(async () => undefined)
+}));
+
+const fixtureSession = {
+	origin: '',
+	name: 'Дом Ани',
+	email: 'anya@example.org',
+	token: 'token-test',
+	account_id: 'a1',
+	signed_in_at: '2026-12-01T10:00:00Z'
+};
+
+const fixtureCircles = [
+	{
+		origin: '',
+		instanceName: 'Дом Ани',
+		id: 'c1',
+		name: 'Большой семейный круг',
+		unread: 3,
+		pinned: false,
+		pinnedAt: 0,
+		color: 'olive',
+		initial: 'Б',
+		preview: 'Аня: фотографии с прогулки',
+		time: '09:20',
+		lastAt: '2026-12-28T09:20:00Z'
+	},
+	{
+		origin: '',
+		instanceName: 'Дом Ани',
+		id: 'c2',
+		name: 'Дача и соседи',
+		unread: 0,
+		pinned: false,
+		pinnedAt: 0,
+		color: 'teal',
+		initial: 'Д',
+		preview: 'Петя: ключ у Вити',
+		time: 'вчера',
+		lastAt: '2026-12-27T18:10:00Z'
+	}
+];
+
+const fixtureGroups = [{ name: 'Семья', keys: [':c1'], collapsed: false }];
+
+vi.mock('$lib/circles/circles', async (original) => ({
+	...(await original<typeof import('$lib/circles/circles')>()),
+	loadStreet: vi.fn(async () => ({ circles: fixtureCircles, groups: fixtureGroups })),
+	loadStreetCached: vi.fn(async () => ({ circles: fixtureCircles, groups: fixtureGroups }))
+}));
+
+vi.mock('$lib/session/session.svelte', async (original) => ({
+	...(await original<typeof import('$lib/session/session.svelte')>()),
+	initSession: vi.fn(async () => undefined),
+	loadSessions: vi.fn(async () => [fixtureSession])
+}));
+
+vi.mock('$lib/pay/pay', async (original) => ({
+	...(await original<typeof import('$lib/pay/pay')>()),
+	fetchPayStatus: vi.fn(async () => ({
+		required: true,
+		expires_at: '2027-01-15T12:00:00Z',
+		expired: false,
+		pending: false,
+		requisites: 'Реквизиты сервера',
+		has_requisites: true,
+		banner: { text: 'Помочь развитию Wynd', dismissible: true },
+		dismissed: false,
+		reminder: true,
+		reminder_days_left: 18
+	})),
+	registerPayRefetch: vi.fn(() => () => {})
+}));
+
+vi.mock('$lib/sync/sync', async (original) => ({
+	...(await original<typeof import('$lib/sync/sync')>()),
+	registerRefetch: vi.fn(() => () => {})
+}));
+
+vi.mock('$lib/sync/live-read', () => ({
+	LiveRead: class {
+		private run: () => Promise<void>;
+		constructor(run: () => Promise<void>) {
+			this.run = run;
+		}
+		request() {
+			void this.run();
+		}
+		stop() {}
+	}
+}));
+
+function installRailMatchMedia(rail: boolean) {
+	const mqs = new Map<string, { matches: boolean; listeners: Set<() => void>; obj: unknown }>();
+	const getEntry = (query: string) => {
+		let entry = mqs.get(query);
+		if (!entry) {
+			const listeners = new Set<() => void>();
+			const obj: Record<string, unknown> = {
+				matches: query.includes('1060px') && query.includes('1199.98px') ? rail : false,
+				media: query,
+				onchange: null,
+				addEventListener: (_type: string, cb: () => void) => listeners.add(cb),
+				removeEventListener: (_type: string, cb: () => void) => listeners.delete(cb),
+				addListener: (cb: () => void) => listeners.add(cb),
+				removeListener: (cb: () => void) => listeners.delete(cb),
+				dispatchEvent: () => true
+			};
+			entry = { matches: false, listeners, obj };
+			mqs.set(query, entry);
+		}
+		return entry;
+	};
+	const fn = ((query: string) => getEntry(query).obj) as typeof window.matchMedia;
+	Object.defineProperty(window, 'matchMedia', { writable: true, configurable: true, value: fn });
+	return {
+		setRail(next: boolean) {
+			rail = next;
+			const entry = getEntry('(min-width: 1060px) and (max-width: 1199.98px)');
+			(entry.obj as { matches: boolean }).matches = next;
+			for (const cb of entry.listeners) cb();
+		}
+	};
+}
+
+async function settle() {
+	for (let i = 0; i < 10; i++) {
+		await Promise.resolve();
+		await tick();
+	}
+	flushSync();
+	await tick();
+}
+
+function findRow(text: string): HTMLButtonElement {
+	const btn = [...document.querySelectorAll<HTMLButtonElement>('button.r')].find((b) =>
+		b.textContent?.includes(text)
+	);
+	if (!btn) throw new Error(`Строка не найдена: ${text}`);
+	return btn;
+}
+
+describe('StreetLayout: лестница на ступени рейла 76 (план 89)', () => {
+	let target: HTMLDivElement;
+	let instance: Record<string, unknown> | undefined;
+	let mm: ReturnType<typeof installRailMatchMedia>;
+
+	beforeEach(() => {
+		localStorage.clear();
+		vi.clearAllMocks();
+		mm = installRailMatchMedia(true);
+		target = document.createElement('div');
+		document.body.append(target);
+	});
+
+	afterEach(async () => {
+		if (instance) await unmount(instance);
+		instance = undefined;
+		target?.remove();
+		document
+			.querySelectorAll('.rail-circle-pop, .rail-menu-pop, .rail-banners-pop')
+			.forEach((el) => el.remove());
+	});
+
+	async function mountStreet() {
+		instance = mount(StreetLayout, {
+			target,
+			props: { selectedId: 'c1', hideSearch: true }
+		}) as Record<string, unknown>;
+		await settle();
+		expect(document.querySelectorAll('button.r').length).toBeGreaterThanOrEqual(2);
+	}
+
+	it('наведение открывает карточку круга порталом в body, фокус с клавиатуры — тоже, уход и Esc закрывают', async () => {
+		await mountStreet();
+		const row = findRow('Большой семейный круг');
+
+		row.dispatchEvent(new MouseEvent('mouseenter'));
+		await settle();
+		const pop = document.body.querySelector('.rail-circle-pop');
+		expect(pop).toBeTruthy();
+		expect(pop?.textContent).toContain('Большой семейный круг');
+		expect(pop?.textContent).toContain('Семья');
+
+		row.dispatchEvent(new MouseEvent('mouseleave'));
+		await settle();
+		expect(document.body.querySelector('.rail-circle-pop')).toBeNull();
+
+		// Клавиатурный фокус (:focus-visible) открывает карточку, blur — закрывает.
+		const origMatches = row.matches.bind(row);
+		vi.spyOn(row, 'matches').mockImplementation((sel: string) => (sel === ':focus-visible' ? true : origMatches(sel)));
+		row.dispatchEvent(new FocusEvent('focus'));
+		await settle();
+		expect(document.body.querySelector('.rail-circle-pop')).toBeTruthy();
+		row.dispatchEvent(new FocusEvent('blur'));
+		await settle();
+		expect(document.body.querySelector('.rail-circle-pop')).toBeNull();
+
+		// Esc при открытой карточке закрывает её.
+		row.dispatchEvent(new MouseEvent('mouseenter'));
+		await settle();
+		expect(document.body.querySelector('.rail-circle-pop')).toBeTruthy();
+		window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+		await settle();
+		expect(document.body.querySelector('.rail-circle-pop')).toBeNull();
+	});
+
+	it('меню строки на рейле открывается штатной карточкой в .rail-menu-pop, а строка в рейле не сжимается', async () => {
+		await mountStreet();
+		const row = findRow('Большой семейный круг');
+
+		row.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
+		await new Promise((r) => setTimeout(r, 560));
+		row.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+		await settle();
+
+		const menu = document.body.querySelector('.rail-menu-pop');
+		expect(menu).toBeTruthy();
+		expect(menu?.querySelector('.circle-row-card')).toBeTruthy();
+		const actions = [...menu!.querySelectorAll('.circle-row-action')].map((b) =>
+			b.textContent?.trim()
+		);
+		expect(actions).toContain('Закрепить');
+		// Строка внутри колонки осталась обычной строкой, а не карточкой меню.
+		expect(findRow('Большой семейный круг').closest('.circle-row-card')).toBeNull();
+
+		// Клик по действию в меню применяет закрепление и закрывает плавающее меню.
+		const pinBtn = [...menu!.querySelectorAll<HTMLButtonElement>('.circle-row-action')].find(
+			(b) => b.textContent?.trim() === 'Закрепить'
+		);
+		pinBtn?.click();
+		await settle();
+		expect(document.body.querySelector('.rail-menu-pop')).toBeNull();
+	}, 10000);
+
+	it('плашка «Оплата» открывает панель полных баннеров по клику/тапу и закрывается вне её, повторным кликом и Esc', async () => {
+		await mountStreet();
+		const flag = document.querySelector<HTMLButtonElement>('.rail-banner-flag.money');
+		expect(flag).toBeTruthy();
+
+		flag!.click();
+		await settle();
+		const pop = document.body.querySelector('.rail-banners-pop');
+		expect(pop).toBeTruthy();
+		expect(pop?.querySelector('.pay-reminder')).toBeTruthy();
+		// Одновременные reminder и donate доступны в панели денежных баннеров.
+		expect(pop?.querySelector('.pay-banner')).toBeTruthy();
+		expect(flag!.getAttribute('aria-expanded')).toBe('true');
+
+		// Касание вне панели и плашек закрывает её.
+		document.body.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+		await settle();
+		expect(document.body.querySelector('.rail-banners-pop')).toBeNull();
+
+		// Повторный клик открывает, второй клик по плашке закрывает.
+		flag!.click();
+		await settle();
+		expect(document.body.querySelector('.rail-banners-pop')).toBeTruthy();
+		flag!.click();
+		await settle();
+		expect(document.body.querySelector('.rail-banners-pop')).toBeNull();
+
+		// Esc тоже закрывает закреплённую панель.
+		flag!.click();
+		await settle();
+		expect(document.body.querySelector('.rail-banners-pop')).toBeTruthy();
+		window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+		await settle();
+		expect(document.body.querySelector('.rail-banners-pop')).toBeNull();
+	});
+
+	it('уход ширины из диапазона рейла закрывает карточку и панель, а на другой ступени наведение их не открывает', async () => {
+		await mountStreet();
+		findRow('Большой семейный круг').dispatchEvent(new MouseEvent('mouseenter'));
+		await settle();
+		expect(document.body.querySelector('.rail-circle-pop')).toBeTruthy();
+
+		mm.setRail(false);
+		await settle();
+		expect(document.body.querySelector('.rail-circle-pop')).toBeNull();
+
+		findRow('Большой семейный круг').dispatchEvent(new MouseEvent('mouseenter'));
+		await settle();
+		expect(document.body.querySelector('.rail-circle-pop')).toBeNull();
+
+		// Клик по строке круга на рейле работает штатно (ведёт в круг).
+		mm.setRail(true);
+		await settle();
+		findRow('Большой семейный круг').click();
+		await settle();
+		expect(vi.mocked(goto)).toHaveBeenCalled();
+	});
+});

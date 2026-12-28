@@ -15,12 +15,12 @@ function text(content: string) {
 	return createRawSnippet(() => ({ render: () => `<span>${content}</span>` }));
 }
 
-function mountLayout() {
+function mountLayout(props: Record<string, unknown> = {}) {
 	const target = document.createElement('div');
 	document.body.append(target);
 	const instance = mount(CirclesSplitLayout, {
 		target,
-		props: { sidebar: text('список'), children: text('содержимое') }
+		props: { sidebar: text('список'), children: text('содержимое'), ...props }
 	});
 	return { target, instance };
 }
@@ -129,5 +129,27 @@ describe('CirclesSplitLayout: разделитель', () => {
 		expect(width(target)).toBe(340);
 		expect(localStorage.getItem(STORAGE_KEY)).toBe('340');
 		unmount(instance);
+	});
+});
+
+describe('CirclesSplitLayout: лестница списка кругов (план 89)', () => {
+	it('по умолчанию лестница выключена, с пропом ladder получает класс side-ladder', async () => {
+		const plain = mountLayout();
+		await tick();
+		expect(plain.target.querySelector('.ph.app.split')?.classList.contains('side-ladder')).toBe(
+			false
+		);
+		unmount(plain.instance);
+		plain.target.remove();
+
+		const ladder = mountLayout({ ladder: true });
+		await tick();
+		expect(ladder.target.querySelector('.ph.app.split')?.classList.contains('side-ladder')).toBe(
+			true
+		);
+		// Сохранённая ширина колонки в CSS-переменной остаётся для верхней ступени 340.
+		expect(width(ladder.target)).toBe(340);
+		unmount(ladder.instance);
+		ladder.target.remove();
 	});
 });
