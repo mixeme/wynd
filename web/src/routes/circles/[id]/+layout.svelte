@@ -9,8 +9,10 @@
 	import {
 		resolveCircleOrigin,
 		rememberCircleOrigin,
-		rememberLastCircle
+		rememberLastCircle,
+		peekCircleOrigin
 	} from '$lib/circles/origin';
+	import { noteCircleFirstPaint } from '$lib/navigation/circleSwitchPaint';
 	import {
 		fetchCircles,
 		fetchPendingCircleJoins,
@@ -60,7 +62,6 @@
 	// кадре, без чтения базы и сети. Дальше их уточняет loadMeta.
 	const seedId = pageState.params.id ?? '';
 	const seed = searchCircleSeed(pageState.url.pathname, seedId) ?? takeCircleSeed(seedId);
-	let seededFor = seed?.id ?? '';
 
 	let ready = $state(Boolean(seed));
 	let denied = $state(false);
@@ -100,6 +101,52 @@
 		hasOthers: seed?.hasOthers ?? false,
 		refresh: async () => {}
 	});
+
+	// Синхронный первый кадр при смене круга (C255): все поля прошлого круга
+	// сбрасываются разом, чтобы в шапке/полосах не осталось чужих признаков.
+	function applySeedToCtx(
+		s:
+			| {
+					name?: string;
+					color?: string;
+					identityName?: string;
+					lastReadSeq?: number;
+					canWrite?: boolean;
+					hasOthers?: boolean;
+			  }
+			| undefined,
+		id: string,
+		origin: string
+	) {
+		const color = (s?.color && s.color in CIRCLE_COLORS ? s.color : 'olive') as CircleColor;
+		ctx.origin = origin;
+		ctx.circleId = id;
+		ctx.name = s?.name ?? '';
+		ctx.color = color;
+		ctx.colorHex = CIRCLE_COLORS[color].cssVar;
+		ctx.identityName = s?.identityName ?? '';
+		ctx.identityId = '';
+		ctx.identityInitial = circleInitial(s?.identityName ?? '');
+		ctx.avatarBlobId = '';
+		ctx.avatarUrl = '';
+		ctx.circlePhotoBlobId = '';
+		ctx.circlePhotoUrl = '';
+		ctx.editWindowSec = undefined;
+		ctx.lastReadSeq = s?.lastReadSeq ?? 0;
+		ctx.archiveCycle = undefined;
+		ctx.canWrite = s?.canWrite ?? true;
+		ctx.spaceFull = '';
+		ctx.ownerName = '';
+		ctx.youOwn = false;
+		ctx.frozenAt = '';
+		ctx.move = undefined;
+		ctx.arrival = undefined;
+		ctx.serverName = '';
+		ctx.sharePlace = false;
+		ctx.responsesUnread = 0;
+		ctx.hasOthers = s?.hasOthers ?? false;
+		ctx.refresh = loadMeta;
+	}
 
 	setContext(CIRCLE_CTX, ctx);
 
@@ -359,102 +406,138 @@
 
 	async function loadMeta() {
 		const seq = ++loadSeq;
-		pendingJoinOnly = false;
-		const resolved = await resolveCircleOrigin(circleId);
-		// '' is the same-origin base, not "not found": only null means unknown circle.
-		if (resolved === null) {
-			// На этом сервере вход есть, и он ответил, что такого круга у вас
-			// нет, — так и говорим (1.11), а не молча открываем список: ссылка
-			// из письма открылась там, где вошли другой почтой (2026-10-25).
-			const here = (await listSessions()).find((s) => normalizeOrigin(s.origin) === '');
-			if (seq !== loadSeq) return;
-			if (here) {
-				const mine = await fetchCircles(here.origin).catch(() => undefined);
+		const paintKey = pageState.url.pathname;
+		let paintedNoted = false;
+		let cachePending = false;
+		const signalFirstPaint = () => {
+			if (!paintedNoted) {
+				paintedNoted = true;
+				noteCircleFirstPaint(paintKey);
+			}
+		};
+		try {
+			pendingJoinOnly = false;
+			const resolved = await resolveCircleOrigin(circleId);
+			// '' is the same-origin base, not "not found": only null means unknown circle.
+			if (resolved === null) {
+				// На этом сервере вход есть, и он ответил, что такого круга у вас
+				// нет, — так и говорим (1.11), а не молча открываем список: ссылка
+				// из письма открылась там, где вошли другой почтой (2026-10-25).
+				const here = (await listSessions()).find((s) => normalizeOrigin(s.origin) === '');
 				if (seq !== loadSeq) return;
-				if (mine && !mine.some((c) => c.id === circleId)) {
-					notMember = { server: window.location.host, email: here.email };
-					ready = true;
+				if (here) {
+					const mine = await fetchCircles(here.origin).catch(() => undefined);
+					if (seq !== loadSeq) return;
+					if (mine && !mine.some((c) => c.id === circleId)) {
+						notMember = { server: window.location.host, email: here.email };
+						ready = true;
+						return;
+					}
+				}
+				// Входа нет вовсе (или сервер не ответил): список кругов уведёт на
+				// «Войти», а после кода вернём сюда.
+				rememberWantedPath(window.location.pathname + window.location.search);
+				goto('/circles');
+				return;
+			}
+
+			// Лента стартует вместе с проверкой доступа (C95-2): сетевой ход дешевле
+			// начать сразу, чем ждать после шапки. Тем, кто не читатель круга,
+			// запись снимается ниже. Снимок ленты — первый кадр (C97), сеть следом.
+			const reading = circleReading(resolved, circleId, () => ctx.lastReadSeq);
+			const cachedFeedFlight = reading.feed.loadCached();
+			void reading.feed.load();
+
+			// Снимок улочки — шапка и лента без ожидания сети (C97). Ответ сервера
+			// ниже поправит права, имя и сведения; ошибка снимка ничего не решает.
+			cachePending = true;
+			const metaCacheFlight = paintCachedMeta(resolved, seq);
+			void Promise.allSettled([metaCacheFlight, cachedFeedFlight]).then(() => {
+				cachePending = false;
+				if (seq === loadSeq) signalFirstPaint();
+			});
+			await metaCacheFlight;
+			if (seq !== loadSeq) return;
+
+			// Список и сведения о круге — параллельно (C95-2): отказ списка гасит
+			// экраны круга, отказ сведений — «баннера по списку достаточно».
+			const [list, detail] = await Promise.all([
+				fetchCircles(resolved).catch(() => undefined),
+				fetchCircleDetail(resolved, circleId).catch(() => undefined)
+			]);
+			if (seq !== loadSeq) return;
+			let listItem: CircleListItem | undefined = list?.find((c) => c.id === circleId);
+			if (!list) {
+				// Сервер молчит — показываем, что уже в кэше.
+				const cached = await loadCirclesCached(resolved);
+				listItem = cached.find((c) => c.id === circleId);
+			}
+
+			// Нет читаемого членства — в том числе «gone» после ухода и повторного
+			// приглашения. Раньше такой ряд сразу давал «Нет доступа» и не доходил
+			// до экрана имени и фото. «Читает, не пишет» тоже проверяем: повторное
+			// приглашение иначе открывало хронику и звать было некуда.
+			if (listItem?.status === 'left_with_access') {
+				const pending = await fetchPendingCircleJoins(resolved).catch(() => [] as string[]);
+				if (seq !== loadSeq) return;
+				if (pending.includes(circleId) && (await enterAsInvitee(resolved, seq))) {
+					dropCircleReading(resolved, circleId);
 					return;
 				}
 			}
-			// Входа нет вовсе (или сервер не ответил): список кругов уведёт на
-			// «Войти», а после кода вернём сюда.
-			rememberWantedPath(window.location.pathname + window.location.search);
-			goto('/circles');
-			return;
-		}
-
-		// Лента стартует вместе с проверкой доступа (C95-2): сетевой ход дешевле
-		// начать сразу, чем ждать после шапки. Тем, кто не читатель круга,
-		// запись снимается ниже. Снимок ленты — первый кадр (C97), сеть следом.
-		const reading = circleReading(resolved, circleId, () => ctx.lastReadSeq);
-		void reading.feed.loadCached();
-		void reading.feed.load();
-
-		// Снимок улочки — шапка и лента без ожидания сети (C97). Ответ сервера
-		// ниже поправит права, имя и сведения; ошибка снимка ничего не решает.
-		await paintCachedMeta(resolved, seq);
-		if (seq !== loadSeq) return;
-
-		// Список и сведения о круге — параллельно (C95-2): отказ списка гасит
-		// экраны круга, отказ сведений — «баннера по списку достаточно».
-		const [list, detail] = await Promise.all([
-			fetchCircles(resolved).catch(() => undefined),
-			fetchCircleDetail(resolved, circleId).catch(() => undefined)
-		]);
-		if (seq !== loadSeq) return;
-		let listItem: CircleListItem | undefined = list?.find((c) => c.id === circleId);
-		if (!list) {
-			// Сервер молчит — показываем, что уже в кэше.
-			const cached = await loadCirclesCached(resolved);
-			listItem = cached.find((c) => c.id === circleId);
-		}
-
-		// Нет читаемого членства — в том числе «gone» после ухода и повторного
-		// приглашения. Раньше такой ряд сразу давал «Нет доступа» и не доходил
-		// до экрана имени и фото. «Читает, не пишет» тоже проверяем: повторное
-		// приглашение иначе открывало хронику и звать было некуда.
-		if (listItem?.status === 'left_with_access') {
-			const pending = await fetchPendingCircleJoins(resolved).catch(() => [] as string[]);
-			if (seq !== loadSeq) return;
-			if (pending.includes(circleId) && (await enterAsInvitee(resolved, seq))) {
+			if (!listItem || !membershipReadable(listItem.status)) {
 				dropCircleReading(resolved, circleId);
+				if (await enterAsInvitee(resolved, seq)) return;
+				if (seq !== loadSeq) return;
+				denied = true;
+				ready = true;
 				return;
 			}
-		}
-		if (!listItem || !membershipReadable(listItem.status)) {
-			dropCircleReading(resolved, circleId);
-			if (await enterAsInvitee(resolved, seq)) return;
-			if (seq !== loadSeq) return;
-			denied = true;
-			ready = true;
-			return;
-		}
 
-		await applyListMeta(resolved, listItem, detail, seq);
-		// Приехал с кругом (1.10): в ленту — через встречу.
-		if (detail?.arrival && seq === loadSeq && page.url.pathname === `/circles/${circleId}`) {
-			goto(`/circles/${circleId}/arrived`, { replaceState: true });
+			await applyListMeta(resolved, listItem, detail, seq);
+			// Приехал с кругом (1.10): в ленту — через встречу.
+			if (detail?.arrival && seq === loadSeq && page.url.pathname === `/circles/${circleId}`) {
+				goto(`/circles/${circleId}/arrived`, { replaceState: true });
+			}
+		} finally {
+			if (!cachePending) signalFirstPaint();
 		}
 	}
 
 	// Мета круга перечитывается при смене круга, а не только при монтировании:
-	// SvelteKit не пересоздаёт макет при смене одного параметра, и переход
-	// /circles/A → /circles/B показывал бы шапку и права круга A (план 42, SCR-1).
+	// SvelteKit не пересоздаёт макет при смене одного параметра. Делаем это в
+	// $effect.pre (C255) до перерисовки и монтирования новой страницы по {#key}:
+	// ctx уже принадлежит новому кругу и не сбрасывается в пустой лист Loading.
 	let loadedCircle = '';
-	$effect(() => {
+	$effect.pre(() => {
 		const id = circleId;
 		if (!id || id === loadedCircle) return;
-		// Загруженная лента живёт, пока открыт круг (C95-1): при смене круга
-		// запись прошлого круга больше не нужна.
-		if (loadedCircle) dropCircleReading(ctx.origin, loadedCircle);
+		const prevId = loadedCircle;
+		const prevOrigin = ctx.origin;
 		loadedCircle = id;
+		// Загруженная лента живёт, пока открыт круг (C95-1): при смене круга
+		// запись прошлого круга больше не нужна. Снимаем по старому origin.
+		if (prevId) dropCircleReading(prevOrigin, prevId);
 		ctx.sharePlace = false;
-		// Со строки улочки уже нарисован первый кадр (C97); иначе — заставка.
-		ready = id === seededFor;
-		seededFor = '';
 		denied = false;
 		notMember = null;
+		pendingJoinOnly = false;
+		const nextSeed = searchCircleSeed(pageState.url.pathname, id) ?? takeCircleSeed(id);
+		const knownOrigin = nextSeed?.origin ?? peekCircleOrigin(id);
+		if (nextSeed) {
+			rememberCircleOrigin(id, nextSeed.origin);
+			applySeedToCtx(nextSeed, id, nextSeed.origin);
+			// Кадр остаётся рисованным: сид + снимок кэша лягут сразу, сеть поправит.
+			ready = true;
+		} else {
+			// Без свежего сида (например, «Назад» из истории) имени и цвета синхронно
+			// нет — не затираем шапку пустой строкой. Мету из снимка поставит
+			// paintCachedMeta и сам выставит ready = true; промежуточная заставка
+			// под слоем View Transition на экран не попадает, а снимок нового кадра
+			// ждёт noteCircleFirstPaint после снимка меты и ленты.
+			ready = false;
+			if (knownOrigin !== null) rememberCircleOrigin(id, knownOrigin);
+		}
 		untrack(() => void loadMeta());
 	});
 

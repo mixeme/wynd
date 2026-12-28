@@ -4,7 +4,15 @@
 	import { initQueueDrain } from '$lib/queue/queue';
 	import { initConnection } from '$lib/session/connection.svelte';
 	import { initPush } from '$lib/push/push';
-	import { shouldAnimateScreenTransition } from '$lib/navigation/transitions';
+	import {
+		isCirclePanelTransition,
+		shouldAnimateScreenTransition
+	} from '$lib/navigation/transitions';
+	import {
+		beginCircleFirstPaint,
+		noteCircleFirstPaint,
+		waitCircleFirstPaint
+	} from '$lib/navigation/circleSwitchPaint';
 	import { navigateBack } from '$lib/navigation/up';
 	import { searchScopeChanges, noteArrival, trackSearchScope } from '$lib/journal/search-scope';
 	import { getAvatarShape, initSession, initTheme, isDark } from '$lib/session/session.svelte';
@@ -98,6 +106,7 @@
 	});
 	let searchTransition: ViewTransition | undefined;
 	let screenTransition: ViewTransition | undefined;
+	let panelTransition: ViewTransition | undefined;
 	/** Цвет строки состояния и панели навигации текущего экрана. */
 	function statusAppearance(): { status: string; navigation: string } {
 		const navigation = isDark() ? '#211E1C' : '#F4F0E9';
@@ -117,10 +126,15 @@
 		// Не анимируем «виды одного экрана»: вкладки круга и поиск по кругу
 		// handled отдельным классом; изменения только в запросе (фильтры,
 		// ?post=) остаются мгновенными, чтобы не дёргать открытый экран.
-		if (!search && !shouldAnimateScreenTransition(from, to)) return;
+		const panelSwitch = !search && isCirclePanelTransition(from, to);
+		if (!panelSwitch && !search && !shouldAnimateScreenTransition(from, to)) return;
 
 		const isSearch = search;
-		const className = isSearch ? 'search-scope-transition' : 'screen-transition';
+		const className = panelSwitch
+			? 'circle-panel-transition'
+			: isSearch
+				? 'search-scope-transition'
+				: 'screen-transition';
 		// План 82 (16.12): на узкой раскладке экраны сдвигаются по горизонтали.
 		// Вперёд — новый экран въезжает справа, «Назад» — слева. «Назад» — это
 		// и шаг по истории (popstate), и подъём с заменой записи (gotoUp):
@@ -129,9 +143,11 @@
 		const slideClass = slideBack ? 'screen-back' : 'screen-forward';
 		const narrowSlide =
 			!isSearch &&
+			!panelSwitch &&
 			!reducedMotion &&
 			typeof window.matchMedia === 'function' &&
 			window.matchMedia('(max-width: 1059.98px)').matches;
+		if (panelSwitch && (!document.startViewTransition || reducedMotion)) return;
 		if (!document.startViewTransition) {
 			// Без View Transitions API (Android 14 и ниже): смена экрана
 			// мгновенная, нет vt-finished, в cleanup не попасть. Переливаем
@@ -147,7 +163,7 @@
 			root.classList.add(className);
 			// Сторону ставим всегда (кроме поиска): без класса сдвига узкая
 			// раскладка осталась бы на кросс-фейде из базового правила.
-			if (!isSearch) root.classList.add(slideClass);
+			if (!isSearch && !panelSwitch) root.classList.add(slideClass);
 			try {
 				// Узкая раскладка: новый экран въезжает сдвигом за
 				// --anim-slide-dur (240 мс). Цвет строки состояния
@@ -156,19 +172,34 @@
 				// скачит отдельным щелчком после приезда экрана — дефект
 				// мигания (видео 17.12). На широкой кросс-фейд без сдвига:
 				// цвет ставит cleanup, как раньше (13.12).
+				if (panelSwitch && to) beginCircleFirstPaint(to.pathname);
 				const transition = document.startViewTransition(async () => {
 					commit();
 					await nav.complete;
 					await tick();
+					// Ждём снимок нового круга из кэша (не дольше 200 мс): новый кадр
+					// cross-fade'ится сразу готовым, а не пустым листом со знаком.
+					if (panelSwitch && to) await waitCircleFirstPaint(to.pathname, 200);
 					if (narrowSlide) {
 						const appearance = statusAppearance();
 						applyAppearance(appearance.status, appearance.navigation, 240);
 					}
 				});
 				if (isSearch) searchTransition = transition;
+				else if (panelSwitch) panelTransition = transition;
 				else screenTransition = transition;
-				void transition.updateCallbackDone.catch(() => commit());
+				void transition.updateCallbackDone.catch(() => {
+					if (panelSwitch && to) noteCircleFirstPaint(to.pathname);
+					commit();
+				});
 				const cleanup = () => {
+					if (panelSwitch) {
+						if (panelTransition === transition) {
+							panelTransition = undefined;
+							root.classList.remove(className, slideClass);
+						}
+						return;
+					}
 					const current = isSearch ? searchTransition : screenTransition;
 					if (current === transition) {
 						root.classList.remove(className, slideClass);
@@ -194,6 +225,10 @@
 				void transition.finished.then(cleanup, cleanup);
 			} catch {
 				root.classList.remove(className, slideClass);
+				if (panelSwitch) {
+					panelTransition = undefined;
+					if (to) noteCircleFirstPaint(to.pathname);
+				}
 				commit();
 			}
 		});

@@ -5236,3 +5236,52 @@ select {
 		color: var(--ink);
 	}
 }
+
+/* C255: переход между кругами на широком окне — мягкий кроссфейд только правой
+   панели (.split-main), левая колонка списка остаётся неподвижной и не дёргается.
+   view-transition-name ставится только на время этого перехода, поэтому прочие
+   переходы (вкладки круга, переходы с поиском, телефон) не меняются. */
+.circle-panel-transition .ph.app.split .split-main {
+	view-transition-name: circle-panel;
+}
+.circle-panel-transition::view-transition-group(root) {
+	animation: none;
+}
+.circle-panel-transition::view-transition-old(root),
+.circle-panel-transition::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+.circle-panel-transition::view-transition-group(circle-panel) {
+	animation: none;
+}
+.circle-panel-transition::view-transition-old(circle-panel) {
+	animation: circle-panel-out var(--anim-screen-dur) ease-out both;
+	mix-blend-mode: normal;
+}
+.circle-panel-transition::view-transition-new(circle-panel) {
+	animation: circle-panel-in var(--anim-screen-dur) ease-out both;
+	mix-blend-mode: normal;
+}
+@keyframes circle-panel-out {
+	from {
+		opacity: 1;
+	}
+	to {
+		opacity: 0;
+	}
+}
+@keyframes circle-panel-in {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.circle-panel-transition::view-transition-old(circle-panel),
+	.circle-panel-transition::view-transition-new(circle-panel) {
+		animation: none;
+	}
+}

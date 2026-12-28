@@ -82,3 +82,65 @@ describe('isCircleTabPath', () => {
 		expect(isCircleTabPath('/settings')).toBe(false);
 	});
 });
+
+describe('isCirclePanelTransition (C255, широкий интерфейс)', () => {
+	it('для разных кругов — true (включая вкладки и настройки A → круг B), для одного круга и не-кругов — false', async () => {
+		vi.resetModules();
+		vi.doMock('$lib/session/layout.svelte', () => ({
+			splitLayout: () => true,
+			layoutMode: () => 'full',
+			initLayoutMode: () => () => {}
+		}));
+		const mod = await import('./transitions');
+		// Смена кругов — панельный переход, а не root.
+		expect(
+			mod.isCirclePanelTransition({ pathname: '/circles/a' }, { pathname: '/circles/b' })
+		).toBe(true);
+		expect(
+			mod.isCirclePanelTransition({ pathname: '/circles/a/days' }, { pathname: '/circles/b/map' })
+		).toBe(true);
+		expect(
+			mod.isCirclePanelTransition({ pathname: '/circles/a/settings' }, { pathname: '/circles/b' })
+		).toBe(true);
+		expect(mod.isCirclePanelTransition({ pathname: '/circles' }, { pathname: '/circles/b' })).toBe(
+			true
+		);
+		expect(
+			mod.shouldAnimateScreenTransition({ pathname: '/circles/a' }, { pathname: '/circles/b' })
+		).toBe(false);
+		expect(
+			mod.shouldAnimateScreenTransition(
+				{ pathname: '/circles/a/settings' },
+				{ pathname: '/circles/b' }
+			)
+		).toBe(false);
+
+		// Внутри одного круга или вне широкого каркаса — обычные правила.
+		expect(
+			mod.isCirclePanelTransition({ pathname: '/circles/a' }, { pathname: '/circles/a/days' })
+		).toBe(false);
+		expect(
+			mod.isCirclePanelTransition({ pathname: '/circles/a' }, { pathname: '/circles/a/settings' })
+		).toBe(false);
+		expect(
+			mod.isCirclePanelTransition({ pathname: '/circles/a' }, { pathname: '/circles/new' })
+		).toBe(false);
+		expect(mod.isCirclePanelTransition({ pathname: '/circles/a' }, { pathname: '/settings' })).toBe(
+			false
+		);
+		expect(mod.isCirclePanelTransition({ pathname: '/circles/a' }, undefined)).toBe(false);
+	});
+
+	it('на узком окне (splitLayout false) панельного перехода нет', async () => {
+		vi.resetModules();
+		vi.doMock('$lib/session/layout.svelte', () => ({
+			splitLayout: () => false,
+			layoutMode: () => 'phone',
+			initLayoutMode: () => () => {}
+		}));
+		const mod = await import('./transitions');
+		expect(
+			mod.isCirclePanelTransition({ pathname: '/circles/a' }, { pathname: '/circles/b' })
+		).toBe(false);
+	});
+});
