@@ -4814,3 +4814,425 @@ select {
 	color: var(--faint);
 	padding: 4px 0;
 }
+
+/* План 89: лестница списка кругов на широком окне.
+   Ступени по ширине окна (медиазапросы, без переключателя и без сдвига правой панели):
+   1060–1199.98 px — рейл 76 px (при наведении всплывает карточка круга, рейл не раскрывается);
+   1200–1439.98 px — компактный список 200 px (аватар, имя, счётчик, группы);
+   от 1440 px — штатная колонка 340 px с разделителем и превью.
+   Кнопка «+» остаётся штатным плавающим FAB внизу (на рейле 76 — по центру ширины рейла),
+   в поток не переносится; разделители групп на рейле — одинаковые короткие полоски. */
+.rail-circle-pop {
+	position: fixed;
+	z-index: 90;
+	width: 340px;
+	pointer-events: none;
+	box-sizing: border-box;
+	background: var(--card);
+	border: 1px solid var(--line);
+	border-radius: 14px;
+	box-shadow: 0 8px 24px rgba(30, 28, 24, 0.16);
+	padding: 8px 0;
+	font-family: var(--ui);
+	color: var(--ink);
+	font-size: 13.5px;
+	line-height: 1.45;
+	--c: var(--terracotta);
+}
+.rail-circle-pop .rail-circle-pop-g {
+	padding: 0 16px 2px;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--muted);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.rail-circle-pop .circle-row-card {
+	margin: 0;
+	background: transparent;
+	border: none;
+	border-radius: 0;
+}
+.rail-circle-pop .r.sel {
+	box-shadow: inset 3px 0 var(--rc, var(--c));
+}
+
+/* Всплывающие слои рендерятся порталом в body (вне .ph) — переносим тёмные токены .ph.dark. */
+.rail-circle-pop.dark,
+.rail-banners-pop.dark,
+.rail-menu-pop.dark {
+	--paper: #211e1c;
+	--card: #2a2624;
+	--ink: #efe9e0;
+	--muted: #9a9188;
+	--faint: #6e665e;
+	--line: #3a3532;
+	--tint: #322d2a;
+	--selection: rgba(239, 233, 224, 0.22);
+	--hover-veil: rgba(239, 233, 224, 0.055);
+	--press-veil: rgba(239, 233, 224, 0.11);
+	--hover-veil-light: rgba(33, 30, 28, 0.1);
+	--press-veil-light: rgba(33, 30, 28, 0.18);
+}
+
+/* Меню строки или группы на рейле 76: упрощённое меню в стиле .fab-menu (заголовок в одну
+   строку и пункты .fab-menu-item без превью/времени), плавающим слоем рядом с рейлом. */
+.rail-menu-pop {
+	position: fixed;
+	z-index: 95;
+	width: 260px;
+	box-sizing: border-box;
+	background: var(--card);
+	border: 1px solid var(--line);
+	border-radius: 14px;
+	overflow: hidden;
+	box-shadow: 0 8px 24px rgba(30, 28, 24, 0.16);
+	font-family: var(--ui);
+	color: var(--ink);
+	font-size: 13.5px;
+	line-height: 1.45;
+	--c: var(--terracotta);
+}
+.rail-menu-title {
+	padding: 12px 16px 4px;
+	font-size: 12px;
+	line-height: 16px;
+	font-weight: 600;
+	color: var(--muted);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.rail-menu-pop .fab-menu-item {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.rail-menu-groups {
+	max-height: 240px;
+	overflow-y: auto;
+}
+.rail-menu-empty {
+	padding: 8px 16px 12px;
+	font-size: 12px;
+	line-height: 16px;
+	color: var(--muted);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+@media (min-width: 1060px) and (max-width: 1439.98px) {
+	.ph.app.split.side-ladder .split-divider {
+		display: none;
+	}
+	.ph.app.split.side-ladder .split-side .shell-body {
+		box-sizing: border-box;
+		padding-bottom: 88px;
+	}
+	.ph.app.split.side-ladder .shell-body > div > button.m-8-16-0 {
+		display: none;
+	}
+}
+
+/* Ступень 1060–1199.98 px: рейл 76 px. */
+@media (min-width: 1060px) and (max-width: 1199.98px) {
+	.ph.app.split.side-ladder {
+		position: relative;
+	}
+	.ph.app.split.side-ladder .split-side {
+		position: absolute;
+		left: 0;
+		top: 0;
+		bottom: 0;
+		width: 76px;
+		z-index: 5;
+		background: var(--paper);
+		border-right: 1px solid var(--line);
+	}
+	.ph.app.split.side-ladder .split-main {
+		flex: 0 0 calc(100% - 76px);
+		margin-left: 76px;
+	}
+	/* На узком рейле зарезервированный gutter скроллбара (16 px) смещал аватары влево. */
+	.ph.app.split.side-ladder .split-side .shell-body {
+		scrollbar-gutter: auto;
+		padding-top: 8px;
+	}
+	.ph.app.split.side-ladder .split-side .appbar,
+	.ph.app.split.side-ladder .split-side .sep {
+		display: none;
+	}
+	/* Все заголовки секций и групп приводятся к одному виду разделителя: 24×2 px по центру. */
+	.ph.app.split.side-ladder .split-side .lab,
+	.ph.app.split.side-ladder .split-side .fold {
+		display: block;
+		box-sizing: border-box;
+		width: 24px;
+		max-width: 24px;
+		min-width: 24px;
+		height: 2px;
+		min-height: 2px;
+		max-height: 2px;
+		margin: 8px auto;
+		padding: 0;
+		border: 0;
+		background: var(--line);
+		border-radius: 2px;
+		font-size: 0;
+		line-height: 0;
+		gap: 0;
+	}
+	.ph.app.split.side-ladder .split-side .lab *,
+	.ph.app.split.side-ladder .split-side .fold *,
+	.ph.app.split.side-ladder .split-side .fold::before,
+	.ph.app.split.side-ladder .split-side .fold::after {
+		display: none;
+		content: none;
+	}
+	.ph.app.split.side-ladder .split-side .r {
+		position: relative;
+		padding: 8px 0;
+		gap: 0;
+		justify-content: center;
+		border-top: none;
+	}
+	.ph.app.split.side-ladder .split-side .r .sq {
+		width: 40px;
+		height: 40px;
+		border-radius: 12px;
+		font-size: 16px;
+	}
+	.ph.app.split.side-ladder .split-side .r .m {
+		display: none;
+	}
+	.ph.app.split.side-ladder .split-side .r .rt {
+		position: absolute;
+		left: 44px;
+		right: auto;
+		top: 4px;
+	}
+	.ph.app.split.side-ladder .split-side .r .rt > span:first-child {
+		display: none;
+	}
+	/* Штатная плавающая кнопка «+» внизу, отцентрованная по ширине рейла 76 (56 px: left=10). */
+	.ph.app.split.side-ladder .fab-wrap {
+		position: absolute;
+		left: 10px;
+		right: auto;
+		bottom: 22px;
+		margin: 0;
+	}
+}
+
+/* Ступень 1200–1439.98 px: компактный список 200 px (кнопка «+» — штатный FAB справа внизу). */
+@media (min-width: 1200px) and (max-width: 1439.98px) {
+	.ph.app.split.side-ladder .split-side {
+		width: 200px;
+		border-right: 1px solid var(--line);
+	}
+	.ph.app.split.side-ladder .split-side .lab {
+		margin: 8px 8px 4px;
+		font-size: 11px;
+	}
+	.ph.app.split.side-ladder .split-side .fold {
+		padding: 8px;
+		font-size: 12px;
+		gap: 4px;
+	}
+	.ph.app.split.side-ladder .split-side .fold > span {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.ph.app.split.side-ladder .split-side .fold .cnt2 {
+		margin-left: auto;
+	}
+	.ph.app.split.side-ladder .split-side .r {
+		padding: 8px;
+		gap: 8px;
+	}
+	.ph.app.split.side-ladder .split-side .r .sq {
+		width: 32px;
+		height: 32px;
+		border-radius: 8px;
+		font-size: 14px;
+		flex: none;
+	}
+	.ph.app.split.side-ladder .split-side .r .n {
+		font-size: 13px;
+		line-height: 16px;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.ph.app.split.side-ladder .split-side .r .p,
+	.ph.app.split.side-ladder .split-side .r .rt > span:first-child {
+		display: none;
+	}
+	.ph.app.split.side-ladder .split-side .r .rt {
+		flex: none;
+	}
+}
+
+/* План 89 — баннеры разной важности на компактных ступенях лестницы. */
+.rail-banner-dock {
+	display: none;
+}
+.rail-banners-pop {
+	position: fixed;
+	z-index: 90;
+	width: 340px;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	background: transparent;
+	border: none;
+	border-radius: 0;
+	box-shadow: none;
+	padding: 0;
+	font-family: var(--ui);
+	color: var(--ink);
+	font-size: 13.5px;
+	line-height: 1.45;
+	--c: var(--terracotta);
+}
+.rail-banners-pop > .pay-banner,
+.rail-banners-pop > .pay-reminder {
+	margin: 0;
+	width: 100%;
+	box-shadow: 0 8px 24px rgba(30, 28, 24, 0.16);
+}
+
+@media (min-width: 1060px) and (max-width: 1199.98px) {
+	.ph.app.split.side-ladder .split-side .street-banners-flow {
+		display: none;
+	}
+	.ph.app.split.side-ladder .split-side .rail-banner-dock {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 8px;
+		padding: 4px 0;
+	}
+	.ph.app.split.side-ladder .rail-banner-flag {
+		width: 60px;
+		box-sizing: border-box;
+		padding: 4px;
+		border-radius: 10px;
+		border: 1px solid var(--line);
+		background: var(--card);
+		color: var(--ink);
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 4px;
+		font-size: 11px;
+		font-weight: 600;
+		line-height: 13px;
+		cursor: pointer;
+	}
+	.ph.app.split.side-ladder .rail-banner-flag.money {
+		background: var(--ct);
+		border-color: var(--terracotta);
+		color: var(--terracotta);
+	}
+}
+
+@media (min-width: 1200px) and (max-width: 1439.98px) {
+	.ph.app.split.side-ladder .split-side .pay-reminder {
+		width: calc(100% - 16px);
+		margin: 4px 8px;
+		padding: 4px 8px;
+		border-radius: 10px;
+		gap: 4px;
+		align-items: center;
+		background: var(--ct);
+		border-color: var(--terracotta);
+	}
+	.ph.app.split.side-ladder .split-side .pay-reminder .pay-banner-copy {
+		min-width: 0;
+		flex: 1 1 auto;
+	}
+	.ph.app.split.side-ladder .split-side .pay-reminder .pay-banner-strong {
+		display: block;
+		font-size: 12px;
+		line-height: 16px;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.ph.app.split.side-ladder .split-side .pay-reminder .pay-banner-muted {
+		display: none;
+	}
+	.ph.app.split.side-ladder .split-side .pay-reminder .pay-banner-chev {
+		margin-top: 0;
+		flex: none;
+	}
+	/* Компактные баннеры 200 px — одна строка (заголовок), крестик строго внутри рамки. */
+	.ph.app.split.side-ladder .split-side .pay-banner {
+		margin: 4px 8px;
+		padding: 4px 8px;
+		border-radius: 10px;
+		gap: 4px;
+		align-items: center;
+	}
+	.ph.app.split.side-ladder .split-side .pay-banner .pay-banner-main {
+		width: auto;
+		flex: 1 1 auto;
+		min-width: 0;
+		gap: 4px;
+		align-items: center;
+	}
+	.ph.app.split.side-ladder .split-side .pay-banner .pay-banner-copy {
+		min-width: 0;
+		flex: 1 1 auto;
+	}
+	.ph.app.split.side-ladder .split-side .pay-banner .pay-banner-strong,
+	.ph.app.split.side-ladder .split-side .pay-banner .pay-banner-main > .pay-banner-copy {
+		display: block;
+		min-width: 0;
+		flex: 1 1 auto;
+		font-size: 12px;
+		line-height: 16px;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.ph.app.split.side-ladder .split-side .pay-banner .pay-banner-muted,
+	.ph.app.split.side-ladder .split-side .pay-banner .pay-banner-chev {
+		display: none;
+	}
+	.ph.app.split.side-ladder .split-side .pay-banner > .ib {
+		margin-top: 0;
+		flex: none;
+	}
+	/* Push-баннер на 200 — тоже одна строка заголовка без кнопок действия (полный вид на рейле и 340). */
+	.ph.app.split.side-ladder .split-side .push-banner .push-banner-actions,
+	.ph.app.split.side-ladder .split-side .push-banner .push-banner-hint {
+		display: none;
+	}
+}
+
+/* План 89, тёмная тема: на светлом --ct текст наследуется светлым --ink —
+   для акцентных баннера и плашки на компактных ступенях даём тёмную тёплую подложку. */
+@media (min-width: 1060px) and (max-width: 1199.98px) {
+	.ph.app.split.side-ladder.dark .rail-banner-flag.money {
+		background: color-mix(in srgb, var(--terracotta) 24%, var(--card));
+		border-color: var(--terracotta);
+		color: var(--ink);
+	}
+}
+@media (min-width: 1200px) and (max-width: 1439.98px) {
+	.ph.app.split.side-ladder.dark .split-side .pay-reminder {
+		background: color-mix(in srgb, var(--terracotta) 24%, var(--card));
+		border-color: var(--terracotta);
+		color: var(--ink);
+	}
+}

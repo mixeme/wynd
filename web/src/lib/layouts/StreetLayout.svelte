@@ -25,6 +25,7 @@
 	import Button from '$ui/forms/Button.svelte';
 	import Hint from '$ui/forms/Hint.svelte';
 	import Loading from '$ui/Loading.svelte';
+	import Icon from '$ui/Icon.svelte';
 	import PayStreetBanner from '$ui/data/PayStreetBanner.svelte';
 	import NewsBanner from '$ui/data/NewsBanner.svelte';
 	import PushBanner from '$ui/data/PushBanner.svelte';
@@ -85,7 +86,7 @@
 	import { deleteGroup, listGroups, putGroup } from '$lib/idb/db';
 	import { registerRefetch } from '$lib/sync/sync';
 	import { LiveRead } from '$lib/sync/live-read';
-	import { initSession, loadSessions } from '$lib/session/session.svelte';
+	import { initSession, isDark, loadSessions } from '$lib/session/session.svelte';
 	import {
 		dismissPayBanner,
 		fetchPayStatus,
@@ -147,6 +148,7 @@
 	onDestroy(() => {
 		ptr.destroy();
 		live.stop();
+		clearTimeout(railBannersTimer);
 	});
 
 	// Обновления идут вперемешку (жест, поток, действие на улочке). LiveRead
@@ -381,6 +383,235 @@
 		return groups.find((g) => g.keys.includes(key))?.name;
 	}
 
+	// План 89: лестница списка кругов на широком окне. Нижняя ступень
+	// (1060–1199.98 px, рейл 76 px) не раскрывается наведением: карточка круга
+	// и полные баннеры всплывают рядом с рейлом и порталятся в body.
+	const RAIL_LADDER_QUERY = '(min-width: 1060px) and (max-width: 1199.98px)';
+	let railStep = $state(false);
+
+	function railLadderMatches(): boolean {
+		return (
+			typeof window !== 'undefined' &&
+			typeof window.matchMedia === 'function' &&
+			window.matchMedia(RAIL_LADDER_QUERY).matches
+		);
+	}
+
+	let railHover = $state<{
+		circle: StreetCircle;
+		group: string | undefined;
+		top: number;
+		left: number;
+	} | null>(null);
+	// Меню строки/группы на компактных ступенях (76 и 200) рисуется плавающим меню
+	// рядом с колонкой, а не сжатой карточкой внутри неё (railMenu = null — в потоке).
+	const COMPACT_MENU_QUERY = '(min-width: 1060px) and (max-width: 1439.98px)';
+	let menuPopStep = $state(false);
+	let railMenuView = $state<'main' | 'groups'>('main');
+	let railMenu = $state<{ top: number; left: number; circle: StreetCircle | null } | null>(null);
+
+	function ladderMenuMatches(): boolean {
+		return (
+			typeof window !== 'undefined' &&
+			typeof window.matchMedia === 'function' &&
+			window.matchMedia(COMPACT_MENU_QUERY).matches
+		);
+	}
+
+	// Денежные/подписка (приоритет важности) отдельно от информационных подсказок.
+	const hasMoneyBanners = $derived(
+		Boolean(
+			(showDonateBanner && payStatus?.banner) ||
+			(showReminder && payStatus?.expires_at) ||
+			(showPendingNotice && payStatus?.pending_at)
+		)
+	);
+	const lightBannerCount = $derived(
+		(androidUpdate.available && !androidUpdate.hidden ? 1 : 0) +
+			(browserHint && !empty ? 1 : 0) +
+			(pwaHint && !empty ? 1 : 0) +
+			(appHint && !empty ? 1 : 0) +
+			(pushAttention ? 1 : 0) +
+			(newsUnseen && !empty ? 1 : 0)
+	);
+
+	let railBannersOpen = $state<'money' | 'light' | null>(null);
+	let railBannersPinned = $state(false);
+	let railBannersPos = $state({ top: 8, left: 84 });
+	let railBannersTimer: ReturnType<typeof setTimeout> | undefined;
+
+	function keepRailBanners() {
+		if (railBannersTimer) {
+			clearTimeout(railBannersTimer);
+			railBannersTimer = undefined;
+		}
+	}
+
+	function closeRailBannersNow() {
+		keepRailBanners();
+		railBannersOpen = null;
+		railBannersPinned = false;
+	}
+
+	function showRailHover(circle: StreetCircle, row: HTMLElement | null) {
+		closeRailBannersNow();
+		if (!row || !railLadderMatches() || pinMenuKey !== null || groupMenuName !== null) {
+			railHover = null;
+			return;
+		}
+		const rect = row.getBoundingClientRect();
+		const panelRight = row.closest('.split-side')?.getBoundingClientRect().right ?? rect.right;
+		const reservedH = 150;
+		const top = Math.max(8, Math.min(rect.top, window.innerHeight - reservedH - 8));
+		railHover = { circle, group: circleGroupName(circle), top, left: Math.round(panelRight) + 8 };
+	}
+
+	function onCircleHoverEnter(circle: StreetCircle, e: MouseEvent) {
+		showRailHover(circle, e.currentTarget as HTMLElement);
+	}
+
+	function onCircleFocus(circle: StreetCircle, e: FocusEvent) {
+		const row = e.currentTarget as HTMLElement | null;
+		if (!row || !railLadderMatches()) return;
+		// По клавиатурному фокусу — да, по фокусу после клика мышью — нет.
+		try {
+			if (!row.matches(':focus-visible')) return;
+		} catch {
+			// Движок без :focus-visible — показываем по любому фокусу.
+		}
+		showRailHover(circle, row);
+	}
+
+	function onCircleRowLeave() {
+		cancelLongPress();
+		railHover = null;
+	}
+
+	function openRailMenuForRow(rowEl: HTMLElement | null, circle: StreetCircle | null = null) {
+		railHover = null;
+		closeRailBannersNow();
+		railMenuView = 'main';
+		if (!rowEl || !ladderMenuMatches()) {
+			railMenu = null;
+			return;
+		}
+		const rect = rowEl.getBoundingClientRect();
+		const panelRight = rowEl.closest('.split-side')?.getBoundingClientRect().right ?? rect.right;
+		const reservedH = circle ? 230 : 170;
+		const top = Math.max(8, Math.min(rect.top - 8, window.innerHeight - reservedH - 8));
+		railMenu = { top, left: Math.round(panelRight) + 8, circle };
+	}
+
+	// Кладёт круг в выбранную группу штатной функцией улочки (круг живёт в одной
+	// группе; из закреплённых переезжает в группу — A13) и закрывает меню.
+	async function pickMenuGroup(circle: StreetCircle, name: string) {
+		pinMenuKey = null;
+		railMenu = null;
+		railMenuView = 'main';
+		await addCircleToGroup(circle, name);
+	}
+
+	// Портал в body: всплывающая карточка не обрезается overflow прокручиваемого списка.
+	function portal(node: HTMLElement) {
+		if (typeof document === 'undefined') return;
+		document.body.appendChild(node);
+		return {
+			destroy() {
+				node.remove();
+			}
+		};
+	}
+
+	$effect(() => {
+		if (typeof window === 'undefined') return;
+		const mq = window.matchMedia(RAIL_LADDER_QUERY);
+		const cmq = window.matchMedia(COMPACT_MENU_QUERY);
+		const hideFloaters = () => {
+			railStep = mq.matches;
+			menuPopStep = cmq.matches;
+			railHover = null;
+			closeRailBannersNow();
+			if (!cmq.matches) railMenu = null;
+		};
+		hideFloaters();
+		mq.addEventListener?.('change', hideFloaters);
+		cmq.addEventListener?.('change', hideFloaters);
+		window.addEventListener('scroll', hideFloaters, true);
+		window.addEventListener('resize', hideFloaters);
+		return () => {
+			mq.removeEventListener?.('change', hideFloaters);
+			cmq.removeEventListener?.('change', hideFloaters);
+			window.removeEventListener('scroll', hideFloaters, true);
+			window.removeEventListener('resize', hideFloaters);
+		};
+	});
+
+	$effect(() => {
+		if (!menuPopStep || (pinMenuKey === null && groupMenuName === null)) railMenu = null;
+		if (pinMenuKey !== null || groupMenuName !== null) railHover = null;
+		if (railBannersOpen === 'light' && lightBannerCount === 0) closeRailBannersNow();
+		if (railBannersOpen === 'money' && !hasMoneyBanners) closeRailBannersNow();
+	});
+
+	function openRailBanners(kind: 'money' | 'light', e: MouseEvent) {
+		keepRailBanners();
+		if (!railLadderMatches()) {
+			closeRailBannersNow();
+			return;
+		}
+		railHover = null;
+		const el = e.currentTarget as HTMLElement;
+		const r = el.getBoundingClientRect();
+		const panelRight = el.closest('.split-side')?.getBoundingClientRect().right ?? r.right;
+		const reservedH = kind === 'money' ? 120 : 235;
+		// Панель всплывает напротив своей плашки; верх не режет буквы заголовка/вкладок.
+		const wantedTop = Math.max(8, Math.min(r.top - 4, window.innerHeight - reservedH - 8));
+		const textBoxes = [
+			...document.querySelectorAll('.split-main .cbar .top .t, .split-main .tabs [role="tab"]')
+		]
+			.map((node) => {
+				const b = node.getBoundingClientRect();
+				return { top: b.top, bottom: b.bottom };
+			})
+			.filter((b) => b.bottom > 0 && b.top < window.innerHeight);
+		let top = wantedTop;
+		for (const box of textBoxes) {
+			if (top > box.top - 3 && top < box.bottom + 3) {
+				const toUp = box.top - 6 - top;
+				const toDown = box.bottom + 6 - top;
+				top += Math.abs(toUp) <= Math.abs(toDown) ? toUp : toDown;
+			}
+		}
+		railBannersPos = { top: Math.max(8, top), left: Math.round(panelRight) + 8 };
+		railBannersOpen = kind;
+	}
+
+	function onBannerFlagEnter(kind: 'money' | 'light', e: MouseEvent) {
+		railBannersPinned = false;
+		openRailBanners(kind, e);
+	}
+
+	function scheduleCloseRailBanners() {
+		keepRailBanners();
+		railBannersTimer = setTimeout(() => {
+			if (!railBannersPinned) railBannersOpen = null;
+		}, 240);
+	}
+
+	function toggleRailBannersPin(kind: 'money' | 'light', e: MouseEvent) {
+		keepRailBanners();
+		if (!railLadderMatches()) {
+			closeRailBannersNow();
+			return;
+		}
+		if (railBannersOpen === kind && railBannersPinned) {
+			closeRailBannersNow();
+			return;
+		}
+		openRailBanners(kind, e);
+		railBannersPinned = true;
+	}
+
 	// Круг, где ещё не выбрано имя, в группу не кладётся: участия пока нет.
 	// Вышедший с правом читать — кладётся (A2): круг на его улочке.
 	function addableCirclesForGroup(group: StreetGroupView): StreetCircle[] {
@@ -404,6 +635,8 @@
 		pinMenuKey = null;
 		groupMenuName = null;
 		fabMenuOpen = false;
+		railHover = null;
+		closeRailBannersNow();
 		if (menuOpen || swallowsClick(pressMark)) return;
 		// Закрытый подпиской сервер — его «Доступ закрыт» (10.17), а не круг.
 		if (isServerClosed(circle.origin)) {
@@ -442,12 +675,35 @@
 			fabMenuOpen = false;
 			closed = true;
 		}
-		if ((pinMenuKey !== null || groupMenuName !== null) && !target.closest('.circle-row-card')) {
+		if (
+			(pinMenuKey !== null || groupMenuName !== null) &&
+			!target.closest('.circle-row-card, .rail-menu-pop')
+		) {
 			pinMenuKey = null;
 			groupMenuName = null;
 			closed = true;
 		}
+		// Закреплённая (тапом) панель баннеров на рейле закрывается касанием вне её и плашек.
+		if (
+			railBannersPinned &&
+			railBannersOpen &&
+			!target.closest('.rail-banners-pop') &&
+			!target.closest('.rail-banner-dock')
+		) {
+			closeRailBannersNow();
+		}
 		if (closed) pressMark = markLongPress();
+	}
+
+	function onWindowKeyDown(e: KeyboardEvent) {
+		if (e.key !== 'Escape') return;
+		if (railBannersOpen) closeRailBannersNow();
+		if (railHover) railHover = null;
+		if (railMenu && (pinMenuKey !== null || groupMenuName !== null)) {
+			pinMenuKey = null;
+			groupMenuName = null;
+			railMenu = null;
+		}
 	}
 
 	// Один круг может стоять и в «Закреплённых», и в группе: меню открывается
@@ -456,12 +712,14 @@
 		return `${section}|${circleKey(circle)}`;
 	}
 
-	function startLongPress(circle: StreetCircle, section: string) {
+	function startLongPress(circle: StreetCircle, section: string, e?: MouseEvent) {
 		if (circle.pendingJoin) return;
+		const rowEl = e?.currentTarget instanceof HTMLElement ? e.currentTarget : null;
 		clearTimeout(longPressTimer);
 		longPressTimer = setTimeout(() => {
 			pressMark = markLongPress();
 			pinMenuKey = menuKey(section, circle);
+			if (ladderMenuMatches()) openRailMenuForRow(rowEl, circle);
 		}, LONG_PRESS_MS);
 	}
 
@@ -500,7 +758,7 @@
 	function onGroupPointerDown(name: string, e: PointerEvent) {
 		if (e.pointerType === 'mouse' && e.button !== 0) return;
 		groupDownAt = Date.now();
-		startGroupLongPress(name);
+		startGroupLongPress(name, e);
 	}
 
 	function onGroupPointerUp(group: StreetGroupView) {
@@ -562,13 +820,15 @@
 		);
 	}
 
-	function startGroupLongPress(name: string) {
+	function startGroupLongPress(name: string, e?: PointerEvent) {
+		const headEl = e?.currentTarget instanceof HTMLElement ? e.currentTarget : null;
 		clearTimeout(groupLongPressTimer);
 		groupLongPressTimer = setTimeout(() => {
 			pressMark = markLongPress();
 			groupMenuName = name;
 			groupMenuOpenedAt = Date.now();
 			editingGroupName = null;
+			if (ladderMenuMatches()) openRailMenuForRow(headEl);
 		}, LONG_PRESS_MS);
 	}
 
@@ -586,6 +846,7 @@
 		pinMenuKey = menuKey(section, circle);
 		groupMenuName = null;
 		fabMenuOpen = false;
+		if (ladderMenuMatches()) openRailMenuForRow(e.currentTarget as HTMLElement, circle);
 	}
 
 	function onGroupContextMenu(group: StreetGroupView, e: MouseEvent) {
@@ -595,6 +856,7 @@
 		groupMenuName = group.name;
 		groupMenuOpenedAt = Date.now();
 		editingGroupName = null;
+		if (ladderMenuMatches()) openRailMenuForRow(e.currentTarget as HTMLElement);
 	}
 
 	function onFabContextMenu(e: MouseEvent) {
@@ -738,6 +1000,107 @@
 	}
 </script>
 
+{#snippet streetBanners(scope: 'all' | 'money' | 'light')}
+	{#if scope !== 'light'}
+		{#if showDonateBanner && payStatus?.banner}
+			<PayStreetBanner
+				variant="donate"
+				text={payStatus.banner.text}
+				dismissible={payStatus.banner.dismissible}
+				onclick={() => {
+					closeRailBannersNow();
+					void goto('/pay/help');
+				}}
+				ondismiss={() => void hideDonateBanner()}
+			/>
+		{/if}
+		{#if showReminder && payStatus?.expires_at}
+			<PayStreetBanner
+				variant="reminder"
+				expiresAtLabel={formatPayDate(payStatus.expires_at)}
+				reminderDaysLeft={payStatus.reminder_days_left}
+				onclick={() => {
+					closeRailBannersNow();
+					void goto('/pay/extend');
+				}}
+			/>
+		{/if}
+		{#if showPendingNotice && payStatus?.pending_at}
+			<PayStreetBanner
+				variant="pending"
+				pendingAtLabel={formatPayDate(payStatus.pending_at)}
+				expiresAtLabel={payStatus.expires_at ? formatPayDate(payStatus.expires_at) : null}
+			/>
+		{/if}
+	{/if}
+	{#if scope !== 'money'}
+		{#if androidUpdate.available && !androidUpdate.hidden}
+			<NewsBanner
+				version={androidUpdate.nextVersion}
+				title={`Вышла версия ${androidUpdate.nextVersion}`}
+				text="Обновить приложение"
+				onclick={() => {
+					closeRailBannersNow();
+					void goto('/settings');
+				}}
+				ondismiss={() => (androidUpdate.hidden = true)}
+			/>
+		{/if}
+		{#if browserHint && !empty}
+			<HintBanner
+				title="Рекомендуем Chrome или Vivaldi"
+				text="В них Wynd на Android работает стабильнее."
+				ondismiss={hideBrowserHint}
+			/>
+		{/if}
+		{#if pwaHint && !empty}
+			<NewsBanner
+				title="Wynd на главный экран"
+				text="Уведомления и запуск без адресной строки."
+				onclick={() => {
+					closeRailBannersNow();
+					void installPwa();
+				}}
+				ondismiss={hidePwaHint}
+			/>
+		{/if}
+		{#if appHint && !empty}
+			<NewsBanner
+				title="Приложение Wynd для Android"
+				text="Умеет больше и работает стабильнее."
+				onclick={() => {
+					closeRailBannersNow();
+					void goto('/app');
+				}}
+				ondismiss={hideAppHint}
+			/>
+		{/if}
+		{#if pushAttention}
+			<PushBanner
+				reason={pushAttention}
+				busy={pushBusy}
+				hint={pushHint}
+				onAction={() => void handlePushAction()}
+				onLater={() => {
+					dismissAndroidPushBanner();
+					pushAttention = null;
+					pushHint = '';
+				}}
+			/>
+		{/if}
+		{#if newsUnseen && !empty}
+			<NewsBanner
+				version={latestNewsVersion()}
+				onclick={() => {
+					closeRailBannersNow();
+					void goto('/settings/news?from=circles');
+				}}
+				ondismiss={hideNews}
+			/>
+		{/if}
+	{/if}
+{/snippet}
+
 {#snippet plusFab()}
 	<IconButton
 		class="wh-full"
@@ -752,7 +1115,7 @@
 	/>
 {/snippet}
 
-<svelte:window onpointerdown={onWindowPointerDown} />
+<svelte:window onpointerdown={onWindowPointerDown} onkeydown={onWindowKeyDown} />
 
 <ShellLayout
 	app
@@ -783,82 +1146,37 @@
 		{#if loading}
 			<Loading />
 		{:else}
-			{#if showDonateBanner && payStatus?.banner}
-				<PayStreetBanner
-					variant="donate"
-					text={payStatus.banner.text}
-					dismissible={payStatus.banner.dismissible}
-					onclick={() => goto('/pay/help')}
-					ondismiss={() => void hideDonateBanner()}
-				/>
-			{/if}
-			{#if showReminder && payStatus?.expires_at}
-				<PayStreetBanner
-					variant="reminder"
-					expiresAtLabel={formatPayDate(payStatus.expires_at)}
-					reminderDaysLeft={payStatus.reminder_days_left}
-					onclick={() => goto('/pay/extend')}
-				/>
-			{/if}
-			{#if showPendingNotice && payStatus?.pending_at}
-				<PayStreetBanner
-					variant="pending"
-					pendingAtLabel={formatPayDate(payStatus.pending_at)}
-					expiresAtLabel={payStatus.expires_at ? formatPayDate(payStatus.expires_at) : null}
-				/>
-			{/if}
-			{#if androidUpdate.available && !androidUpdate.hidden}
-				<NewsBanner
-					version={androidUpdate.nextVersion}
-					title={`Вышла версия ${androidUpdate.nextVersion}`}
-					text="Обновить приложение"
-					onclick={() => goto('/settings')}
-					ondismiss={() => (androidUpdate.hidden = true)}
-				/>
-			{/if}
-			{#if browserHint && !empty}
-				<HintBanner
-					title="Рекомендуем Chrome или Vivaldi"
-					text="В них Wynd на Android работает стабильнее."
-					ondismiss={hideBrowserHint}
-				/>
-			{/if}
-			{#if pwaHint && !empty}
-				<NewsBanner
-					title="Wynd на главный экран"
-					text="Уведомления и запуск без адресной строки."
-					onclick={() => void installPwa()}
-					ondismiss={hidePwaHint}
-				/>
-			{/if}
-			{#if appHint && !empty}
-				<NewsBanner
-					title="Приложение Wynd для Android"
-					text="Умеет больше и работает стабильнее."
-					onclick={() => goto('/app')}
-					ondismiss={hideAppHint}
-				/>
-			{/if}
-			{#if pushAttention}
-				<PushBanner
-					reason={pushAttention}
-					busy={pushBusy}
-					hint={pushHint}
-					onAction={() => void handlePushAction()}
-					onLater={() => {
-						dismissAndroidPushBanner();
-						pushAttention = null;
-						pushHint = '';
-					}}
-				/>
-			{/if}
-			{#if newsUnseen && !empty}
-				<NewsBanner
-					version={latestNewsVersion()}
-					onclick={() => goto('/settings/news?from=circles')}
-					ondismiss={hideNews}
-				/>
-			{/if}
+			<div class="rail-banner-dock">
+				{#if hasMoneyBanners}
+					<button
+						type="button"
+						class="rail-banner-flag money"
+						aria-expanded={railBannersOpen === 'money'}
+						onclick={(e) => toggleRailBannersPin('money', e)}
+						onmouseenter={(e) => onBannerFlagEnter('money', e)}
+						onmouseleave={scheduleCloseRailBanners}
+					>
+						<Icon name="bell" size="sm" />
+						<span>Оплата</span>
+					</button>
+				{/if}
+				{#if lightBannerCount > 0}
+					<button
+						type="button"
+						class="rail-banner-flag light"
+						aria-expanded={railBannersOpen === 'light'}
+						onclick={(e) => toggleRailBannersPin('light', e)}
+						onmouseenter={(e) => onBannerFlagEnter('light', e)}
+						onmouseleave={scheduleCloseRailBanners}
+					>
+						<Icon name="dots" size="sm" />
+						<span>Ещё {lightBannerCount}</span>
+					</button>
+				{/if}
+			</div>
+			<div class="street-banners-flow">
+				{@render streetBanners('all')}
+			</div>
 			{#if empty}
 				<EmptyState title="Ни одного круга" place="list">
 					Круг — это место, куда сворачивают. Заведите свой или откройте присланную ссылку.
@@ -897,16 +1215,19 @@
 							badge={circle.unread || undefined}
 							dot={circle.responses}
 							color={circle.color}
-							card={pinMenuKey === menuKey('pin', circle)}
+							card={pinMenuKey === menuKey('pin', circle) && !menuPopStep}
 							selected={isSelected(circle)}
 							actionLabel={door.actionLabel}
 							actionLabel2={door.actionLabel2}
 							onaction={() => void confirmPin(circle)}
 							onaction2={door.onaction2}
 							onclick={() => openCircle(circle)}
-							onmousedown={() => startLongPress(circle, 'pin')}
+							onmouseenter={(e) => onCircleHoverEnter(circle, e)}
+							onfocus={(e) => onCircleFocus(circle, e)}
+							onblur={() => (railHover = null)}
+							onmousedown={(e) => startLongPress(circle, 'pin', e)}
 							onmouseup={cancelLongPress}
-							onmouseleave={cancelLongPress}
+							onmouseleave={onCircleRowLeave}
 							ontouchstart={() => startLongPress(circle, 'pin')}
 							ontouchend={cancelLongPress}
 							ontouchcancel={cancelLongPress}
@@ -933,7 +1254,7 @@
 							}}
 							onblur={() => void saveRenameGroup()}
 						/>
-					{:else if groupMenuName === group.name}
+					{:else if groupMenuName === group.name && !menuPopStep}
 						<GroupFoldCard
 							label={group.name}
 							count={groupMemberCount(group)}
@@ -959,7 +1280,7 @@
 							oncontextmenu={(e) => onGroupContextMenu(group, e)}
 						/>
 					{/if}
-					{#if !group.collapsed && groupMenuName !== group.name}
+					{#if !group.collapsed && (groupMenuName !== group.name || menuPopStep)}
 						{#each circlesInGroup(group) as circle (circleKey(circle))}
 							{@const door = doorRowActions(circle)}
 							<CircleRow
@@ -973,16 +1294,19 @@
 								badge={circle.unread || undefined}
 								dot={circle.responses}
 								color={circle.color}
-								card={pinMenuKey === menuKey(`g:${group.name}`, circle)}
+								card={pinMenuKey === menuKey(`g:${group.name}`, circle) && !menuPopStep}
 								selected={isSelected(circle)}
 								actionLabel={door.actionLabel}
 								actionLabel2={door.actionLabel2}
 								onaction={() => void confirmPin(circle)}
 								onaction2={door.onaction2}
 								onclick={() => openCircle(circle)}
-								onmousedown={() => startLongPress(circle, `g:${group.name}`)}
+								onmouseenter={(e) => onCircleHoverEnter(circle, e)}
+								onfocus={(e) => onCircleFocus(circle, e)}
+								onblur={() => (railHover = null)}
+								onmousedown={(e) => startLongPress(circle, `g:${group.name}`, e)}
 								onmouseup={cancelLongPress}
-								onmouseleave={cancelLongPress}
+								onmouseleave={onCircleRowLeave}
 								ontouchstart={() => startLongPress(circle, `g:${group.name}`)}
 								ontouchend={cancelLongPress}
 								ontouchcancel={cancelLongPress}
@@ -1044,16 +1368,19 @@
 							badge={circle.unread || undefined}
 							dot={circle.responses}
 							color={circle.color}
-							card={pinMenuKey === menuKey('rest', circle)}
+							card={pinMenuKey === menuKey('rest', circle) && !menuPopStep}
 							selected={isSelected(circle)}
 							actionLabel={door.actionLabel}
 							actionLabel2={door.actionLabel2}
 							onaction={() => void confirmPin(circle)}
 							onaction2={door.onaction2}
 							onclick={() => openCircle(circle)}
-							onmousedown={() => startLongPress(circle, 'rest')}
+							onmouseenter={(e) => onCircleHoverEnter(circle, e)}
+							onfocus={(e) => onCircleFocus(circle, e)}
+							onblur={() => (railHover = null)}
+							onmousedown={(e) => startLongPress(circle, 'rest', e)}
 							onmouseup={cancelLongPress}
-							onmouseleave={cancelLongPress}
+							onmouseleave={onCircleRowLeave}
 							ontouchstart={() => startLongPress(circle, 'rest')}
 							ontouchend={cancelLongPress}
 							ontouchcancel={cancelLongPress}
@@ -1065,6 +1392,120 @@
 		{/if}
 	</div>
 </ShellLayout>
+
+{#if railStep && railHover}
+	{@const hover = railHover}
+	<div
+		class="rail-circle-pop"
+		class:dark={isDark()}
+		style:left="{hover.left}px"
+		style:top="{hover.top}px"
+		use:portal
+	>
+		{#if hover.circle.pinned || hover.group}
+			<div class="rail-circle-pop-g">
+				{hover.circle.pinned
+					? hover.group
+						? `Закреплён · ${hover.group}`
+						: 'Закреплён'
+					: hover.group}
+			</div>
+		{/if}
+		<CircleRow
+			initial={hover.circle.initial}
+			avatarSrc={hover.circle.avatarUrl}
+			name={hover.circle.name}
+			preview={hover.circle.preview}
+			silent={silentHost(hover.circle)}
+			closed={closedHost(hover.circle)}
+			time={hover.circle.time}
+			badge={hover.circle.unread || undefined}
+			dot={hover.circle.responses}
+			color={hover.circle.color}
+			card={true}
+			selected={isSelected(hover.circle)}
+		/>
+	</div>
+{/if}
+
+{#if menuPopStep && railMenu && (pinMenuKey !== null || groupMenuName !== null)}
+	{@const menu = railMenu}
+	<div
+		class="rail-menu-pop"
+		class:dark={isDark()}
+		style:left="{menu.left}px"
+		style:top="{menu.top}px"
+		use:portal
+	>
+		{#if pinMenuKey !== null && menu.circle}
+			{@const mCircle = menu.circle}
+			{@const door = doorRowActions(mCircle)}
+			{#if railMenuView === 'main'}
+				<div class="rail-menu-title">{mCircle.name}</div>
+				<button type="button" class="fab-menu-item" onclick={() => void confirmPin(mCircle)}>
+					{door.actionLabel}
+				</button>
+				<button type="button" class="fab-menu-item" onclick={() => (railMenuView = 'groups')}>
+					В группу…
+				</button>
+				{#if door.actionLabel2 && door.onaction2}
+					<button type="button" class="fab-menu-item" onclick={() => door.onaction2?.()}>
+						{door.actionLabel2}
+					</button>
+				{/if}
+			{:else}
+				<div class="rail-menu-title">{mCircle.name} — в группу</div>
+				{#if groups.length}
+					<div class="rail-menu-groups">
+						{#each groups as g (g.name)}
+							<button
+								type="button"
+								class="fab-menu-item"
+								onclick={() => void pickMenuGroup(mCircle, g.name)}
+							>
+								{g.name}
+							</button>
+						{/each}
+					</div>
+				{:else}
+					<div class="rail-menu-empty">Нет групп — создайте через «+»</div>
+				{/if}
+			{/if}
+		{:else if groupMenuName !== null}
+			{@const mGroup = groups.find((g) => g.name === groupMenuName)}
+			{#if mGroup}
+				<div class="rail-menu-title">{mGroup.name}</div>
+				<button type="button" class="fab-menu-item" onclick={() => startRenameGroup(mGroup)}>
+					Переименовать
+				</button>
+				<button
+					type="button"
+					class="fab-menu-item"
+					onclick={() => void deleteGroupByName(mGroup.name)}
+				>
+					Удалить группу
+				</button>
+			{/if}
+		{/if}
+	</div>
+{/if}
+
+{#if railStep && railBannersOpen}
+	{@const bScope = railBannersOpen}
+	<div
+		class="rail-banners-pop"
+		class:dark={isDark()}
+		style:left="{railBannersPos.left}px"
+		style:top="{railBannersPos.top}px"
+		role="region"
+		aria-label="Баннеры улочки"
+		onmouseenter={keepRailBanners}
+		onmouseleave={scheduleCloseRailBanners}
+		use:portal
+	>
+		{@render streetBanners(bScope)}
+	</div>
+{/if}
 
 {#if installHelp}
 	<Scrim onclick={() => (installHelp = false)} />
