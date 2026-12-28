@@ -40,10 +40,44 @@ export function shouldAnimateScreenTransition(
 	) {
 		return false;
 	}
-	// Широкий интерфейс: смена круга не анимируется — список слева остаётся,
-	// а анимация всего root дёргает его (11.12, UI-замечания).
+	// Широкий интерфейс: смена круга идёт своей анимацией правой панели
+	// (isCirclePanelTransition), а не кросс-фейдом всего окна (C255).
+	if (isCirclePanelTransition(from, to)) {
+		return false;
+	}
 	if (splitLayout() && isCirclePath(from.pathname) && isCirclePath(to.pathname)) {
 		return false;
 	}
 	return true;
+}
+
+/** Поверхность широкого каркаса с правой колонкой (.split-main): улочка и экраны круга, кроме /join и /new. */
+function isWideCircleSurface(pathname: string): boolean {
+	if (pathname === '/circles') return true;
+	if (pathname.startsWith('/circles/new')) return false;
+	const m = /^\/circles\/([^/]+)(?:\/.*)?$/.exec(pathname);
+	if (!m) return false;
+	return m[1] !== 'join';
+}
+
+/** Идентификатор круга из пути широкого каркаса ('' для /circles). */
+function wideCircleId(pathname: string): string {
+	if (pathname === '/circles') return '';
+	return /^\/circles\/([^/]+)/.exec(pathname)?.[1] ?? '';
+}
+
+/**
+ * C255: на широком окне смена круга (A → B, вкладки A → вкладки B, настройки A → круг B)
+ * анимируется кросс-фейдом только правой колонки `.split-main`, а левая колонка
+ * списка остаётся неподвижной. Переходы внутри одного круга (вкладки, настройки
+ * того же круга) этим правилом не охватываются.
+ */
+export function isCirclePanelTransition(
+	from: { pathname: string } | undefined,
+	to: { pathname: string } | undefined
+): boolean {
+	if (!splitLayout() || !from || !to) return false;
+	if (from.pathname === to.pathname) return false;
+	if (!isWideCircleSurface(from.pathname) || !isWideCircleSurface(to.pathname)) return false;
+	return wideCircleId(from.pathname) !== wideCircleId(to.pathname);
 }
