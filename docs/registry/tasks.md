@@ -100,7 +100,7 @@
 | §27 | Android | 27. Аудит оболочки Android по документации (C159) — открытых шагов: 1 | `docs/testing/pending-device-checks.md` | — |
 | §3 | Android | 3.а Первый выпуск Wynd Android — 0.1.0, планы 50 и 65 — открытых шагов: 1 | `docs/testing/pending-device-checks.md` | — |
 | §33 | Android | 33. Вшитый интерфейс Android по умолчанию — открытых шагов: 2 | `docs/testing/pending-device-checks.md` | — |
-| §56 | Android | 56. «Приложение»: первый кадр без сдвига компоновки (05.12) — открытых шагов: 3 | `docs/testing/pending-device-checks.md` | — |
+| §56 | Android | 56. «Приложение»: первый кадр без сдвига компоновки (05.12) — открытых шагов: 3 | `docs/testing/pending-device-checks.md` | 28.12 OPPO 0.1.30: частичный прогон без закрытия — переходный кадр 1 в светлой серии отличается от кадра 2, Loading не пойман, формулировка шага устарела к 0.1.30 (`docs/testing/live-2026-12-28-oppo-tail/README.md`) |
 | §61 | Android | 61. Системная «Назад» с «Настроек» (C223, 06.12) — открытых шагов: 1 | `docs/testing/pending-device-checks.md` | Исходный сценарий C223 (пустая история WebView) не воспроизведён; попытки 08.12 отклонены системой |
 | §62 | Android | 62. Телефон realme RMX3085 (realme 8): что его ждёт (07.12) — открытых шагов: 11 | `docs/testing/pending-device-checks.md` | — |
 | §9 | Android | 9. Проверки после Android-сессии 20 ноября — открытых шагов: 4 | `docs/testing/pending-device-checks.md` | — |
@@ -119,7 +119,7 @@
 | §32 | Push | 32. Wynd Push в Мастерской (план 76) — открытых шагов: 2 | `docs/testing/pending-device-checks.md` | — |
 | §38 | Push | 38. Wynd Push — доставщик: экраны шага 6 (план 76) — открытых шагов: 1 | `docs/testing/pending-device-checks.md` | — |
 | §39 | Push | 39. Wynd Push в Wynd: сервер уведомлений (план 76, шаг 7) — открытых шагов: 5 | `docs/testing/pending-device-checks.md` | — |
-| §58 | Push | 58. Wynd Push: уведомления приложения (05.12) — открытых шагов: 1 | `docs/testing/pending-device-checks.md` | OPPO 0.1.30 + Push 0.1.14: открытие/список, пустое состояние, приход без перезахода и несколько серверов — ПРОЙДЕНО; осталась тёмная тема |
+| §58 | Push | 58. Wynd Push: уведомления приложения (05.12) — открытых шагов: 1 | `docs/testing/pending-device-checks.md` | OPPO 0.1.30 + Push 0.1.14: открытие/список, пустое состояние, приход без перезахода и несколько серверов — ПРОЙДЕНО; осталась тёмная тема; 28.12 ручная «Тёмная» повторно подтверждена, системная на ColorOS недоступна (`docs/testing/live-2026-12-28-oppo-tail/README.md`) |
 | §59 | Push | 59. Многосерверность: сервер подписки в клиенте (05.12) — открытых шагов: 3 | `docs/testing/pending-device-checks.md` | — |
 | C222 | Push | C222. Доставщик: чужое приложение на экране подтверждения считалось своим (06.12, instrumentation-тесты контракта — реестр §38). | `docs/plans/debt.plans.md` | Сценарий §38 |
 | — | Настольный | Диалоги подтверждения удаления (20.12, `fea10c89`, `b466aee5`): удалить запись из compose, комментарий и реплику из очереди — карточка исчезает сразу | `docs/plans/debt.plans.md` | Живой повтор на стенде или устройстве |
