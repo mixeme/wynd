@@ -1,0 +1,218 @@
+{
+  "sourceCommit": "5d6fa54900b266ba6c68df68e5a03ec90c3ce92e",
+  "manifest": [
+    {
+      "file": "1-list-200-banners.png",
+      "label": "Ступень 200 px: баннер подписки выделен, лёгкие баннеры компактны",
+      "sha256": "340bd62b636632027951fc8523acb8fe40654e3582ff565b2443f3bdf9b093d8",
+      "viewport": {
+        "w": 1280,
+        "h": 860
+      },
+      "sideWidth": 200,
+      "mainWidth": 1080,
+      "mainX": 200,
+      "fabBox": {
+        "x": 125,
+        "y": 782
+      },
+      "fabRowOverlap": 0,
+      "visibleFlowBanners": 3,
+      "reminderInFlow": true,
+      "lightFlagText": "Ещё 2",
+      "moneyFlagVisible": false,
+      "lightFlagVisible": false,
+      "circlePopPresent": false,
+      "bPopPresent": false,
+      "bPopBox": null,
+      "bPopText": null,
+      "bPopBannersCount": 0,
+      "moneyFlagY": 0,
+      "lightFlagY": 0,
+      "compactBannersInfo": [
+        {
+          "h": 26,
+          "mutedHidden": true,
+          "closeInside": true
+        },
+        {
+          "h": 26,
+          "mutedHidden": true,
+          "closeInside": true
+        }
+      ]
+    },
+    {
+      "file": "2-rail-76-banners.png",
+      "label": "Ступень 76 px: плашки «Оплата» и «Ещё N» показывают присутствие баннеров",
+      "sha256": "7353b47f2d8b86ac34bc0d70be9de6fbc7dcfed761aacfa223d2cba0837fc235",
+      "viewport": {
+        "w": 1120,
+        "h": 800
+      },
+      "sideWidth": 76,
+      "mainWidth": 1044,
+      "mainX": 76,
+      "fabBox": {
+        "x": 10,
+        "y": 722
+      },
+      "fabRowOverlap": 0,
+      "visibleFlowBanners": 0,
+      "reminderInFlow": false,
+      "lightFlagText": "Ещё 2",
+      "moneyFlagVisible": true,
+      "lightFlagVisible": true,
+      "circlePopPresent": false,
+      "bPopPresent": false,
+      "bPopBox": null,
+      "bPopText": null,
+      "bPopBannersCount": 0,
+      "moneyFlagY": 12,
+      "lightFlagY": 63,
+      "compactBannersInfo": []
+    },
+    {
+      "file": "3-rail-banner-money-pop.png",
+      "label": "Рейл 76 px: наведение на «Оплата» открывает полный баннер подписки",
+      "sha256": "ffd29a30658420874d4dd241de1f8bbc9176081dd6c60f9ca58dc7b6cb5bf881",
+      "viewport": {
+        "w": 1120,
+        "h": 800
+      },
+      "sideWidth": 76,
+      "mainWidth": 1044,
+      "mainX": 76,
+      "fabBox": {
+        "x": 10,
+        "y": 722
+      },
+      "fabRowOverlap": 0,
+      "visibleFlowBanners": 0,
+      "reminderInFlow": false,
+      "lightFlagText": "Ещё 2",
+      "moneyFlagVisible": true,
+      "lightFlagVisible": true,
+      "circlePopPresent": false,
+      "bPopPresent": true,
+      "bPopBox": {
+        "x": 84,
+        "y": 8,
+        "w": 340,
+        "h": 92
+      },
+      "bPopText": "Подписка до 15 января 2027 Через 18 дней круги закроются.",
+      "bPopBannersCount": 1,
+      "moneyFlagY": 12,
+      "lightFlagY": 63,
+      "compactBannersInfo": []
+    },
+    {
+      "file": "4-rail-banner-light-pop.png",
+      "label": "Рейл 76 px: наведение на «Ещё» открывает информационные баннеры",
+      "sha256": "c654879b19301734a51a7f1f0de46e74bb11acf1bbcc5e506f5c721eeea3e08e",
+      "viewport": {
+        "w": 1120,
+        "h": 800
+      },
+      "sideWidth": 76,
+      "mainWidth": 1044,
+      "mainX": 76,
+      "fabBox": {
+        "x": 10,
+        "y": 722
+      },
+      "fabRowOverlap": 0,
+      "visibleFlowBanners": 0,
+      "reminderInFlow": false,
+      "lightFlagText": "Ещё 2",
+      "moneyFlagVisible": true,
+      "lightFlagVisible": true,
+      "circlePopPresent": false,
+      "bPopPresent": true,
+      "bPopBox": {
+        "x": 84,
+        "y": 45,
+        "w": 340,
+        "h": 203
+      },
+      "bPopText": "Wynd на главный экран Уведомления и запуск без адресной строки. Что нового? Wynd 0.77: коротко о том, что изменилось",
+      "bPopBannersCount": 2,
+      "moneyFlagY": 12,
+      "lightFlagY": 63,
+      "compactBannersInfo": []
+    },
+    {
+      "file": "5-rail-card-hover-with-banners.png",
+      "label": "Рейл 76 px: карточка круга работает рядом с индикаторами баннеров, без наложения всплывающих окон",
+      "sha256": "20e6b503377c502e2fdfdac13beba6bdd9e1c6b7062d36b362523e70b0e0095e",
+      "viewport": {
+        "w": 1120,
+        "h": 800
+      },
+      "sideWidth": 76,
+      "mainWidth": 1044,
+      "mainX": 76,
+      "fabBox": {
+        "x": 10,
+        "y": 722
+      },
+      "fabRowOverlap": 0,
+      "visibleFlowBanners": 0,
+      "reminderInFlow": false,
+      "lightFlagText": "Ещё 2",
+      "moneyFlagVisible": true,
+      "lightFlagVisible": true,
+      "circlePopPresent": true,
+      "bPopPresent": false,
+      "bPopBox": null,
+      "bPopText": null,
+      "bPopBannersCount": 0,
+      "moneyFlagY": 12,
+      "lightFlagY": 63,
+      "compactBannersInfo": []
+    },
+    {
+      "file": "6-full-list-340-banners.png",
+      "label": "Ступень 340 px (основа, окно 1600×1220): баннеры в штатном виде",
+      "sha256": "607623b54b8af8c732c5229bf041bdeac9dd67f5b203e961265e850b07c89162",
+      "viewport": {
+        "w": 1600,
+        "h": 1220
+      },
+      "sideWidth": 340,
+      "mainWidth": 1260,
+      "mainX": 340,
+      "fabBox": {
+        "x": 266,
+        "y": 1142
+      },
+      "fabRowOverlap": 0,
+      "visibleFlowBanners": 3,
+      "reminderInFlow": true,
+      "lightFlagText": "Ещё 2",
+      "moneyFlagVisible": false,
+      "lightFlagVisible": false,
+      "circlePopPresent": false,
+      "bPopPresent": false,
+      "bPopBox": null,
+      "bPopText": null,
+      "bPopBannersCount": 0,
+      "moneyFlagY": 0,
+      "lightFlagY": 0,
+      "compactBannersInfo": [
+        {
+          "h": 84.4,
+          "mutedHidden": false,
+          "closeInside": true
+        },
+        {
+          "h": 84.4,
+          "mutedHidden": false,
+          "closeInside": true
+        }
+      ]
+    }
+  ],
+  "runtimeErrors": []
+}
