@@ -11,7 +11,7 @@ import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const outDir = path.join(root, 'docs/testing/compact-ladder-impl5-2026-12-28');
+const outDir = path.join(root, 'docs/testing/compact-ladder-impl6-2026-12-28');
 const approvedDir = path.join(root, 'docs/testing/compact-ladder-banners3-2026-12-28');
 const portNum = Number(process.env.WYND_PORT || 5207);
 const base = process.env.WYND_BASE ?? `http://127.0.0.1:${portNum}`;
@@ -527,7 +527,7 @@ try {
 	assert.equal(pickM.menuPopPresent, true, 'список групп открыт в поповере');
 	assert.deepEqual(pickM.menuActions, ['Друзья и дела', 'Семья'], `список групп: ${JSON.stringify(pickM.menuActions)}`);
 	assert.equal(pickM.menuAllSingleLine, true, 'пункты групп однострочные');
-	assert.equal(pickM.menuTitle, 'Большой семейный круг — В группу', 'заголовок выбора группы — «Круг: имя», не путается с группой');
+	assert.equal(pickM.menuTitle, 'Большой семейный круг — в группу', 'заголовок выбора группы — «Круг: имя», не путается с группой');
 	await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1000, y: 700 });
 	await sleep(120);
 	await shot('16-rail-group-picker.png', 'Рейл 76 px: выбор группы после пункта «В группу…»');
@@ -659,7 +659,7 @@ try {
 	const pick200M = await shot('18-list-200-group-picker.png', 'Ступень 200 px: выбор группы для круга в поповере');
 	assert.deepEqual(pick200M.menuActions, ['Друзья и дела', 'Семья'], 'список групп на 200 открыт');
 	assert.equal(pick200M.menuAllSingleLine, true, 'пункты групп на 200 однострочные');
-	assert.equal(pick200M.menuTitle, 'Дом и ремонт — В группу', 'заголовок выбора группы на 200 — «Круг: Дом и ремонт»');
+	assert.equal(pick200M.menuTitle, 'Дом и ремонт — в группу', 'заголовок выбора группы на 200 — «Круг: Дом и ремонт»');
 	// Закрываем без изменения, чтобы раскладка оставалась эталонной.
 	await evaluate(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
 	await sleep(200);
