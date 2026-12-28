@@ -859,6 +859,7 @@ try {
   );
   await evaluate(`window.__feedDelayMs = 2000;`);
   const respCBefore = (await probe()).feedResp.c3 || 0;
+  await evaluate(`window.__vtRecords = [];`);
   await armRowClickClock("Походы выходного дня");
   await startTrace();
   const pC = await rowPos("Походы выходного дня");
