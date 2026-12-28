@@ -1,13 +1,17 @@
 ﻿<script lang="ts">
 	import PhotoPlaceholder from '$ui/data/PhotoPlaceholder.svelte';
+	import { lazyOnce } from '$lib/media/lazy-visible';
 
 	let {
 		title,
 		subtitle,
 		cover,
 		coverUrl,
+		hasCover = false,
 		photoCount,
 		onclick,
+		oncoverview,
+		oncovererror,
 		class: className = '',
 		style = ''
 	}: {
@@ -15,24 +19,38 @@
 		subtitle: string;
 		cover?: string;
 		coverUrl?: string;
+		hasCover?: boolean;
 		photoCount?: number | string;
 		onclick?: () => void;
+		oncoverview?: () => void;
+		oncovererror?: (url: string) => void;
 		class?: string;
 		style?: string;
 	} = $props();
+	let failedCoverUrl = $state<string>();
+
+	function coverFailed(event: Event) {
+		const url = (event.currentTarget as HTMLImageElement).getAttribute('src');
+		if (!url || url !== coverUrl) return;
+		failedCoverUrl = url;
+		oncovererror?.(url);
+	}
 </script>
 
 {#snippet body()}
-	{#if coverUrl && coverUrl.trim()}
+	{#if hasCover || coverUrl?.trim()}
 		<PhotoPlaceholder {photoCount} compactCount style="aspect-ratio:1/1">
-			<img
-				loading="lazy"
-				decoding="async"
-				draggable="false"
-				src={coverUrl}
-				alt=""
-				style="width:100%;height:100%;object-fit:cover;border-radius:inherit"
-			/>
+			{#if coverUrl?.trim() && coverUrl !== failedCoverUrl}
+				<img
+					loading="lazy"
+					decoding="async"
+					draggable="false"
+					src={coverUrl}
+					onerror={coverFailed}
+					alt=""
+					style="width:100%;height:100%;object-fit:cover;border-radius:inherit"
+				/>
+			{/if}
 		</PhotoPlaceholder>
 	{:else if cover}
 		<PhotoPlaceholder variant={cover} {photoCount} compactCount style="aspect-ratio:1/1" />
@@ -44,11 +62,17 @@
 {/snippet}
 
 {#if onclick}
-	<button type="button" class={className} {style} {onclick}>
+	<button
+		type="button"
+		class={className}
+		{style}
+		{onclick}
+		use:lazyOnce={coverUrl ? undefined : oncoverview}
+	>
 		{@render body()}
 	</button>
 {:else}
-	<div class={className} {style}>
+	<div class={className} {style} use:lazyOnce={coverUrl ? undefined : oncoverview}>
 		{@render body()}
 	</div>
 {/if}

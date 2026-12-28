@@ -19,7 +19,7 @@
 	import { groupByMonth } from '$lib/journal/group';
 	import { dayCoverTileId } from '$lib/journal/present';
 	import type { DaySummary } from '$lib/journal/types';
-	import { resolveMediaUrls } from '$lib/media/batch';
+	import { MEDIA_BATCH, resolveMediaUrls } from '$lib/media/batch';
 	import { markDayPromptSeen } from '$lib/idb/db';
 	import { registerRefetch } from '$lib/sync/sync';
 	import { LiveRead } from '$lib/sync/live-read';
@@ -43,19 +43,42 @@
 	let freshApplied = false;
 	let cachedRequested = false;
 
-	// Обложки порциями по 64: скачивание идёт пачками batch-хелпера, а в словарь
-	// ($state) пишется раз на порцию — мутация на каждый блоб перерисовывала
-	// весь список дней на каждую скачанную картинку. Между порциями уступаем кадр.
-	async function resolveCovers(items: DayView[]) {
-		const withCover = items.map((d) => d.coverBlobId).filter((id): id is string => !!id);
-		const ids = [...new Set(withCover)].filter((id) => !coverUrls[id]);
-		for (let i = 0; i < ids.length; i += 64) {
-			const chunkUrls: Record<string, string> = {};
-			await resolveMediaUrls(circle.origin, ids.slice(i, i + 64), (blobId, url) => {
-				chunkUrls[blobId] = url;
-			});
-			if (Object.keys(chunkUrls).length) coverUrls = { ...coverUrls, ...chunkUrls };
-			await new Promise((resolve) => setTimeout(resolve, 0));
+	// Загружаем только обложки, подошедшие к экрану. Сотни адресов сразу
+	// вытесняют друг друга из кэша object URL ещё до декодирования изображения.
+	const coverQueue = new Set<string>();
+	const viewedCovers = new Set<string>();
+	const pendingCovers = new Set<string>();
+	let drainingCovers = false;
+	let disposed = false;
+
+	function requestCover(id: string, failedUrl?: string) {
+		viewedCovers.add(id);
+		if (disposed || pendingCovers.has(id) || (coverUrls[id] && coverUrls[id] !== failedUrl)) {
+			return;
+		}
+		pendingCovers.add(id);
+		coverQueue.add(id);
+		if (!drainingCovers) {
+			drainingCovers = true;
+			queueMicrotask(() => void drainCovers());
+		}
+	}
+
+	async function drainCovers() {
+		try {
+			while (!disposed && coverQueue.size) {
+				const ids = [...coverQueue].slice(0, MEDIA_BATCH);
+				for (const id of ids) coverQueue.delete(id);
+				try {
+					await resolveMediaUrls(circle.origin, ids, (id, url) => {
+						if (!disposed) coverUrls[id] = url;
+					});
+				} finally {
+					for (const id of ids) pendingCovers.delete(id);
+				}
+			}
+		} finally {
+			drainingCovers = false;
 		}
 	}
 
@@ -96,7 +119,6 @@
 		);
 		if (!painted) return;
 		loading = false;
-		void resolveCovers(days);
 	}
 
 	async function loadData() {
@@ -108,8 +130,13 @@
 			const views = buildDayViews(daysSnap.days);
 			days = views;
 			loading = false;
-			// Обложки не держат экран — пачки ложатся поверх показанных карточек.
-			void resolveCovers(views);
+			// При обновлении повторяем неудачные попытки только для обложек,
+			// которые уже подошли к экрану, не запускаем всю сетку заново.
+			for (const { coverBlobId } of views) {
+				if (coverBlobId && viewedCovers.has(coverBlobId) && !coverUrls[coverBlobId]) {
+					requestCover(coverBlobId);
+				}
+			}
 		} catch (err) {
 			error = isAccessError(err) ? 'Нет доступа' : 'Не удалось загрузить дни';
 		} finally {
@@ -130,6 +157,8 @@
 		() => live.request()
 	);
 	onDestroy(() => {
+		disposed = true;
+		coverQueue.clear();
 		ptr.destroy();
 		live.stop();
 	});
@@ -194,13 +223,19 @@
 				<MonthLabel>{group.label}</MonthLabel>
 				<DayGrid>
 					{#each group.items as day (day.entryDate)}
-						<DayCard
-							title={day.title}
-							subtitle={day.subtitle}
-							coverUrl={day.coverBlobId ? coverUrls[day.coverBlobId] : undefined}
-							photoCount={day.photoCount}
-							onclick={() => openDay(day.entryDate)}
-						/>
+						{@const coverId = day.coverBlobId}
+						{#key coverId}
+							<DayCard
+								title={day.title}
+								subtitle={day.subtitle}
+								coverUrl={coverId ? coverUrls[coverId] : undefined}
+								hasCover={Boolean(coverId)}
+								photoCount={day.photoCount}
+								onclick={() => openDay(day.entryDate)}
+								oncoverview={coverId ? () => requestCover(coverId) : undefined}
+								oncovererror={coverId ? (url) => requestCover(coverId, url) : undefined}
+							/>
+						{/key}
 					{/each}
 				</DayGrid>
 			{/each}

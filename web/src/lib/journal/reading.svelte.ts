@@ -171,8 +171,13 @@ export class CircleReading {
 	 * сразу: на слабом телефоне сотни `Blob` и `createObjectURL` забивали
 	 * главный поток уже после отрисовки первого кадра.
 	 */
-	ensureMedia(id: string): void {
-		if (!id || this.mediaUrls[id] || this.inFlightCovers.has(id)) return;
+	ensureMedia(id: string, failedUrl?: string): void {
+		if (
+			!id ||
+			(this.mediaUrls[id] && this.mediaUrls[id] !== failedUrl) ||
+			this.inFlightCovers.has(id)
+		)
+			return;
 		this.inFlightCovers.add(id);
 		void this.resolveOneMedia(id).finally(() => this.inFlightCovers.delete(id));
 	}

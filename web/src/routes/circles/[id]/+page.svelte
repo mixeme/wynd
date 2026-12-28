@@ -998,6 +998,7 @@
 						caption="{ev.day.caption} · {formatPostTime(ev.created_at)}"
 						onclick={() => openDay(ev.day!.entry_date)}
 						oncoverview={coverId ? () => reading.ensureMedia(coverId) : undefined}
+						oncovererror={coverId ? (url) => reading.ensureMedia(coverId, url) : undefined}
 					/>
 				{:else if ev.kind === 'identity.renamed' || ev.kind === 'identity.avatar_set' || ev.kind === 'identity.avatar_cleared' || ev.kind === 'circle.renamed' || ev.kind === 'circle.avatar_set' || ev.kind === 'circle.avatar_cleared'}
 					{@const avatarUrl =

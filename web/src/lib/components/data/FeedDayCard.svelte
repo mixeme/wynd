@@ -14,6 +14,7 @@
 		caption,
 		onclick,
 		oncoverview,
+		oncovererror,
 		class: className = '',
 		style = ''
 	}: {
@@ -28,9 +29,19 @@
 		onclick: () => void;
 		/** Запрос адреса обложки при подходе карточки к экрану (ленивая загрузка). */
 		oncoverview?: () => void;
+		oncovererror?: (url: string) => void;
 		class?: string;
 		style?: string;
 	} = $props();
+	let failedCoverUrl = $state<string>();
+	const visibleCover = $derived(coverUrl && coverUrl !== failedCoverUrl ? coverUrl : undefined);
+
+	function coverFailed(event: Event) {
+		const url = (event.currentTarget as HTMLImageElement).getAttribute('src');
+		if (!url || url !== coverUrl) return;
+		failedCoverUrl = url;
+		oncovererror?.(url);
+	}
 </script>
 
 <button
@@ -41,9 +52,16 @@
 	use:lazyOnce={coverUrl ? undefined : oncoverview}
 >
 	{#if hasCover}
-		<span class="pic" style={!coverUrl ? 'background:var(--tint)' : undefined}>
-			{#if coverUrl}
-				<img draggable="false" loading="lazy" decoding="async" src={coverUrl} alt="" />
+		<span class="pic" style={!visibleCover ? 'background:var(--tint)' : undefined}>
+			{#if visibleCover}
+				<img
+					draggable="false"
+					loading="lazy"
+					decoding="async"
+					src={visibleCover}
+					onerror={coverFailed}
+					alt=""
+				/>
 			{/if}
 			{#if video}
 				<Icon name="play" class="vid-mark" />

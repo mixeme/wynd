@@ -1,6 +1,7 @@
-import { mount, unmount } from 'svelte';
+import { flushSync, mount, unmount } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
 import DayCard from './DayCard.svelte';
+import FeedDayCard from './FeedDayCard.svelte';
 
 function makeTarget() {
 	return document.createElement('div');
@@ -130,5 +131,58 @@ describe('DayCard', () => {
 		const img = target.querySelector('img');
 		expect(img).toBeNull(); // нет img
 		unmount(instance);
+	});
+});
+
+describe('revoked day cover', () => {
+	it('preserves the photo placeholder and count while an existing cover is loading', async () => {
+		const target = makeTarget();
+		const instance = mount(DayCard, {
+			target,
+			props: { title: 'День', subtitle: '4 записи', hasCover: true, photoCount: 4 }
+		});
+		expect(target.querySelector('img')).toBeNull();
+		expect(target.querySelector('.ph-empty')).toBeNull();
+		expect(target.querySelector('.pic .cnt')?.textContent?.trim()).toBe('4');
+		await unmount(instance);
+	});
+
+	it('replaces an undecodable day cover with the existing placeholder and requests a fresh URL', async () => {
+		const target = makeTarget();
+		const oncovererror = vi.fn();
+		const instance = mount(DayCard, {
+			target,
+			props: { title: 'День', subtitle: '4 записи', coverUrl: 'blob:revoked', oncovererror }
+		});
+		const image = target.querySelector('img')!;
+		image.dispatchEvent(new Event('error'));
+		flushSync();
+		expect(target.querySelector('img')).toBeNull();
+		expect(target.querySelector('.pic')).not.toBeNull();
+		expect(target.querySelector('.ph-empty')).toBeNull();
+		expect(oncovererror).toHaveBeenCalledWith('blob:revoked');
+		await unmount(instance);
+	});
+
+	it('keeps the existing tinted cover in the feed instead of a broken image', async () => {
+		const target = makeTarget();
+		const oncovererror = vi.fn();
+		const instance = mount(FeedDayCard, {
+			target,
+			props: {
+				date: 'День',
+				caption: 'Обложка',
+				hasCover: true,
+				coverUrl: 'blob:revoked',
+				onclick: vi.fn(),
+				oncovererror
+			}
+		});
+		target.querySelector('img')!.dispatchEvent(new Event('error'));
+		flushSync();
+		expect(target.querySelector('img')).toBeNull();
+		expect(target.querySelector('.dayc .pic')).not.toBeNull();
+		expect(oncovererror).toHaveBeenCalledWith('blob:revoked');
+		await unmount(instance);
 	});
 });
