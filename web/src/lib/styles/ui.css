@@ -5290,10 +5290,10 @@ select {
    Wynd Push (лёгкий наклон и разброс пачки, выпрямление и мягкая посадка
    с перелётом в 4 px на месте). Классы раздаёт экран только на обновление
    уже показанной ленты и только у её верха; prefers-reduced-motion — без движения. */
-.feed.anchor-lock {
-	overflow-anchor: none;
-}
 .feed .post.feed-drop {
+	/* Без visible карточка стартует с заглушкой contain-intrinsic-size 420px
+	   (+30px рамка = 450px) и сразу после старта сжимается — ломает FLIP старых. */
+	content-visibility: visible;
 	position: relative;
 	z-index: 2;
 	transform-origin: 50% 0%;

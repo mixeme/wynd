@@ -216,86 +216,107 @@
 	let feedEl: HTMLDivElement | undefined = $state();
 
 	// C256: пачка новых записей сверху при обновлении уже показанной ленты.
-	// Первое наполнение пустого списка, догрузка старших снизу и смена реакций
-	// класс не получают. У верха ленты пачка выпадает, а старые карточки
-	// плавно опускаются; при чтении середины ленты новые записи доходят тихо
-	// с сохранением места карточки-якоря на экране. На время вставки
-	// выключаем браузерный overflow-anchor, чтобы он не двигал прокрутку сам.
+	// Классы пачки и снимок старых позиций — в $effect.pre, расчёт FLIP и
+	// коррекция прокрутки — в $effect после готового DOM того же флеша (до
+	// первой отрисовки кадра). На время вставки выключаем браузерный
+	// overflow-anchor, чтобы он не менял scrollTop под нами.
 	let dropClasses = $state<Record<string, string>>({});
-	let anchorLock = $state(false);
-	const hasDropClasses = $derived(Object.keys(dropClasses).length > 0);
 	let prevRenderedIds: string[] | null = null;
+	let preDrop: {
+		prevTops: Map<string, number>;
+		anchorId: string;
+		anchorPrevTop: number;
+		prevScrollTop: number;
+		added: string[];
+	} | null = null;
 	const dropTimers = new Set<ReturnType<typeof setTimeout>>();
 	$effect.pre(() => {
 		const nextIds = posts.map((p) => p.id);
 		const prevIds = prevRenderedIds;
 		prevRenderedIds = nextIds;
+		preDrop = null;
 		if (!prevIds) return;
 		const added = pickNewLeadingIds(prevIds, nextIds);
 		if (!added.length) return;
 		const scroller = untrack(() => feedEl);
-		const prevScrollTop = scroller ? scroller.scrollTop : 0;
-		const reduced =
-			typeof window !== 'undefined' &&
-			window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		const nearTop = prevScrollTop < FEED_DROP_NEAR_TOP_PX;
-		const jumpToPost = untrack(() => focusPostId);
-		const animatePack = !reduced && nearTop && !jumpToPost;
+		if (!scroller) return;
 		const prevTops = new Map<string, number>();
 		let anchorId = '';
 		let anchorPrevTop = 0;
-		if (scroller) {
-			const st = scroller.scrollTop;
-			const feedTop = scroller.getBoundingClientRect().top;
-			for (const el of scroller.querySelectorAll<HTMLElement>('.post[data-post-id]')) {
-				const id = el.dataset.postId;
-				if (!id || !prevIds.includes(id)) continue;
-				const r = el.getBoundingClientRect();
-				prevTops.set(id, r.top + st);
-				if (!anchorId && r.bottom > feedTop + 8) {
-					anchorId = id;
-					anchorPrevTop = r.top;
-				}
+		const st = scroller.scrollTop;
+		const feedTop = scroller.getBoundingClientRect().top;
+		for (const el of scroller.querySelectorAll<HTMLElement>('.post[data-post-id]')) {
+			const id = el.dataset.postId;
+			if (!id || !prevIds.includes(id)) continue;
+			const r = el.getBoundingClientRect();
+			prevTops.set(id, r.top + st);
+			if (!anchorId && r.bottom > feedTop + 8) {
+				anchorId = id;
+				anchorPrevTop = r.top;
 			}
 		}
-		anchorLock = true;
-		if (animatePack) {
+		const reduced =
+			typeof window !== 'undefined' &&
+			window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		if (!reduced && st < FEED_DROP_NEAR_TOP_PX) {
+			// Класс вставляется вместе с карточкой (content-visibility: visible в нём),
+			// поэтому в пост-DOM эффекте соседи сразу имеют настоящую высоту.
 			dropClasses = assignFeedDropClasses(
 				untrack(() => dropClasses),
 				added,
 				new Set(nextIds)
 			);
 		}
-		void tick().then(() => {
-			const el = untrack(() => feedEl);
-			if (!el) return;
-			if (nearTop && !jumpToPost) {
-				el.scrollTop = 0;
-			} else if (!jumpToPost && anchorId) {
-				const anchorEl = el.querySelector<HTMLElement>(`.post[data-post-id="${anchorId}"]`);
-				if (anchorEl) {
-					el.scrollTop = nextScrollTopAfterPrepend(
-						el.scrollTop,
-						anchorPrevTop,
-						anchorEl.getBoundingClientRect().top
-					);
-				}
+		preDrop = { prevTops, anchorId, anchorPrevTop, prevScrollTop: st, added };
+	});
+	$effect(() => {
+		// Подписка на тот же список, что и $effect.pre: срабатывает после патча DOM.
+		void posts;
+		const snap = preDrop;
+		preDrop = null;
+		if (!snap) return;
+		const scroller = untrack(() => feedEl);
+		if (!scroller) return;
+		const reduced =
+			typeof window !== 'undefined' &&
+			window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const nearTop = snap.prevScrollTop < FEED_DROP_NEAR_TOP_PX;
+		const jumpToPost = untrack(() => focusPostId);
+		const animatePack = !reduced && nearTop && !jumpToPost;
+
+		const prevInlineAnchor = scroller.style.overflowAnchor;
+		scroller.style.overflowAnchor = 'none';
+		if (nearTop && !jumpToPost) {
+			scroller.scrollTop = 0;
+		} else if (!jumpToPost && snap.anchorId) {
+			const anchorEl = scroller.querySelector<HTMLElement>(
+				`.post[data-post-id="${snap.anchorId}"]`
+			);
+			if (anchorEl) {
+				scroller.scrollTop = nextScrollTopAfterPrepend(
+					scroller.scrollTop,
+					snap.anchorPrevTop,
+					anchorEl.getBoundingClientRect().top
+				);
 			}
-			if (animatePack) {
-				animateShiftDown(el.querySelectorAll<HTMLElement>('.post[data-post-id]'), prevTops, el);
-			}
-			if (!animatePack) anchorLock = false;
-		});
+		}
 		if (animatePack) {
+			animateShiftDown(
+				scroller.querySelectorAll<HTMLElement>('.post[data-post-id]'),
+				snap.prevTops,
+				scroller
+			);
 			const timer = setTimeout(() => {
 				dropTimers.delete(timer);
 				dropClasses = withoutFeedDropIds(
 					untrack(() => dropClasses),
-					added
+					snap.added
 				);
-				anchorLock = false;
+				scroller.style.overflowAnchor = prevInlineAnchor;
 			}, FEED_DROP_CLEAR_MS);
 			dropTimers.add(timer);
+		} else {
+			scroller.style.overflowAnchor = prevInlineAnchor;
 		}
 	});
 	// Автомат жеста живёт в $lib и покрыт тестами (GUI-5).
@@ -940,7 +961,6 @@
 
 	<div
 		class="feed"
-		class:anchor-lock={anchorLock || hasDropClasses}
 		role="feed"
 		aria-label="Лента"
 		bind:this={feedEl}
