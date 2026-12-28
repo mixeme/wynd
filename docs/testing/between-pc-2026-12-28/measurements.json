@@ -1,0 +1,924 @@
+{
+  "31": {
+    "initial": {
+      "embedded": true,
+      "path": "/circles",
+      "doc": true,
+      "home": true,
+      "width": 1060,
+      "height": 746
+    },
+    "results": [
+      {
+        "label": "Улица → Хронология",
+        "mode": "cdp",
+        "wallMs": 8723,
+        "maxLongMs": 5638,
+        "sumLongMs": 11826,
+        "maxFrameGapMs": 7477,
+        "posts": 2000,
+        "dayCards": 644,
+        "gridTiles": 0,
+        "domElements": 37546,
+        "path": "/circles/id",
+        "domNodes": 204344,
+        "jsListeners": 4572,
+        "heapBytes": 245292228
+      },
+      {
+        "label": "Хронология → Дни",
+        "mode": "cdp",
+        "wallMs": 2687,
+        "maxLongMs": 1500,
+        "sumLongMs": 1966,
+        "maxFrameGapMs": 1491,
+        "posts": 0,
+        "dayCards": 711,
+        "gridTiles": 0,
+        "domElements": 3524,
+        "path": "/circles/id/days",
+        "domNodes": 214884,
+        "jsListeners": 9861,
+        "heapBytes": 204672088
+      },
+      {
+        "label": "Дни → Сетка",
+        "mode": "cdp",
+        "wallMs": 2198,
+        "maxLongMs": 200,
+        "sumLongMs": 313,
+        "maxFrameGapMs": 361,
+        "posts": 0,
+        "dayCards": 0,
+        "gridTiles": 2000,
+        "domElements": 3264,
+        "path": "/circles/id/grid",
+        "domNodes": 36878,
+        "jsListeners": 2152,
+        "heapBytes": 44130172
+      },
+      {
+        "label": "Сетка → Карта",
+        "mode": "cdp",
+        "wallMs": 767,
+        "maxLongMs": 0,
+        "sumLongMs": 0,
+        "maxFrameGapMs": 52,
+        "posts": 0,
+        "dayCards": 0,
+        "gridTiles": 0,
+        "domElements": 460,
+        "path": "/circles/id/map",
+        "domNodes": 37376,
+        "jsListeners": 5455,
+        "heapBytes": 57708704
+      },
+      {
+        "label": "Карта → Хронология",
+        "mode": "dom",
+        "wallMs": 7855,
+        "maxLongMs": 7285,
+        "sumLongMs": 8190,
+        "maxFrameGapMs": 7737,
+        "posts": 2000,
+        "dayCards": 644,
+        "gridTiles": 0,
+        "domElements": 37500,
+        "path": "/circles/id",
+        "domNodes": 200779,
+        "jsListeners": 7149,
+        "heapBytes": 220592372
+      },
+      {
+        "label": "Хронология → Обсуждение",
+        "mode": "dom",
+        "wallMs": 2302,
+        "maxLongMs": 1455,
+        "sumLongMs": 2170,
+        "maxFrameGapMs": 2201,
+        "posts": 1,
+        "dayCards": 0,
+        "gridTiles": 0,
+        "domElements": 452,
+        "path": "/circles/id/posts/id",
+        "domNodes": 201274,
+        "jsListeners": 13075,
+        "heapBytes": 196780064
+      },
+      {
+        "label": "Обсуждение → Альбом",
+        "mode": "dom",
+        "wallMs": 324,
+        "maxLongMs": 0,
+        "sumLongMs": 0,
+        "maxFrameGapMs": 51,
+        "posts": 0,
+        "dayCards": 0,
+        "gridTiles": 1,
+        "domElements": 434,
+        "path": "/circles/id/posts/id/album",
+        "domNodes": 201619,
+        "jsListeners": 16473,
+        "heapBytes": 210473804
+      }
+    ],
+    "dayStats": {
+      "cards": 711,
+      "invalidImageCards": 0,
+      "emptyPlaceholders": 671
+    },
+    "byline": {
+      "parent": "DIV",
+      "wrappedName": false,
+      "nameLines": 1,
+      "timeLines": 1,
+      "nameSplitWords": 0,
+      "timeSplitWords": 0,
+      "nameWidth": 55,
+      "timeWidth": 100
+    },
+    "feedByline": {
+      "tag": "BUTTON",
+      "wrapped": false,
+      "nameLines": 1,
+      "timeLines": 1,
+      "nameSplitWords": 0,
+      "timeSplitWords": 0,
+      "sampleSize": 40,
+      "sampleNamesWithSplit": 0,
+      "sampleTimesWithSplit": 0
+    }
+  },
+  "32": {
+    "initial": {
+      "embedded": true,
+      "path": "/circles",
+      "doc": true,
+      "home": true,
+      "width": 1060,
+      "height": 746
+    },
+    "results": [
+      {
+        "label": "Улица → Хронология",
+        "wallMs": 10250,
+        "maxLongMs": 5044,
+        "sumLongMs": 8674,
+        "maxFrameGapMs": 7240,
+        "posts": 2000,
+        "dayCards": 644,
+        "gridTiles": 0,
+        "domElements": 38198,
+        "path": "/circles/id",
+        "domNodes": 200911,
+        "jsListeners": 2937,
+        "heapBytes": 169095232
+      },
+      {
+        "label": "Хронология → Дни",
+        "wallMs": 4163,
+        "maxLongMs": 1763,
+        "sumLongMs": 2558,
+        "maxFrameGapMs": 1750,
+        "posts": 0,
+        "dayCards": 711,
+        "gridTiles": 0,
+        "domElements": 3483,
+        "path": "/circles/id/days",
+        "domNodes": 213926,
+        "jsListeners": 2975,
+        "heapBytes": 61238956
+      },
+      {
+        "label": "Дни → Сетка",
+        "wallMs": 4589,
+        "maxLongMs": 208,
+        "sumLongMs": 432,
+        "maxFrameGapMs": 304,
+        "posts": 0,
+        "dayCards": 0,
+        "gridTiles": 2000,
+        "domElements": 3225,
+        "path": "/circles/id/grid",
+        "domNodes": 36652,
+        "jsListeners": 489,
+        "heapBytes": 39109580
+      },
+      {
+        "label": "Сетка → Карта",
+        "wallMs": 868,
+        "maxLongMs": 0,
+        "sumLongMs": 0,
+        "maxFrameGapMs": 36,
+        "posts": 0,
+        "dayCards": 0,
+        "gridTiles": 0,
+        "domElements": 461,
+        "path": "/circles/id/map",
+        "domNodes": 37158,
+        "jsListeners": 3342,
+        "heapBytes": 42919080
+      },
+      {
+        "label": "Хронология → Карта (повтор)",
+        "mode": "dom",
+        "wallMs": 3475,
+        "maxLongMs": 1950,
+        "sumLongMs": 3032,
+        "maxFrameGapMs": 1945,
+        "posts": 0,
+        "dayCards": 0,
+        "gridTiles": 0,
+        "domElements": 459,
+        "path": "/circles/id/map",
+        "domNodes": 201503,
+        "jsListeners": 21452,
+        "heapBytes": 183529204
+      },
+      {
+        "label": "Карта → Хронология",
+        "mode": "dom",
+        "wallMs": 9318,
+        "maxLongMs": 7441,
+        "sumLongMs": 11123,
+        "maxFrameGapMs": 7785,
+        "posts": 2000,
+        "dayCards": 644,
+        "gridTiles": 0,
+        "domElements": 38874,
+        "path": "/circles/id",
+        "domNodes": 206587,
+        "jsListeners": 8967,
+        "heapBytes": 189776816
+      },
+      {
+        "label": "Хронология → Обсуждение",
+        "mode": "dom",
+        "wallMs": 4303,
+        "maxLongMs": 2119,
+        "sumLongMs": 3681,
+        "maxFrameGapMs": 3510,
+        "posts": 1,
+        "dayCards": 0,
+        "gridTiles": 0,
+        "domElements": 452,
+        "path": "/circles/id/posts/id",
+        "domNodes": 207056,
+        "jsListeners": 26434,
+        "heapBytes": 195312592
+      },
+      {
+        "label": "Обсуждение → Альбом",
+        "mode": "dom",
+        "wallMs": 244,
+        "maxLongMs": 57,
+        "sumLongMs": 57,
+        "maxFrameGapMs": 73,
+        "posts": 0,
+        "dayCards": 0,
+        "gridTiles": 1,
+        "domElements": 434,
+        "path": "/circles/id/posts/id/album",
+        "domNodes": 2105,
+        "jsListeners": 1286,
+        "heapBytes": 33345240
+      }
+    ],
+    "dayStats": {
+      "cards": 711,
+      "invalidImageCards": 0,
+      "emptyPlaceholders": 695
+    },
+    "byline": {
+      "parent": "DIV",
+      "wrappedName": false,
+      "nameLines": 1,
+      "timeLines": 1,
+      "nameSplitWords": 0,
+      "timeSplitWords": 0,
+      "nameWidth": 55,
+      "timeWidth": 100
+    },
+    "feedByline": {
+      "tag": "BUTTON",
+      "wrapped": true,
+      "nameLines": 1,
+      "timeLines": 1,
+      "nameSplitWords": 0,
+      "timeSplitWords": 0,
+      "sampleSize": 40,
+      "sampleNamesWithSplit": 0,
+      "sampleTimesWithSplit": 0
+    }
+  },
+  "32b": {
+    "initial": {
+      "embedded": true,
+      "path": "/",
+      "doc": true,
+      "home": false,
+      "width": 1060,
+      "height": 746
+    },
+    "results": [
+      {
+        "label": "Улица → Хронология",
+        "mode": "cdp",
+        "wallMs": 11753,
+        "maxLongMs": 5442,
+        "sumLongMs": 12276,
+        "maxFrameGapMs": 7331,
+        "posts": 2000,
+        "dayCards": 644,
+        "gridTiles": 0,
+        "domElements": 39529,
+        "path": "/circles/id",
+        "domNodes": 208914,
+        "jsListeners": 5158,
+        "heapBytes": 209548348
+      },
+      {
+        "label": "Хронология → Дни",
+        "mode": "cdp",
+        "wallMs": 2996,
+        "maxLongMs": 1539,
+        "sumLongMs": 2094,
+        "maxFrameGapMs": 1527,
+        "posts": 0,
+        "dayCards": 711,
+        "gridTiles": 0,
+        "domElements": 3525,
+        "path": "/circles/id/days",
+        "domNodes": 218885,
+        "jsListeners": 11289,
+        "heapBytes": 213732328
+      },
+      {
+        "label": "Дни → Сетка",
+        "mode": "cdp",
+        "wallMs": 3182,
+        "maxLongMs": 332,
+        "sumLongMs": 775,
+        "maxFrameGapMs": 505,
+        "posts": 0,
+        "dayCards": 0,
+        "gridTiles": 2000,
+        "domElements": 3257,
+        "path": "/circles/id/grid",
+        "domNodes": 236374,
+        "jsListeners": 4604,
+        "heapBytes": 80011136
+      },
+      {
+        "label": "Сетка → Карта",
+        "mode": "cdp",
+        "wallMs": 543,
+        "maxLongMs": 0,
+        "sumLongMs": 0,
+        "maxFrameGapMs": 36,
+        "posts": 0,
+        "dayCards": 0,
+        "gridTiles": 0,
+        "domElements": 461,
+        "path": "/circles/id/map",
+        "domNodes": 236872,
+        "jsListeners": 9151,
+        "heapBytes": 84745492
+      },
+      {
+        "label": "Карта → Хронология",
+        "mode": "dom",
+        "wallMs": 7889,
+        "maxLongMs": 7277,
+        "sumLongMs": 7705,
+        "maxFrameGapMs": 7708,
+        "posts": 2000,
+        "dayCards": 644,
+        "gridTiles": 0,
+        "domElements": 39545,
+        "path": "/circles/id",
+        "domNodes": 201228,
+        "jsListeners": 5584,
+        "heapBytes": 188229772
+      },
+      {
+        "label": "Хронология → Обсуждение",
+        "mode": "dom",
+        "wallMs": 2864,
+        "maxLongMs": 1596,
+        "sumLongMs": 2369,
+        "maxFrameGapMs": 2439,
+        "posts": 1,
+        "dayCards": 0,
+        "gridTiles": 0,
+        "domElements": 453,
+        "path": "/circles/id/posts/id",
+        "domNodes": 201691,
+        "jsListeners": 11951,
+        "heapBytes": 191536904
+      },
+      {
+        "label": "Обсуждение → Альбом",
+        "mode": "dom",
+        "wallMs": 253,
+        "maxLongMs": 0,
+        "sumLongMs": 0,
+        "maxFrameGapMs": 72,
+        "posts": 0,
+        "dayCards": 0,
+        "gridTiles": 1,
+        "domElements": 435,
+        "path": "/circles/id/posts/id/album",
+        "domNodes": 202036,
+        "jsListeners": 14107,
+        "heapBytes": 208048712
+      }
+    ],
+    "dayStats": {
+      "cards": 711,
+      "invalidImageCards": 0,
+      "emptyPlaceholders": 671,
+      "brokenImages": 1,
+      "loadedImages": 39,
+      "loadingImages": 0
+    },
+    "byline": {
+      "parent": "DIV",
+      "wrappedName": false,
+      "nameLines": 1,
+      "timeLines": 1,
+      "nameSplitWords": 0,
+      "timeSplitWords": 0,
+      "nameWidth": 55,
+      "timeWidth": 100
+    },
+    "feedByline": {
+      "tag": "BUTTON",
+      "wrapped": true,
+      "nameLines": 1,
+      "timeLines": 1,
+      "nameSplitWords": 0,
+      "timeSplitWords": 0,
+      "sampleSize": 40,
+      "sampleNamesWithSplit": 0,
+      "sampleTimesWithSplit": 0
+    },
+    "settledDayStats": {
+      "cards": 711,
+      "images": 256,
+      "broken": 7,
+      "loaded": 249,
+      "loading": 0,
+      "detail": [
+        {
+          "protocol": "blob",
+          "srcEmpty": false,
+          "fetchError": "TypeError"
+        },
+        {
+          "protocol": "blob",
+          "srcEmpty": false,
+          "fetchError": "TypeError"
+        },
+        {
+          "protocol": "blob",
+          "srcEmpty": false,
+          "fetchError": "TypeError"
+        },
+        {
+          "protocol": "blob",
+          "srcEmpty": false,
+          "fetchError": "TypeError"
+        },
+        {
+          "protocol": "blob",
+          "srcEmpty": false,
+          "fetchError": "TypeError"
+        },
+        {
+          "protocol": "blob",
+          "srcEmpty": false,
+          "fetchError": "TypeError"
+        },
+        {
+          "protocol": "blob",
+          "srcEmpty": false,
+          "fetchError": "TypeError"
+        }
+      ]
+    }
+  },
+  "main": {
+    "initial": {
+      "embedded": true,
+      "path": "/",
+      "doc": true,
+      "home": false,
+      "width": 1060,
+      "height": 746
+    },
+    "results": [
+      {
+        "label": "Улица → Хронология",
+        "mode": "cdp",
+        "wallMs": 4613,
+        "maxLongMs": 386,
+        "sumLongMs": 609,
+        "maxFrameGapMs": 433,
+        "posts": 50,
+        "dayCards": 644,
+        "gridTiles": 0,
+        "domElements": 5138,
+        "path": "/circles/id",
+        "domNodes": 18530,
+        "jsListeners": 10747,
+        "heapBytes": 23857224
+      },
+      {
+        "label": "Хронология → Дни",
+        "mode": "cdp",
+        "wallMs": 2144,
+        "maxLongMs": 224,
+        "sumLongMs": 294,
+        "maxFrameGapMs": 288,
+        "posts": 0,
+        "dayCards": 711,
+        "gridTiles": 0,
+        "domElements": 3945,
+        "path": "/circles/id/days",
+        "domNodes": 40338,
+        "jsListeners": 12171,
+        "heapBytes": 37378908
+      },
+      {
+        "label": "Дни → Сетка",
+        "mode": "cdp",
+        "wallMs": 236,
+        "maxLongMs": 0,
+        "sumLongMs": 0,
+        "maxFrameGapMs": 162,
+        "posts": 0,
+        "dayCards": 0,
+        "gridTiles": 120,
+        "domElements": 654,
+        "path": "/circles/id/grid",
+        "domNodes": 20872,
+        "jsListeners": 663,
+        "heapBytes": 11380320
+      },
+      {
+        "label": "Сетка → Карта",
+        "mode": "cdp",
+        "wallMs": 1036,
+        "maxLongMs": 0,
+        "sumLongMs": 0,
+        "maxFrameGapMs": 56,
+        "posts": 0,
+        "dayCards": 0,
+        "gridTiles": 0,
+        "domElements": 462,
+        "path": "/circles/id/map",
+        "domNodes": 21370,
+        "jsListeners": 2412,
+        "heapBytes": 14577184
+      },
+      {
+        "label": "Карта → Хронология",
+        "mode": "dom",
+        "wallMs": 340,
+        "maxLongMs": 282,
+        "sumLongMs": 282,
+        "maxFrameGapMs": 306,
+        "posts": 50,
+        "dayCards": 644,
+        "gridTiles": 0,
+        "domElements": 5124,
+        "path": "/circles/id",
+        "domNodes": 18638,
+        "jsListeners": 321,
+        "heapBytes": 19772068
+      },
+      {
+        "label": "Хронология → Обсуждение",
+        "mode": "dom",
+        "wallMs": 163,
+        "maxLongMs": 57,
+        "sumLongMs": 57,
+        "maxFrameGapMs": 107,
+        "posts": 1,
+        "dayCards": 0,
+        "gridTiles": 0,
+        "domElements": 454,
+        "path": "/circles/id/posts/id",
+        "domNodes": 19111,
+        "jsListeners": 418,
+        "heapBytes": 22212672
+      },
+      {
+        "label": "Обсуждение → Альбом",
+        "mode": "dom",
+        "wallMs": 63,
+        "maxLongMs": 0,
+        "sumLongMs": 0,
+        "maxFrameGapMs": 30,
+        "posts": 0,
+        "dayCards": 0,
+        "gridTiles": 1,
+        "domElements": 436,
+        "path": "/circles/id/posts/id/album",
+        "domNodes": 19461,
+        "jsListeners": 452,
+        "heapBytes": 23853740
+      }
+    ],
+    "dayStats": {
+      "cards": 711,
+      "invalidImageCards": 0,
+      "emptyPlaceholders": 52,
+      "brokenImages": 0,
+      "loadedImages": 4,
+      "loadingImages": 0
+    },
+    "byline": {
+      "parent": "DIV",
+      "wrappedName": false,
+      "nameLines": 1,
+      "timeLines": 1,
+      "nameSplitWords": 0,
+      "timeSplitWords": 0,
+      "nameWidth": 55,
+      "timeWidth": 100
+    },
+    "feedByline": {
+      "tag": "BUTTON",
+      "wrapped": true,
+      "nameLines": 1,
+      "timeLines": 1,
+      "nameSplitWords": 0,
+      "timeSplitWords": 0,
+      "sampleSize": 27,
+      "sampleNamesWithSplit": 0,
+      "sampleTimesWithSplit": 0
+    },
+    "stressDays": {
+      "pre": {
+        "cards": 711,
+        "images": 4,
+        "broken": 0,
+        "brokenVisible": 0,
+        "loaded": 4,
+        "loading": 0
+      },
+      "post": {
+        "cards": 711,
+        "images": 243,
+        "broken": 0,
+        "brokenVisible": 0,
+        "loaded": 243,
+        "loading": 0
+      },
+      "placeholderCaptured": true
+    }
+  },
+  "main-cold2": {
+    "initial": {
+      "embedded": true,
+      "path": "/",
+      "doc": true,
+      "home": false,
+      "width": 1060,
+      "height": 746
+    },
+    "results": [
+      {
+        "label": "Улица → Хронология",
+        "mode": "cdp",
+        "wallMs": 4022,
+        "maxLongMs": 345,
+        "sumLongMs": 508,
+        "maxFrameGapMs": 396,
+        "posts": 50,
+        "dayCards": 644,
+        "gridTiles": 0,
+        "domElements": 5138,
+        "path": "/circles/id",
+        "domNodes": 18500,
+        "jsListeners": 6380,
+        "heapBytes": 23902984
+      }
+    ],
+    "dayStats": null
+  },
+  "rebased": {
+    "initial": {
+      "embedded": true,
+      "path": "/",
+      "doc": true,
+      "home": false,
+      "width": 1060,
+      "height": 746
+    },
+    "results": [
+      {
+        "label": "Улица → Хронология",
+        "mode": "cdp",
+        "wallMs": 8317,
+        "maxLongMs": 409,
+        "sumLongMs": 603,
+        "maxFrameGapMs": 469,
+        "posts": 50,
+        "dayCards": 644,
+        "gridTiles": 0,
+        "domElements": 5155,
+        "path": "/circles/id",
+        "domNodes": 18586,
+        "jsListeners": 368,
+        "heapBytes": 19322868
+      },
+      {
+        "label": "Хронология → Дни",
+        "mode": "cdp",
+        "wallMs": 2909,
+        "maxLongMs": 265,
+        "sumLongMs": 472,
+        "maxFrameGapMs": 313,
+        "posts": 0,
+        "dayCards": 711,
+        "gridTiles": 0,
+        "domElements": 3951,
+        "path": "/circles/id/days",
+        "domNodes": 40448,
+        "jsListeners": 1911,
+        "heapBytes": 33403520
+      },
+      {
+        "label": "Дни → Сетка",
+        "mode": "cdp",
+        "wallMs": 1252,
+        "maxLongMs": 0,
+        "sumLongMs": 0,
+        "maxFrameGapMs": 63,
+        "posts": 0,
+        "dayCards": 0,
+        "gridTiles": 120,
+        "domElements": 660,
+        "path": "/circles/id/grid",
+        "domNodes": 20947,
+        "jsListeners": 543,
+        "heapBytes": 12147576
+      },
+      {
+        "label": "Сетка → Карта",
+        "mode": "cdp",
+        "wallMs": 851,
+        "maxLongMs": 0,
+        "sumLongMs": 0,
+        "maxFrameGapMs": 32,
+        "posts": 0,
+        "dayCards": 0,
+        "gridTiles": 0,
+        "domElements": 468,
+        "path": "/circles/id/map",
+        "domNodes": 21445,
+        "jsListeners": 2720,
+        "heapBytes": 15403976
+      },
+      {
+        "label": "Карта → Хронология",
+        "mode": "dom",
+        "wallMs": 327,
+        "maxLongMs": 270,
+        "sumLongMs": 270,
+        "maxFrameGapMs": 250,
+        "posts": 50,
+        "dayCards": 644,
+        "gridTiles": 0,
+        "domElements": 5130,
+        "path": "/circles/id",
+        "domNodes": 18713,
+        "jsListeners": 331,
+        "heapBytes": 20084580
+      },
+      {
+        "label": "Хронология → Обсуждение",
+        "mode": "dom",
+        "wallMs": 227,
+        "maxLongMs": 67,
+        "sumLongMs": 67,
+        "maxFrameGapMs": 125,
+        "posts": 1,
+        "dayCards": 0,
+        "gridTiles": 0,
+        "domElements": 460,
+        "path": "/circles/id/posts/id",
+        "domNodes": 19186,
+        "jsListeners": 428,
+        "heapBytes": 22524492
+      },
+      {
+        "label": "Обсуждение → Альбом",
+        "mode": "dom",
+        "wallMs": 99,
+        "maxLongMs": 0,
+        "sumLongMs": 0,
+        "maxFrameGapMs": 44,
+        "posts": 0,
+        "dayCards": 0,
+        "gridTiles": 1,
+        "domElements": 442,
+        "path": "/circles/id/posts/id/album",
+        "domNodes": 19536,
+        "jsListeners": 462,
+        "heapBytes": 24183568
+      }
+    ],
+    "dayStats": {
+      "cards": 711,
+      "invalidImageCards": 0,
+      "emptyPlaceholders": 52,
+      "brokenImages": 0,
+      "loadedImages": 4,
+      "loadingImages": 0
+    },
+    "byline": {
+      "parent": "DIV",
+      "wrappedName": false,
+      "nameLines": 1,
+      "timeLines": 1,
+      "nameSplitWords": 0,
+      "timeSplitWords": 0,
+      "nameWidth": 55,
+      "timeWidth": 100
+    },
+    "feedByline": {
+      "tag": "BUTTON",
+      "wrapped": true,
+      "nameLines": 1,
+      "timeLines": 1,
+      "nameSplitWords": 0,
+      "timeSplitWords": 0,
+      "sampleSize": 27,
+      "sampleNamesWithSplit": 0,
+      "sampleTimesWithSplit": 0
+    },
+    "stressDays": {
+      "pre": {
+        "cards": 711,
+        "images": 4,
+        "broken": 0,
+        "brokenVisible": 0,
+        "loaded": 4,
+        "loading": 0
+      },
+      "post": {
+        "cards": 711,
+        "images": 243,
+        "broken": 0,
+        "brokenVisible": 0,
+        "loaded": 137,
+        "loading": 106
+      },
+      "placeholderCaptured": true
+    }
+  },
+  "rebased-cold2": {
+    "initial": {
+      "embedded": true,
+      "path": "/",
+      "doc": true,
+      "home": false,
+      "width": 1060,
+      "height": 746
+    },
+    "results": [
+      {
+        "label": "Улица → Хронология",
+        "mode": "cdp",
+        "wallMs": 5253,
+        "maxLongMs": 438,
+        "sumLongMs": 742,
+        "maxFrameGapMs": 500,
+        "posts": 50,
+        "dayCards": 644,
+        "gridTiles": 0,
+        "domElements": 5155,
+        "feedDurations": [
+          3437
+        ],
+        "path": "/circles/id",
+        "domNodes": 18664,
+        "jsListeners": 3161,
+        "heapBytes": 33069720
+      }
+    ],
+    "dayStats": null
+  },
+  "directFeed": {
+    "times_ms": [
+      172,
+      140,
+      266
+    ],
+    "bytes": 427313
+  }
+}
