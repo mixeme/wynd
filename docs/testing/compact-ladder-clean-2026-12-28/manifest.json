@@ -1,0 +1,349 @@
+{
+  "sourceCommit": "ec438cba22fe72f18dd30ac958b12911a47b0678",
+  "manifest": [
+    {
+      "file": "1-rail-76-at-1120.png",
+      "label": "Лестница, нижняя ступень: окно 1120 px — рейл 76 px",
+      "sha256": "1fb126566fcf293e1870146541569912d185430b6978552d4e440b762b6097ea",
+      "viewport": {
+        "w": 1120,
+        "h": 800
+      },
+      "splitPresent": true,
+      "sideWidth": 76,
+      "sideX": 0,
+      "mainWidth": 1044,
+      "mainX": 76,
+      "rows": 7,
+      "fabBox": {
+        "x": 10,
+        "y": 722,
+        "w": 56,
+        "h": 56
+      },
+      "fabRowOverlap": 0,
+      "avatarCenters": [
+        37.5
+      ],
+      "dividers": [
+        {
+          "cls": "lab",
+          "x": 25.5,
+          "y": 16,
+          "w": 24,
+          "h": 2
+        },
+        {
+          "cls": "fold",
+          "x": 25.5,
+          "y": 90,
+          "w": 24,
+          "h": 2
+        },
+        {
+          "cls": "fold",
+          "x": 25.5,
+          "y": 220,
+          "w": 24,
+          "h": 2
+        },
+        {
+          "cls": "lab",
+          "x": 25.5,
+          "y": 350,
+          "w": 24,
+          "h": 2
+        }
+      ],
+      "popPresent": false,
+      "popBox": null,
+      "popText": null
+    },
+    {
+      "file": "2-rail-card-hover.png",
+      "label": "Лестница, рейл 76 px: наведение показывает карточку круга, колонка не раскрывается",
+      "sha256": "591068fbc2426db3f810834a2b02bf804ab2030c3f6a20e7bac293603f260435",
+      "viewport": {
+        "w": 1120,
+        "h": 800
+      },
+      "splitPresent": true,
+      "sideWidth": 76,
+      "sideX": 0,
+      "mainWidth": 1044,
+      "mainX": 76,
+      "rows": 7,
+      "fabBox": {
+        "x": 10,
+        "y": 722,
+        "w": 56,
+        "h": 56
+      },
+      "fabRowOverlap": 0,
+      "avatarCenters": [
+        37.5
+      ],
+      "dividers": [
+        {
+          "cls": "lab",
+          "x": 25.5,
+          "y": 16,
+          "w": 24,
+          "h": 2
+        },
+        {
+          "cls": "fold",
+          "x": 25.5,
+          "y": 90,
+          "w": 24,
+          "h": 2
+        },
+        {
+          "cls": "fold",
+          "x": 25.5,
+          "y": 220,
+          "w": 24,
+          "h": 2
+        },
+        {
+          "cls": "lab",
+          "x": 25.5,
+          "y": 350,
+          "w": 24,
+          "h": 2
+        }
+      ],
+      "popPresent": true,
+      "popBox": {
+        "x": 84,
+        "y": 156,
+        "w": 340,
+        "h": 117
+      },
+      "popText": "Друзья и дела К Коллеги по мастерской Саша: инструменты уже в шкафу 26 декабря, 18:30"
+    },
+    {
+      "file": "3-rail-card-family.png",
+      "label": "Лестница, рейл 76 px: карточка круга из группы «Семья» под указателем",
+      "sha256": "6e295a552ee5ff1f77eed2cceb1098ef94c19d734c2af886ec0cf423804cb234",
+      "viewport": {
+        "w": 1120,
+        "h": 800
+      },
+      "splitPresent": true,
+      "sideWidth": 76,
+      "sideX": 0,
+      "mainWidth": 1044,
+      "mainX": 76,
+      "rows": 7,
+      "fabBox": {
+        "x": 10,
+        "y": 722,
+        "w": 56,
+        "h": 56
+      },
+      "fabRowOverlap": 0,
+      "avatarCenters": [
+        37.5
+      ],
+      "dividers": [
+        {
+          "cls": "lab",
+          "x": 25.5,
+          "y": 16,
+          "w": 24,
+          "h": 2
+        },
+        {
+          "cls": "fold",
+          "x": 25.5,
+          "y": 90,
+          "w": 24,
+          "h": 2
+        },
+        {
+          "cls": "fold",
+          "x": 25.5,
+          "y": 220,
+          "w": 24,
+          "h": 2
+        },
+        {
+          "cls": "lab",
+          "x": 25.5,
+          "y": 350,
+          "w": 24,
+          "h": 2
+        }
+      ],
+      "popPresent": true,
+      "popBox": {
+        "x": 84,
+        "y": 286,
+        "w": 340,
+        "h": 104
+      },
+      "popText": "Семья Д Дача и соседи Петя: ключ от калитки у Вити вчера, 21:10"
+    },
+    {
+      "file": "4-list-200-at-1280.png",
+      "label": "Лестница, средняя ступень: окно 1280 px — компактный список 200 px",
+      "sha256": "464467c3abbdfdb94de1b5e403aaeefc78b1e6d1db264cf51d7ca610ccfaf462",
+      "viewport": {
+        "w": 1280,
+        "h": 800
+      },
+      "splitPresent": true,
+      "sideWidth": 200,
+      "sideX": 0,
+      "mainWidth": 1080,
+      "mainX": 200,
+      "rows": 7,
+      "fabBox": {
+        "x": 125,
+        "y": 722,
+        "w": 56,
+        "h": 56
+      },
+      "fabRowOverlap": 0,
+      "avatarCenters": [
+        24
+      ],
+      "dividers": [
+        {
+          "cls": "lab",
+          "x": 8,
+          "y": 56,
+          "w": 168,
+          "h": 15.9
+        },
+        {
+          "cls": "fold",
+          "x": 0,
+          "y": 140.9,
+          "w": 184,
+          "h": 33.4
+        },
+        {
+          "cls": "fold",
+          "x": 0,
+          "y": 271.3,
+          "w": 184,
+          "h": 33.4
+        },
+        {
+          "cls": "lab",
+          "x": 8,
+          "y": 409.7,
+          "w": 168,
+          "h": 15.9
+        }
+      ],
+      "popPresent": false,
+      "popBox": null,
+      "popText": null
+    },
+    {
+      "file": "5-full-list-340-at-1600.png",
+      "label": "Лестница, верхняя ступень: окно 1600×1120 — штатный список 340 px",
+      "sha256": "bde71b2088db1ed47820682a8e3a1861709352eaa5e9cfd1527c37154952936f",
+      "viewport": {
+        "w": 1600,
+        "h": 1120
+      },
+      "splitPresent": true,
+      "sideWidth": 340,
+      "sideX": 0,
+      "mainWidth": 1260,
+      "mainX": 340,
+      "rows": 7,
+      "fabBox": {
+        "x": 266,
+        "y": 1042,
+        "w": 56,
+        "h": 56
+      },
+      "fabRowOverlap": 0,
+      "avatarCenters": [
+        38
+      ],
+      "dividers": [
+        {
+          "cls": "lab",
+          "x": 16,
+          "y": 248.8,
+          "w": 293,
+          "h": 16.7
+        },
+        {
+          "cls": "fold",
+          "x": 0,
+          "y": 354.4,
+          "w": 325,
+          "h": 40.1
+        },
+        {
+          "cls": "fold",
+          "x": 0,
+          "y": 587.6,
+          "w": 325,
+          "h": 40.1
+        },
+        {
+          "cls": "lab",
+          "x": 16,
+          "y": 823.5,
+          "w": 293,
+          "h": 16.7
+        }
+      ],
+      "popPresent": false,
+      "popBox": null,
+      "popText": null
+    }
+  ],
+  "boundaryChecks": [
+    {
+      "windowWidth": 1059,
+      "splitPresent": false,
+      "sideWidth": null,
+      "mainWidth": null
+    },
+    {
+      "windowWidth": 1060,
+      "splitPresent": true,
+      "sideWidth": 76,
+      "mainX": 76,
+      "mainWidth": 984
+    },
+    {
+      "windowWidth": 1199,
+      "splitPresent": true,
+      "sideWidth": 76,
+      "mainX": 76,
+      "mainWidth": 1123
+    },
+    {
+      "windowWidth": 1200,
+      "splitPresent": true,
+      "sideWidth": 200,
+      "mainX": 200,
+      "mainWidth": 1000
+    },
+    {
+      "windowWidth": 1439,
+      "splitPresent": true,
+      "sideWidth": 200,
+      "mainX": 200,
+      "mainWidth": 1239
+    },
+    {
+      "windowWidth": 1440,
+      "splitPresent": true,
+      "sideWidth": 340,
+      "mainX": 340,
+      "mainWidth": 1100
+    }
+  ],
+  "runtimeErrors": []
+}
