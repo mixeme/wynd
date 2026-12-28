@@ -1,6 +1,6 @@
 {
-	"workshopVersion": "0.5.14",
-	"interfaceSha256": "8b935f8620ae3695e4bdb806beb2b8dce556422f911e4f03bd6da55212bfd798",
+	"workshopVersion": "0.5.15",
+	"interfaceSha256": "ec51330a9e914e5bb4b088f5a5caaa3091865b0493d53301642db8d67f406c57",
 	"files": 199,
 	"builtAt": "2026-12-28"
 }
