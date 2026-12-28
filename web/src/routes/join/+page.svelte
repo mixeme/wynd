@@ -37,7 +37,6 @@
 	let origin = $state('');
 	let instance = $state<InstanceInfo | undefined>();
 	let loading = $state(false);
-	let checking = $state(false);
 	let serverConnection = $state<ServerConnection>();
 	let serverError = $state('');
 	let checkGeneration = 0;
@@ -71,11 +70,9 @@
 		if (resolved !== origin) instance = undefined;
 		if (!resolved && !address.trim()) {
 			origin = '';
-			checking = false;
 			serverConnection = undefined;
 			return;
 		}
-		checking = true;
 		serverConnection = 'checking';
 		// Окно для компьютера: новый адрес сначала разрешается для /__srv,
 		// иначе проверка ушла бы в чужой сервер напрямую и упёрлась в CORS.
@@ -95,7 +92,6 @@
 			// мешает его версия — понятная причина вместо «не отвечает».
 			serverError = 'Сервер работает, но его Wynd устарел. Обновите сервер — и вход откроется.';
 		}
-		checking = false;
 	}
 
 	onMount(async () => {

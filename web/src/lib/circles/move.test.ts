@@ -21,6 +21,12 @@ vi.mock('$lib/api/client', async (original) => ({
 	...(await original<typeof import('$lib/api/client')>()),
 	apiJson: vi.fn()
 }));
+// Server name is unrelated to the move-link interaction; don't leave an IndexedDB read
+// racing the shared test teardown after the page is unmounted.
+vi.mock('$lib/idb/db', async (original) => ({
+	...(await original<typeof import('$lib/idb/db')>()),
+	getSession: vi.fn(async () => undefined)
+}));
 
 const oldMove: CircleMove = {
 	id: 'old',
