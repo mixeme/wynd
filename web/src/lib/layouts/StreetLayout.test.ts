@@ -20,6 +20,20 @@ const fixtureCircles = [
 	{
 		origin: '',
 		instanceName: 'Дом Ани',
+		id: 'c0',
+		name: 'Родители',
+		unread: 0,
+		pinned: true,
+		pinnedAt: 1700000000000,
+		color: 'terracotta',
+		initial: 'Р',
+		preview: 'Мама: привезли яблоки с дачи',
+		time: '08:40',
+		lastAt: '2026-12-28T08:40:00Z'
+	},
+	{
+		origin: '',
+		instanceName: 'Дом Ани',
 		id: 'c1',
 		name: 'Большой семейный круг',
 		unread: 3,
@@ -188,13 +202,27 @@ describe('StreetLayout: лестница на ступени рейла 76 (пл
 		expect(pop?.textContent).toContain('Большой семейный круг');
 		expect(pop?.textContent).toContain('Семья');
 
+		// Карточка закреплённого круга показывает метку «Закреплён».
+		row.dispatchEvent(new MouseEvent('mouseleave'));
+		await settle();
+		const pinRow = findRow('Родители');
+		pinRow.dispatchEvent(new MouseEvent('mouseenter'));
+		await settle();
+		expect(
+			document.body.querySelector('.rail-circle-pop-g')?.textContent?.replace(/\s+/g, ' ').trim()
+		).toContain('Закреплён');
+		pinRow.dispatchEvent(new MouseEvent('mouseleave'));
+		await settle();
+
 		row.dispatchEvent(new MouseEvent('mouseleave'));
 		await settle();
 		expect(document.body.querySelector('.rail-circle-pop')).toBeNull();
 
 		// Клавиатурный фокус (:focus-visible) открывает карточку, blur — закрывает.
 		const origMatches = row.matches.bind(row);
-		vi.spyOn(row, 'matches').mockImplementation((sel: string) => (sel === ':focus-visible' ? true : origMatches(sel)));
+		vi.spyOn(row, 'matches').mockImplementation((sel: string) =>
+			sel === ':focus-visible' ? true : origMatches(sel)
+		);
 		row.dispatchEvent(new FocusEvent('focus'));
 		await settle();
 		expect(document.body.querySelector('.rail-circle-pop')).toBeTruthy();
@@ -222,16 +250,18 @@ describe('StreetLayout: лестница на ступени рейла 76 (пл
 
 		const menu = document.body.querySelector('.rail-menu-pop');
 		expect(menu).toBeTruthy();
-		expect(menu?.querySelector('.circle-row-card')).toBeTruthy();
-		const actions = [...menu!.querySelectorAll('.circle-row-action')].map((b) =>
-			b.textContent?.trim()
+		// Упрощённое меню: однострочный заголовок и пункты в стиле fab-menu-item, без карточки строки.
+		expect(menu?.querySelector('.rail-menu-title')?.textContent?.trim()).toBe(
+			'Большой семейный круг'
 		);
-		expect(actions).toContain('Закрепить');
+		expect(menu?.querySelector('.circle-row-card')).toBeNull();
+		const actions = [...menu!.querySelectorAll('.fab-menu-item')].map((b) => b.textContent?.trim());
+		expect(actions).toEqual(['Закрепить', 'Убрать из группы']);
 		// Строка внутри колонки осталась обычной строкой, а не карточкой меню.
 		expect(findRow('Большой семейный круг').closest('.circle-row-card')).toBeNull();
 
 		// Клик по действию в меню применяет закрепление и закрывает плавающее меню.
-		const pinBtn = [...menu!.querySelectorAll<HTMLButtonElement>('.circle-row-action')].find(
+		const pinBtn = [...menu!.querySelectorAll<HTMLButtonElement>('.fab-menu-item')].find(
 			(b) => b.textContent?.trim() === 'Закрепить'
 		);
 		pinBtn?.click();

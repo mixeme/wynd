@@ -4846,6 +4846,9 @@ select {
 	letter-spacing: 0.04em;
 	text-transform: uppercase;
 	color: var(--muted);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 .rail-circle-pop .circle-row-card {
 	margin: 0;
@@ -4875,22 +4878,38 @@ select {
 	--press-veil-light: rgba(33, 30, 28, 0.18);
 }
 
-/* Меню строки или группы на рейле 76: штатная .circle-row-card, но плавающим слоем
-   рядом с рейлом, а не сжатым до 54 px внутри колонки. */
+/* Меню строки или группы на рейле 76: упрощённое меню в стиле .fab-menu (заголовок в одну
+   строку и пункты .fab-menu-item без превью/времени), плавающим слоем рядом с рейлом. */
 .rail-menu-pop {
 	position: fixed;
 	z-index: 95;
 	width: 260px;
 	box-sizing: border-box;
+	background: var(--card);
+	border: 1px solid var(--line);
+	border-radius: 14px;
+	overflow: hidden;
+	box-shadow: 0 8px 24px rgba(30, 28, 24, 0.16);
 	font-family: var(--ui);
 	color: var(--ink);
 	font-size: 13.5px;
 	line-height: 1.45;
 	--c: var(--terracotta);
 }
-.rail-menu-pop .circle-row-card {
-	margin: 0;
-	box-shadow: 0 8px 24px rgba(30, 28, 24, 0.16);
+.rail-menu-title {
+	padding: 12px 16px 4px;
+	font-size: 12px;
+	line-height: 16px;
+	font-weight: 600;
+	color: var(--muted);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.rail-menu-pop .fab-menu-item {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 @media (min-width: 1060px) and (max-width: 1439.98px) {

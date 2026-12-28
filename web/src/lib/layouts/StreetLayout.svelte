@@ -485,7 +485,7 @@
 		}
 		const rect = rowEl.getBoundingClientRect();
 		const panelRight = rowEl.closest('.split-side')?.getBoundingClientRect().right ?? rect.right;
-		const reservedH = circle ? 200 : 220;
+		const reservedH = circle ? 170 : 150;
 		const top = Math.max(8, Math.min(rect.top - 8, window.innerHeight - reservedH - 8));
 		railMenu = { top, left: Math.round(panelRight) + 8, circle };
 	}
@@ -650,7 +650,10 @@
 			fabMenuOpen = false;
 			closed = true;
 		}
-		if ((pinMenuKey !== null || groupMenuName !== null) && !target.closest('.circle-row-card')) {
+		if (
+			(pinMenuKey !== null || groupMenuName !== null) &&
+			!target.closest('.circle-row-card, .rail-menu-pop')
+		) {
 			pinMenuKey = null;
 			groupMenuName = null;
 			closed = true;
@@ -1374,8 +1377,14 @@
 		style:top="{hover.top}px"
 		use:portal
 	>
-		{#if hover.group}
-			<div class="rail-circle-pop-g">{hover.group}</div>
+		{#if hover.circle.pinned || hover.group}
+			<div class="rail-circle-pop-g">
+				{hover.circle.pinned
+					? hover.group
+						? `Закреплён · ${hover.group}`
+						: 'Закреплён'
+					: hover.group}
+			</div>
 		{/if}
 		<CircleRow
 			initial={hover.circle.initial}
@@ -1406,37 +1415,29 @@
 		{#if pinMenuKey !== null && menu.circle}
 			{@const mCircle = menu.circle}
 			{@const door = doorRowActions(mCircle)}
-			<CircleRow
-				initial={mCircle.initial}
-				avatarSrc={mCircle.avatarUrl}
-				name={mCircle.name}
-				preview={mCircle.preview}
-				silent={silentHost(mCircle)}
-				closed={closedHost(mCircle)}
-				time={mCircle.time}
-				badge={mCircle.unread || undefined}
-				dot={mCircle.responses}
-				color={mCircle.color}
-				card={true}
-				selected={isSelected(mCircle)}
-				actionLabel={door.actionLabel}
-				actionLabel2={door.actionLabel2}
-				onaction={() => void confirmPin(mCircle)}
-				onaction2={door.onaction2}
-			/>
+			<div class="rail-menu-title">{mCircle.name}</div>
+			<button type="button" class="fab-menu-item" onclick={() => void confirmPin(mCircle)}>
+				{door.actionLabel}
+			</button>
+			{#if door.actionLabel2 && door.onaction2}
+				<button type="button" class="fab-menu-item" onclick={() => door.onaction2?.()}>
+					{door.actionLabel2}
+				</button>
+			{/if}
 		{:else if groupMenuName !== null}
 			{@const mGroup = groups.find((g) => g.name === groupMenuName)}
 			{#if mGroup}
-				<GroupFoldCard
-					label={mGroup.name}
-					count={groupMemberCount(mGroup)}
-					expanded={!mGroup.collapsed}
-					foldStyle="padding-top:12px"
-					actionLabel="Переименовать"
-					onaction={() => startRenameGroup(mGroup)}
-					actionLabel2="Удалить группу"
-					onaction2={() => void deleteGroupByName(mGroup.name)}
-				/>
+				<div class="rail-menu-title">{mGroup.name}</div>
+				<button type="button" class="fab-menu-item" onclick={() => startRenameGroup(mGroup)}>
+					Переименовать
+				</button>
+				<button
+					type="button"
+					class="fab-menu-item"
+					onclick={() => void deleteGroupByName(mGroup.name)}
+				>
+					Удалить группу
+				</button>
 			{/if}
 		{/if}
 	</div>

@@ -11,7 +11,7 @@ import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const outDir = path.join(root, 'docs/testing/compact-ladder-impl-2026-12-28');
+const outDir = path.join(root, 'docs/testing/compact-ladder-impl2-2026-12-28');
 const approvedDir = path.join(root, 'docs/testing/compact-ladder-banners3-2026-12-28');
 const portNum = Number(process.env.WYND_PORT || 5207);
 const base = process.env.WYND_BASE ?? `http://127.0.0.1:${portNum}`;
@@ -283,7 +283,14 @@ try {
 			circlePopBox: circlePop ? (() => { const r = circlePop.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; })() : null,
 			menuPopPresent: Boolean(menuPop),
 			menuPopBox: menuPop ? (() => { const r = menuPop.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; })() : null,
-			menuActions: menuPop ? [...menuPop.querySelectorAll('.circle-row-action')].map((b) => b.textContent.trim()) : [],
+			menuActions: menuPop ? [...menuPop.querySelectorAll('.fab-menu-item')].map((b) => b.textContent.trim()) : [],
+			menuTitle: menuPop?.querySelector('.rail-menu-title')?.textContent.trim() ?? null,
+			menuAllSingleLine: menuPop ? [...menuPop.querySelectorAll('.rail-menu-title, .fab-menu-item')].every((el) => {
+				const cs = getComputedStyle(el);
+				return cs.whiteSpace === 'nowrap' && el.getBoundingClientRect().height < 56;
+			}) : null,
+			circlePopLabel: document.querySelector('.rail-circle-pop-g')?.textContent.replace(/\s+/g, ' ').trim() ?? null,
+			circlePopCardCount: circlePop ? circlePop.querySelectorAll('.circle-row-card').length : 0,
 			inlineCardCount: document.querySelectorAll('.split-side .circle-row-card').length,
 			bPopPresent: Boolean(bPop),
 			bPopExpandedFlag: document.querySelector('.rail-banner-flag[aria-expanded="true"]')?.className ?? null,
@@ -479,18 +486,23 @@ try {
 	}
 	assert.equal(menuM.menuPopPresent, true, 'меню круга открылось на рейле');
 	assert.ok(menuM.menuActions.includes('Закрепить'), `действия меню: ${menuM.menuActions}`);
+	assert.equal(menuM.menuAllSingleLine, true, 'заголовок и пункты меню в одну строку без переносов');
 	assert.equal(menuM.inlineCardCount, 0, 'строка внутри рейла не раздута в карточку меню');
 	assert.equal(menuM.circlePopPresent, false, 'при меню карточка наведения закрыта');
-	await shot('7-rail-menu-pop.png', `Рейл 76 px: меню круга плавающей штатной карточкой справа от рейла (${menuMethod})`, { menuMethod });
+	await shot('7-rail-menu-pop.png', `Рейл 76 px: упрощённое меню круга (одна строка заголовка, пункты без переносов) — ${menuMethod}`, { menuMethod });
 	// Клик по «Закрепить» в меню работает и закрывает меню.
 	const actionPos = await evaluate(`(() => {
-		const b = [...document.querySelectorAll('.rail-menu-pop .circle-row-action')].find((el) => el.textContent.trim() === 'Закрепить');
+		const b = [...document.querySelectorAll('.rail-menu-pop .fab-menu-item')].find((el) => el.textContent.trim() === 'Закрепить');
 		const r = b.getBoundingClientRect();
 		return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
 	})()`);
 	await clickAt(actionPos.x, actionPos.y);
 	await sleep(400);
 	assert.equal((await evaluate(measureJs)).menuPopPresent, false, 'после действия меню закрылось');
+	// Перезагружаем улочку на исходных данных мока, чтобы последующие кадры шли в эталонной раскладке.
+	await setSize(1120, 800);
+	await navigate(`${base}/circles/c1`);
+	await waitScreen('after pin action reload');
 
 	// 8. Клавиатурный фокус (Tab) по аватарам рейла открывает карточку круга.
 	await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1000, y: 700 });
@@ -550,6 +562,20 @@ try {
 		if (cb.closeInside !== null) assert.equal(cb.closeInside, true);
 	}
 	assert.ok(bothMoney.compactBannersInfo.length >= 4, 'reminder + donate + лёгкие баннеры все видны на 200');
+
+	// 15. Карточка закреплённого круга на рейле показывает метку «Закреплён» (светлая тема).
+	await evaluate(`sessionStorage.removeItem('__donateToo')`);
+	await setSize(1120, 800);
+	await navigate(`${base}/circles/c1`);
+	await waitScreen('pinned card 76');
+	await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1000, y: 700 });
+	await sleep(250);
+	const ppos = await rowCenter('Родители');
+	await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: ppos.x, y: ppos.y });
+	await sleep(320);
+	const pinCardM = await shot('15-rail-pinned-card-hover.png', 'Рейл 76 px: карточка закреплённого круга с меткой «Закреплён» над строкой');
+	assert.equal(pinCardM.circlePopPresent, true, 'карточка закреплённого круга открыта');
+	assert.ok(pinCardM.circlePopLabel?.includes('Закреплён'), `метка закрепления видна: ${pinCardM.circlePopLabel}`);
 
 	// ── Тёмная тема (prefers-color-scheme: dark) — те же ступени и состояния в тех же размерах ──
 	await evaluate(`sessionStorage.removeItem('__donateToo')`);
