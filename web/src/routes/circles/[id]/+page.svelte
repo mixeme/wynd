@@ -15,7 +15,7 @@
 	import { pageOrigin } from '$lib/desktop/bridge';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { getContext, onDestroy, onMount, tick } from 'svelte';
+	import { getContext, onDestroy, onMount, tick, untrack } from 'svelte';
 	import ArchiveBanner from '$ui/data/ArchiveBanner.svelte';
 	import EntryDateMark from '$ui/data/EntryDateMark.svelte';
 	import MediaTile from '$ui/data/MediaTile.svelte';
@@ -50,6 +50,14 @@
 	import { isPostArchiveLocked } from '$lib/journal/archive';
 	import { CIRCLE_CTX, type CircleContext } from '$lib/journal/context';
 	import { circleReading } from '$lib/journal/reading.svelte';
+	import {
+		FEED_DROP_CLEAR_MS,
+		FEED_DROP_NEAR_TOP_PX,
+		animateShiftDown,
+		assignFeedDropClasses,
+		pickNewLeadingIds,
+		withoutFeedDropIds
+	} from '$lib/journal/feedDrop';
 	import { canReact } from '$lib/journal/reactions';
 	import { fetchMembers, type MemberInfo } from '$lib/circles/settings';
 	import { fetchMemberProfile, type MemberProfile } from '$lib/circles/settings';
@@ -205,6 +213,55 @@
 	let error = $derived(feed.error);
 	let dividerAt = $derived(feed.dividerAt);
 	let feedEl: HTMLDivElement | undefined = $state();
+
+	// C256: пачка новых записей сверху при обновлении уже показанной ленты.
+	// Первое наполнение пустого списка, догрузка старших снизу и смена реакций
+	// класс не получают. Если человек читает середину ленты или перешёл к
+	// конкретной записи — обновление тихое, чтобы не уводить из чтения.
+	let dropClasses = $state<Record<string, string>>({});
+	let prevRenderedIds: string[] | null = null;
+	const dropTimers = new Set<ReturnType<typeof setTimeout>>();
+	$effect.pre(() => {
+		const nextIds = posts.map((p) => p.id);
+		const prevIds = prevRenderedIds;
+		prevRenderedIds = nextIds;
+		if (!prevIds) return;
+		const added = pickNewLeadingIds(prevIds, nextIds);
+		if (!added.length) return;
+		const reduced =
+			typeof window !== 'undefined' &&
+			window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const scroller = untrack(() => feedEl);
+		const nearTop = !scroller || scroller.scrollTop < FEED_DROP_NEAR_TOP_PX;
+		const jumpToPost = untrack(() => focusPostId);
+		if (reduced || !nearTop || jumpToPost) return;
+		const prevTops = new Map<string, number>();
+		scroller?.querySelectorAll<HTMLElement>('.post[data-post-id]').forEach((el) => {
+			const id = el.dataset.postId;
+			if (id && prevIds.includes(id)) prevTops.set(id, el.getBoundingClientRect().top);
+		});
+		dropClasses = assignFeedDropClasses(
+			untrack(() => dropClasses),
+			added,
+			new Set(nextIds)
+		);
+		void tick().then(() => {
+			const el = untrack(() => feedEl);
+			if (!el) return;
+			// Новая пачка падает в верх ленты: остаёмся у верха, а старые карточки
+			// плавно уступают ей место с прежних позиций (FLIP), а не прыжком.
+			el.scrollTop = 0;
+			animateShiftDown(el.querySelectorAll<HTMLElement>('.post[data-post-id]'), prevTops);
+		});
+		const timer = setTimeout(() => {
+			dropTimers.delete(timer);
+			dropClasses = withoutFeedDropIds(
+				untrack(() => dropClasses),
+				added
+			);
+		}, FEED_DROP_CLEAR_MS);
+		dropTimers.add(timer);
+	});
 	// Автомат жеста живёт в $lib и покрыт тестами (GUI-5).
 	// Обновление жестом (3.5): тянешь ленту от верха — она перечитывается.
 	const ptr = new PullRefresh(
@@ -410,6 +467,8 @@
 
 	onDestroy(() => {
 		ptr.destroy();
+		for (const timer of dropTimers) clearTimeout(timer);
+		dropTimers.clear();
 		for (const url of Object.values(queuedPreviewUrls)) URL.revokeObjectURL(url);
 		for (const url of Object.values(queuedVideoUrls)) URL.revokeObjectURL(url);
 		const seq = maxReadSeq(posts);
@@ -1092,6 +1151,7 @@
 				{/snippet}
 				<PostCard
 					onclick={() => openPost(post.id)}
+					class={dropClasses[post.id] ?? ''}
 					headerRight={isBackdated(post) ? postDate : undefined}
 					text={post.body ? postText : undefined}
 					copyTextValue={post.body || undefined}
