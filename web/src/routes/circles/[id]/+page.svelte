@@ -224,7 +224,7 @@
 	let cvHoldClasses = $state<Record<string, string>>({});
 	let prevRenderedIds: string[] | null = null;
 	let preDrop: {
-		prevTops: Map<string, number>;
+		flipItems: { el: HTMLElement; prevContentTop: number }[];
 		anchorId: string;
 		anchorPrevTop: number;
 		prevScrollTop: number;
@@ -241,16 +241,17 @@
 		if (!added.length) return;
 		const scroller = untrack(() => feedEl);
 		if (!scroller) return;
-		const prevTops = new Map<string, number>();
+		const st = scroller.scrollTop;
+		const flipItems = Array.from(scroller.children)
+			.filter((el): el is HTMLElement => el instanceof HTMLElement)
+			.map((el) => ({ el, prevContentTop: el.getBoundingClientRect().top + st }));
 		let anchorId = '';
 		let anchorPrevTop = 0;
-		const st = scroller.scrollTop;
 		const feedTop = scroller.getBoundingClientRect().top;
 		for (const el of scroller.querySelectorAll<HTMLElement>('.post[data-post-id]')) {
 			const id = el.dataset.postId;
 			if (!id || !prevIds.includes(id)) continue;
 			const r = el.getBoundingClientRect();
-			prevTops.set(id, r.top + st);
 			if (!anchorId && r.bottom > feedTop + 8) {
 				anchorId = id;
 				anchorPrevTop = r.top;
@@ -281,7 +282,7 @@
 			}, 200);
 			dropTimers.add(holdTimer);
 		}
-		preDrop = { prevTops, anchorId, anchorPrevTop, prevScrollTop: st, added };
+		preDrop = { flipItems, anchorId, anchorPrevTop, prevScrollTop: st, added };
 	});
 	$effect(() => {
 		// Подписка на тот же список, что и $effect.pre: срабатывает после патча DOM.
@@ -315,11 +316,7 @@
 			}
 		}
 		if (animatePack) {
-			animateShiftDown(
-				scroller.querySelectorAll<HTMLElement>('.post[data-post-id]'),
-				snap.prevTops,
-				scroller
-			);
+			animateShiftDown(snap.flipItems, scroller);
 			const timer = setTimeout(() => {
 				dropTimers.delete(timer);
 				dropClasses = withoutFeedDropIds(

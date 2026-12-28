@@ -13,9 +13,9 @@
 /** Сколько карточек падают в одной пачке: больше шести — верхние шесть падают, остальные уже на месте. */
 export const MAX_FEED_DROP = 6;
 /** Длительность полёта одной карточки (совпадает с --anim-feed-drop-dur в tokens.css). */
-export const FEED_DROP_DUR_MS = 420;
+export const FEED_DROP_DUR_MS = 400;
 /** Когда можно снять классы пачки с экрана: самая поздняя задержка 225 мс + 440 мс + запас. */
-export const FEED_DROP_CLEAR_MS = 650;
+export const FEED_DROP_CLEAR_MS = 640;
 /** Запас у верха ленты, при котором новая пачка видна глазам без прокрутки. */
 export const FEED_DROP_NEAR_TOP_PX = 120;
 
@@ -91,9 +91,10 @@ export function withoutFeedDropIds(
 }
 
 /**
- * FLIP для старых карточек после вставки сверху: от их прежней позиции на
- * экране (`prevTops`) к новой. Без `fill` по окончании стиль не остаётся.
- * `durationMs = 0` — мгновенно (без анимации).
+ * FLIP для уже стоявших элементов ленты (карточки, разделители «выше — новое»):
+ * от их прежней позиции в контенте к новой после вставки пачки сверху.
+ * Берутся только узлы, которые пережили патч (`isConnected` и те же ссылки) —
+ * пересозданные узлы не трогаем. Без `fill` по окончании стиль не остаётся.
  */
 export function nextScrollTopAfterPrepend(
 	currentScrollTop: number,
@@ -103,26 +104,22 @@ export function nextScrollTopAfterPrepend(
 	return Math.max(0, currentScrollTop + (nextAnchorTop - prevAnchorTop));
 }
 
-/**
- * FLIP для старых карточек после вставки сверху: от их прежней позиции в
- * контенте (`prevTops` = rect.top + scrollTop до обновления) к новой позиции
- * в контенте. Координаты контента не зависят от изменения scrollTop.
- * Без `fill` по окончании стиль не остаётся.
- */
+export interface FeedFlipItem {
+	el: HTMLElement;
+	prevContentTop: number;
+}
+
 export function animateShiftDown(
-	nodes: Iterable<HTMLElement>,
-	prevTops: ReadonlyMap<string, number>,
+	items: readonly FeedFlipItem[],
 	scroller: HTMLElement,
 	durationMs: number = FEED_DROP_DUR_MS
 ): void {
 	if (durationMs <= 0 || typeof Element === 'undefined' || !('animate' in Element.prototype))
 		return;
-	for (const el of nodes) {
-		const id = el.dataset.postId;
-		if (!id) continue;
-		const prevTop = prevTops.get(id);
-		if (prevTop === undefined) continue;
-		const dy = prevTop - (el.getBoundingClientRect().top + scroller.scrollTop);
+	for (const item of items) {
+		const el = item.el;
+		if (!el.isConnected || el.parentElement !== scroller) continue;
+		const dy = item.prevContentTop - (el.getBoundingClientRect().top + scroller.scrollTop);
 		if (Math.abs(dy) < 1) continue;
 		el.animate(
 			[{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],

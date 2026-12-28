@@ -5286,10 +5286,9 @@ select {
 	}
 }
 
-/* C256: пачка новых записей падает сверху в ленту — как листы на иконке
-   Wynd Push (лёгкий наклон и разброс пачки, выпрямление и мягкая посадка
-   с перелётом в 4 px на месте). Классы раздаёт экран только на обновление
-   уже показанной ленты и только у её верха; prefers-reduced-motion — без движения. */
+/* C256: пачка новых записей падает сверху в ленту — по мотиву листов на иконке
+   Wynd Push. Наклон небольшой (1,4–2,6°): на ширине карточки в сотню символов
+   большой градус поднимал бы угол на сотни пикселей и срезал соседний текст. */
 .feed .post.feed-cv-now {
 	content-visibility: visible;
 }
@@ -5305,47 +5304,46 @@ select {
 		var(--drop-delay, 0ms) both;
 }
 .feed .post.feed-drop-0 {
-	--drop-tilt: -8deg;
-	--drop-x: -14px;
+	--drop-tilt: -2.2deg;
+	--drop-x: -8px;
 	--drop-delay: 0ms;
 }
 .feed .post.feed-drop-1 {
-	--drop-tilt: 10deg;
-	--drop-x: 16px;
-	--drop-delay: 40ms;
+	--drop-tilt: 2.6deg;
+	--drop-x: 10px;
+	--drop-delay: 45ms;
 }
 .feed .post.feed-drop-2 {
-	--drop-tilt: -6deg;
-	--drop-x: -9px;
-	--drop-delay: 75ms;
+	--drop-tilt: -1.8deg;
+	--drop-x: -6px;
+	--drop-delay: 85ms;
 }
 .feed .post.feed-drop-3 {
-	--drop-tilt: 7deg;
-	--drop-x: 11px;
-	--drop-delay: 110ms;
+	--drop-tilt: 2.2deg;
+	--drop-x: 8px;
+	--drop-delay: 125ms;
 }
 .feed .post.feed-drop-4 {
-	--drop-tilt: -5deg;
-	--drop-x: -8px;
-	--drop-delay: 140ms;
+	--drop-tilt: -1.5deg;
+	--drop-x: -5px;
+	--drop-delay: 160ms;
 }
 .feed .post.feed-drop-5 {
-	--drop-tilt: 4deg;
-	--drop-x: 7px;
-	--drop-delay: 165ms;
+	--drop-tilt: 1.4deg;
+	--drop-x: 5px;
+	--drop-delay: 195ms;
 }
 @keyframes feed-drop-in {
 	0% {
 		opacity: 0;
-		transform: translate3d(var(--drop-x, 0px), -190px, 0) rotate(var(--drop-tilt, -6deg))
-			scale(1.01);
+		transform: translate3d(var(--drop-x, 0px), -150px, 0) rotate(var(--drop-tilt, -2deg)) scale(1);
 	}
 	14% {
 		opacity: 1;
 	}
 	76% {
 		opacity: 1;
-		transform: translate3d(0, 4px, 0) rotate(0deg) scale(1);
+		transform: translate3d(0, 3px, 0) rotate(0deg) scale(1);
 	}
 	100% {
 		opacity: 1;
