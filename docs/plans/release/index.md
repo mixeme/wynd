@@ -1,17 +1,5 @@
 # Планы: Выпуск
 
-Категория «Выпуск» (release). Отдельных планов нет — выпускные сессии работают
-по протоколу выпуска (`docs/reference/ops-notes.md`, шаблон — в последних
-протоколах `docs/testing/release-*.md`).
+Категория «Выпуск» (release). Отдельных планов нет — выпускные сессии работают по регламентам `docs/regulations/gitea-github.md` и `docs/reference/ops-notes.md`. Источник истины по хостингу и зеркалу — `docs/regulations/gitea-github.md`.
 
-Регламент по Gitea и GitHub (push, теги, зеркало, workflow, релизы, подпись) —
-`docs/regulations/gitea-github.md`. Источник истины по хостингу — только он.
-
-История выпусков: CHANGELOG (`docs/CHANGELOG.md`), протоколы `docs/testing/release-*.md`,
-теги `v*`, `desktop-v*`, `android-v*`, `workshop-v*`, `push-v*`.
-
-Последний выпуск сервера: 0.77.3 (26.12.2026), развёрнут на проде и wynd2 (схема 7).
-Последний выпуск клиентов: Android 0.1.30, Push 0.1.14, Настольный 0.5.32, Мастерская 0.5.14 — подписаны и опубликованы 26.12. «Подпись» 0.6.6 пересобрана.
-[Протокол выпуска](../../testing/release-0.77.3-2026-12-26.md).
-
-EOF
+Текущий серверный выпуск — `VERSION` в корне репозитория (0.77.3 на момент записи). История и «Что нового» — `docs/CHANGELOG.md`, теги `v*`, `desktop-v*`, `android-v*`, `workshop-v*`, `push-v*`; протоколы выпусков — `docs/testing/release-*.md`.
