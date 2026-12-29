@@ -56,7 +56,10 @@
 		animateShiftDown,
 		nextScrollTopAfterPrepend,
 		assignFeedDropClasses,
+		initialPrependFlipItems,
 		pickNewLeadingIds,
+		recallFeedSeen,
+		rememberFeedSeen,
 		withoutFeedDropIds
 	} from '$lib/journal/feedDrop';
 	import { canReact } from '$lib/journal/reactions';
@@ -223,6 +226,11 @@
 	let dropClasses = $state<Record<string, string>>({});
 	let cvHoldClasses = $state<Record<string, string>>({});
 	let prevRenderedIds: string[] | null = null;
+	// C259: возврат в ленту — последний увиденный список хранится вне компонента
+	// (feedDrop.ts), поэтому новые с прошлого визита записи отличимы сразу.
+	const returnFeedKey = feedSpotKey(circle.origin, circle.circleId);
+	const returnSeenIds = recallFeedSeen(returnFeedKey);
+	let initialReturnDone = false;
 	let preDrop: {
 		flipItems: { el: HTMLElement; prevContentTop: number }[];
 		anchorId: string;
@@ -373,21 +381,65 @@
 		cameFromPost =
 			path.startsWith(`/circles/${circle.circleId}/posts/`) ||
 			path.startsWith(`/circles/${circle.circleId}/days/`);
-		void restoreSpot();
+		void restoreSpot().then(() => playInitialReturnDrop());
 	});
 
-	async function restoreSpot() {
-		if (spotDone || cameFromPost === undefined || !feedLoaded) return;
+	// Параллельные вызовы делят один промис (C259): пачка возврата ждёт, пока
+	// место чтения действительно применится, и не меряет узлы на FLIP-полёте.
+	let spotFlight: Promise<void> | null = null;
+	function restoreSpot(): Promise<void> {
+		if (spotFlight) return spotFlight;
+		if (spotDone || cameFromPost === undefined || !feedLoaded) return Promise.resolve();
 		spotDone = true;
-		const spot = takeFeedSpot(feedSpotKey(circle.origin, circle.circleId));
-		if (!spot || !cameFromPost) return;
+		spotFlight = (async () => {
+			const spot = takeFeedSpot(feedSpotKey(circle.origin, circle.circleId));
+			if (!spot || !cameFromPost) return;
+			await tick();
+			if (feedEl)
+				applyFeedSpot(
+					feedEl,
+					posts.map((p) => p.id),
+					spot
+				);
+		})();
+		return spotFlight;
+	}
+
+	// C259: новые записи, которые к возврату уже оказались в контроллере ленты
+	// (догружены экраном записи, кешем или быстрым ответом до готовности DOM),
+	// показываем той же принятой пачкой, а не молча. Играет только у верха
+	// ленты после восстановления места чтения и при включённом движении.
+	async function playInitialReturnDrop() {
+		if (initialReturnDone) return;
+		initialReturnDone = true;
+		if (!returnSeenIds?.length || focusPostId || !feedEl) return;
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const scroller = feedEl;
+		if (scroller.scrollTop >= FEED_DROP_NEAR_TOP_PX) return;
+		const added = pickNewLeadingIds(
+			returnSeenIds,
+			posts.map((p) => p.id)
+		);
+		if (!added.length) return;
+		const prevInlineAnchor = scroller.style.overflowAnchor;
+		scroller.style.overflowAnchor = 'none';
+		scroller.scrollTop = 0;
+		dropClasses = assignFeedDropClasses(
+			untrack(() => dropClasses),
+			added,
+			new Set(posts.map((p) => p.id))
+		);
 		await tick();
-		if (feedEl)
-			applyFeedSpot(
-				feedEl,
-				posts.map((p) => p.id),
-				spot
+		animateShiftDown(initialPrependFlipItems(scroller, added), scroller);
+		const timer = setTimeout(() => {
+			dropTimers.delete(timer);
+			dropClasses = withoutFeedDropIds(
+				untrack(() => dropClasses),
+				added
 			);
+			scroller.style.overflowAnchor = prevInlineAnchor;
+		}, FEED_DROP_CLEAR_MS);
+		dropTimers.add(timer);
 	}
 
 	/** Реveal (scroll + highlight) the post specified in ?post= param. Called after feed is loaded. */
@@ -487,15 +539,18 @@
 			reading.redrawDivider();
 			if (feed.posts.length || feed.error) {
 				// Возврат из записи, снимок или лента, догрузившаяся параллельно с
-				// проверкой доступа (C95-1, C95-2): карточки на экране сразу,
-				// перечитывать не нужно. Свежесть приносит поток синхронизации и
-				// фоновые обновления.
+				// проверкой доступа (C95-1, C95-2): карточки на экране сразу.
+				// На повторном входе (C259) ещё фоном перечитываем сеть: приехавшие
+				// новые записи упадут пачкой через $effect.pre выше.
 				feedLoaded = true;
-				void restoreSpot();
+				await restoreSpot();
+				await playInitialReturnDrop();
 				void revealFocusPost();
+				if (returnSeenIds?.length) void feed.load();
 				return;
 			}
 			await loadFeedData();
+			await playInitialReturnDrop();
 			if (!dayPromptParam || !/^\d{4}-\d{2}-\d{2}$/.test(dayPromptParam)) return;
 			void dropSearchParam('dayPrompt');
 			void checkDayPrompt(dayPromptParam);
@@ -534,6 +589,7 @@
 	});
 
 	onDestroy(() => {
+		if (prevRenderedIds?.length) rememberFeedSeen(returnFeedKey, prevRenderedIds);
 		ptr.destroy();
 		for (const timer of dropTimers) clearTimeout(timer);
 		dropTimers.clear();

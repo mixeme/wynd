@@ -4,6 +4,7 @@ import {
 	pullFinished,
 	pullIdle,
 	pullMove,
+	pullReturned,
 	pullSettled,
 	pullStart,
 	type PullState
@@ -18,6 +19,7 @@ import {
 export class PullRefresh {
 	state = $state<PullState>(pullIdle());
 	#timer: ReturnType<typeof setTimeout> | null = null;
+	#destroyed = false;
 	#scrollTop: () => number;
 	#refresh: () => Promise<unknown>;
 
@@ -31,6 +33,10 @@ export class PullRefresh {
 	}
 
 	start = (e: TouchEvent) => {
+		if (this.state.phase === 'returning' && this.#timer !== null) {
+			clearTimeout(this.#timer);
+			this.#timer = null;
+		}
 		const t = e.touches[0];
 		this.state = pullStart(this.state, t?.clientY ?? 0, this.#scrollTop(), t?.clientX ?? 0);
 	};
@@ -41,17 +47,38 @@ export class PullRefresh {
 	};
 
 	end = () => {
+		if (this.#timer !== null) {
+			clearTimeout(this.#timer);
+			this.#timer = null;
+		}
 		this.state = pullEnd(this.state);
+		if (this.state.phase === 'returning') {
+			this.#armReturnTimer();
+			return;
+		}
 		if (this.state.phase !== 'settling') return;
 		this.#timer = setTimeout(() => {
 			this.#timer = null;
 			this.state = pullSettled(this.state);
-			void this.#refresh().finally(() => (this.state = pullFinished()));
+			void this.#refresh().finally(() => {
+				if (this.#destroyed) return;
+				this.state = pullFinished();
+				this.#armReturnTimer();
+			});
 		}, PTR.settleMs);
 	};
 
+	#armReturnTimer() {
+		if (this.#destroyed) return;
+		this.#timer = setTimeout(() => {
+			this.#timer = null;
+			this.state = pullReturned(this.state);
+		}, PTR.returnMs);
+	}
+
 	/** Уход с экрана: таймер не должен доживать до размонтированного экрана. */
 	destroy() {
+		this.#destroyed = true;
 		if (this.#timer !== null) clearTimeout(this.#timer);
 		this.#timer = null;
 	}
