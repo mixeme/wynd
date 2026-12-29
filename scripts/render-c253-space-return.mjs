@@ -408,6 +408,7 @@ try {
 						return json({ id: req.id, status: 'pending' }, 201);
 					}
 					if (p === '/revive/invitable') return json({ invitable: 1 });
+						if (p === '/circles' && method === 'GET') return json({ circles: [] });
 					return json({ error: 'unknown', path: p }, 404);
 				};
 			})();
@@ -429,6 +430,113 @@ try {
 		db.close();
 	})()`);
 
+  if (mode === "route") {
+    // Маршрут из шести кадров одной сессией: начать оживление -> уйти -> вернуться.
+    const clickRowByText = (text) =>
+      evaluate(`(() => {
+				const el = [...document.querySelectorAll('.row2')].find(e => e.textContent.includes(${JSON.stringify(text)}));
+				if (!el) throw new Error('row not found: ${text}');
+				el.click();
+			})()`);
+
+    // Старт — экран «Серверы» (блок единственного сервера раскрыт по умолчанию).
+    await navigate(`${base}/settings/servers`);
+    await until(
+      () => evaluate(`[...document.querySelectorAll('.row2')].some(e => e.textContent.includes('Принять круг'))`),
+      "servers page with Принять круг row",
+    );
+    await sleep(300);
+    await clickRowByText("Принять круг");
+    await until(
+      () =>
+        evaluate(
+          `location.pathname === '/settings/servers/accept' && !document.body.innerText.includes('ЗАГРУЖАЕМ') && document.querySelector('button.server-card') && document.querySelectorAll('.task-card').length === 0 && [...document.querySelectorAll('.row2')].some(e => e.textContent.includes('Оживить из архива'))`,
+        ),
+      "route step 1 choose",
+    );
+    await sleep(400);
+    await capture("route-01-choose-start");
+
+    // Шаг 2: выбрать «Оживить из архива» — выбираем настоящий файл .wynd.
+    await clickRowByText("Оживить из архива");
+    await chooseArchiveFile();
+    await sleep(400);
+    await capture("route-02-review-noroom");
+
+    // Шаг 3: «Попросить место» — 7.31 «Место попросили».
+    await evaluate(`(() => {
+			const b = [...document.querySelectorAll('button')].find(el => el.textContent.trim() === 'Попросить место');
+			b.click();
+		})()`);
+    await until(
+      () =>
+        evaluate(
+          `/место попросили/i.test(document.querySelector('.status-card')?.textContent ?? '') && document.body.innerText.toLowerCase().includes('задачах')`,
+        ),
+      "route step 3 7.31 after asking",
+    );
+    await sleep(300);
+    assert.ok(
+      await evaluate(`Object.keys(localStorage).some(k => k.startsWith('wynd:revive-pending:'))`),
+      "локальное несекретное описание сохранено",
+    );
+    await capture("route-03-731-request-sent");
+
+    // Шаг 4: уйти стрелкой «Назад» в шапке на «Серверы».
+    await evaluate(`(() => {
+			const b = document.querySelector('button[aria-label="Назад"]');
+			if (!b) throw new Error('back button missing');
+			b.click();
+		})()`);
+    await until(
+      () =>
+        evaluate(
+          `location.pathname === '/settings/servers' && [...document.querySelectorAll('.row2')].some(e => e.textContent.includes('Принять круг'))`,
+        ),
+      "route step 4 back on servers",
+    );
+    await sleep(500);
+    await capture("route-04-left-servers");
+
+    // Шаг 5: вернуться позже — снова зайти в «Принять круг» кликом по пункту.
+    // Компонент монтируется заново (память шагов пуста), файл не выбирался.
+    await clickRowByText("Принять круг");
+    await until(
+      () =>
+        evaluate(
+          `location.pathname === '/settings/servers/accept' && document.querySelectorAll('.task-card').length === 1`,
+        ),
+      "route step 5 returned with task card",
+    );
+    assert.equal(
+      await evaluate(`document.querySelector('input[type=file]').files.length`),
+      0,
+      "на шаге 5 файл не выбирался",
+    );
+    await sleep(400);
+    await capture("route-05-return-choose-task");
+
+    // Шаг 6: нажать «Открыть задачу» — открыта 7.31, файл по-прежнему не выбирался.
+    await evaluate(`(() => {
+			const b = document.querySelector('.task-card button.task-btn');
+			if (!b) throw new Error('task button missing');
+			b.click();
+		})()`);
+    await until(
+      () =>
+        evaluate(
+          `/место попросили/i.test(document.querySelector('.status-card')?.textContent ?? '') && location.search.includes('pending=')`,
+        ),
+      "route step 6 opened 7.31",
+    );
+    assert.equal(
+      await evaluate(`document.querySelector('input[type=file]').files.length`),
+      0,
+      "при открытии задачи файл не выбирался",
+    );
+    await sleep(300);
+    await capture("route-06-return-731-opened");
+  } else {
   await reachSevenThirtyOneWithFile();
   await sleep(300);
 
@@ -564,10 +672,12 @@ try {
     await capture("v2-after-choose-two-tasks");
   }
 
+  }
+
   writeFileSync(
     path.join(
       output,
-      mode === "before" ? "metrics.json" : "metrics-after.json",
+      mode === "before" ? "metrics.json" : mode === "route" ? "metrics-route.json" : "metrics-after.json",
     ),
     JSON.stringify(metrics, null, 2),
   );
