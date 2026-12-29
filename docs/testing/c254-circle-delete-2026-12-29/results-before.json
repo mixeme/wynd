@@ -1,0 +1,32 @@
+[
+  {
+    "label": "before",
+    "round": 1,
+    "db_rows_before": {
+      "blobs": 3940,
+      "comments": 775,
+      "content_fts": 5272,
+      "day_covers": 610,
+      "day_titles": 544,
+      "days": 711,
+      "events": 5882,
+      "post_media": 3664,
+      "posts": 3952,
+      "reactions": 0
+    },
+    "preparation_sec": 2.2092363,
+    "archives_query_sec": 0,
+    "delete_sql_sec": 48.3971687,
+    "release_blobs_sec": 170.5640155,
+    "total_delete_sec": 219.013185,
+    "blob_ids_count": 3940,
+    "files_before": 1915,
+    "files_after": 0,
+    "probe_writes_ok": 35,
+    "probe_writes_busy": 24,
+    "probe_max_wait_sec": 8.8858244,
+    "db_bytes_after": 14299136,
+    "wal_bytes_after": 7411912,
+    "fk_check_violations": 0
+  }
+]

@@ -1,0 +1,290 @@
+{
+  "base": "http://127.0.0.1:7700",
+  "window": "1440x900 DPR 1 light (headless Edge, production SPA внутри cmd/wynd)",
+  "loadingSeen": true,
+  "dialogGoneMs": 13746,
+  "landedCirclesMs": 13746,
+  "apiCheckAfter": {
+    "status": 200,
+    "circlesCount": 0
+  },
+  "runtimeErrors": [],
+  "samples": [
+    {
+      "ms": 222,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 437,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 492,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 557,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 614,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 679,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 740,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 800,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 861,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 924,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 1024,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 1134,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 1217,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 1273,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 1342,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 1397,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 1469,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 1547,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 1623,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 1719,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 1813,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 2324,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 2772,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 3425,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 3877,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 4584,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 4950,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 5406,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 5773,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 6145,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 6884,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 7343,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 7999,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 8574,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 9023,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 9510,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 9923,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 10341,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 10666,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 11078,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 11402,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 11772,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 12245,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 12567,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 12919,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    },
+    {
+      "ms": 13395,
+      "path": "/circles/01a2c000-0d95-7b2d-b571-87328639526a/settings",
+      "hasDlg": true,
+      "loading": true
+    }
+  ]
+}
