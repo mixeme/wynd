@@ -138,6 +138,8 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
                         if (!s.contains(request.getUrl().toString())) return null;
                         // null — обычный сетевой ответ; вшитый клиент отдаёт файл из APK
                         // (в том числе безопасную заглушку вместо service worker).
+                        // C257: в SW isForMainFrame() бывает false, поэтому HTML-маршруты
+                        // внутри intercept узнаются также по заголовку Accept.
                         return e.intercept(request);
                     }
                 });

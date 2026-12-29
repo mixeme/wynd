@@ -22,13 +22,23 @@ final class EmbeddedAssets {
     static final String PREFIX = "www/";
     private static final String TAG = "WyndAndroid";
     /**
-     * C197: вшитому клиенту service worker не нужен — файлы и так в APK.
+     * C197, C257: вшитому клиенту service worker не нужен — файлы и так в APK.
      * Настоящий воркер кэшировал интерфейс и после обновления APK перехватывал
-     * навигацию, возвращая ERR_FAILED. Отдаём пустой обработчик: регистрация
-     * проходит, воркер ничего не подменяет.
+     * навигацию, возвращая ERR_FAILED. Заглушка без обработчика fetch: браузер
+     * не передаёт воркеру ни навигацию, ни подресурсы, и они приходят в обычный
+     * перехватчик WebViewClient. При активации воркер удаляет старые кэши и
+     * отменяет свою регистрацию, чтобы снять уже стоящий прежний воркер.
+     * (Прежняя заглушка делала e.respondWith(fetch(e.request)) — запрос шёл
+     * из service worker, где isForMainFrame()=false, и маршруты без расширения
+     * уходили за HTML на сервер вместо APK.)
      */
     static final String NOOP_WORKER =
-            "self.addEventListener('fetch',function(e){e.respondWith(fetch(e.request))});";
+            "self.addEventListener('install',function(){self.skipWaiting();});"
+            + "self.addEventListener('activate',function(e){e.waitUntil("
+            + "('caches' in self?caches.keys():Promise.resolve([]))"
+            + ".then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));})"
+            + ".then(function(){return self.registration.unregister();})"
+            + ");});";
 
     /** Файл воркера, который во вшитом клиенте заменяется заглушкой (C197). */
     static boolean isServiceWorker(String asset) {
@@ -72,7 +82,7 @@ final class EmbeddedAssets {
         try {
             InputStream body = source.open(storagePath(asset));
             if (body != null) return response(asset, body, "HEAD".equals(method));
-            if (servesIndex(asset, request.isForMainFrame())) {
+            if (servesIndex(asset, request.isForMainFrame(), isDocumentAccept(request.getRequestHeaders()))) {
                 body = source.open("index.html");
                 if (body == null) return null;
                 if (!loggedIndex) {
@@ -111,9 +121,32 @@ final class EmbeddedAssets {
 
     /** Маршрут клиента без расширения открывает index.html в главном фрейме. */
     static boolean servesIndex(String asset, boolean mainFrame) {
-        if (!mainFrame) return false;
+        return servesIndex(asset, mainFrame, false);
+    }
+
+    /**
+     * C257: в запросе из service worker isForMainFrame() бывает false даже у
+     * навигации (повторный fetch из старого воркера, iframe). HTML-запрос
+     * (Accept с text/html) маршрута без расширения тоже получает index.html
+     * из APK; вызовы fetch/XHR с типом application/json или универсальным Accept — нет.
+     */
+    static boolean servesIndex(String asset, boolean mainFrame, boolean htmlAccept) {
+        if (!mainFrame && !htmlAccept) return false;
         String base = asset.substring(asset.lastIndexOf('/') + 1);
         return !base.contains(".");
+    }
+
+    /** Запрос HTML-документа по заголовку Accept (регистр имени и значения не важен). */
+    static boolean isDocumentAccept(Map<String, String> headers) {
+        if (headers == null) return false;
+        for (Map.Entry<String, String> entry : headers.entrySet()) {
+            String key = entry.getKey();
+            String value = entry.getValue();
+            if (key != null && key.equalsIgnoreCase("Accept") && value != null) {
+                return value.toLowerCase(Locale.ROOT).contains("text/html");
+            }
+        }
+        return false;
     }
 
     /** Пути сервера, которые никогда не подменяются вшитым клиентом. */
