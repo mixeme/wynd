@@ -1,10 +1,10 @@
 // Настоящий рендер C253: возврат на «Место попросили» (7.31) без повторного
-// выбора .wynd. Режимы:
+// выбора .wynd через карточки «Задач» на «Принять круг». Режимы:
 //   MODE=before — код исходного main: после ухода на «Принять круг» точки входа
 //                 нет, для возврата к 7.31 файл выбирают заново;
-//   MODE=after  — правка ветки: на «Принять круг» есть строка просьбы, клик
-//                 открывает 7.31 без файла (с локальным описанием карточки и
-//                 отдельно без него — как с другого устройства).
+//   MODE=after  — правка ветки (вариант 2 после отклонения строки меню 29.12):
+//                 блок «Задачи» с карточками задач принятия (одна и две
+//                 параллельно), возврат на 7.31 кнопкой карточки без файла.
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -383,6 +383,7 @@ try {
     source: `
 			(() => {
 				const KEY = 'mock-c253-place-request';
+					const MOVE_KEY = 'mock-c253-incoming-move';
 				const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 				const real = window.fetch.bind(window);
 				window.fetch = async (input, init = {}) => {
@@ -392,7 +393,9 @@ try {
 					const p = u.pathname.slice('/api/v1'.length);
 					const method = (init.method || 'GET').toUpperCase();
 					const saved = JSON.parse(sessionStorage.getItem(KEY) || 'null');
-					if (p === '/instance') return json({ name: 'Семейный сервер', registration_mode: 'invite', source_url: 'https://github.com/mixeme/wynd', allow_name_erasure: true });
+					const savedMove = JSON.parse(sessionStorage.getItem(MOVE_KEY) || 'null');
+						if (p === '/moves/incoming' && method === 'GET') return json({ move: savedMove });
+						if (p === '/instance') return json({ name: 'Семейный сервер', registration_mode: 'invite', source_url: 'https://github.com/mixeme/wynd', allow_name_erasure: true });
 					if (p === '/revive/room' && method === 'GET') {
 						const need = Number(u.searchParams.get('bytes') || 0);
 						const room = 3 * 1024 ** 3;
@@ -465,16 +468,25 @@ try {
     );
     await capture("before-731-file");
   } else {
+    // Вариант 2: задачи показаны карточками в секции «Задачи», не строкой меню.
     assert.equal(
       await evaluate(
-        `[...document.querySelectorAll('button')].some(b => b.textContent.includes('Место попросили'))`,
+        `document.querySelectorAll('.task-card').length`,
       ),
-      true,
-      "после правки точка входа к ожидающей просьбе должна быть видна",
+      1,
+      "после правки на «Принять круг» одна карточка задачи",
     );
-    await capture("after-choose-entry");
+    assert.equal(
+      await evaluate(
+        `[...document.querySelectorAll('.row2')].some(el => el.textContent.includes('Место попросили'))`,
+      ),
+      false,
+      "в списке меню (SettingsRow) строки просьбы быть не должно",
+    );
+    await capture("v2-after-choose-one-task");
+
     await evaluate(`(() => {
-			const b = [...document.querySelectorAll('button')].find(el => el.textContent.includes('Место попросили'));
+			const b = [...document.querySelectorAll('.task-card button.task-btn')].find(el => el.textContent.includes('Открыть просьбу'));
 			b.click();
 		})()`);
     await until(
@@ -484,20 +496,20 @@ try {
         ),
       "returned 7.31 without file",
     );
-    await capture("after-731-return");
+    await capture("v2-after-731-return");
     const before = JSON.parse(
       readFileSync(path.join(output, "metrics.json"), "utf8"),
     );
     assert(
       Math.abs(
-        metrics["after-731-return"].statusCard.top -
+        metrics["v2-after-731-return"].statusCard.top -
           before["before-731-file"].statusCard.top,
       ) < 1,
       "StatusCard 7.31 не сдвинулась по вертикали",
     );
     assert(
       Math.abs(
-        metrics["after-731-return"].serverCard.top -
+        metrics["v2-after-731-return"].serverCard.top -
           before["before-731-file"].serverCard.top,
       ) < 1,
       "ServerRow 7.31 не сдвинулась по вертикали",
@@ -509,18 +521,14 @@ try {
     );
     await navigate(`${base}/settings/servers/accept`);
     await until(
-      () => evaluate(`/оживить из архива/i.test(document.body.innerText)`),
-      "choose without summary",
-    );
-    await until(
       () =>
         evaluate(
-          `[...document.querySelectorAll('button')].some(b => b.textContent.includes('Место попросили'))`,
+          `document.querySelectorAll('.task-card button.task-btn').length === 1`,
         ),
-      "server-backed entry without summary",
+      "server-backed task card without summary",
     );
     await evaluate(
-      `(() => { [...document.querySelectorAll('button')].find(el => el.textContent.includes('Место попросили')).click(); })()`,
+      `(() => { document.querySelector('.task-card button.task-btn').click(); })()`,
     );
     await until(
       () =>
@@ -529,7 +537,31 @@ try {
         ),
       "7.31 without summary",
     );
-    await capture("after-731-return-server-only");
+    await capture("v2-after-731-return-server-only");
+
+    // Третий сценарий: две параллельные задачи — идёт перенос круга «Дача» и
+    // ждёт ответа просьба о месте для круга «Семья» из архива.
+    await evaluate(`(() => {
+			sessionStorage.setItem('mock-c253-incoming-move', JSON.stringify({
+				id: 'm-dacha',
+				status: 'pulling',
+				operation_key: 'move:dacha',
+				source_url: 'https://dacha.example.org',
+				source_name: 'Дачный',
+				expires_at: '2027-01-05T12:00:00Z',
+				link_alive: true,
+				send_invites: false,
+				pulled_bytes: 890 * 1024 * 1024,
+				circle: { name: 'Дача', color: 'teal', posts: 48, members: 5, bytes: 2 * 1024 * 1024 * 1024 }
+			}));
+		})()`);
+    await navigate(`${base}/settings/servers/accept`);
+    await until(
+      () => evaluate(`document.querySelectorAll('.task-card').length === 2`),
+      "two parallel task cards",
+    );
+    await sleep(300);
+    await capture("v2-after-choose-two-tasks");
   }
 
   writeFileSync(
