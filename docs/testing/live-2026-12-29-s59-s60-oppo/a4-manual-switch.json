@@ -1,0 +1,242 @@
+{
+  "pushServerOnServers": {
+    "prod": "https://push.wynd.mixfed.ru",
+    "w2": "https://push.wynd2.mixfed.ru"
+  },
+  "pickerTexts": [
+    "Сервер для Wynd",
+    "push.wynd.mixfed.ru",
+    "push.wynd2.mixfed.ru",
+    "Отмена"
+  ],
+  "afterPickOptionTexts": [
+    "Приложения",
+    "Сервер по умолчанию",
+    "push.wynd.mixfed.ru",
+    "Wynd",
+    "push.wynd2.mixfed.ru · 2 подписки",
+    "Wynd Push только доставляет уведомления. Сами уведомления показывают приложения."
+  ],
+  "pushAfterManual": {
+    "default": "push.wynd.mixfed.ru",
+    "wyndLine": "push.wynd2.mixfed.ru · 2 подписки",
+    "texts": [
+      "Приложения",
+      "Ещё",
+      "Сервер по умолчанию",
+      "push.wynd.mixfed.ru",
+      "Wynd",
+      "push.wynd2.mixfed.ru · 2 подписки",
+      "Wynd Push только доставляет уведомления. Сами уведомления показывают приложения."
+    ]
+  },
+  "foregroundBeforeSync": [
+    0,
+    "  mCurrentFocus=Window{72758f0 u0 mixeme.wynd.push/io.heckel.ntfy.ui.MainActivity}\r\n",
+    ""
+  ],
+  "afterSyncRow": {
+    "row": "push.wynd2.mixfed.ru",
+    "status": "включено · Wynd Push",
+    "texts": [
+      "Назад",
+      "Уведомления",
+      "Уведомления на этом телефоне",
+      "включено · Wynd Push",
+      "Уведомления на этом телефоне",
+      "Сервер уведомлений",
+      "push.wynd2.mixfed.ru",
+      "Сменить сервер",
+      "Wynd"
+    ]
+  },
+  "afterSyncSheet": [
+    [
+      "СЕРВЕР УВЕДОМЛЕНИЙ",
+      [
+        360,
+        1139
+      ]
+    ],
+    [
+      "push.wynd.mixfed.ru Переключить на него",
+      [
+        360,
+        1227
+      ]
+    ],
+    [
+      "Добавить без переключения",
+      [
+        209,
+        1328
+      ]
+    ],
+    [
+      "push.wynd2.mixfed.ru",
+      [
+        360,
+        1394
+      ]
+    ],
+    [
+      "Используется сейчас",
+      [
+        360,
+        1432
+      ]
+    ]
+  ],
+  "pushAfterSync": {
+    "default": "push.wynd.mixfed.ru",
+    "wyndLine": "push.wynd2.mixfed.ru · 2 подписки",
+    "texts": [
+      "Приложения",
+      "Ещё",
+      "Сервер по умолчанию",
+      "push.wynd.mixfed.ru",
+      "Wynd",
+      "push.wynd2.mixfed.ru · 2 подписки",
+      "Wynd Push только доставляет уведомления. Сами уведомления показывают приложения."
+    ]
+  },
+  "dbProdAfterSync": [
+    {
+      "host": "push.wynd2.mixfed.ru",
+      "suffix": "upbqY",
+      "account_id": "01a25b2b-d085-7a3a-a684-a2971d988037",
+      "created_at": "2026-12-29T12:06:12.883057454Z"
+    },
+    {
+      "host": "push.wynd.mixfed.ru",
+      "suffix": "0vUyo",
+      "account_id": "01a25b2b-d085-7a3a-a684-a2971d988037",
+      "created_at": "2026-12-16T08:29:47.296290408Z"
+    }
+  ],
+  "dbW2AfterSync": [
+    {
+      "host": "push.wynd2.mixfed.ru",
+      "suffix": "mtL5i",
+      "account_id": "01a28d34-bbb5-7ddb-b276-32a8601aa672",
+      "created_at": "2026-12-29T12:06:12.857770519Z"
+    }
+  ],
+  "afterRestartNotify": {
+    "row": "push.wynd2.mixfed.ru",
+    "status": "включено · Wynd Push",
+    "texts": [
+      "Назад",
+      "Уведомления",
+      "Уведомления на этом телефоне",
+      "включено · Wynd Push",
+      "Уведомления на этом телефоне",
+      "Сервер уведомлений",
+      "push.wynd2.mixfed.ru",
+      "Сменить сервер",
+      "Wynd"
+    ]
+  },
+  "afterRestartSheet": [
+    [
+      "СЕРВЕР УВЕДОМЛЕНИЙ",
+      [
+        360,
+        1151
+      ]
+    ],
+    [
+      "push.wynd.mixfed.ru Переключить на него",
+      [
+        360,
+        1239
+      ]
+    ],
+    [
+      "Добавить без переключения",
+      [
+        209,
+        1340
+      ]
+    ],
+    [
+      "push.wynd2.mixfed.ru",
+      [
+        360,
+        1406
+      ]
+    ],
+    [
+      "Используется сейчас",
+      [
+        360,
+        1440
+      ]
+    ]
+  ],
+  "pushAfterRestart": {
+    "default": "push.wynd.mixfed.ru",
+    "wyndLine": "push.wynd2.mixfed.ru · 2 подписки",
+    "texts": [
+      "Приложения",
+      "Ещё",
+      "Сервер по умолчанию",
+      "push.wynd.mixfed.ru",
+      "Wynd",
+      "push.wynd2.mixfed.ru · 2 подписки",
+      "Wynd Push только доставляет уведомления. Сами уведомления показывают приложения."
+    ]
+  },
+  "dbProdAfterRestart": [
+    {
+      "host": "push.wynd2.mixfed.ru",
+      "suffix": "upbqY",
+      "account_id": "01a25b2b-d085-7a3a-a684-a2971d988037",
+      "created_at": "2026-12-29T12:06:12.883057454Z"
+    },
+    {
+      "host": "push.wynd.mixfed.ru",
+      "suffix": "0vUyo",
+      "account_id": "01a25b2b-d085-7a3a-a684-a2971d988037",
+      "created_at": "2026-12-16T08:29:47.296290408Z"
+    }
+  ],
+  "dbW2AfterRestart": [
+    {
+      "host": "push.wynd2.mixfed.ru",
+      "suffix": "mtL5i",
+      "account_id": "01a28d34-bbb5-7ddb-b276-32a8601aa672",
+      "created_at": "2026-12-29T12:06:12.857770519Z"
+    }
+  ],
+  "pushServerAfter": {
+    "prod": "https://push.wynd.mixfed.ru",
+    "w2": "https://push.wynd2.mixfed.ru"
+  },
+  "delivery": {
+    "wynd2": {
+      "ok": true,
+      "hits": [
+        {
+          "title": "QA29w2Circle",
+          "text": "Новая запись в круге",
+          "when": null,
+          "tag": "a2edc9f68af0070a10eb808a51b2f986cc5e2d1f168910a106dc9059fde97c61:01a2c18f-57ed-76eb-b9f3-3"
+        }
+      ],
+      "now_ms": 1798546053028
+    },
+    "prod": {
+      "ok": true,
+      "hits": [
+        {
+          "title": "QA29Prod",
+          "text": "Новая запись в круге",
+          "when": null,
+          "tag": "44ee0507d4cba0ed53efbd80cb18ad7e43b3b4e54b38687994fbe3c44ea1b678:01a2c18f-56f2-711d-b5d2-a"
+        }
+      ],
+      "now_ms": 1798546053411
+    }
+  }
+}

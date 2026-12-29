@@ -1,0 +1,215 @@
+{
+  "serversListBeforeMakeDefault": [
+    "Серверы",
+    "push.wynd.mixfed.ru",
+    "не используется",
+    "push.wynd2.mixfed.ru",
+    "используется: 1 приложение",
+    "Добавить сервер"
+  ],
+  "pushAfterMakeDefault": {
+    "default": "push.wynd.mixfed.ru",
+    "wyndLine": "push.wynd2.mixfed.ru · 2 подписки",
+    "texts": [
+      "Приложения",
+      "Ещё",
+      "Сервер по умолчанию",
+      "push.wynd.mixfed.ru",
+      "Wynd",
+      "push.wynd2.mixfed.ru · 2 подписки",
+      "Wynd Push только доставляет уведомления. Сами уведомления показывают приложения."
+    ]
+  },
+  "wyndNotify": {
+    "row": "push.wynd2.mixfed.ru",
+    "status": "включено · Wynd Push",
+    "texts": [
+      "Назад",
+      "Уведомления",
+      "Уведомления на этом телефоне",
+      "включено · Wynd Push",
+      "Уведомления на этом телефоне",
+      "Сервер уведомлений",
+      "push.wynd2.mixfed.ru",
+      "Сменить сервер",
+      "Wynd"
+    ]
+  },
+  "sheet": [
+    [
+      "СЕРВЕР УВЕДОМЛЕНИЙ",
+      [
+        360,
+        1139
+      ]
+    ],
+    [
+      "push.wynd.mixfed.ru Переключить на него",
+      [
+        360,
+        1227
+      ]
+    ],
+    [
+      "Добавить без переключения",
+      [
+        209,
+        1328
+      ]
+    ],
+    [
+      "push.wynd2.mixfed.ru",
+      [
+        360,
+        1394
+      ]
+    ],
+    [
+      "Используется сейчас",
+      [
+        360,
+        1432
+      ]
+    ]
+  ],
+  "a3ServersBefore": [
+    [
+      "Серверы",
+      [
+        216,
+        120
+      ]
+    ],
+    [
+      "push.wynd.mixfed.ru",
+      [
+        400,
+        246
+      ]
+    ],
+    [
+      "не используется",
+      [
+        400,
+        289
+      ]
+    ],
+    [
+      "push.wynd2.mixfed.ru",
+      [
+        400,
+        376
+      ]
+    ],
+    [
+      "используется: 1 приложение",
+      [
+        400,
+        419
+      ]
+    ],
+    [
+      "Добавить сервер",
+      [
+        400,
+        524
+      ]
+    ]
+  ],
+  "a3SheetTexts": [
+    "push.wynd2.mixfed.ru",
+    "Сделать сервером по умолчанию",
+    "Новые подключения будут использовать этот адрес.",
+    "Удалить сервер",
+    "1 приложение переключится на сервер по умолчанию push.wynd.mixfed.ru.",
+    "Отмена"
+  ],
+  "a3ConfirmDialogTexts": [
+    "Удалить сервер?",
+    "1 приложение переключится на сервер по умолчанию push.wynd.mixfed.ru и продолжит получать уведомления.",
+    "Отмена",
+    "Удалить"
+  ],
+  "a3ServersAfter": [
+    "Серверы",
+    "push.wynd.mixfed.ru",
+    "используется: 1 приложение",
+    "Добавить сервер"
+  ],
+  "a3PushAfter": {
+    "default": "push.wynd.mixfed.ru",
+    "wyndLine": "push.wynd.mixfed.ru · 2 подписки",
+    "texts": [
+      "Приложения",
+      "Ещё",
+      "Сервер по умолчанию",
+      "push.wynd.mixfed.ru",
+      "Wynd",
+      "push.wynd.mixfed.ru · 2 подписки",
+      "Wynd Push только доставляет уведомления. Сами уведомления показывают приложения."
+    ]
+  },
+  "a3WyndAfter": {
+    "row": "push.wynd.mixfed.ru",
+    "status": "включено · Wynd Push",
+    "texts": [
+      "Назад",
+      "Уведомления",
+      "Уведомления на этом телефоне",
+      "включено · Wynd Push",
+      "Уведомления на этом телефоне",
+      "Сервер уведомлений",
+      "push.wynd.mixfed.ru",
+      "Сменить сервер",
+      "Wynd"
+    ]
+  },
+  "a3DbProd": [
+    {
+      "host": "push.wynd.mixfed.ru",
+      "suffix": "s0ZU2",
+      "account_id": "01a25b2b-d085-7a3a-a684-a2971d988037",
+      "created_at": "2026-12-29T11:55:10.024000067Z"
+    },
+    {
+      "host": "push.wynd.mixfed.ru",
+      "suffix": "0vUyo",
+      "account_id": "01a25b2b-d085-7a3a-a684-a2971d988037",
+      "created_at": "2026-12-16T08:29:47.296290408Z"
+    }
+  ],
+  "a3DbW2": [
+    {
+      "host": "push.wynd.mixfed.ru",
+      "suffix": "MLgxe",
+      "account_id": "01a28d34-bbb5-7ddb-b276-32a8601aa672",
+      "created_at": "2026-12-29T11:55:09.937710151Z"
+    }
+  ],
+  "a3Delivery": {
+    "wynd2": {
+      "ok": true,
+      "hits": [
+        {
+          "title": "QA29w2Circle",
+          "text": "Новая запись в круге",
+          "when": null,
+          "tag": "a2edc9f68af0070a10eb808a51b2f986cc5e2d1f168910a106dc9059fde97c61:01a2c18f-57ed-76eb-b9f3-3"
+        }
+      ],
+      "now_ms": 1798545375630
+    },
+    "prod": {
+      "ok": true,
+      "hits": [
+        {
+          "title": "QA29Prod",
+          "text": "Новая запись в круге",
+          "when": null,
+          "tag": "44ee0507d4cba0ed53efbd80cb18ad7e43b3b4e54b38687994fbe3c44ea1b678:01a2c18f-56f2-711d-b5d2-a"
+        }
+      ],
+      "now_ms": 1798545376089
+    }
+  }
+}
