@@ -48,7 +48,10 @@ describe('ui.css', () => {
 			'a.under:active, a.link:active, button.under:active',
 			'button.r, button.row2, .r.sel, .row2.sel',
 			'button.r:not(.sel):hover::after, button.row2:not(.sel):hover::after',
-			'button.r:not(.sel):active::after, button.row2:not(.sel):active::after'
+			'button.r:not(.sel):active::after, button.row2:not(.sel):active::after',
+			// План 89: на компактных ступенях скрывается отдельная кнопка списка,
+			// а не все элементы с утилитой отступа m-8-16-0.
+			'.ph.app.split.side-ladder .shell-body > div > button.m-8-16-0'
 		];
 		const allowed = new Set(pressable);
 		const mirrors = parseCssRules(uiCss).filter(
