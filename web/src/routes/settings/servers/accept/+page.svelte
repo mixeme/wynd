@@ -535,7 +535,7 @@
 						: m.circle.bytes
 							? Math.min(1, m.pulled_bytes / m.circle.bytes)
 							: 0,
-				actionLabel: 'Открыть перенос',
+				actionLabel: 'Открыть задачу',
 				onaction: openMove
 			});
 		} else if (movePendingCard && m?.request) {
@@ -548,7 +548,7 @@
 				statusLabel: 'Место попросили',
 				tone: 'pending',
 				text: `${day(m.request.created_at)} вы попросили ${formatBytes(m.request.requested_bytes)}. Ответ придёт письмом; ссылка действует до ${day(m.expires_at)}.`,
-				actionLabel: 'Открыть перенос',
+				actionLabel: 'Открыть задачу',
 				onaction: openMove
 			});
 		} else if (m && m.status === 'failed') {
@@ -561,7 +561,7 @@
 				statusLabel: 'Не удался',
 				tone: 'pending',
 				text: moveErrorText(m.error),
-				actionLabel: 'Открыть перенос',
+				actionLabel: 'Открыть задачу',
 				onaction: openMove
 			});
 		}
@@ -585,7 +585,7 @@
 					statusLabel: 'Место попросили',
 					tone: 'pending',
 					text: `${day(req.created_at)} вы попросили у администратора ${formatBytes(req.requested_bytes)} для этого круга. Ответ придёт письмом.`,
-					actionLabel: 'Открыть просьбу',
+					actionLabel: 'Открыть задачу',
 					onaction: () => void openPending()
 				});
 			}

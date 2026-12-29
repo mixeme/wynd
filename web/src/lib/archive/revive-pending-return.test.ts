@@ -122,7 +122,7 @@ async function mountPage(): Promise<HTMLElement> {
 
 function entryCard(
 	target: HTMLElement,
-	buttonText = 'Открыть просьбу'
+	buttonText = 'Открыть задачу'
 ): HTMLButtonElement | undefined {
 	const card = [...target.querySelectorAll('.task-card')].find((el) =>
 		el.querySelector('button.task-btn')?.textContent?.includes(buttonText)
@@ -248,10 +248,14 @@ describe('C253: возврат на «Место попросили» без п�
 		expect(cards[1].textContent).toContain('Оживление из архива');
 		expect(cards[1].textContent).toContain('Семья');
 
-		entryCard(target, 'Открыть перенос')!.click();
+		entryCard(target, 'Открыть задачу')!.click();
 		expect(vi.mocked(goto).mock.calls.at(-1)?.[0]).toContain('/settings/servers/accept/move');
 
-		entryCard(target, 'Открыть просьбу')!.click();
+		const reqBtn = [...target.querySelectorAll('.task-card')][1]?.querySelector(
+			'button.task-btn'
+		) as HTMLButtonElement;
+		expect(reqBtn).toBeDefined();
+		reqBtn.click();
 		await vi.waitFor(() =>
 			expect(target.querySelector('.status-card-title')?.textContent).toBe('Место попросили')
 		);
@@ -281,7 +285,7 @@ describe('C253: возврат на «Место попросили» без п�
 		const target = await mountPage();
 		await vi.waitFor(() => expect(target.querySelectorAll('.task-card').length).toBe(1));
 		expect(target.querySelector('.task-card')?.textContent).toContain('Перенос с другого сервера');
-		expect(entryCard(target, 'Открыть перенос')).toBeDefined();
-		expect(entryCard(target, 'Открыть просьбу')).toBeUndefined();
+		expect(entryCard(target, 'Открыть задачу')).toBeDefined();
+		expect(target.querySelectorAll('.task-card').length).toBe(1);
 	});
 });
