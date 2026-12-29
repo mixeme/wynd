@@ -1,0 +1,36 @@
+{
+  "versions": {
+    "wynd": "versionName=0.1.31",
+    "push": "versionName=0.1.5"
+  },
+  "pushAfterEnable": {
+    "default": "push.wynd.mixfed.ru",
+    "wyndLine": null,
+    "texts": [
+      "Приложения",
+      "Ещё",
+      "Вышла версия 0.1.14",
+      "Позже",
+      "Обновить",
+      "Сервер по умолчанию",
+      "push.wynd.mixfed.ru",
+      "Пока ни одно приложение не получает уведомления через Wynd Push.",
+      "Приложения подключаются сами, когда вы включаете в них уведомления. Wynd Push только доставляет уведомления — сами уведомления показывают приложения."
+    ]
+  },
+  "dbAfterEnable": [
+    {
+      "host": "push.wynd2.mixfed.ru",
+      "suffix": "B5NyO",
+      "account_id": "01a28d34-bbb5-7ddb-b276-32a8601aa672",
+      "created_at": "2026-12-29T12:39:33.160014049Z"
+    },
+    {
+      "host": "push.wynd.mixfed.ru",
+      "suffix": "lKinm",
+      "account_id": "01a28d34-bbb5-7ddb-b276-32a8601aa672",
+      "created_at": "2026-12-29T12:14:13.668867933Z"
+    }
+  ],
+  "error": "TimeoutError(\"wait_for not found: Сменить сервер; visible=['Назад', 'Уведомления', 'Уведомления на этом телефоне', 'Уведомления на этом телефоне', 'Wynd']\")"
+}

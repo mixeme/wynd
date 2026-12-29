@@ -1,0 +1,83 @@
+{
+  "dbInitial": [
+    {
+      "host": "push.wynd.mixfed.ru",
+      "suffix": "KEQI4",
+      "account_id": "01a28d34-bbb5-7ddb-b276-32a8601aa672",
+      "created_at": "2026-12-29T12:37:32.143758773Z"
+    },
+    {
+      "host": "push.wynd.mixfed.ru",
+      "suffix": "lKinm",
+      "account_id": "01a28d34-bbb5-7ddb-b276-32a8601aa672",
+      "created_at": "2026-12-29T12:14:13.668867933Z"
+    }
+  ],
+  "pushAfterManualMove": {
+    "default": "push.wynd.mixfed.ru",
+    "wyndLine": "push.wynd2.mixfed.ru · 1 подписка",
+    "texts": [
+      "Приложения",
+      "Ещё",
+      "Сервер по умолчанию",
+      "push.wynd.mixfed.ru",
+      "Wynd",
+      "push.wynd2.mixfed.ru · 1 подписка",
+      "Wynd Push только доставляет уведомления. Сами уведомления показывают приложения."
+    ]
+  },
+  "dbAfterManualMove": [
+    {
+      "host": "push.wynd.mixfed.ru",
+      "suffix": "KEQI4",
+      "account_id": "01a28d34-bbb5-7ddb-b276-32a8601aa672",
+      "created_at": "2026-12-29T12:37:32.143758773Z"
+    },
+    {
+      "host": "push.wynd.mixfed.ru",
+      "suffix": "lKinm",
+      "account_id": "01a28d34-bbb5-7ddb-b276-32a8601aa672",
+      "created_at": "2026-12-29T12:14:13.668867933Z"
+    }
+  ],
+  "pushAfterRestart": {
+    "default": "push.wynd.mixfed.ru",
+    "wyndLine": "push.wynd2.mixfed.ru · 1 подписка",
+    "texts": [
+      "Приложения",
+      "Ещё",
+      "Сервер по умолчанию",
+      "push.wynd.mixfed.ru",
+      "Wynd",
+      "push.wynd2.mixfed.ru · 1 подписка",
+      "Wynd Push только доставляет уведомления. Сами уведомления показывают приложения."
+    ]
+  },
+  "dbAfterRestart": [
+    {
+      "host": "push.wynd2.mixfed.ru",
+      "suffix": "B5NyO",
+      "account_id": "01a28d34-bbb5-7ddb-b276-32a8601aa672",
+      "created_at": "2026-12-29T12:39:33.160014049Z"
+    },
+    {
+      "host": "push.wynd.mixfed.ru",
+      "suffix": "lKinm",
+      "account_id": "01a28d34-bbb5-7ddb-b276-32a8601aa672",
+      "created_at": "2026-12-29T12:14:13.668867933Z"
+    }
+  ],
+  "delivery": {
+    "ok": true,
+    "hits": [
+      {
+        "title": "QA29w2Circle",
+        "text": "Новая запись в круге",
+        "when": null,
+        "tag": "a2edc9f68af0070a10eb808a51b2f986cc5e2d1f168910a106dc9059fde97c61:01a2c18f-57ed-76eb-b9f3-3"
+      }
+    ],
+    "now_ms": 1798548009690
+  },
+  "wyndNotifyRow": "push.wynd.mixfed.ru"
+}
