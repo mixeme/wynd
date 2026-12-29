@@ -366,13 +366,84 @@ func (c *Chronicle) DeleteCircle(ctx context.Context, circleID, ownerAccountID, 
 	if err != nil {
 		return nil, err
 	}
-	if _, err := tx.ExecContext(ctx, `DELETE FROM circles WHERE id = ?`, circleID); err != nil {
+	if err := withoutPerRowFTSDelete(ctx, tx, func() error {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM circles WHERE id = ?`, circleID); err != nil {
+			return err
+		}
+		// Все строки content_fts круга (записи, комментарии, вложения, заголовки
+		// дней) несут его circle_id — снимаются одним проходом вместо скана FTS
+		// на каждую удаляемую строку в триггерах (C254).
+		_, err := tx.ExecContext(ctx, `DELETE FROM content_fts WHERE circle_id = ?`, circleID)
+		return err
+	}); err != nil {
 		return nil, err
 	}
 	if err := tx.Commit(); err != nil {
 		return nil, err
 	}
 	return blobIDs, nil
+}
+
+// ftsCircleCascadeTriggers — AFTER DELETE триггеры таблиц круга, которые чистят
+// content_fts по UNINDEXED-столбцам (post_id, comment_id, kind, circle_id). В FTS5
+// такой DELETE делает полный проход виртуальной таблицы на каждую удаляемую
+// строку: на круге в 4 тыс. записей выходит около минуты под блокировкой записи
+// всей БД (C254). На время каскада круга они снимаются и чистятся одним запросом.
+var ftsCircleCascadeTriggers = []string{
+	"fts_post_delete",
+	"fts_comment_delete",
+	"fts_media_delete",
+	"fts_comment_media_delete",
+	"fts_day_delete",
+}
+
+// withoutPerRowFTSDelete снимает поштучные FTS-триггеры удаления внутри текущей
+// транзакции и возвращает их исходный SQL из sqlite_master после body(). Ошибка
+// body() или восстановления оставляет транзакцию на откат вызывающему — DDL в
+// SQLite транзакционна, поэтому DROP TRIGGER тоже откатывается и триггеры не теряются.
+func withoutPerRowFTSDelete(ctx context.Context, tx *sql.Tx, body func() error) error {
+	type triggerDef struct{ name, sql string }
+	ph := strings.TrimRight(strings.Repeat("?,", len(ftsCircleCascadeTriggers)), ",")
+	args := make([]any, len(ftsCircleCascadeTriggers))
+	for i, name := range ftsCircleCascadeTriggers {
+		args[i] = name
+	}
+	rows, err := tx.QueryContext(ctx, `SELECT name, sql FROM sqlite_master WHERE type = 'trigger' AND name IN (`+ph+`)`, args...)
+	if err != nil {
+		return err
+	}
+	var saved []triggerDef
+	for rows.Next() {
+		var d triggerDef
+		if err := rows.Scan(&d.name, &d.sql); err != nil {
+			rows.Close()
+			return err
+		}
+		saved = append(saved, d)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return err
+	}
+	rows.Close()
+
+	for _, d := range saved {
+		if strings.TrimSpace(d.sql) == "" {
+			return fmt.Errorf("chronicle: empty sql for trigger %s", d.name)
+		}
+		if _, err := tx.ExecContext(ctx, `DROP TRIGGER IF EXISTS "`+strings.ReplaceAll(d.name, `"`, `""`)+`"`); err != nil {
+			return err
+		}
+	}
+	if err := body(); err != nil {
+		return err
+	}
+	for _, d := range saved {
+		if _, err := tx.ExecContext(ctx, d.sql); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // circleBlobIDsTx собирает все блобы круга: вложения записей, обложки дней и

@@ -22,8 +22,8 @@ func TestOpenMigrateClose(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Version: %v", err)
 	}
-	if version != 7 {
-		t.Fatalf("schema version: got %d, want 7 (каскад invite_id в pending_codes)", version)
+	if version != 8 {
+		t.Fatalf("schema version: got %d, want 8 (индексы каскада удаления круга C254)", version)
 	}
 
 	if err := st.Close(); err != nil {
@@ -56,8 +56,8 @@ func TestReopenAppliesMigrationsOnce(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Version: %v", err)
 	}
-	if version != 7 {
-		t.Fatalf("schema version: got %d, want 7 (каскад invite_id в pending_codes)", version)
+	if version != 8 {
+		t.Fatalf("schema version: got %d, want 8 (индексы каскада удаления круга C254)", version)
 	}
 
 	s := st.(*SQLite)
@@ -65,8 +65,8 @@ func TestReopenAppliesMigrationsOnce(t *testing.T) {
 	if err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM schema_migrations`).Scan(&n); err != nil {
 		t.Fatalf("count schema_migrations: %v", err)
 	}
-	if n != 8 {
-		t.Fatalf("schema_migrations rows: got %d, want 8 (маяк и версии 1–7)", n)
+	if n != 9 {
+		t.Fatalf("schema_migrations rows: got %d, want 9 (маяк и версии 1–8)", n)
 	}
 }
 

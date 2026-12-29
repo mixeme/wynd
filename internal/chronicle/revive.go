@@ -38,7 +38,9 @@ const ArchiveFormatVersion = 3
 // Схема 7 — каскад ON DELETE CASCADE у pending_codes.invite_id (миграция 0007:
 // удаление круга больше не срывается висящим кодом входа по приглашению).
 // Таблицы круга не менялись — правила оживления те же, что у схемы 6.
-var ReviveSchemaVersions = []int{1, 2, 3, 4, 5, 6, 7}
+// Схема 8 — индексы для каскада удаления круга и ссылок на блобы (миграция 0008,
+// C254). Таблицы и триггеры в схеме не менялись — правила оживления те же.
+var ReviveSchemaVersions = []int{1, 2, 3, 4, 5, 6, 7, 8}
 
 // ReviveSchemaKnown — оживляет ли сервер архив такой разметки и схемы.
 func ReviveSchemaKnown(formatVersion, schema int) bool {

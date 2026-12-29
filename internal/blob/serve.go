@@ -161,17 +161,142 @@ func (s *Store) CanAccessBlob(ctx context.Context, accountID, blobID string) (bo
 	return n > 0, nil
 }
 
-func (s *Store) gcBlobIfUnreferenced(ctx context.Context, blobID string) error {
-	_, err := DeleteUnreferenced(ctx, s.db, s.dir, blobID)
-	return err
+// ReleaseBlobs освобождает блобы после удаления строк, на них ссылающихся.
+// Перед удалением строк blobs в каждой пачке повторно проверяются ссылки
+// (BLB-2: сначала строка, потом файл), пути ставятся в очередь blob_file_gc,
+// а физический сбор CollectFiles запускается один раз после всех пачек, а не
+// на каждый блоб (C254: на 4 тыс. блобов прежний цикл делал тысячи отдельных
+// транзакций и проходов CollectFiles и шёл минуты, запирая запись БД).
+func (s *Store) ReleaseBlobs(ctx context.Context, blobIDs []string) error {
+	const chunkSize = 256
+	releasedAny := false
+	for start := 0; start < len(blobIDs); start += chunkSize {
+		end := start + chunkSize
+		if end > len(blobIDs) {
+			end = len(blobIDs)
+		}
+		chunk := uniqueNonEmptyIDs(blobIDs[start:end])
+		if len(chunk) == 0 {
+			continue
+		}
+		if err := s.releaseBlobChunk(ctx, chunk); err != nil {
+			return err
+		}
+		releasedAny = true
+	}
+	if !releasedAny {
+		return nil
+	}
+	return CollectFiles(ctx, s.db, s.dir)
 }
 
-// ReleaseBlobs GCs blobs after post_media rows were removed.
-func (s *Store) ReleaseBlobs(ctx context.Context, blobIDs []string) error {
-	for _, id := range blobIDs {
-		if err := s.gcBlobIfUnreferenced(ctx, id); err != nil {
-			return fmt.Errorf("gc blob %s: %w", id, err)
+// releaseBlobChunk снимает строки неиспользуемых блобов пачки и отделяет файлы
+// у тех, чья строка blobs ещё держится платёжным аудитом (повторяет DetachFile).
+func (s *Store) releaseBlobChunk(ctx context.Context, ids []string) error {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	inPh := strings.TrimRight(strings.Repeat("?,", len(ids)), ",")
+	inArgs := make([]any, len(ids))
+	for i, id := range ids {
+		inArgs[i] = id
+	}
+
+	// Те, на которые больше нет ни одной ссылки (post_media, аватары, дни, оплата…).
+	rows, err := tx.QueryContext(ctx, `SELECT b.id FROM blobs b WHERE b.id IN (`+inPh+`) AND NOT `+referencedPredicate("b.id", false), inArgs...)
+	if err != nil {
+		return fmt.Errorf("release blobs: list unreferenced: %w", err)
+	}
+	var unrefIDs []string
+	seenUnref := map[string]bool{}
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			rows.Close()
+			return err
+		}
+		unrefIDs = append(unrefIDs, id)
+		seenUnref[id] = true
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return err
+	}
+	rows.Close()
+
+	if len(unrefIDs) > 0 {
+		uPh, uArgs := idInClause(unrefIDs)
+		if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO blob_file_gc SELECT storage_path FROM blobs WHERE storage_path<>'' AND id IN (`+uPh+`)`, uArgs...); err != nil {
+			return fmt.Errorf("release blobs: queue files: %w", err)
+		}
+		if _, err := tx.ExecContext(ctx, `DELETE FROM blobs WHERE id IN (`+uPh+`)`, uArgs...); err != nil {
+			return fmt.Errorf("release blobs: delete rows: %w", err)
 		}
 	}
-	return nil
+
+	// Ссылка осталась (например, строка pay_requests на снимок оплаты): если нужна
+	// только как запись аудита и файл нигде не используется — отцепляем файл.
+	var neededIDs []string
+	for _, id := range ids {
+		if !seenUnref[id] {
+			neededIDs = append(neededIDs, id)
+		}
+	}
+	if len(neededIDs) > 0 {
+		nPh, nArgs := idInClause(neededIDs)
+		rows, err := tx.QueryContext(ctx, `SELECT b.id FROM blobs b WHERE b.id IN (`+nPh+`) AND NOT `+referencedPredicate("b.id", true), nArgs...)
+		if err != nil {
+			return fmt.Errorf("release blobs: list file-unneeded: %w", err)
+		}
+		var detachIDs []string
+		for rows.Next() {
+			var id string
+			if err := rows.Scan(&id); err != nil {
+				rows.Close()
+				return err
+			}
+			detachIDs = append(detachIDs, id)
+		}
+		if err := rows.Err(); err != nil {
+			rows.Close()
+			return err
+		}
+		rows.Close()
+		if len(detachIDs) > 0 {
+			dPh, dArgs := idInClause(detachIDs)
+			if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO blob_file_gc SELECT storage_path FROM blobs WHERE storage_path<>'' AND id IN (`+dPh+`)`, dArgs...); err != nil {
+				return fmt.Errorf("release blobs: queue detach: %w", err)
+			}
+			if _, err := tx.ExecContext(ctx, `UPDATE blobs SET storage_path='', content_sha256=NULL WHERE id IN (`+dPh+`)`, dArgs...); err != nil {
+				return fmt.Errorf("release blobs: detach rows: %w", err)
+			}
+		}
+	}
+
+	return tx.Commit()
+}
+
+func idInClause(ids []string) (string, []any) {
+	ph := strings.TrimRight(strings.Repeat("?,", len(ids)), ",")
+	args := make([]any, len(ids))
+	for i, id := range ids {
+		args[i] = id
+	}
+	return ph, args
+}
+
+func uniqueNonEmptyIDs(ids []string) []string {
+	seen := make(map[string]bool, len(ids))
+	out := make([]string, 0, len(ids))
+	for _, id := range ids {
+		if id == "" || seen[id] {
+			continue
+		}
+		seen[id] = true
+		out = append(out, id)
+	}
+	return out
 }
