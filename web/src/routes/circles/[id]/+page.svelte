@@ -15,7 +15,7 @@
 	import { pageOrigin } from '$lib/desktop/bridge';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { getContext, onDestroy, onMount, tick } from 'svelte';
+	import { getContext, onDestroy, onMount, tick, untrack } from 'svelte';
 	import ArchiveBanner from '$ui/data/ArchiveBanner.svelte';
 	import EntryDateMark from '$ui/data/EntryDateMark.svelte';
 	import MediaTile from '$ui/data/MediaTile.svelte';
@@ -50,6 +50,15 @@
 	import { isPostArchiveLocked } from '$lib/journal/archive';
 	import { CIRCLE_CTX, type CircleContext } from '$lib/journal/context';
 	import { circleReading } from '$lib/journal/reading.svelte';
+	import {
+		FEED_DROP_CLEAR_MS,
+		FEED_DROP_NEAR_TOP_PX,
+		animateShiftDown,
+		nextScrollTopAfterPrepend,
+		assignFeedDropClasses,
+		pickNewLeadingIds,
+		withoutFeedDropIds
+	} from '$lib/journal/feedDrop';
 	import { canReact } from '$lib/journal/reactions';
 	import { fetchMembers, type MemberInfo } from '$lib/circles/settings';
 	import { fetchMemberProfile, type MemberProfile } from '$lib/circles/settings';
@@ -205,6 +214,122 @@
 	let error = $derived(feed.error);
 	let dividerAt = $derived(feed.dividerAt);
 	let feedEl: HTMLDivElement | undefined = $state();
+
+	// C256: пачка новых записей сверху при обновлении уже показанной ленты.
+	// Классы пачки и снимок старых позиций — в $effect.pre, расчёт FLIP и
+	// коррекция прокрутки — в $effect после готового DOM того же флеша (до
+	// первой отрисовки кадра). На время вставки выключаем браузерный
+	// overflow-anchor, чтобы он не менял scrollTop под нами.
+	let dropClasses = $state<Record<string, string>>({});
+	let cvHoldClasses = $state<Record<string, string>>({});
+	let prevRenderedIds: string[] | null = null;
+	let preDrop: {
+		flipItems: { el: HTMLElement; prevContentTop: number }[];
+		anchorId: string;
+		anchorPrevTop: number;
+		prevScrollTop: number;
+		added: string[];
+	} | null = null;
+	const dropTimers = new Set<ReturnType<typeof setTimeout>>();
+	$effect.pre(() => {
+		const nextIds = posts.map((p) => p.id);
+		const prevIds = prevRenderedIds;
+		prevRenderedIds = nextIds;
+		preDrop = null;
+		if (!prevIds) return;
+		const added = pickNewLeadingIds(prevIds, nextIds);
+		if (!added.length) return;
+		const scroller = untrack(() => feedEl);
+		if (!scroller) return;
+		const st = scroller.scrollTop;
+		const flipItems = Array.from(scroller.children)
+			.filter((el): el is HTMLElement => el instanceof HTMLElement)
+			.map((el) => ({ el, prevContentTop: el.getBoundingClientRect().top + st }));
+		let anchorId = '';
+		let anchorPrevTop = 0;
+		const feedTop = scroller.getBoundingClientRect().top;
+		for (const el of scroller.querySelectorAll<HTMLElement>('.post[data-post-id]')) {
+			const id = el.dataset.postId;
+			if (!id || !prevIds.includes(id)) continue;
+			const r = el.getBoundingClientRect();
+			if (!anchorId && r.bottom > feedTop + 8) {
+				anchorId = id;
+				anchorPrevTop = r.top;
+			}
+		}
+		const reduced =
+			typeof window !== 'undefined' &&
+			window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		if (!reduced && st < FEED_DROP_NEAR_TOP_PX) {
+			// Класс вставляется вместе с карточкой (content-visibility: visible в нём),
+			// поэтому в пост-DOM эффекте соседи сразу имеют настоящую высоту.
+			dropClasses = assignFeedDropClasses(
+				untrack(() => dropClasses),
+				added,
+				new Set(nextIds)
+			);
+		} else {
+			// Тихая вставка тоже не должна видеть заглушку 420px на момент замера:
+			// держим content-visibility: visible до отрисовки реального контента.
+			const cur = untrack(() => cvHoldClasses);
+			const nextHold = { ...cur };
+			for (const id of added) nextHold[id] = 'feed-cv-now';
+			cvHoldClasses = nextHold;
+			const holdTimer = setTimeout(() => {
+				dropTimers.delete(holdTimer);
+				const now = untrack(() => cvHoldClasses);
+				cvHoldClasses = withoutFeedDropIds(now, added);
+			}, 200);
+			dropTimers.add(holdTimer);
+		}
+		preDrop = { flipItems, anchorId, anchorPrevTop, prevScrollTop: st, added };
+	});
+	$effect(() => {
+		// Подписка на тот же список, что и $effect.pre: срабатывает после патча DOM.
+		void posts;
+		const snap = preDrop;
+		preDrop = null;
+		if (!snap) return;
+		const scroller = untrack(() => feedEl);
+		if (!scroller) return;
+		const reduced =
+			typeof window !== 'undefined' &&
+			window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const nearTop = snap.prevScrollTop < FEED_DROP_NEAR_TOP_PX;
+		const jumpToPost = untrack(() => focusPostId);
+		const animatePack = !reduced && nearTop && !jumpToPost;
+
+		const prevInlineAnchor = scroller.style.overflowAnchor;
+		scroller.style.overflowAnchor = 'none';
+		if (nearTop && !jumpToPost) {
+			scroller.scrollTop = 0;
+		} else if (!jumpToPost && snap.anchorId) {
+			const anchorEl = scroller.querySelector<HTMLElement>(
+				`.post[data-post-id="${snap.anchorId}"]`
+			);
+			if (anchorEl) {
+				scroller.scrollTop = nextScrollTopAfterPrepend(
+					scroller.scrollTop,
+					snap.anchorPrevTop,
+					anchorEl.getBoundingClientRect().top
+				);
+			}
+		}
+		if (animatePack) {
+			animateShiftDown(snap.flipItems, scroller);
+			const timer = setTimeout(() => {
+				dropTimers.delete(timer);
+				dropClasses = withoutFeedDropIds(
+					untrack(() => dropClasses),
+					snap.added
+				);
+				scroller.style.overflowAnchor = prevInlineAnchor;
+			}, FEED_DROP_CLEAR_MS);
+			dropTimers.add(timer);
+		} else {
+			scroller.style.overflowAnchor = prevInlineAnchor;
+		}
+	});
 	// Автомат жеста живёт в $lib и покрыт тестами (GUI-5).
 	// Обновление жестом (3.5): тянешь ленту от верха — она перечитывается.
 	const ptr = new PullRefresh(
@@ -410,6 +535,8 @@
 
 	onDestroy(() => {
 		ptr.destroy();
+		for (const timer of dropTimers) clearTimeout(timer);
+		dropTimers.clear();
 		for (const url of Object.values(queuedPreviewUrls)) URL.revokeObjectURL(url);
 		for (const url of Object.values(queuedVideoUrls)) URL.revokeObjectURL(url);
 		const seq = maxReadSeq(posts);
@@ -1092,6 +1219,7 @@
 				{/snippet}
 				<PostCard
 					onclick={() => openPost(post.id)}
+					class={`${dropClasses[post.id] ?? ''} ${cvHoldClasses[post.id] ?? ''}`.trim()}
 					headerRight={isBackdated(post) ? postDate : undefined}
 					text={post.body ? postText : undefined}
 					copyTextValue={post.body || undefined}

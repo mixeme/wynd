@@ -5285,3 +5285,69 @@ select {
 		animation: none;
 	}
 }
+
+/* C256: пачка новых записей падает сверху в ленту — как стопка листов на иконке
+   Wynd Push. Все листы летят синхронно (без задержек слотов) и с той же кривой и
+   длительностью, что FLIP-опускание старых карточек: зазор между пачкой и старой
+   лентой не разрывается. Стартовый шаг --drop-y 96px меньше шага слота в ленте,
+   поэтому листы идут компактной веерной стопкой и расходятся, не пересекаясь. */
+.feed .post.feed-cv-now {
+	content-visibility: visible;
+}
+.feed .post.feed-drop {
+	content-visibility: visible;
+	position: relative;
+	z-index: 2;
+	transform-origin: 50% 0%;
+	will-change: transform, opacity;
+	animation: feed-drop-in var(--anim-feed-drop-dur) cubic-bezier(0.24, 0.82, 0.3, 1) 0ms both;
+}
+.feed .post.feed-drop-0 {
+	--drop-tilt: -2.2deg;
+	--drop-x: -6px;
+	--drop-y: -280px;
+}
+.feed .post.feed-drop-1 {
+	--drop-tilt: 2.2deg;
+	--drop-x: 7px;
+	--drop-y: -376px;
+}
+.feed .post.feed-drop-2 {
+	--drop-tilt: -1.8deg;
+	--drop-x: -5px;
+	--drop-y: -472px;
+}
+.feed .post.feed-drop-3 {
+	--drop-tilt: 2deg;
+	--drop-x: 6px;
+	--drop-y: -568px;
+}
+.feed .post.feed-drop-4 {
+	--drop-tilt: -1.6deg;
+	--drop-x: -5px;
+	--drop-y: -664px;
+}
+.feed .post.feed-drop-5 {
+	--drop-tilt: 1.6deg;
+	--drop-x: 5px;
+	--drop-y: -760px;
+}
+@keyframes feed-drop-in {
+	0% {
+		opacity: 0;
+		transform: translate3d(var(--drop-x, 0px), var(--drop-y, -280px), 0)
+			rotate(var(--drop-tilt, -2deg));
+	}
+	5% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 1;
+		transform: translate3d(0, 0, 0) rotate(0deg);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.feed .post.feed-drop {
+		animation: none;
+	}
+}
