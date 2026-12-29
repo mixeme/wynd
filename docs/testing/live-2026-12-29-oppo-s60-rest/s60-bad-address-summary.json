@@ -1,0 +1,201 @@
+{
+  "device": "OPPO CPH1931 (aa8d50d0), Android 10",
+  "wynd_debug_version": "0.1.31-debug (versionCode 1031, built from origin/main cd1d72c3, assembleStandardDebug)",
+  "push_version": "signed Push 0.1.14 (versionCode 1014, push-v0.1.14 GitHub Release, SHA-256 verified)",
+  "push_default": "push.wynd.mixfed.ru",
+  "baseline_override_push_server": "https://push.wynd.mixfed.ru",
+  "values": {
+    "http://push.wynd2.mixfed.ru": {
+      "A_enable_from_unsubscribed": {
+        "enable_ok": true,
+        "new_db_endpoints": [
+          {
+            "id": "01a2c2d9-8ef3-725f-b9cd-cffaa5f8e25e",
+            "host": "push.wynd.mixfed.ru",
+            "topic_tail": "xNwlr",
+            "created_at": "2026-12-29T17:29:27.533684906Z"
+          }
+        ],
+        "all_new_on_default_push_wynd": true,
+        "instance_fetches_intercepted": 2,
+        "override_served_in_fetches": 2,
+        "wynd_row_text": [
+          "включено · Wynd Push",
+          "push.wynd.mixfed.ru"
+        ],
+        "visible_alerts": []
+      },
+      "B_sync_already_subscribed": {
+        "new_db_endpoints_during_sync": [],
+        "same_endpoint_row_preserved": true,
+        "sync_fetches_intercepted": 2,
+        "override_served_in_fetches": 2,
+        "wynd_row_text": [
+          "включено · Wynd Push",
+          "push.wynd.mixfed.ru"
+        ],
+        "visible_alerts": []
+      },
+      "delivery": {
+        "delivery_ok": true,
+        "override_fetches_during_delivery_run": 3,
+        "wynd_row_text": [
+          "включено · Wynd Push",
+          "push.wynd.mixfed.ru"
+        ],
+        "notifications_package_debug": [
+          {
+            "key": "0|mixeme.wynd.debug|1|a2edc9f68af0070a10eb808a51b2f986cc5e2d1f168910a106dc9059fde97c61:01a2c2a4-705f-7133-b7bb-673d9f03b272:post|10453appImportanceLocked=false:",
+            "creation_ms": 1798565959797,
+            "title": "QA60OldPush",
+            "text": "Новая запись в круге"
+          }
+        ]
+      }
+    },
+    "https://localhost": {
+      "A_enable_from_unsubscribed": {
+        "enable_ok": true,
+        "new_db_endpoints": [
+          {
+            "id": "01a2c2db-9874-70b1-a2ad-7738377b6616",
+            "host": "push.wynd.mixfed.ru",
+            "topic_tail": "uOrw9",
+            "created_at": "2026-12-29T17:31:41.021994451Z"
+          }
+        ],
+        "all_new_on_default_push_wynd": true,
+        "instance_fetches_intercepted": 2,
+        "override_served_in_fetches": 2,
+        "wynd_row_text": [
+          "включено · Wynd Push",
+          "push.wynd.mixfed.ru"
+        ],
+        "visible_alerts": []
+      },
+      "B_sync_already_subscribed": {
+        "new_db_endpoints_during_sync": [],
+        "same_endpoint_row_preserved": true,
+        "sync_fetches_intercepted": 2,
+        "override_served_in_fetches": 2,
+        "wynd_row_text": [
+          "включено · Wynd Push",
+          "push.wynd.mixfed.ru"
+        ],
+        "visible_alerts": []
+      },
+      "delivery": {
+        "delivery_ok": true,
+        "override_fetches_during_delivery_run": 3,
+        "wynd_row_text": [
+          "включено · Wynd Push",
+          "push.wynd.mixfed.ru"
+        ],
+        "notifications_package_debug": [
+          {
+            "key": "0|mixeme.wynd.debug|1|a2edc9f68af0070a10eb808a51b2f986cc5e2d1f168910a106dc9059fde97c61:01a2c2a4-705f-7133-b7bb-673d9f03b272:post|10453appImportanceLocked=false:",
+            "creation_ms": 1798566005636,
+            "title": "QA60OldPush",
+            "text": "Новая запись в круге"
+          }
+        ]
+      }
+    },
+    "https://127.0.0.1": {
+      "A_enable_from_unsubscribed": {
+        "enable_ok": true,
+        "new_db_endpoints": [
+          {
+            "id": "01a2c2dd-dd71-7ae3-96c4-12145771d7dd",
+            "host": "push.wynd.mixfed.ru",
+            "topic_tail": "LFxSe",
+            "created_at": "2026-12-29T17:34:09.770424337Z"
+          }
+        ],
+        "all_new_on_default_push_wynd": true,
+        "instance_fetches_intercepted": 2,
+        "override_served_in_fetches": 2,
+        "wynd_row_text": [
+          "включено · Wynd Push",
+          "push.wynd.mixfed.ru"
+        ],
+        "visible_alerts": []
+      },
+      "B_sync_already_subscribed": {
+        "new_db_endpoints_during_sync": [],
+        "same_endpoint_row_preserved": true,
+        "sync_fetches_intercepted": 2,
+        "override_served_in_fetches": 2,
+        "wynd_row_text": [
+          "включено · Wynd Push",
+          "push.wynd.mixfed.ru"
+        ],
+        "visible_alerts": []
+      },
+      "delivery": {
+        "delivery_ok": true,
+        "override_fetches_during_delivery_run": 3,
+        "wynd_row_text": [
+          "включено · Wynd Push",
+          "push.wynd.mixfed.ru"
+        ],
+        "notifications_package_debug": [
+          {
+            "key": "0|mixeme.wynd.debug|1|a2edc9f68af0070a10eb808a51b2f986cc5e2d1f168910a106dc9059fde97c61:01a2c2a4-705f-7133-b7bb-673d9f03b272:post|10453appImportanceLocked=false:",
+            "creation_ms": 1798566049904,
+            "title": "QA60OldPush",
+            "text": "Новая запись в круге"
+          }
+        ]
+      }
+    },
+    "https://push.wynd2.mixfed.ru/badpath": {
+      "A_enable_from_unsubscribed": {
+        "enable_ok": true,
+        "new_db_endpoints": [
+          {
+            "id": "01a2c2e0-3bde-7198-9e58-023e01011f13",
+            "host": "push.wynd.mixfed.ru",
+            "topic_tail": "n0UGO",
+            "created_at": "2026-12-29T17:36:45.017462871Z"
+          }
+        ],
+        "all_new_on_default_push_wynd": true,
+        "instance_fetches_intercepted": 2,
+        "override_served_in_fetches": 2,
+        "wynd_row_text": [
+          "включено · Wynd Push",
+          "push.wynd.mixfed.ru"
+        ],
+        "visible_alerts": []
+      },
+      "B_sync_already_subscribed": {
+        "new_db_endpoints_during_sync": [],
+        "same_endpoint_row_preserved": true,
+        "sync_fetches_intercepted": 2,
+        "override_served_in_fetches": 2,
+        "wynd_row_text": [
+          "включено · Wynd Push",
+          "push.wynd.mixfed.ru"
+        ],
+        "visible_alerts": []
+      },
+      "delivery": {
+        "delivery_ok": true,
+        "override_fetches_during_delivery_run": 3,
+        "wynd_row_text": [
+          "включено · Wynd Push",
+          "push.wynd.mixfed.ru"
+        ],
+        "notifications_package_debug": [
+          {
+            "key": "0|mixeme.wynd.debug|1|a2edc9f68af0070a10eb808a51b2f986cc5e2d1f168910a106dc9059fde97c61:01a2c2a4-705f-7133-b7bb-673d9f03b272:post|10453appImportanceLocked=false:",
+            "creation_ms": 1798566104663,
+            "title": "QA60OldPush",
+            "text": "Новая запись в круге"
+          }
+        ]
+      }
+    }
+  }
+}
