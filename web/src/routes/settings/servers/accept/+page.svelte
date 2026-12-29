@@ -56,6 +56,13 @@
 		archiveOperationKey,
 		operationPlaceRequest,
 		reviveCircle,
+		revivePendingStorageKey,
+		revivePendingSummaryFromArchive,
+		readRevivePendingSummary,
+		saveRevivePendingSummary,
+		clearRevivePendingSummary,
+		summaryMatchesRequest,
+		type RevivePendingSummary,
 		reviverIsStranger,
 		unlock,
 		uploadArchiveFiles,
@@ -66,8 +73,8 @@
 	} from '$lib/archive/revive';
 
 	// «Принять круг» (7.19) и оживление из архива (7.27–7.32, 7.33, 7.34).
-	// Файл и пароль живут только на этом экране: уйти — значит выбрать файл
-	// заново (7.31).
+	// Файл и пароль живут только на этом экране. Ожидающую просьбу о месте
+	// (7.31) можно открыть снова без файла — с «Принять круг» (C253).
 	// Просим столько, сколько нужно кругу, с запасом до мегабайта: при
 	// округлении до гигабайта «попросить меньше» после отказа было нельзя.
 	const MB = 1024 * 1024;
@@ -82,8 +89,13 @@
 	});
 
 	// 'who' — 7.29в: почты нет в архиве, на «Аня — это вы?» ответили «Нет».
-	type Step = 'choose' | 'password' | 'review' | 'who' | 'upload' | 'collecting' | 'done';
+	type Step =
+		'choose' | 'pending' | 'password' | 'review' | 'who' | 'upload' | 'collecting' | 'done';
 	let step = $state<Step>('choose');
+	let accountId = $state('');
+	let pendingRoom = $state<ReviveRoom | undefined>();
+	let pendingSummary = $state<RevivePendingSummary | undefined>();
+	let openingPending = $state(false);
 	let serverName = $state('');
 	const host = $derived(displayHost(origin));
 	let freeRoom = $state<ReviveRoom | undefined>();
@@ -128,9 +140,19 @@
 	// Экран оживления — цветом самого круга, как 7.29: плитка и «Оживить круг».
 	// Без него акцент — цвет текста, и в тёмной теме кнопка была светлой с
 	// белой надписью (владелец, 2026-10-22: «Кнопки странного цвета»).
+	const circleColorToken = $derived(
+		archive?.circleColor ??
+			(step === 'pending' ? (pendingSummary?.circleColor ?? '') : (doneCircle?.color ?? ''))
+	);
 	const circleColor = $derived(
-		(archive?.circleColor ?? doneCircle?.color ?? '') in CIRCLE_COLORS
-			? ((archive?.circleColor ?? doneCircle?.color) as CircleColor)
+		circleColorToken in CIRCLE_COLORS ? (circleColorToken as CircleColor) : undefined
+	);
+	const pendingEntry = $derived(
+		step === 'choose' && freeRoom?.request?.status === 'pending' ? freeRoom.request : undefined
+	);
+	const pendingRequest = $derived(
+		step === 'pending' && pendingRoom?.request?.status === 'pending'
+			? pendingRoom.request
 			: undefined
 	);
 	// Скольким уйдёт письмо — спрашиваем сервер: кто уже здесь, тому писать не
@@ -145,18 +167,26 @@
 		const s = sessions.find((x) => x.origin === origin);
 		serverName = s?.name ?? '';
 		myEmail = s?.email ?? '';
+		accountId = s?.account_id ?? '';
+		const saved = readRevivePendingSummary(revivePendingStorageKey(origin, accountId));
 		try {
-			freeRoom = await fetchReviveRoom(origin, 0);
+			freeRoom = await fetchReviveRoom(origin, saved?.circleBytes ?? 0);
 		} catch {
 			/* без «свободно» */
 		}
+		pendingSummary = summaryMatchesRequest(saved, freeRoom?.request) ? saved : undefined;
+		if (saved && !pendingSummary)
+			clearRevivePendingSummary(revivePendingStorageKey(origin, accountId));
 		preparing = false;
-		if (step === 'choose') void restoreArchive();
+		if (step === 'choose') {
+			if (page.url.searchParams.get('pending')) await openPending();
+			if (step === 'choose') void restoreArchive();
+		}
 	});
 
 	/** Android помнит выбранный .wynd: после перезапуска не просим файл снова. */
 	async function restoreArchive() {
-		if (file || !androidArchiveAvailable()) return;
+		if (file || step !== 'choose' || !androidArchiveAvailable()) return;
 		try {
 			if (!(await androidArchiveStatus())) return;
 			const restored = await androidArchiveFile();
@@ -252,6 +282,8 @@
 			placeRequestId = (
 				await requestRevivePlace(origin, placeBytes, circleName, archiveOperationKey(archive))
 			).id;
+			pendingSummary = revivePendingSummaryFromArchive(placeRequestId, archive);
+			saveRevivePendingSummary(revivePendingStorageKey(origin, accountId), pendingSummary);
 			room = await fetchReviveRoom(origin, archive.circleBytes);
 		} catch (err) {
 			error = authErrorHint(err);
@@ -265,20 +297,29 @@
 			choosingServer = false;
 			return;
 		}
+		const oldPendingKey = revivePendingStorageKey(origin, accountId);
+		const requestName = pendingRoom?.request?.circle_name || circleName;
 		const requestId =
 			placeRequestId ??
-			operationPlaceRequest(room, archive ? archiveOperationKey(archive) : undefined, circleName);
+			operationPlaceRequest(
+				pendingRoom ?? room,
+				archive ? archiveOperationKey(archive) : pendingSummary?.operationKey,
+				requestName
+			);
 		if (requestId) {
 			await withdrawOperationPlace(origin, requestId);
+			clearRevivePendingSummary(oldPendingKey);
 			placeRequestId = undefined;
 			room = await fetchReviveRoom(origin, need);
 		}
-		const nextRoom = await fetchReviveRoom(session.origin, need);
+		const nextNeed = archive ? need : 0;
+		const nextRoom = await fetchReviveRoom(session.origin, nextNeed);
 		const nextInvitable = archive ? await fetchInvitable(session.origin, archive.emails) : 0;
 		const card = await loadServerCard(session.origin);
 		origin = session.origin;
 		serverName = session.name;
 		myEmail = session.email;
+		accountId = session.account_id ?? '';
 		serverCard = card;
 		freeRoom = nextRoom;
 		if (archive) room = nextRoom;
@@ -286,10 +327,60 @@
 		if (!invitable) sendInvites = false;
 		placeBytes = Math.ceil(need / MB) * MB;
 		error = '';
+		if (step === 'pending') {
+			step = 'choose';
+			pendingRoom = undefined;
+			const saved = readRevivePendingSummary(revivePendingStorageKey(origin, accountId));
+			pendingSummary = summaryMatchesRequest(saved, nextRoom.request) ? saved : undefined;
+		}
 		const url = new URL(page.url.href);
 		url.searchParams.set('origin', origin);
+		url.searchParams.delete('pending');
 		replaceState(url, {});
 		choosingServer = false;
+	}
+
+	/** C253: открыть ожидающую просьбу (7.31) с сервера, не выбирая .wynd. */
+	async function openPending() {
+		if (openingPending) return;
+		openingPending = true;
+		error = '';
+		try {
+			let saved =
+				pendingSummary ?? readRevivePendingSummary(revivePendingStorageKey(origin, accountId));
+			const next = await fetchReviveRoom(origin, saved?.circleBytes ?? 0);
+			freeRoom = next;
+			if (next.request?.status !== 'pending') {
+				if (saved) clearRevivePendingSummary(revivePendingStorageKey(origin, accountId));
+				pendingSummary = undefined;
+				pendingRoom = undefined;
+				step = 'choose';
+				const url = new URL(page.url.href);
+				url.searchParams.delete('pending');
+				replaceState(url, {});
+				return;
+			}
+			if (!summaryMatchesRequest(saved, next.request)) saved = undefined;
+			pendingSummary = saved;
+			pendingRoom = next;
+			room = next;
+			step = 'pending';
+			const url = new URL(page.url.href);
+			url.searchParams.set('pending', next.request.id);
+			replaceState(url, {});
+		} catch (err) {
+			error = authErrorHint(err);
+		} finally {
+			openingPending = false;
+		}
+	}
+
+	function backFromPending() {
+		step = 'choose';
+		pendingRoom = undefined;
+		const url = new URL(page.url.href);
+		url.searchParams.delete('pending');
+		replaceState(url, {});
 	}
 
 	// «Оживить круг» на 7.29: почты в архиве нет — сначала «Аня — это вы?»
@@ -342,6 +433,8 @@
 				await setIdentityAvatar(origin, result.circle_id, newAvatar).catch(() => false);
 			}
 			step = 'done';
+			clearRevivePendingSummary(revivePendingStorageKey(origin, accountId));
+			pendingSummary = undefined;
 			keepDone();
 			void androidArchiveForget();
 		} catch (err) {
@@ -424,6 +517,10 @@
 				step = 'review';
 				return;
 			}
+			if (step === 'pending') {
+				backFromPending();
+				return;
+			}
 			// Явный уход — отказ от выбранного файла; native не должен
 			// открывать его при следующем заходе.
 			if (step === 'password' || step === 'review') void androidArchiveForget();
@@ -461,6 +558,67 @@
 			{#if readingNote}
 				<Hint class="ink">{readingNote}</Hint>
 			{/if}
+			<!-- C253: возврат к ожидающей просьбе снизу экрана — её появление после
+			     ответа сервера не двигает строки выше (правило первого кадра). -->
+			{#if pendingEntry}
+				<SettingsRow
+					class="mt-16"
+					title="Место попросили"
+					subtitle={`${pendingEntry.circle_name} · ${formatBytes(pendingEntry.requested_bytes)}`}
+					divided="both"
+					opacity={openingPending ? 0.6 : undefined}
+					onclick={() => void openPending()}
+				/>
+			{/if}
+		{:else if step === 'pending' && pendingRequest}
+			<!-- 7.31 после ухода и возврата: просьба читается с сервера, файл не нужен. -->
+			<Label>Сервер</Label>
+			<ServerRow
+				name={serverCard.info?.name || serverName || host}
+				subtitle={host}
+				detail={pendingRoom ? roomCaption(pendingRoom, formatBytes) : undefined}
+				gdpr={serverCard.info?.allow_name_erasure}
+				connection={serverCard.connection}
+				variant="select"
+				card
+				top={4}
+				onclick={!busy && !preparing && !openingPending ? () => (choosingServer = true) : undefined}
+			/>
+			<Hint>
+				Сервер хранит данные незашифрованными. Выбирайте сервер, которому доверяете, или
+				<a class="under" href={sourceUrl(origin)}>запустите свой</a>.
+			</Hint>
+			<Label class="mt-16">{pendingSummary ? 'Архив' : 'Круг'}</Label>
+			{#if pendingSummary}
+				<CircleRow
+					initial={circleInitial(pendingSummary.circleName)}
+					name={pendingSummary.circleName}
+					preview={`${plural(pendingSummary.posts, WORD.post)} · ${plural(pendingSummary.members, WORD.member)} · ${formatBytes(pendingSummary.circleBytes)}`}
+					time=""
+				/>
+				<Hint>
+					Архив собран {formatAdminDayYear(pendingSummary.snapshotAt)} на сервере {displayHost(
+						pendingSummary.server
+					)}.{#if pendingSummary.lastEntry}{' '}Последняя запись — {formatEntryDate(
+							pendingSummary.lastEntry
+						)}.{/if}
+				</Hint>
+			{:else}
+				<CircleRow
+					initial={circleInitial(pendingRequest.circle_name)}
+					name={pendingRequest.circle_name}
+					preview={`просьба на ${formatBytes(pendingRequest.requested_bytes)}`}
+					time=""
+				/>
+			{/if}
+			<StatusCard
+				title="Место попросили"
+				text={`${day(pendingRequest.created_at)} вы попросили у администратора ${formatBytes(pendingRequest.requested_bytes)} для этого круга. Ответ администратора придёт письмом. Когда место дадут, здесь появится кнопка «Оживить круг».`}
+			/>
+			<Hint class="mt-16">
+				Можно уйти и вернуться позже: просьба останется. Вернуться к ней можно через «Принять круг».
+				Файл понадобится, когда место дадут.
+			</Hint>
 		{:else if step === 'password' && file}
 			<!-- 7.27 / 7.28: файл расшифровывается на этом устройстве. -->
 			<Label>Файл архива</Label>
@@ -566,7 +724,8 @@
 					text={`${day(room.request.created_at)} вы попросили у администратора ${formatBytes(room.request.requested_bytes)} для этого круга. Ответ администратора придёт письмом. Когда место дадут, здесь появится кнопка «Оживить круг».`}
 				/>
 				<Hint class="mt-16">
-					Можно уйти и вернуться позже: просьба останется, файл нужно будет выбрать заново.
+					Можно уйти и вернуться позже: просьба останется. Вернуться к ней можно через «Принять
+					круг». Файл понадобится, когда место дадут.
 				</Hint>
 			{:else if room.request?.status === 'rejected'}
 				<StatusCard

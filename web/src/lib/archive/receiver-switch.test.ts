@@ -137,7 +137,13 @@ async function open(kind: 'move' | 'archive') {
 		const field = target.querySelector('input[type=file]')!;
 		Object.defineProperty(field, 'files', { value: [new File(['archive'], 'family.wynd')] });
 		field.dispatchEvent(new Event('change', { bubbles: true }));
-		await vi.waitFor(() => expect(target.textContent).toMatch(/Оживить круг|Место попросили/));
+		await vi.waitFor(() =>
+			expect(
+				[...target.querySelectorAll('button')].some(
+					(el) => el.textContent?.trim() === 'Оживить круг'
+				) || target.querySelector('.status-card')?.textContent?.includes('Место попросили')
+			).toBe(true)
+		);
 	}
 	return target;
 }

@@ -248,6 +248,105 @@ export function archiveOperationKey(archive: LoadedArchive): string {
 	return JSON.stringify(['archive', archive.manifest.server, id]);
 }
 
+/**
+ * C253: короткое описание архива для возврата к 7.31 без повторного выбора файла.
+ * Сам файл и пароль здесь не хранятся: для просмотра ожидающей просьбы сервер
+ * уже знает статус, имя и объём просьбы, а локальное описание возвращает карточку
+ * круга 7.31 с этого устройства.
+ */
+export interface RevivePendingSummary {
+	requestId: string;
+	operationKey: string;
+	circleName: string;
+	circleColor: string;
+	circleBytes: number;
+	posts: number;
+	members: number;
+	snapshotAt: string;
+	lastEntry: string;
+	server: string;
+}
+
+export function revivePendingStorageKey(origin: string, accountId: string): string {
+	return `wynd:revive-pending:${accountId}:${origin}`;
+}
+
+export function revivePendingSummaryFromArchive(
+	requestId: string,
+	archive: LoadedArchive
+): RevivePendingSummary {
+	return {
+		requestId,
+		operationKey: archiveOperationKey(archive),
+		circleName: String(archive.manifest.circle_name),
+		circleColor: archive.circleColor,
+		circleBytes: archive.circleBytes,
+		posts: archive.posts,
+		members: archive.members,
+		snapshotAt: archive.manifest.snapshot_at,
+		lastEntry: archive.lastEntry,
+		server: archive.manifest.server
+	};
+}
+
+export function readRevivePendingSummary(key: string): RevivePendingSummary | undefined {
+	try {
+		if (typeof localStorage === 'undefined') return undefined;
+		const raw = localStorage.getItem(key);
+		if (!raw) return undefined;
+		const item = JSON.parse(raw) as Partial<RevivePendingSummary> | null;
+		if (
+			!item ||
+			typeof item.requestId !== 'string' ||
+			typeof item.circleName !== 'string' ||
+			typeof item.circleBytes !== 'number'
+		) {
+			return undefined;
+		}
+		return {
+			requestId: item.requestId,
+			operationKey: typeof item.operationKey === 'string' ? item.operationKey : '',
+			circleName: item.circleName,
+			circleColor: typeof item.circleColor === 'string' ? item.circleColor : '',
+			circleBytes: item.circleBytes,
+			posts: Number(item.posts) || 0,
+			members: Number(item.members) || 0,
+			snapshotAt: typeof item.snapshotAt === 'string' ? item.snapshotAt : '',
+			lastEntry: typeof item.lastEntry === 'string' ? item.lastEntry : '',
+			server: typeof item.server === 'string' ? item.server : ''
+		};
+	} catch {
+		return undefined;
+	}
+}
+
+export function saveRevivePendingSummary(key: string, summary: RevivePendingSummary): void {
+	try {
+		localStorage.setItem(key, JSON.stringify(summary));
+	} catch {
+		/* без хранилища точка входа всё равно работает по серверной просьбе */
+	}
+}
+
+export function clearRevivePendingSummary(key: string): void {
+	try {
+		localStorage.removeItem(key);
+	} catch {
+		/* хранилище недоступно */
+	}
+}
+
+export function summaryMatchesRequest(
+	summary: RevivePendingSummary | undefined,
+	request: ReviveRoom['request']
+): boolean {
+	if (!summary || !request) return false;
+	return (
+		summary.requestId === request.id ||
+		(!!summary.operationKey && summary.operationKey === request.operation_key)
+	);
+}
+
 /** Новые просьбы связаны с операцией; старые клиенты оставляли только имя круга. */
 export function operationPlaceRequest(
 	room: ReviveRoom | undefined,
