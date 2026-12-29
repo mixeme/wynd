@@ -2,6 +2,9 @@ package mixeme.wynd;
 
 import org.junit.Test;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
@@ -51,6 +54,40 @@ public class EmbeddedAssetsTest {
         assertFalse(EmbeddedAssets.servesIndex("manifest.webmanifest", true));
     }
 
+    @Test public void serviceWorkerHtmlNavigationAlsoFallsBackToIndex() {
+        // C257: в перехватчике SW isForMainFrame()=false — маршрут узнаём по Accept: text/html.
+        assertTrue(EmbeddedAssets.servesIndex("settings/app", false, true));
+        assertTrue(EmbeddedAssets.servesIndex("circles/abc", false, true));
+        assertFalse(EmbeddedAssets.servesIndex("settings/app", false, false));
+        assertFalse(EmbeddedAssets.servesIndex("icons.svg", false, true));
+        assertFalse(EmbeddedAssets.servesIndex("circles/abc/__data.json", false, true));
+        assertTrue(EmbeddedAssets.servesIndex("settings/app", true, false));
+    }
+
+    @Test public void documentAcceptHeaderIsCaseInsensitiveAndStrict() {
+        Map<String, String> nav = new HashMap<>();
+        nav.put("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,*/*;q=0.8");
+        assertTrue(EmbeddedAssets.isDocumentAccept(nav));
+
+        Map<String, String> lower = new HashMap<>();
+        lower.put("accept", "Text/HTML; charset=utf-8");
+        assertTrue(EmbeddedAssets.isDocumentAccept(lower));
+
+        Map<String, String> fetchAny = new HashMap<>();
+        fetchAny.put("Accept", "*/*");
+        assertFalse(EmbeddedAssets.isDocumentAccept(fetchAny));
+
+        Map<String, String> fetchJson = new HashMap<>();
+        fetchJson.put("Accept", "application/json");
+        assertFalse(EmbeddedAssets.isDocumentAccept(fetchJson));
+
+        assertFalse(EmbeddedAssets.isDocumentAccept(null));
+        assertFalse(EmbeddedAssets.isDocumentAccept(new HashMap<String, String>()));
+        Map<String, String> nullValue = new HashMap<>();
+        nullValue.put("Accept", null);
+        assertFalse(EmbeddedAssets.isDocumentAccept(nullValue));
+    }
+
     @Test public void mimeTypesMatchTheClientBuild() {
         assertEquals("text/html", EmbeddedAssets.mime("index.html"));
         assertEquals("application/javascript", EmbeddedAssets.mime("sw.js"));
@@ -63,15 +100,22 @@ public class EmbeddedAssetsTest {
     }
 
     @Test public void embeddedClientServesNoopWorker() {
-        // C197: настоящий воркер кэшировал интерфейс и после обновления APK
-        // перехватывал навигацию, возвращая ERR_FAILED. Вшитый клиент обязан
-        // отдавать заглушку без кэшей и подмены навигации.
+        // C197: вшитый клиент обязан отдавать заглушку вместо воркера с кэшем.
         assertTrue(EmbeddedAssets.isServiceWorker("service-worker.js"));
         assertFalse(EmbeddedAssets.isServiceWorker("sw.js"));
         assertFalse(EmbeddedAssets.isServiceWorker("push-sw.js"));
-        assertTrue(EmbeddedAssets.NOOP_WORKER.contains("addEventListener('fetch'"));
-        assertFalse(EmbeddedAssets.NOOP_WORKER.contains("caches"));
         assertFalse(EmbeddedAssets.NOOP_WORKER.contains("precache"));
+    }
+
+    @Test public void noopWorkerDoesNotInterceptFetchAndUnregistersItself() {
+        // C257: никакого перехвата fetch и повторного fetch(e.request) в воркере —
+        // браузер должен идти в WebViewClient напрямую. Сам воркер при активации
+        // чистит старые кэши и отменяет свою регистрацию (снимает прежний воркер).
+        assertFalse(EmbeddedAssets.NOOP_WORKER.contains("addEventListener('fetch'"));
+        assertFalse(EmbeddedAssets.NOOP_WORKER.contains("respondWith"));
+        assertTrue(EmbeddedAssets.NOOP_WORKER.contains("self.skipWaiting()"));
+        assertTrue(EmbeddedAssets.NOOP_WORKER.contains("caches.delete("));
+        assertTrue(EmbeddedAssets.NOOP_WORKER.contains("self.registration.unregister()"));
     }
 
     @Test public void cacheRulesFollowTheServerSpa() {

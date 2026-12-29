@@ -1,0 +1,24 @@
+12-29 10:26:16.127 29323 29323 I WyndAndroid: embedded ui: interface from APK
+12-29 10:26:16.685 29323 29398 D WyndAndroid: main frame embedded intercept=true url=https://wynd.mixfed.ru/
+12-29 10:26:17.041 29323 29323 D WyndAndroid: main frame started https://wynd.mixfed.ru/
+12-29 10:26:23.917 29323 29398 I WyndAndroid: embedded ui: index from APK
+12-29 10:26:23.917 29323 29398 D WyndAndroid: main frame embedded intercept=true url=https://wynd.mixfed.ru/settings/app
+12-29 10:26:24.000 29323 29323 D WyndAndroid: main frame started https://wynd.mixfed.ru/settings/app
+12-29 10:26:30.353 29323 29398 D WyndAndroid: main frame embedded intercept=true url=https://wynd.mixfed.ru/settings/app
+12-29 10:26:30.403 29323 29323 D WyndAndroid: main frame started https://wynd.mixfed.ru/settings/app
+12-29 10:26:36.762 29323 29398 D WyndAndroid: main frame embedded intercept=true url=https://wynd.mixfed.ru/settings/app/notify
+12-29 10:26:36.849 29323 29323 D WyndAndroid: main frame started https://wynd.mixfed.ru/settings/app/notify
+12-29 10:26:43.096 29323 29398 D WyndAndroid: main frame embedded intercept=true url=https://wynd.mixfed.ru/settings
+12-29 10:26:43.165 29323 29323 D WyndAndroid: main frame started https://wynd.mixfed.ru/settings
+12-29 10:26:52.834 29619 29619 I WyndAndroid: embedded ui: interface from APK
+12-29 10:26:53.267 29619 29682 D WyndAndroid: main frame embedded intercept=true url=https://wynd.mixfed.ru/
+12-29 10:26:53.562 29619 29619 D WyndAndroid: main frame started https://wynd.mixfed.ru/
+12-29 10:27:01.607 29619 29682 I WyndAndroid: embedded ui: index from APK
+12-29 10:27:01.607 29619 29682 D WyndAndroid: main frame embedded intercept=true url=https://wynd.mixfed.ru/settings/app
+12-29 10:27:01.776 29619 29619 D WyndAndroid: main frame started https://wynd.mixfed.ru/settings/app
+12-29 10:27:07.982 29619 29682 D WyndAndroid: main frame embedded intercept=true url=https://wynd.mixfed.ru/settings/app
+12-29 10:27:08.037 29619 29619 D WyndAndroid: main frame started https://wynd.mixfed.ru/settings/app
+12-29 10:27:14.212 29619 29682 D WyndAndroid: main frame embedded intercept=true url=https://wynd.mixfed.ru/settings/app/notify
+12-29 10:27:14.270 29619 29619 D WyndAndroid: main frame started https://wynd.mixfed.ru/settings/app/notify
+12-29 10:27:21.258 29619 29682 D WyndAndroid: main frame embedded intercept=true url=https://wynd.mixfed.ru/settings
+12-29 10:27:21.322 29619 29619 D WyndAndroid: main frame started https://wynd.mixfed.ru/settings
