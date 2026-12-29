@@ -5,6 +5,7 @@
 	import { initConnection } from '$lib/session/connection.svelte';
 	import { initPush } from '$lib/push/push';
 	import {
+		hasUaVisualTransition,
 		isCirclePanelTransition,
 		shouldAnimateScreenTransition,
 		skipAuthorScreenTransition
@@ -105,7 +106,12 @@
 		// истории. Поиск по возврату не поднимает клавиатуру заново (C160).
 		noteArrival(nav.type);
 		if (nav.type !== 'popstate') cancelledBackTarget = null;
-		if (nav.type === 'popstate' && interceptHistoryBack(nav.delta, nav.from?.url, nav.to?.url)) {
+		if (
+			nav.type === 'popstate' &&
+			interceptHistoryBack(nav.delta, nav.from?.url, nav.to?.url, {
+				hasUAVisualTransition: hasUaVisualTransition(nav.type, (nav as { event?: unknown }).event)
+			})
+		) {
 			cancelledBackTarget = nav.from ? nav.from.url.pathname + nav.from.url.search : null;
 			nav.cancel();
 			return;

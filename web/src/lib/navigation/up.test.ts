@@ -24,6 +24,7 @@ import {
 	dismissOverlay,
 	goUp,
 	handleAndroidBack,
+	handleGuardPopstate,
 	interceptHistoryBack,
 	navigateBack,
 	previousEntry,
@@ -576,6 +577,62 @@ describe('C154 — «Назад» с улочки', () => {
 		expect(
 			interceptHistoryBack(-1, new URL('https://w/circles'), new URL('https://w/settings'))
 		).toBe(true);
+	});
+
+	it('C263 (вариант Б): жест iOS с hasUAVisualTransition с улочки пускается к предыдущему экрану, без отмены и оверлея', async () => {
+		const closer = vi.fn();
+		const drop = setOverlayCloser(closer);
+		try {
+			// Даже с оверлеем не отменяем шаг, который система уже визуально сыграла.
+			expect(
+				interceptHistoryBack(-1, new URL('https://w/circles'), new URL('https://w/settings'), {
+					hasUAVisualTransition: true
+				})
+			).toBe(false);
+			expect(closer).not.toHaveBeenCalled();
+			// Контроль: без системной анимации (кнопка/программный шаг) C227 работает.
+			expect(
+				interceptHistoryBack(-1, new URL('https://w/circles'), new URL('https://w/settings'), {
+					hasUAVisualTransition: false
+				})
+			).toBe(true);
+		} finally {
+			drop();
+		}
+	});
+
+	it('C263 (вариант Б): страж записи-копии не откатывает жест iOS отложенным navigateBack', async () => {
+		// pushState замокан и историю не двигает — guardIndex станет равен 40.
+		window.history.replaceState({ 'sveltekit:metadata': { historyIndex: 40 } }, '', '/circles');
+		recordEntry(new URL('/circles', location.origin));
+		expect(await armStreetGuard(new URL('https://w/circles'))).toBe(true);
+		// Жест привёл на запись 39 (`guardIndex - 1` — ловушка старого стража).
+		window.history.replaceState({ 'sveltekit:metadata': { historyIndex: 39 } }, '', '/settings');
+		const backSpy = vi.spyOn(history, 'back');
+		const goSpy = vi.spyOn(history, 'go');
+		try {
+			const uaEvent = new PopStateEvent('popstate', { state: history.state });
+			Object.defineProperty(uaEvent, 'hasUAVisualTransition', { value: true });
+			handleGuardPopstate(uaEvent);
+			await new Promise((r) => setTimeout(r, 20));
+			expect(backSpy).not.toHaveBeenCalled();
+			expect(goSpy).not.toHaveBeenCalled();
+			expect(goto).not.toHaveBeenCalled();
+
+			// Контроль: тот же шаг без системной анимации — страж срабатывает.
+			vi.mocked(goto).mockClear();
+			window.history.replaceState({ 'sveltekit:metadata': { historyIndex: 40 } }, '', '/circles');
+			await armStreetGuard(new URL('https://w/circles'));
+			window.history.replaceState({ 'sveltekit:metadata': { historyIndex: 39 } }, '', '/settings');
+			const plainEvent = new PopStateEvent('popstate', { state: history.state });
+			Object.defineProperty(plainEvent, 'hasUAVisualTransition', { value: false });
+			handleGuardPopstate(plainEvent);
+			await new Promise((r) => setTimeout(r, 20));
+			expect(goto).toHaveBeenCalled();
+		} finally {
+			backSpy.mockRestore();
+			goSpy.mockRestore();
+		}
 	});
 
 	it('внутри приложения «Назад» на вход не блокируется', () => {

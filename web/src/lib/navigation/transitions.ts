@@ -28,14 +28,18 @@ import { splitLayout } from '$lib/session/layout.svelte';
  * SvelteKit 3 передаёт исходный `PopStateEvent` в поле `event` объекта навигации
  * (`nav.event`, в публичном типе `OnNavigate` поле не объявлено).
  */
+export function hasUaVisualTransition(type: string | undefined, event: unknown): boolean {
+	if (type !== 'popstate' || !event || typeof event !== 'object') return false;
+	return (event as { hasUAVisualTransition?: unknown }).hasUAVisualTransition === true;
+}
+
 export function skipAuthorScreenTransition(opts: {
 	type?: string;
 	event?: unknown;
 	rollback?: boolean;
 }): boolean {
 	if (opts.rollback) return true;
-	if (opts.type !== 'popstate' || !opts.event || typeof opts.event !== 'object') return false;
-	return (opts.event as { hasUAVisualTransition?: unknown }).hasUAVisualTransition === true;
+	return hasUaVisualTransition(opts.type, opts.event);
 }
 
 export function isCircleTabPath(pathname: string): boolean {

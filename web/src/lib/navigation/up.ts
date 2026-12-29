@@ -647,7 +647,19 @@ function topOverlay(): (() => void) | undefined {
  * обработчика экрана — гонка с откатом истории: системная «Назад» уезжала на
  * запись дальше (C89).
  */
-export function interceptHistoryBack(delta: number | undefined, from?: URL, to?: URL): boolean {
+export function interceptHistoryBack(
+	delta: number | undefined,
+	from?: URL,
+	to?: URL,
+	opts?: { hasUAVisualTransition?: boolean }
+): boolean {
+	// C263 (решение владельца, вариант Б): системный жест «назад» iOS уже показал
+	// предпросмотр и сыграл переход к записи истории (`hasUAVisualTransition`).
+	// Отменять его (`nav.cancel` → `history.go` обратно) значит устроить рывок
+	// назад на улицу и наш второй сдвиг. Пускаем шаг к экрану, который выбрал
+	// человек; правило «остаться на улице» (C227) остаётся для программного и
+	// кнопочного «Назад» (кнопка в шапке идёт через navigateBack/goUp).
+	if (opts?.hasUAVisualTransition) return false;
 	if (ownBack) {
 		ownBack = false;
 		return false;
@@ -797,26 +809,35 @@ export async function armBackGuard(url: ReadonlyURL): Promise<void> {
 	if (!(await armStreetGuard(url))) await armEntryGuard(url);
 }
 
-if (typeof window !== 'undefined') {
-	addEventListener('popstate', () => {
-		if (guardIndex === undefined || historyIndex() !== guardIndex - 1) return;
+export function handleGuardPopstate(event: PopStateEvent): void {
+	// C263, вариант Б: на жесте «назад» iOS страж копии молчит и сбрасывает
+	// старый индекс копии — иначе отложенный navigateBack() уводил бы с экрана,
+	// на который система уже плавно перешла. Свежий страж поставит armBackGuard.
+	if (event.hasUAVisualTransition) {
 		guardIndex = undefined;
-		const here = location.pathname + location.search;
-		const index = historyIndex();
-		const url = new URL(location.href);
-		// Шаг назад упёрся в запись-копию: позади ничего нет — идём к родителю,
-		// а не закрываем приложение. На улице с пустым хвостом (C157) копию
-		// ставим сразу: следующий «Назад» не должен успеть дойти до входа.
-		const stays = barePath(url) === HOME && streetStays(url);
-		setTimeout(() => void navigateBack());
-		// Экран остался на месте — позади снова пусто, нужна новая копия.
-		setTimeout(
-			() => {
-				if (location.pathname + location.search === here && historyIndex() === index) {
-					void armBackGuard(new URL(location.href));
-				}
-			},
-			stays ? 0 : 400
-		);
-	});
+		return;
+	}
+	if (guardIndex === undefined || historyIndex() !== guardIndex - 1) return;
+	guardIndex = undefined;
+	const here = location.pathname + location.search;
+	const index = historyIndex();
+	const url = new URL(location.href);
+	// Шаг назад упёрся в запись-копию: позади ничего нет — идём к родителю,
+	// а не закрываем приложение. На улице с пустым хвостом (C157) копию
+	// ставим сразу: следующий «Назад» не должен успеть дойти до входа.
+	const stays = barePath(url) === HOME && streetStays(url);
+	setTimeout(() => void navigateBack());
+	// Экран остался на месте — позади снова пусто, нужна новая копия.
+	setTimeout(
+		() => {
+			if (location.pathname + location.search === here && historyIndex() === index) {
+				void armBackGuard(new URL(location.href));
+			}
+		},
+		stays ? 0 : 400
+	);
+}
+
+if (typeof window !== 'undefined') {
+	addEventListener('popstate', handleGuardPopstate);
 }
