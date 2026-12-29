@@ -14,6 +14,7 @@
 		card = false,
 		gdpr,
 		top = 14,
+		reserveCaption = false,
 		expanded,
 		onclick,
 		onremove,
@@ -36,6 +37,11 @@
 		gdpr?: boolean;
 		/** Верхний отступ карточки, px: 0 — сразу под подписью поля («Сервер» на 1.1). */
 		top?: number;
+		/**
+		 * Держать слот третьей строки (20 px) с первого кадра, пока сведения
+		 * с сети не пришли, — нижние поля и кнопки формы не прыгают (C258).
+		 */
+		reserveCaption?: boolean;
 		/** Раскрыта ли плашка: шеврон вниз/вправо (для сервера на «Серверах»). */
 		expanded?: boolean;
 		onclick?: () => void;
@@ -78,11 +84,13 @@
 			<div style="font-weight:600;line-height:20px;overflow-wrap:anywhere">
 				{name}{#if gdpr}<span class="gdpr">GDPR</span>{/if}
 			</div>
-			{#if subtitle && subtitle !== name}
-				<div class="sub" style="line-height:20px;overflow-wrap:anywhere">{subtitle}</div>
+			{#if (subtitle && subtitle !== name) || reserveCaption}
+				<div class="sub" style="line-height:20px;min-height:20px;overflow-wrap:anywhere">
+					{subtitle && subtitle !== name ? subtitle : ''}
+				</div>
 			{/if}
-			{#if caption}
-				<div class="sub" style="line-height:20px">{caption}</div>
+			{#if caption || reserveCaption}
+				<div class="sub" style="line-height:20px;min-height:20px">{caption ?? ''}</div>
 			{/if}
 		{/snippet}
 		{#snippet trailing()}

@@ -71,6 +71,7 @@
 			detail={form.serverDetail(selectedSession)}
 			gdpr={form.serverCards[selectedSession.origin]?.info?.allow_name_erasure}
 			connection={form.serverCards[selectedSession.origin]?.connection}
+			reserveCaption
 			variant="select"
 			onclick={openServerPick}
 		/>
