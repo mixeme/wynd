@@ -3,7 +3,13 @@ import { mount, unmount } from 'svelte';
 import RevivePage from '../../routes/settings/servers/accept/+page.svelte';
 import { apiJson } from '$lib/api/client';
 import { goto, replaceState } from '$app/navigation';
-import { loadArchive, openFile, type LoadedArchive, type ReviveRoom } from './revive';
+import {
+	loadArchive,
+	openFile,
+	type LoadedArchive,
+	type ReviveRoom,
+	type ReviveTask
+} from './revive';
 import { readRevivePendingSummary } from './revive';
 
 vi.mock('$app/navigation', () => ({
@@ -58,6 +64,7 @@ const archive = {
 
 let serverRequest: NonNullable<ReviveRoom['request']> | undefined;
 let serverMove: Record<string, unknown> | null = null;
+let serverReviveTasks: ReviveTask[] = [];
 let dispose: (() => Promise<void>) | undefined;
 
 beforeEach(() => {
@@ -71,8 +78,10 @@ beforeEach(() => {
 	vi.mocked(loadArchive).mockReset().mockResolvedValue(archive);
 	serverRequest = undefined;
 	serverMove = null;
+	serverReviveTasks = [];
 	vi.mocked(apiJson).mockImplementation(async (_origin, path, init) => {
 		if (path === '/moves/incoming') return { move: serverMove };
+		if (path === '/revive/tasks') return { tasks: serverReviveTasks };
 		if (path === '/revive/place_request' && init?.method === 'POST') {
 			const body = JSON.parse(String(init.body)) as {
 				bytes: number;
@@ -287,5 +296,75 @@ describe('C253: возврат на «Место попросили» без п�
 		expect(target.querySelector('.task-card')?.textContent).toContain('Перенос с другого сервера');
 		expect(entryCard(target, 'Открыть задачу')).toBeDefined();
 		expect(target.querySelectorAll('.task-card').length).toBe(1);
+	});
+});
+
+describe('C253: задачи загрузки архива и сборки круга сервером', () => {
+	it('карточка незавершённой загрузки открывает шаг продолжения с уже залитым объёмом', async () => {
+		serverReviveTasks = [
+			{
+				id: 'rt-up',
+				status: 'uploading',
+				circle_name: 'Семья',
+				circle_color: 'terracotta',
+				total_bytes: 3 * 1024 ** 3,
+				uploaded_bytes: 1.5 * 1024 ** 3,
+				created_at: '2026-12-29T18:00:00Z'
+			}
+		];
+		const target = await mountPage();
+		await vi.waitFor(() => expect(target.querySelectorAll('.task-card').length).toBe(1));
+		const card = target.querySelector('.task-card')!;
+		expect(card.textContent).toContain('Загружаем');
+		expect(card.textContent).toContain('1,5');
+		expect(card.querySelector('.meter u')).not.toBeNull();
+		(card.querySelector('button.task-btn') as HTMLButtonElement).click();
+		await vi.waitFor(() => expect(target.textContent).toContain('Выбрать файл и продолжить'));
+		expect(target.textContent).toContain('Загрузка архива');
+		expect(target.textContent).toContain('3,0 ГБ');
+		expect(openFile).not.toHaveBeenCalled();
+	});
+
+	it('карточка сбора сервером открывает «Сервер собирает круг» и доводит до «Круг на месте»', async () => {
+		serverReviveTasks = [
+			{
+				id: 'rt-col',
+				status: 'collecting',
+				circle_name: 'Семья',
+				circle_color: 'terracotta',
+				total_bytes: 3 * 1024 ** 3,
+				uploaded_bytes: 3 * 1024 ** 3,
+				created_at: '2026-12-29T18:00:00Z'
+			}
+		];
+		const target = await mountPage();
+		await vi.waitFor(() => expect(target.querySelectorAll('.task-card').length).toBe(1));
+		expect(target.querySelector('.task-card')!.textContent).toContain('Сервер собирает');
+		(target.querySelector('.task-card button.task-btn') as HTMLButtonElement).click();
+		await vi.waitFor(() =>
+			expect(target.querySelector('.status-card-title')?.textContent).toBe('Сервер собирает круг')
+		);
+		expect(openFile).not.toHaveBeenCalled();
+
+		serverReviveTasks = [
+			{
+				...serverReviveTasks[0],
+				status: 'done',
+				result: {
+					circle_id: 'new-circle',
+					posts: 12,
+					names: 2,
+					bytes: 3 * 1024 ** 3,
+					verified: true,
+					invited: 1,
+					not_joined: 0,
+					already_here: 0
+				}
+			}
+		];
+		await vi.waitFor(
+			() => expect(target.querySelector('.status-card-title')?.textContent).toBe('Круг на месте'),
+			{ timeout: 5000 }
+		);
 	});
 });

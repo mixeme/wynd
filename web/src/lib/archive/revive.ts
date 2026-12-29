@@ -222,6 +222,52 @@ export async function requestRevivePlace(
 	});
 }
 
+/** Задача оживления из архива, которую помнит сервер (C253): загрузка и сборка. */
+export type ReviveTaskStatus = 'uploading' | 'collecting' | 'done' | 'failed';
+
+export interface ReviveTask {
+	id: string;
+	status: ReviveTaskStatus;
+	circle_name: string;
+	circle_color?: string;
+	total_bytes: number;
+	uploaded_bytes: number;
+	created_at: string;
+	error?: string;
+	result?: ReviveResult;
+}
+
+export function fetchReviveTasks(origin: string): Promise<{ tasks: ReviveTask[] }> {
+	return apiJson<{ tasks: ReviveTask[] }>(origin, '/revive/tasks');
+}
+
+export function createReviveTask(
+	origin: string,
+	body: { circle_name: string; circle_color?: string; total_bytes: number }
+): Promise<ReviveTask> {
+	return apiJson(origin, '/revive/tasks', {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify(body)
+	});
+}
+
+export function startReviveTask(
+	origin: string,
+	id: string,
+	body: {
+		blob_map: Record<string, string>;
+		send_invites: boolean;
+		new_member?: { name: string; gender: '' | 'm' | 'f'; body?: string };
+	}
+): Promise<ReviveTask> {
+	return apiJson(origin, `/revive/tasks/${encodeURIComponent(id)}/start`, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify(body)
+	});
+}
+
 const CHUNK = 1024 * 1024;
 
 /** Смена сервера отзывает именно прежнюю просьбу, включая одобренную. */

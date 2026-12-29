@@ -4,7 +4,7 @@
 	import { closePanel } from '$lib/navigation/up';
 	import { goto, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
-	import { onMount } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
 	import Button from '$ui/forms/Button.svelte';
 	import Hint from '$ui/forms/Hint.svelte';
 	import Input from '$ui/forms/Input.svelte';
@@ -57,7 +57,6 @@
 		withdrawOperationPlace,
 		archiveOperationKey,
 		operationPlaceRequest,
-		reviveCircle,
 		revivePendingStorageKey,
 		revivePendingSummaryFromArchive,
 		readRevivePendingSummary,
@@ -68,6 +67,10 @@
 		reviverIsStranger,
 		unlock,
 		uploadArchiveFiles,
+		fetchReviveTasks,
+		createReviveTask,
+		startReviveTask,
+		type ReviveTask,
 		type LoadedArchive,
 		type OpenedFile,
 		type ReviveResult,
@@ -93,7 +96,15 @@
 
 	// 'who' — 7.29в: почты нет в архиве, на «Аня — это вы?» ответили «Нет».
 	type Step =
-		'choose' | 'pending' | 'password' | 'review' | 'who' | 'upload' | 'collecting' | 'done';
+		| 'choose'
+		| 'pending'
+		| 'task-upload'
+		| 'password'
+		| 'review'
+		| 'who'
+		| 'upload'
+		| 'collecting'
+		| 'done';
 	let step = $state<Step>('choose');
 	let accountId = $state('');
 	let pendingRoom = $state<ReviveRoom | undefined>();
@@ -103,6 +114,9 @@
 	const host = $derived(displayHost(origin));
 	let freeRoom = $state<ReviveRoom | undefined>();
 	let incomingMove = $state<IncomingMoveView | null>(null);
+	let reviveTasks = $state<ReviveTask[]>([]);
+	let activeReviveTask = $state<ReviveTask | undefined>();
+	let resumeUploadId = $state<string | undefined>();
 	let file = $state<File | undefined>();
 	let opened = $state<OpenedFile | undefined>();
 	let password = $state('');
@@ -146,7 +160,11 @@
 	// белой надписью (владелец, 2026-10-22: «Кнопки странного цвета»).
 	const circleColorToken = $derived(
 		archive?.circleColor ??
-			(step === 'pending' ? (pendingSummary?.circleColor ?? '') : (doneCircle?.color ?? ''))
+			(step === 'pending'
+				? (pendingSummary?.circleColor ?? '')
+				: step === 'task-upload'
+					? (activeReviveTask?.circle_color ?? '')
+					: (doneCircle?.color ?? ''))
 	);
 	const circleColor = $derived(
 		circleColorToken in CIRCLE_COLORS ? (circleColorToken as CircleColor) : undefined
@@ -170,12 +188,14 @@
 		myEmail = s?.email ?? '';
 		accountId = s?.account_id ?? '';
 		const saved = readRevivePendingSummary(revivePendingStorageKey(origin, accountId));
-		const [roomRes, moveRes] = await Promise.all([
+		const [roomRes, moveRes, tasksRes] = await Promise.all([
 			fetchReviveRoom(origin, saved?.circleBytes ?? 0).catch(() => undefined),
-			fetchIncomingMove(origin).catch(() => undefined)
+			fetchIncomingMove(origin).catch(() => undefined),
+			fetchReviveTasks(origin).catch(() => ({ tasks: [] as ReviveTask[] }))
 		]);
 		freeRoom = roomRes;
 		incomingMove = moveRes?.move ?? null;
+		reviveTasks = tasksRes.tasks ?? [];
 		pendingSummary = summaryMatchesRequest(saved, freeRoom?.request) ? saved : undefined;
 		if (saved && !pendingSummary)
 			clearRevivePendingSummary(revivePendingStorageKey(origin, accountId));
@@ -262,6 +282,15 @@
 			Math.max(0, archive!.emails.length - 1)
 		);
 		if (invitable === 0) sendInvites = false;
+		const resumeId = resumeUploadId;
+		resumeUploadId = undefined;
+		if (resumeId && archive) {
+			const task = reviveTasks.find((t) => t.id === resumeId) ?? activeReviveTask;
+			if (task) {
+				await runTaskUpload(task);
+				return;
+			}
+		}
 		step = 'review';
 	}
 
@@ -315,9 +344,10 @@
 			room = await fetchReviveRoom(origin, need);
 		}
 		const nextNeed = archive ? need : 0;
-		const [nextRoom, nextMoveRes] = await Promise.all([
+		const [nextRoom, nextMoveRes, nextTasksRes] = await Promise.all([
 			fetchReviveRoom(session.origin, nextNeed),
-			fetchIncomingMove(session.origin).catch(() => undefined)
+			fetchIncomingMove(session.origin).catch(() => undefined),
+			fetchReviveTasks(session.origin).catch(() => ({ tasks: [] as ReviveTask[] }))
 		]);
 		const nextInvitable = archive ? await fetchInvitable(session.origin, archive.emails) : 0;
 		const card = await loadServerCard(session.origin);
@@ -328,6 +358,9 @@
 		serverCard = card;
 		freeRoom = nextRoom;
 		incomingMove = nextMoveRes?.move ?? null;
+		reviveTasks = nextTasksRes.tasks ?? [];
+		activeReviveTask = undefined;
+		resumeUploadId = undefined;
 		if (archive) room = nextRoom;
 		invitable = nextInvitable;
 		if (!invitable) sendInvites = false;
@@ -389,7 +422,7 @@
 		replaceState(url, {});
 	}
 
-	// «Оживить круг» на 7.29: почты в архиве нет — сначала «Аня — это вы?»
+	// asNew — 7.29в: почты в архиве нет — сначала «Аня — это вы?»
 	// (7.29б); владельца с почтой в архиве нет — спросить не о ком.
 	function startRevive() {
 		if (stranger && archive?.owner) {
@@ -405,7 +438,9 @@
 		step = 'who';
 	}
 
-	// asNew — 7.29в: своим именем, новым участником и владельцем.
+	// C253: загрузка файлов и сбор круга — серверная задача оживления. Её можно
+	// покинуть и открыть из «Задач» на «Принять круг»: уже залитые файлы сервер
+	// пропускает, а сбор идёт на сервере в фоне и при закрытом приложении.
 	async function revive(asNew = false) {
 		if (!archive) return;
 		error = '';
@@ -417,35 +452,117 @@
 		}
 		const back = asNew ? 'who' : 'review';
 		step = 'upload';
+		sent = 0;
+		total = archive.bytes;
+		try {
+			const task = await createReviveTask(origin, {
+				circle_name: circleName,
+				circle_color: archive.circleColor,
+				total_bytes: archive.bytes
+			});
+			activeReviveTask = task;
+			reviveTasks = [...reviveTasks.filter((t) => t.id !== task.id), task];
+			await runTaskUpload(
+				task,
+				asNew ? { name, gender: newGender, body: greeting.trim() || undefined } : undefined
+			);
+		} catch (err) {
+			error = authErrorHint(err);
+			step = back;
+		}
+	}
+
+	async function runTaskUpload(
+		task: ReviveTask,
+		newMember?: { name: string; gender: '' | 'm' | 'f'; body?: string }
+	) {
+		if (!archive) return;
+		const back = newMember ? 'who' : 'review';
+		step = 'upload';
+		sent = task.uploaded_bytes;
+		total = task.total_bytes || archive.bytes;
 		try {
 			const map = await uploadArchiveFiles(origin, archive, (s, t) => {
 				sent = s;
 				total = t;
+				const updated = { ...task, uploaded_bytes: s, total_bytes: t };
+				activeReviveTask = updated;
+				reviveTasks = reviveTasks.map((item) => (item.id === task.id ? updated : item));
 			});
-			// Файлы загружены на сервер — теперь он собирает круг из архива:
-			// вставляет записи, сверяет суммы/длины, считает текстовые байты
-			// (R4). Этот этап занимает до пары минут — показываем статус.
 			step = 'collecting';
-			result = await reviveCircle(
-				origin,
-				archive,
-				map,
-				sendInvites,
-				asNew ? { name, gender: newGender, body: greeting.trim() || undefined } : undefined
-			);
-			// Фото — после входа, как при вступлении (1.4); не встало — круг
-			// уже ожил, фото можно поставить в настройках круга.
-			if (asNew && newAvatar) {
-				await setIdentityAvatar(origin, result.circle_id, newAvatar).catch(() => false);
-			}
-			step = 'done';
-			clearRevivePendingSummary(revivePendingStorageKey(origin, accountId));
-			pendingSummary = undefined;
-			keepDone();
-			void androidArchiveForget();
+			const collecting = await startReviveTask(origin, task.id, {
+				blob_map: map,
+				send_invites: sendInvites,
+				...(newMember ? { new_member: newMember } : {})
+			});
+			activeReviveTask = { ...task, ...collecting, status: 'collecting' };
+			reviveTasks = reviveTasks
+				.filter((item) => item.id !== task.id)
+				.concat({ ...activeReviveTask });
+			void pollReviveTask(task.id, Boolean(newMember));
 		} catch (err) {
 			error = authErrorHint(err);
 			step = back;
+			fetchReviveTasks(origin)
+				.then((res) => (reviveTasks = res.tasks ?? []))
+				.catch(() => undefined);
+		}
+	}
+
+	function openReviveTask(task: ReviveTask) {
+		error = '';
+		activeReviveTask = task;
+		resumeUploadId = undefined;
+		doneCircle = { name: task.circle_name, color: task.circle_color ?? '' };
+		if (task.status === 'collecting') {
+			step = 'collecting';
+			void pollReviveTask(task.id);
+		} else {
+			step = 'task-upload';
+		}
+	}
+
+	let taskPollTimer: ReturnType<typeof setTimeout> | undefined;
+	onDestroy(() => {
+		if (taskPollTimer) clearTimeout(taskPollTimer);
+	});
+
+	async function pollReviveTask(taskId: string, applyAvatar = false) {
+		if (taskPollTimer) clearTimeout(taskPollTimer);
+		try {
+			const res = await fetchReviveTasks(origin);
+			reviveTasks = res.tasks ?? [];
+			const t = reviveTasks.find((item) => item.id === taskId);
+			if (!t || t.status === 'failed') {
+				error =
+					t?.error || 'Круг не удалось оживить. Попробуйте ещё раз или выберите другой сервер.';
+				step = 'choose';
+				activeReviveTask = undefined;
+				return;
+			}
+			activeReviveTask = t;
+			if (t.status === 'collecting') {
+				if (step === 'collecting') {
+					taskPollTimer = setTimeout(() => void pollReviveTask(taskId, applyAvatar), 2000);
+				}
+				return;
+			}
+			if (t.status === 'done' && t.result && (step === 'collecting' || step === 'choose')) {
+				result = t.result;
+				doneCircle = { name: t.circle_name, color: t.circle_color ?? '' };
+				step = 'done';
+				clearRevivePendingSummary(revivePendingStorageKey(origin, accountId));
+				pendingSummary = undefined;
+				if (applyAvatar && newAvatar) {
+					await setIdentityAvatar(origin, result.circle_id, newAvatar).catch(() => false);
+				}
+				keepDone();
+				void androidArchiveForget();
+			}
+		} catch {
+			if (step === 'collecting') {
+				taskPollTimer = setTimeout(() => void pollReviveTask(taskId, applyAvatar), 3000);
+			}
 		}
 	}
 
@@ -590,6 +707,30 @@
 				});
 			}
 		}
+		for (const t of reviveTasks) {
+			if (t.status !== 'uploading' && t.status !== 'collecting') continue;
+			const taskColor =
+				t.circle_color && t.circle_color in CIRCLE_COLORS
+					? CIRCLE_COLORS[t.circle_color as CircleColor].cssVar
+					: undefined;
+			const uploading = t.status === 'uploading';
+			list.push({
+				key: `revive-task-${t.id}`,
+				kind: 'Оживление из архива',
+				title: t.circle_name,
+				initial: circleInitial(t.circle_name),
+				color: taskColor,
+				statusLabel: uploading ? 'Загружаем' : 'Сервер собирает',
+				tone: 'active',
+				text: uploading
+					? `На сервере уже ${formatBytes(t.uploaded_bytes)} из ${formatBytes(t.total_bytes)}. Для продолжения понадобится файл архива.`
+					: 'Файлы уже на сервере — круг собирается и проверяется. Приложение можно закрыть, сборка продолжится.',
+				progress:
+					uploading && t.total_bytes ? Math.min(1, t.uploaded_bytes / t.total_bytes) : undefined,
+				actionLabel: 'Открыть задачу',
+				onaction: () => openReviveTask(t)
+			});
+		}
 		return list;
 	});
 </script>
@@ -629,6 +770,11 @@
 			}
 			if (step === 'pending') {
 				backFromPending();
+				return;
+			}
+			if (step === 'task-upload') {
+				resumeUploadId = undefined;
+				step = 'choose';
 				return;
 			}
 			// Явный уход — отказ от выбранного файла; native не должен
@@ -881,11 +1027,43 @@
 				onerror={(message) => (error = message)}
 			/>
 			<Button variant="colored" onclick={() => void revive(true)}>Оживить круг</Button>
+		{:else if step === 'task-upload' && activeReviveTask}
+			<!-- Возврат к задаче загрузки из «Задач»: уже залитое на сервере видно
+			     до выбора файла, повторно загруженное пропускается сервером. -->
+			<Label>Загрузка архива</Label>
+			<CircleRow
+				initial={circleInitial(activeReviveTask.circle_name)}
+				name={activeReviveTask.circle_name}
+				preview={`файлы круга — ${formatBytes(activeReviveTask.total_bytes)}`}
+				time=""
+			/>
+			<Label class="mt-16">На сервере сейчас</Label>
+			<Meter
+				value={activeReviveTask.total_bytes
+					? Math.min(1, activeReviveTask.uploaded_bytes / activeReviveTask.total_bytes)
+					: 0}
+				max={1}
+			/>
+			<Hint class="mt-8">
+				{formatBytes(activeReviveTask.uploaded_bytes)} из {formatBytes(
+					activeReviveTask.total_bytes
+				)}. Чтобы продолжить с этого места, выберите тот же файл архива.
+			</Hint>
+			<Button
+				class="mt-16"
+				variant="colored"
+				onclick={() => {
+					if (!activeReviveTask) return;
+					resumeUploadId = activeReviveTask.id;
+					picker?.open();
+				}}>Выбрать файл и продолжить</Button
+			>
 		{:else if step === 'upload'}
 			<Label>Загружаем круг</Label>
 			<Meter value={total ? sent / total : 0} max={1} />
 			<Hint class="mt-8">
-				{formatBytes(sent)} из {formatBytes(total)}. Не закрывайте страницу, пока круг загружается.
+				{formatBytes(sent)} из {formatBytes(total)} на сервере. Загруженные файлы остаются на сервере:
+				вернуться к задаче можно в «Задачах» на «Принять круг» (понадобится файл архива).
 			</Hint>
 		{:else if step === 'collecting'}
 			<!-- Сервер сверяет загруженные блобы с архивом, считает текстовые

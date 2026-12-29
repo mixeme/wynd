@@ -5,7 +5,7 @@ import RevivePage from '../../routes/settings/servers/accept/+page.svelte';
 import { apiJson, ApiError } from '$lib/api/client';
 import { replaceState } from '$app/navigation';
 import { loadArchive, openFile, archiveOperationKey, type LoadedArchive } from './revive';
-import { uploadArchiveFiles, reviveCircle } from './revive';
+import { uploadArchiveFiles, type ReviveTask } from './revive';
 
 vi.mock('$app/navigation', () => ({
 	goto: vi.fn(),
@@ -62,6 +62,7 @@ const archive = {
 let requestKey: string;
 let withdrawn: boolean;
 let failWithdrawal: boolean;
+let collectingTask: ReviveTask | undefined;
 let dispose: (() => Promise<void>) | undefined;
 
 beforeEach(() => {
@@ -70,6 +71,7 @@ beforeEach(() => {
 	vi.mocked(loadArchive).mockClear();
 	vi.mocked(openFile).mockClear();
 	withdrawn = false;
+	collectingTask = undefined;
 	requestKey = 'move:source-circle';
 	vi.mocked(openFile).mockResolvedValue({ encrypted: false, src: {} } as never);
 	vi.mocked(loadArchive).mockResolvedValue(archive);
@@ -109,6 +111,26 @@ beforeEach(() => {
 		};
 		if (path === '/moves/incoming') return init?.method === 'POST' ? move : { move };
 		if (path.startsWith('/revive/room')) return room;
+		if (path === '/revive/tasks' && init?.method === 'POST') {
+			const body = JSON.parse(String(init.body)) as { circle_name: string; total_bytes: number };
+			return {
+				id: 'revive-task-1',
+				status: 'uploading',
+				circle_name: body.circle_name,
+				circle_color: 'terracotta',
+				total_bytes: body.total_bytes,
+				uploaded_bytes: 0,
+				created_at: '2026-12-26T09:41:00Z'
+			};
+		}
+		if (path === '/revive/tasks/revive-task-1/start') {
+			return { id: 'revive-task-1', status: 'collecting' };
+		}
+		if (path === '/revive/tasks') {
+			return {
+				tasks: collectingTask ? [{ ...collectingTask }] : []
+			};
+		}
 		if (path === '/revive/invitable') return { invitable: origin ? 0 : 1 };
 		if (path === '/revive/place_requests/request-old') {
 			if (failWithdrawal) throw new Error('offline');
@@ -274,9 +296,9 @@ describe('receiving server', () => {
 });
 
 describe('revive: «Сервер собирает круг»', () => {
-	// Файлы загружены, но сервер ещё собирает круг — экран обязан сказать об
-	// этом, а не молчать на полной полосе загрузки (7.29, 25.12).
-	it('после загрузки файлов показывает статус «Сервер собирает круг», пока POST /revive идёт', async () => {
+	// Файлы загружены, но серверная задача ещё собирает круг — экран обязан
+	// показывать статус и ждать завершения задачи (7.29, C253).
+	it('после загрузки файлов показывает статус «Сервер собирает круг», пока задача сервера идёт', async () => {
 		vi.mocked(loadArchive).mockResolvedValue({
 			...archive,
 			owner: undefined,
@@ -301,31 +323,41 @@ describe('revive: «Сервер собирает круг»', () => {
 			return run(origin, path, init);
 		});
 		let finishUpload!: (v: Record<string, string>) => void;
-		let finishRevive!: (v: Record<string, unknown>) => void;
 		vi.mocked(uploadArchiveFiles).mockReturnValueOnce(
 			new Promise((resolve) => (finishUpload = resolve))
-		);
-		vi.mocked(reviveCircle).mockReturnValueOnce(
-			new Promise((resolve) => (finishRevive = resolve)) as never
 		);
 		const target = await open('archive');
 		await vi.waitFor(() => expect(target.textContent).toContain('Оживить круг'));
 		button(target, 'Оживить круг').click();
 		await vi.waitFor(() => expect(target.textContent).toContain('Загружаем круг'));
+		collectingTask = {
+			id: 'revive-task-1',
+			status: 'collecting',
+			circle_name: 'Семья',
+			circle_color: 'terracotta',
+			total_bytes: 5000,
+			uploaded_bytes: 5000,
+			created_at: '2026-12-26T09:41:00Z'
+		};
 		finishUpload({ b1: 'server-blob-id' });
 		await vi.waitFor(() => expect(target.textContent).toContain('Сервер собирает круг'));
 		expect(target.textContent).not.toContain('Загружаем круг');
-		finishRevive({
-			circle_id: 'new-circle',
-			posts: 3,
-			names: 2,
-			bytes: 5000,
-			verified: true,
-			invited: 0,
-			not_joined: 0,
-			already_here: 0
+		collectingTask = {
+			...collectingTask,
+			status: 'done',
+			result: {
+				circle_id: 'new-circle',
+				posts: 3,
+				names: 2,
+				bytes: 5000,
+				verified: true,
+				invited: 0,
+				not_joined: 0,
+				already_here: 0
+			}
+		};
+		await vi.waitFor(() => expect(target.textContent).toContain('Круг на месте'), {
+			timeout: 5000
 		});
-		await vi.waitFor(() => expect(target.textContent).toContain('Круг на месте'));
-		expect(vi.mocked(reviveCircle)).toHaveBeenCalledTimes(1);
 	});
 });
