@@ -486,7 +486,7 @@ try {
     await capture("v2-after-choose-one-task");
 
     await evaluate(`(() => {
-			const b = [...document.querySelectorAll('.task-card button.task-btn')].find(el => el.textContent.includes('Открыть просьбу'));
+			const b = [...document.querySelectorAll('.task-card button.task-btn')].find(el => el.textContent.includes('Открыть задачу'));
 			b.click();
 		})()`);
     await until(
