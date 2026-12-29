@@ -1,0 +1,3520 @@
+{
+  "window": {
+    "pid": 524,
+    "topDims": {
+      "iw": 720,
+      "ih": 1050,
+      "dpr": 1,
+      "outerW": 720,
+      "outerH": 1050
+    },
+    "iframeStateInitial": {
+      "path": "/settings",
+      "iw": 720,
+      "ih": 1016,
+      "dpr": 1,
+      "bg": "rgb(244, 240, 233)",
+      "theme": null
+    },
+    "iframeReducedMotion": true
+  },
+  "spa": [
+    {
+      "kind": "spa",
+      "index": 1,
+      "themeState": {
+        "path": "/settings/app",
+        "iw": 720,
+        "ih": 1016,
+        "dpr": 1,
+        "bg": "rgb(244, 240, 233)",
+        "theme": null,
+        "reducedMotion": true
+      },
+      "summary": {
+        "frameCount": 123,
+        "bodyFrameCount": 113,
+        "loadingsSeen": 6,
+        "loadingMaxOpacity": 1,
+        "firstBodyT": 344.6,
+        "labels": {
+          "Запускать при входе в систему": {
+            "firstT": 344.6,
+            "firstTop": 119.14,
+            "lastTop": 119.14,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 10
+          },
+          "Спрашивать, куда сохранять": {
+            "firstT": 344.6,
+            "firstTop": 269.97,
+            "lastTop": 269.97,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 10
+          },
+          "Копии по расписанию": {
+            "firstT": 344.6,
+            "firstTop": 359.33,
+            "lastTop": 359.33,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 10
+          },
+          "Новые записи": {
+            "firstT": 344.6,
+            "firstTop": 481.16,
+            "lastTop": 481.16,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 10
+          },
+          "Комментарии к моим записям": {
+            "firstT": 344.6,
+            "firstTop": 531.16,
+            "lastTop": 531.16,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 10
+          },
+          "Реакции": {
+            "firstT": 344.6,
+            "firstTop": 581.16,
+            "lastTop": 581.16,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 10
+          },
+          "Очистить кэш": {
+            "firstT": 344.6,
+            "firstTop": 775.73,
+            "lastTop": 775.73,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 10
+          },
+          "Запуск": {
+            "firstT": 344.6,
+            "firstTop": 64,
+            "lastTop": 64,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 10
+          },
+          "Загрузки": {
+            "firstT": 344.6,
+            "firstTop": 169.42,
+            "lastTop": 169.42,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 10
+          },
+          "Копии": {
+            "firstT": 344.6,
+            "firstTop": 336.66,
+            "lastTop": 336.66,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 10
+          },
+          "Уведомления по умолчанию": {
+            "firstT": 344.6,
+            "firstTop": 426.02,
+            "lastTop": 426.02,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 10
+          },
+          "Место на устройстве": {
+            "firstT": 344.6,
+            "firstTop": 631.44,
+            "lastTop": 631.44,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 10
+          }
+        },
+        "cacheFirst": {
+          "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 7,0 КБ.",
+          "top": 669.11
+        },
+        "cacheLast": {
+          "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 7,0 КБ.",
+          "top": 669.11
+        },
+        "firstFrame": {
+          "t": 0.8,
+          "url": "/settings",
+          "markCount": 0,
+          "loadingOpacity": null
+        },
+        "hasServerPushRow": false
+      },
+      "screenshot": "desktop-spa1-settled.png",
+      "preBodyFrames": [
+        {
+          "t": 0.8,
+          "url": "/settings",
+          "loadingCount": 0,
+          "loadingOpacity": null
+        },
+        {
+          "t": 33.5,
+          "url": "/settings",
+          "loadingCount": 0,
+          "loadingOpacity": null
+        },
+        {
+          "t": 67.7,
+          "url": "/settings",
+          "loadingCount": 0,
+          "loadingOpacity": null
+        },
+        {
+          "t": 98.7,
+          "url": "/settings",
+          "loadingCount": 0,
+          "loadingOpacity": null
+        },
+        {
+          "t": 131.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 163.4,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 195.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 228.7,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 260.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 293.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        }
+      ],
+      "firstBodyFrames": [
+        {
+          "t": 344.6,
+          "url": "/settings/app",
+          "loadingCount": 0,
+          "loadingOpacity": null,
+          "marks": {
+            "Запускать при входе в систему": {
+              "top": 119.14,
+              "left": 16,
+              "width": 636
+            },
+            "Спрашивать, куда сохранять": {
+              "top": 269.97,
+              "left": 16,
+              "width": 636
+            },
+            "Копии по расписанию": {
+              "top": 359.33,
+              "left": 16,
+              "width": 660
+            },
+            "Новые записи": {
+              "top": 481.16,
+              "left": 16,
+              "width": 636
+            },
+            "Комментарии к моим записям": {
+              "top": 531.16,
+              "left": 16,
+              "width": 636
+            },
+            "Реакции": {
+              "top": 581.16,
+              "left": 16,
+              "width": 636
+            },
+            "Очистить кэш": {
+              "top": 775.73,
+              "left": 16,
+              "width": 688
+            },
+            "Запуск": {
+              "top": 64,
+              "left": 16,
+              "width": 688
+            },
+            "Загрузки": {
+              "top": 169.42,
+              "left": 16,
+              "width": 688
+            },
+            "Копии": {
+              "top": 336.66,
+              "left": 16,
+              "width": 688
+            },
+            "Уведомления по умолчанию": {
+              "top": 426.02,
+              "left": 16,
+              "width": 688
+            },
+            "Место на устройстве": {
+              "top": 631.44,
+              "left": 16,
+              "width": 688
+            }
+          },
+          "cache": {
+            "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 7,0 КБ.",
+            "top": 669.11
+          }
+        },
+        {
+          "t": 358.8,
+          "url": "/settings/app",
+          "loadingCount": 0,
+          "loadingOpacity": null,
+          "marks": {
+            "Запускать при входе в систему": {
+              "top": 119.14,
+              "left": 16,
+              "width": 636
+            },
+            "Спрашивать, куда сохранять": {
+              "top": 269.97,
+              "left": 16,
+              "width": 636
+            },
+            "Копии по расписанию": {
+              "top": 359.33,
+              "left": 16,
+              "width": 660
+            },
+            "Новые записи": {
+              "top": 481.16,
+              "left": 16,
+              "width": 636
+            },
+            "Комментарии к моим записям": {
+              "top": 531.16,
+              "left": 16,
+              "width": 636
+            },
+            "Реакции": {
+              "top": 581.16,
+              "left": 16,
+              "width": 636
+            },
+            "Очистить кэш": {
+              "top": 775.73,
+              "left": 16,
+              "width": 688
+            },
+            "Запуск": {
+              "top": 64,
+              "left": 16,
+              "width": 688
+            },
+            "Загрузки": {
+              "top": 169.42,
+              "left": 16,
+              "width": 688
+            },
+            "Копии": {
+              "top": 336.66,
+              "left": 16,
+              "width": 688
+            },
+            "Уведомления по умолчанию": {
+              "top": 426.02,
+              "left": 16,
+              "width": 688
+            },
+            "Место на устройстве": {
+              "top": 631.44,
+              "left": 16,
+              "width": 688
+            }
+          },
+          "cache": {
+            "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 7,0 КБ.",
+            "top": 669.11
+          }
+        },
+        {
+          "t": 391.6,
+          "url": "/settings/app",
+          "loadingCount": 0,
+          "loadingOpacity": null,
+          "marks": {
+            "Запускать при входе в систему": {
+              "top": 119.14,
+              "left": 16,
+              "width": 636
+            },
+            "Спрашивать, куда сохранять": {
+              "top": 269.97,
+              "left": 16,
+              "width": 636
+            },
+            "Копии по расписанию": {
+              "top": 359.33,
+              "left": 16,
+              "width": 660
+            },
+            "Новые записи": {
+              "top": 481.16,
+              "left": 16,
+              "width": 636
+            },
+            "Комментарии к моим записям": {
+              "top": 531.16,
+              "left": 16,
+              "width": 636
+            },
+            "Реакции": {
+              "top": 581.16,
+              "left": 16,
+              "width": 636
+            },
+            "Очистить кэш": {
+              "top": 775.73,
+              "left": 16,
+              "width": 688
+            },
+            "Запуск": {
+              "top": 64,
+              "left": 16,
+              "width": 688
+            },
+            "Загрузки": {
+              "top": 169.42,
+              "left": 16,
+              "width": 688
+            },
+            "Копии": {
+              "top": 336.66,
+              "left": 16,
+              "width": 688
+            },
+            "Уведомления по умолчанию": {
+              "top": 426.02,
+              "left": 16,
+              "width": 688
+            },
+            "Место на устройстве": {
+              "top": 631.44,
+              "left": 16,
+              "width": 688
+            }
+          },
+          "cache": {
+            "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 7,0 КБ.",
+            "top": 669.11
+          }
+        }
+      ],
+      "lastBodyFrame": {
+        "t": 3988.7,
+        "url": "/settings/app",
+        "loadingCount": 0,
+        "loadingOpacity": null,
+        "marks": {
+          "Запускать при входе в систему": {
+            "top": 119.14,
+            "left": 16,
+            "width": 636
+          },
+          "Спрашивать, куда сохранять": {
+            "top": 269.97,
+            "left": 16,
+            "width": 636
+          },
+          "Копии по расписанию": {
+            "top": 359.33,
+            "left": 16,
+            "width": 660
+          },
+          "Новые записи": {
+            "top": 481.16,
+            "left": 16,
+            "width": 636
+          },
+          "Комментарии к моим записям": {
+            "top": 531.16,
+            "left": 16,
+            "width": 636
+          },
+          "Реакции": {
+            "top": 581.16,
+            "left": 16,
+            "width": 636
+          },
+          "Очистить кэш": {
+            "top": 775.73,
+            "left": 16,
+            "width": 688
+          },
+          "Запуск": {
+            "top": 64,
+            "left": 16,
+            "width": 688
+          },
+          "Загрузки": {
+            "top": 169.42,
+            "left": 16,
+            "width": 688
+          },
+          "Копии": {
+            "top": 336.66,
+            "left": 16,
+            "width": 688
+          },
+          "Уведомления по умолчанию": {
+            "top": 426.02,
+            "left": 16,
+            "width": 688
+          },
+          "Место на устройстве": {
+            "top": 631.44,
+            "left": 16,
+            "width": 688
+          }
+        },
+        "cache": {
+          "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 7,0 КБ.",
+          "top": 669.11
+        }
+      }
+    },
+    {
+      "kind": "spa",
+      "index": 2,
+      "themeState": {
+        "path": "/settings/app",
+        "iw": 720,
+        "ih": 1016,
+        "dpr": 1,
+        "bg": "rgb(33, 30, 28)",
+        "theme": null,
+        "reducedMotion": true
+      },
+      "summary": {
+        "frameCount": 123,
+        "bodyFrameCount": 114,
+        "loadingsSeen": 5,
+        "loadingMaxOpacity": 1,
+        "firstBodyT": 293,
+        "labels": {
+          "Запускать при входе в систему": {
+            "firstT": 293,
+            "firstTop": 119.14,
+            "lastTop": 119.14,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 9
+          },
+          "Спрашивать, куда сохранять": {
+            "firstT": 293,
+            "firstTop": 269.97,
+            "lastTop": 269.97,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 9
+          },
+          "Копии по расписанию": {
+            "firstT": 293,
+            "firstTop": 359.33,
+            "lastTop": 359.33,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 9
+          },
+          "Новые записи": {
+            "firstT": 293,
+            "firstTop": 481.16,
+            "lastTop": 481.16,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 9
+          },
+          "Комментарии к моим записям": {
+            "firstT": 293,
+            "firstTop": 531.16,
+            "lastTop": 531.16,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 9
+          },
+          "Реакции": {
+            "firstT": 293,
+            "firstTop": 581.16,
+            "lastTop": 581.16,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 9
+          },
+          "Очистить кэш": {
+            "firstT": 293,
+            "firstTop": 775.73,
+            "lastTop": 775.73,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 9
+          },
+          "Запуск": {
+            "firstT": 293,
+            "firstTop": 64,
+            "lastTop": 64,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 9
+          },
+          "Загрузки": {
+            "firstT": 293,
+            "firstTop": 169.42,
+            "lastTop": 169.42,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 9
+          },
+          "Копии": {
+            "firstT": 293,
+            "firstTop": 336.66,
+            "lastTop": 336.66,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 9
+          },
+          "Уведомления по умолчанию": {
+            "firstT": 293,
+            "firstTop": 426.02,
+            "lastTop": 426.02,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 9
+          },
+          "Место на устройстве": {
+            "firstT": 293,
+            "firstTop": 631.44,
+            "lastTop": 631.44,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 9
+          }
+        },
+        "cacheFirst": {
+          "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 7,4 КБ.",
+          "top": 669.11
+        },
+        "cacheLast": {
+          "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 7,4 КБ.",
+          "top": 669.11
+        },
+        "firstFrame": {
+          "t": 0.5,
+          "url": "/settings",
+          "markCount": 0,
+          "loadingOpacity": null
+        },
+        "hasServerPushRow": false
+      },
+      "screenshot": "desktop-spa2-settled.png",
+      "preBodyFrames": [
+        {
+          "t": 0.5,
+          "url": "/settings",
+          "loadingCount": 0,
+          "loadingOpacity": null
+        },
+        {
+          "t": 32.9,
+          "url": "/settings",
+          "loadingCount": 0,
+          "loadingOpacity": null
+        },
+        {
+          "t": 66.6,
+          "url": "/settings",
+          "loadingCount": 0,
+          "loadingOpacity": null
+        },
+        {
+          "t": 98.4,
+          "url": "/settings",
+          "loadingCount": 0,
+          "loadingOpacity": null
+        },
+        {
+          "t": 131.2,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 163.3,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 195.7,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 227.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 260.4,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        }
+      ],
+      "firstBodyFrames": [
+        {
+          "t": 293,
+          "url": "/settings/app",
+          "loadingCount": 0,
+          "loadingOpacity": null,
+          "marks": {
+            "Запускать при входе в систему": {
+              "top": 119.14,
+              "left": 16,
+              "width": 636
+            },
+            "Спрашивать, куда сохранять": {
+              "top": 269.97,
+              "left": 16,
+              "width": 636
+            },
+            "Копии по расписанию": {
+              "top": 359.33,
+              "left": 16,
+              "width": 660
+            },
+            "Новые записи": {
+              "top": 481.16,
+              "left": 16,
+              "width": 636
+            },
+            "Комментарии к моим записям": {
+              "top": 531.16,
+              "left": 16,
+              "width": 636
+            },
+            "Реакции": {
+              "top": 581.16,
+              "left": 16,
+              "width": 636
+            },
+            "Очистить кэш": {
+              "top": 775.73,
+              "left": 16,
+              "width": 688
+            },
+            "Запуск": {
+              "top": 64,
+              "left": 16,
+              "width": 688
+            },
+            "Загрузки": {
+              "top": 169.42,
+              "left": 16,
+              "width": 688
+            },
+            "Копии": {
+              "top": 336.66,
+              "left": 16,
+              "width": 688
+            },
+            "Уведомления по умолчанию": {
+              "top": 426.02,
+              "left": 16,
+              "width": 688
+            },
+            "Место на устройстве": {
+              "top": 631.44,
+              "left": 16,
+              "width": 688
+            }
+          },
+          "cache": {
+            "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 7,4 КБ.",
+            "top": 669.11
+          }
+        },
+        {
+          "t": 325.5,
+          "url": "/settings/app",
+          "loadingCount": 0,
+          "loadingOpacity": null,
+          "marks": {
+            "Запускать при входе в систему": {
+              "top": 119.14,
+              "left": 16,
+              "width": 636
+            },
+            "Спрашивать, куда сохранять": {
+              "top": 269.97,
+              "left": 16,
+              "width": 636
+            },
+            "Копии по расписанию": {
+              "top": 359.33,
+              "left": 16,
+              "width": 660
+            },
+            "Новые записи": {
+              "top": 481.16,
+              "left": 16,
+              "width": 636
+            },
+            "Комментарии к моим записям": {
+              "top": 531.16,
+              "left": 16,
+              "width": 636
+            },
+            "Реакции": {
+              "top": 581.16,
+              "left": 16,
+              "width": 636
+            },
+            "Очистить кэш": {
+              "top": 775.73,
+              "left": 16,
+              "width": 688
+            },
+            "Запуск": {
+              "top": 64,
+              "left": 16,
+              "width": 688
+            },
+            "Загрузки": {
+              "top": 169.42,
+              "left": 16,
+              "width": 688
+            },
+            "Копии": {
+              "top": 336.66,
+              "left": 16,
+              "width": 688
+            },
+            "Уведомления по умолчанию": {
+              "top": 426.02,
+              "left": 16,
+              "width": 688
+            },
+            "Место на устройстве": {
+              "top": 631.44,
+              "left": 16,
+              "width": 688
+            }
+          },
+          "cache": {
+            "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 7,4 КБ.",
+            "top": 669.11
+          }
+        },
+        {
+          "t": 358.3,
+          "url": "/settings/app",
+          "loadingCount": 0,
+          "loadingOpacity": null,
+          "marks": {
+            "Запускать при входе в систему": {
+              "top": 119.14,
+              "left": 16,
+              "width": 636
+            },
+            "Спрашивать, куда сохранять": {
+              "top": 269.97,
+              "left": 16,
+              "width": 636
+            },
+            "Копии по расписанию": {
+              "top": 359.33,
+              "left": 16,
+              "width": 660
+            },
+            "Новые записи": {
+              "top": 481.16,
+              "left": 16,
+              "width": 636
+            },
+            "Комментарии к моим записям": {
+              "top": 531.16,
+              "left": 16,
+              "width": 636
+            },
+            "Реакции": {
+              "top": 581.16,
+              "left": 16,
+              "width": 636
+            },
+            "Очистить кэш": {
+              "top": 775.73,
+              "left": 16,
+              "width": 688
+            },
+            "Запуск": {
+              "top": 64,
+              "left": 16,
+              "width": 688
+            },
+            "Загрузки": {
+              "top": 169.42,
+              "left": 16,
+              "width": 688
+            },
+            "Копии": {
+              "top": 336.66,
+              "left": 16,
+              "width": 688
+            },
+            "Уведомления по умолчанию": {
+              "top": 426.02,
+              "left": 16,
+              "width": 688
+            },
+            "Место на устройстве": {
+              "top": 631.44,
+              "left": 16,
+              "width": 688
+            }
+          },
+          "cache": {
+            "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 7,4 КБ.",
+            "top": 669.11
+          }
+        }
+      ],
+      "lastBodyFrame": {
+        "t": 3983.4,
+        "url": "/settings/app",
+        "loadingCount": 0,
+        "loadingOpacity": null,
+        "marks": {
+          "Запускать при входе в систему": {
+            "top": 119.14,
+            "left": 16,
+            "width": 636
+          },
+          "Спрашивать, куда сохранять": {
+            "top": 269.97,
+            "left": 16,
+            "width": 636
+          },
+          "Копии по расписанию": {
+            "top": 359.33,
+            "left": 16,
+            "width": 660
+          },
+          "Новые записи": {
+            "top": 481.16,
+            "left": 16,
+            "width": 636
+          },
+          "Комментарии к моим записям": {
+            "top": 531.16,
+            "left": 16,
+            "width": 636
+          },
+          "Реакции": {
+            "top": 581.16,
+            "left": 16,
+            "width": 636
+          },
+          "Очистить кэш": {
+            "top": 775.73,
+            "left": 16,
+            "width": 688
+          },
+          "Запуск": {
+            "top": 64,
+            "left": 16,
+            "width": 688
+          },
+          "Загрузки": {
+            "top": 169.42,
+            "left": 16,
+            "width": 688
+          },
+          "Копии": {
+            "top": 336.66,
+            "left": 16,
+            "width": 688
+          },
+          "Уведомления по умолчанию": {
+            "top": 426.02,
+            "left": 16,
+            "width": 688
+          },
+          "Место на устройстве": {
+            "top": 631.44,
+            "left": 16,
+            "width": 688
+          }
+        },
+        "cache": {
+          "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 7,4 КБ.",
+          "top": 669.11
+        }
+      }
+    },
+    {
+      "kind": "spa",
+      "index": 3,
+      "themeState": {
+        "path": "/settings/app",
+        "iw": 720,
+        "ih": 1016,
+        "dpr": 1,
+        "bg": "rgb(244, 240, 233)",
+        "theme": null,
+        "reducedMotion": true
+      },
+      "summary": {
+        "frameCount": 122,
+        "bodyFrameCount": 113,
+        "loadingsSeen": 5,
+        "loadingMaxOpacity": 1,
+        "firstBodyT": 293.2,
+        "labels": {
+          "Запускать при входе в систему": {
+            "firstT": 293.2,
+            "firstTop": 119.14,
+            "lastTop": 119.14,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 9
+          },
+          "Спрашивать, куда сохранять": {
+            "firstT": 293.2,
+            "firstTop": 269.97,
+            "lastTop": 269.97,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 9
+          },
+          "Копии по расписанию": {
+            "firstT": 293.2,
+            "firstTop": 359.33,
+            "lastTop": 359.33,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 9
+          },
+          "Новые записи": {
+            "firstT": 293.2,
+            "firstTop": 481.16,
+            "lastTop": 481.16,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 9
+          },
+          "Комментарии к моим записям": {
+            "firstT": 293.2,
+            "firstTop": 531.16,
+            "lastTop": 531.16,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 9
+          },
+          "Реакции": {
+            "firstT": 293.2,
+            "firstTop": 581.16,
+            "lastTop": 581.16,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 9
+          },
+          "Очистить кэш": {
+            "firstT": 293.2,
+            "firstTop": 775.73,
+            "lastTop": 775.73,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 9
+          },
+          "Запуск": {
+            "firstT": 293.2,
+            "firstTop": 64,
+            "lastTop": 64,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 9
+          },
+          "Загрузки": {
+            "firstT": 293.2,
+            "firstTop": 169.42,
+            "lastTop": 169.42,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 9
+          },
+          "Копии": {
+            "firstT": 293.2,
+            "firstTop": 336.66,
+            "lastTop": 336.66,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 9
+          },
+          "Уведомления по умолчанию": {
+            "firstT": 293.2,
+            "firstTop": 426.02,
+            "lastTop": 426.02,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 9
+          },
+          "Место на устройстве": {
+            "firstT": 293.2,
+            "firstTop": 631.44,
+            "lastTop": 631.44,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 9
+          }
+        },
+        "cacheFirst": {
+          "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 7,7 КБ.",
+          "top": 669.11
+        },
+        "cacheLast": {
+          "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 7,7 КБ.",
+          "top": 669.11
+        },
+        "firstFrame": {
+          "t": 0.5,
+          "url": "/settings",
+          "markCount": 0,
+          "loadingOpacity": null
+        },
+        "hasServerPushRow": false
+      },
+      "screenshot": "desktop-spa3-settled.png",
+      "preBodyFrames": [
+        {
+          "t": 0.5,
+          "url": "/settings",
+          "loadingCount": 0,
+          "loadingOpacity": null
+        },
+        {
+          "t": 33.4,
+          "url": "/settings",
+          "loadingCount": 0,
+          "loadingOpacity": null
+        },
+        {
+          "t": 66.6,
+          "url": "/settings",
+          "loadingCount": 0,
+          "loadingOpacity": null
+        },
+        {
+          "t": 98.8,
+          "url": "/settings",
+          "loadingCount": 0,
+          "loadingOpacity": null
+        },
+        {
+          "t": 131.4,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 163.6,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 196.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 228.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 260.5,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        }
+      ],
+      "firstBodyFrames": [
+        {
+          "t": 293.2,
+          "url": "/settings/app",
+          "loadingCount": 0,
+          "loadingOpacity": null,
+          "marks": {
+            "Запускать при входе в систему": {
+              "top": 119.14,
+              "left": 16,
+              "width": 636
+            },
+            "Спрашивать, куда сохранять": {
+              "top": 269.97,
+              "left": 16,
+              "width": 636
+            },
+            "Копии по расписанию": {
+              "top": 359.33,
+              "left": 16,
+              "width": 660
+            },
+            "Новые записи": {
+              "top": 481.16,
+              "left": 16,
+              "width": 636
+            },
+            "Комментарии к моим записям": {
+              "top": 531.16,
+              "left": 16,
+              "width": 636
+            },
+            "Реакции": {
+              "top": 581.16,
+              "left": 16,
+              "width": 636
+            },
+            "Очистить кэш": {
+              "top": 775.73,
+              "left": 16,
+              "width": 688
+            },
+            "Запуск": {
+              "top": 64,
+              "left": 16,
+              "width": 688
+            },
+            "Загрузки": {
+              "top": 169.42,
+              "left": 16,
+              "width": 688
+            },
+            "Копии": {
+              "top": 336.66,
+              "left": 16,
+              "width": 688
+            },
+            "Уведомления по умолчанию": {
+              "top": 426.02,
+              "left": 16,
+              "width": 688
+            },
+            "Место на устройстве": {
+              "top": 631.44,
+              "left": 16,
+              "width": 688
+            }
+          },
+          "cache": {
+            "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 7,7 КБ.",
+            "top": 669.11
+          }
+        },
+        {
+          "t": 325.4,
+          "url": "/settings/app",
+          "loadingCount": 0,
+          "loadingOpacity": null,
+          "marks": {
+            "Запускать при входе в систему": {
+              "top": 119.14,
+              "left": 16,
+              "width": 636
+            },
+            "Спрашивать, куда сохранять": {
+              "top": 269.97,
+              "left": 16,
+              "width": 636
+            },
+            "Копии по расписанию": {
+              "top": 359.33,
+              "left": 16,
+              "width": 660
+            },
+            "Новые записи": {
+              "top": 481.16,
+              "left": 16,
+              "width": 636
+            },
+            "Комментарии к моим записям": {
+              "top": 531.16,
+              "left": 16,
+              "width": 636
+            },
+            "Реакции": {
+              "top": 581.16,
+              "left": 16,
+              "width": 636
+            },
+            "Очистить кэш": {
+              "top": 775.73,
+              "left": 16,
+              "width": 688
+            },
+            "Запуск": {
+              "top": 64,
+              "left": 16,
+              "width": 688
+            },
+            "Загрузки": {
+              "top": 169.42,
+              "left": 16,
+              "width": 688
+            },
+            "Копии": {
+              "top": 336.66,
+              "left": 16,
+              "width": 688
+            },
+            "Уведомления по умолчанию": {
+              "top": 426.02,
+              "left": 16,
+              "width": 688
+            },
+            "Место на устройстве": {
+              "top": 631.44,
+              "left": 16,
+              "width": 688
+            }
+          },
+          "cache": {
+            "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 7,7 КБ.",
+            "top": 669.11
+          }
+        },
+        {
+          "t": 357.7,
+          "url": "/settings/app",
+          "loadingCount": 0,
+          "loadingOpacity": null,
+          "marks": {
+            "Запускать при входе в систему": {
+              "top": 119.14,
+              "left": 16,
+              "width": 636
+            },
+            "Спрашивать, куда сохранять": {
+              "top": 269.97,
+              "left": 16,
+              "width": 636
+            },
+            "Копии по расписанию": {
+              "top": 359.33,
+              "left": 16,
+              "width": 660
+            },
+            "Новые записи": {
+              "top": 481.16,
+              "left": 16,
+              "width": 636
+            },
+            "Комментарии к моим записям": {
+              "top": 531.16,
+              "left": 16,
+              "width": 636
+            },
+            "Реакции": {
+              "top": 581.16,
+              "left": 16,
+              "width": 636
+            },
+            "Очистить кэш": {
+              "top": 775.73,
+              "left": 16,
+              "width": 688
+            },
+            "Запуск": {
+              "top": 64,
+              "left": 16,
+              "width": 688
+            },
+            "Загрузки": {
+              "top": 169.42,
+              "left": 16,
+              "width": 688
+            },
+            "Копии": {
+              "top": 336.66,
+              "left": 16,
+              "width": 688
+            },
+            "Уведомления по умолчанию": {
+              "top": 426.02,
+              "left": 16,
+              "width": 688
+            },
+            "Место на устройстве": {
+              "top": 631.44,
+              "left": 16,
+              "width": 688
+            }
+          },
+          "cache": {
+            "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 7,7 КБ.",
+            "top": 669.11
+          }
+        }
+      ],
+      "lastBodyFrame": {
+        "t": 3951.5,
+        "url": "/settings/app",
+        "loadingCount": 0,
+        "loadingOpacity": null,
+        "marks": {
+          "Запускать при входе в систему": {
+            "top": 119.14,
+            "left": 16,
+            "width": 636
+          },
+          "Спрашивать, куда сохранять": {
+            "top": 269.97,
+            "left": 16,
+            "width": 636
+          },
+          "Копии по расписанию": {
+            "top": 359.33,
+            "left": 16,
+            "width": 660
+          },
+          "Новые записи": {
+            "top": 481.16,
+            "left": 16,
+            "width": 636
+          },
+          "Комментарии к моим записям": {
+            "top": 531.16,
+            "left": 16,
+            "width": 636
+          },
+          "Реакции": {
+            "top": 581.16,
+            "left": 16,
+            "width": 636
+          },
+          "Очистить кэш": {
+            "top": 775.73,
+            "left": 16,
+            "width": 688
+          },
+          "Запуск": {
+            "top": 64,
+            "left": 16,
+            "width": 688
+          },
+          "Загрузки": {
+            "top": 169.42,
+            "left": 16,
+            "width": 688
+          },
+          "Копии": {
+            "top": 336.66,
+            "left": 16,
+            "width": 688
+          },
+          "Уведомления по умолчанию": {
+            "top": 426.02,
+            "left": 16,
+            "width": 688
+          },
+          "Место на устройстве": {
+            "top": 631.44,
+            "left": 16,
+            "width": 688
+          }
+        },
+        "cache": {
+          "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 7,7 КБ.",
+          "top": 669.11
+        }
+      }
+    }
+  ],
+  "cold": [
+    {
+      "kind": "cold-normal",
+      "themeState": {
+        "path": "/settings/app",
+        "iw": 720,
+        "ih": 1016,
+        "dpr": 1,
+        "bg": "rgb(244, 240, 233)",
+        "reducedMotion": true
+      },
+      "summary": {
+        "frameCount": 612,
+        "bodyFrameCount": 593,
+        "loadingsSeen": 18,
+        "loadingMaxOpacity": 1,
+        "firstBodyT": 665.2,
+        "labels": {
+          "Запускать при входе в систему": {
+            "firstT": 665.2,
+            "firstTop": 119.14,
+            "lastTop": 119.14,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 19
+          },
+          "Спрашивать, куда сохранять": {
+            "firstT": 665.2,
+            "firstTop": 269.97,
+            "lastTop": 269.97,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 19
+          },
+          "Копии по расписанию": {
+            "firstT": 665.2,
+            "firstTop": 359.33,
+            "lastTop": 359.33,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 19
+          },
+          "Новые записи": {
+            "firstT": 665.2,
+            "firstTop": 481.16,
+            "lastTop": 481.16,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 19
+          },
+          "Комментарии к моим записям": {
+            "firstT": 665.2,
+            "firstTop": 531.16,
+            "lastTop": 531.16,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 19
+          },
+          "Реакции": {
+            "firstT": 665.2,
+            "firstTop": 581.16,
+            "lastTop": 581.16,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 19
+          },
+          "Очистить кэш": {
+            "firstT": 665.2,
+            "firstTop": 775.73,
+            "lastTop": 775.73,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 19
+          },
+          "Запуск": {
+            "firstT": 665.2,
+            "firstTop": 64,
+            "lastTop": 64,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 19
+          },
+          "Загрузки": {
+            "firstT": 665.2,
+            "firstTop": 169.42,
+            "lastTop": 169.42,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 19
+          },
+          "Копии": {
+            "firstT": 665.2,
+            "firstTop": 336.66,
+            "lastTop": 336.66,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 19
+          },
+          "Уведомления по умолчанию": {
+            "firstT": 665.2,
+            "firstTop": 426.02,
+            "lastTop": 426.02,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 19
+          },
+          "Место на устройстве": {
+            "firstT": 665.2,
+            "firstTop": 631.44,
+            "lastTop": 631.44,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 19
+          }
+        },
+        "cacheFirst": {
+          "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 8,1 КБ.",
+          "top": 669.11
+        },
+        "cacheLast": {
+          "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 8,1 КБ.",
+          "top": 669.11
+        },
+        "firstFrame": {
+          "t": 66,
+          "url": "/settings/app",
+          "markCount": 0,
+          "loadingOpacity": null
+        },
+        "hasServerPushRow": false
+      },
+      "screenshot": "desktop-cold1-settled.png",
+      "preBodyFrames": [
+        {
+          "t": 66,
+          "url": "/settings/app",
+          "loadingCount": 0,
+          "loadingOpacity": null
+        },
+        {
+          "t": 92.4,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 109.4,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 141.5,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 174.5,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 207.5,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 239.6,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 271.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 304.6,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 337.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 370.2,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 403.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 436.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 469.2,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 502.2,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 535.2,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 567.5,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 600.4,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 633.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        }
+      ],
+      "firstBodyFrames": [
+        {
+          "t": 665.2,
+          "url": "/settings/app",
+          "loadingCount": 0,
+          "loadingOpacity": null,
+          "marks": {
+            "Запускать при входе в систему": {
+              "top": 119.14,
+              "left": 16,
+              "width": 636
+            },
+            "Спрашивать, куда сохранять": {
+              "top": 269.97,
+              "left": 16,
+              "width": 636
+            },
+            "Копии по расписанию": {
+              "top": 359.33,
+              "left": 16,
+              "width": 660
+            },
+            "Новые записи": {
+              "top": 481.16,
+              "left": 16,
+              "width": 636
+            },
+            "Комментарии к моим записям": {
+              "top": 531.16,
+              "left": 16,
+              "width": 636
+            },
+            "Реакции": {
+              "top": 581.16,
+              "left": 16,
+              "width": 636
+            },
+            "Очистить кэш": {
+              "top": 775.73,
+              "left": 16,
+              "width": 688
+            },
+            "Запуск": {
+              "top": 64,
+              "left": 16,
+              "width": 688
+            },
+            "Загрузки": {
+              "top": 169.42,
+              "left": 16,
+              "width": 688
+            },
+            "Копии": {
+              "top": 336.66,
+              "left": 16,
+              "width": 688
+            },
+            "Уведомления по умолчанию": {
+              "top": 426.02,
+              "left": 16,
+              "width": 688
+            },
+            "Место на устройстве": {
+              "top": 631.44,
+              "left": 16,
+              "width": 688
+            }
+          },
+          "cache": {
+            "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 8,1 КБ.",
+            "top": 669.11
+          }
+        },
+        {
+          "t": 697.8,
+          "url": "/settings/app",
+          "loadingCount": 0,
+          "loadingOpacity": null,
+          "marks": {
+            "Запускать при входе в систему": {
+              "top": 119.14,
+              "left": 16,
+              "width": 636
+            },
+            "Спрашивать, куда сохранять": {
+              "top": 269.97,
+              "left": 16,
+              "width": 636
+            },
+            "Копии по расписанию": {
+              "top": 359.33,
+              "left": 16,
+              "width": 660
+            },
+            "Новые записи": {
+              "top": 481.16,
+              "left": 16,
+              "width": 636
+            },
+            "Комментарии к моим записям": {
+              "top": 531.16,
+              "left": 16,
+              "width": 636
+            },
+            "Реакции": {
+              "top": 581.16,
+              "left": 16,
+              "width": 636
+            },
+            "Очистить кэш": {
+              "top": 775.73,
+              "left": 16,
+              "width": 688
+            },
+            "Запуск": {
+              "top": 64,
+              "left": 16,
+              "width": 688
+            },
+            "Загрузки": {
+              "top": 169.42,
+              "left": 16,
+              "width": 688
+            },
+            "Копии": {
+              "top": 336.66,
+              "left": 16,
+              "width": 688
+            },
+            "Уведомления по умолчанию": {
+              "top": 426.02,
+              "left": 16,
+              "width": 688
+            },
+            "Место на устройстве": {
+              "top": 631.44,
+              "left": 16,
+              "width": 688
+            }
+          },
+          "cache": {
+            "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 8,1 КБ.",
+            "top": 669.11
+          }
+        },
+        {
+          "t": 730.3,
+          "url": "/settings/app",
+          "loadingCount": 0,
+          "loadingOpacity": null,
+          "marks": {
+            "Запускать при входе в систему": {
+              "top": 119.14,
+              "left": 16,
+              "width": 636
+            },
+            "Спрашивать, куда сохранять": {
+              "top": 269.97,
+              "left": 16,
+              "width": 636
+            },
+            "Копии по расписанию": {
+              "top": 359.33,
+              "left": 16,
+              "width": 660
+            },
+            "Новые записи": {
+              "top": 481.16,
+              "left": 16,
+              "width": 636
+            },
+            "Комментарии к моим записям": {
+              "top": 531.16,
+              "left": 16,
+              "width": 636
+            },
+            "Реакции": {
+              "top": 581.16,
+              "left": 16,
+              "width": 636
+            },
+            "Очистить кэш": {
+              "top": 775.73,
+              "left": 16,
+              "width": 688
+            },
+            "Запуск": {
+              "top": 64,
+              "left": 16,
+              "width": 688
+            },
+            "Загрузки": {
+              "top": 169.42,
+              "left": 16,
+              "width": 688
+            },
+            "Копии": {
+              "top": 336.66,
+              "left": 16,
+              "width": 688
+            },
+            "Уведомления по умолчанию": {
+              "top": 426.02,
+              "left": 16,
+              "width": 688
+            },
+            "Место на устройстве": {
+              "top": 631.44,
+              "left": 16,
+              "width": 688
+            }
+          },
+          "cache": {
+            "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 8,1 КБ.",
+            "top": 669.11
+          }
+        }
+      ],
+      "lastBodyFrame": {
+        "t": 20001.3,
+        "url": "/settings/app",
+        "loadingCount": 0,
+        "loadingOpacity": null,
+        "marks": {
+          "Запускать при входе в систему": {
+            "top": 119.14,
+            "left": 16,
+            "width": 636
+          },
+          "Спрашивать, куда сохранять": {
+            "top": 269.97,
+            "left": 16,
+            "width": 636
+          },
+          "Копии по расписанию": {
+            "top": 359.33,
+            "left": 16,
+            "width": 660
+          },
+          "Новые записи": {
+            "top": 481.16,
+            "left": 16,
+            "width": 636
+          },
+          "Комментарии к моим записям": {
+            "top": 531.16,
+            "left": 16,
+            "width": 636
+          },
+          "Реакции": {
+            "top": 581.16,
+            "left": 16,
+            "width": 636
+          },
+          "Очистить кэш": {
+            "top": 775.73,
+            "left": 16,
+            "width": 688
+          },
+          "Запуск": {
+            "top": 64,
+            "left": 16,
+            "width": 688
+          },
+          "Загрузки": {
+            "top": 169.42,
+            "left": 16,
+            "width": 688
+          },
+          "Копии": {
+            "top": 336.66,
+            "left": 16,
+            "width": 688
+          },
+          "Уведомления по умолчанию": {
+            "top": 426.02,
+            "left": 16,
+            "width": 688
+          },
+          "Место на устройстве": {
+            "top": 631.44,
+            "left": 16,
+            "width": 688
+          }
+        },
+        "cache": {
+          "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 8,1 КБ.",
+          "top": 669.11
+        }
+      }
+    },
+    {
+      "kind": "cold-slow-notify-prefs-4s",
+      "summary": {
+        "frameCount": 612,
+        "bodyFrameCount": 453,
+        "loadingsSeen": 157,
+        "loadingMaxOpacity": 1,
+        "firstBodyT": 5243,
+        "labels": {
+          "Запускать при входе в систему": {
+            "firstT": 5243,
+            "firstTop": 119.14,
+            "lastTop": 119.14,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 159
+          },
+          "Спрашивать, куда сохранять": {
+            "firstT": 5243,
+            "firstTop": 269.97,
+            "lastTop": 269.97,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 159
+          },
+          "Копии по расписанию": {
+            "firstT": 5243,
+            "firstTop": 359.33,
+            "lastTop": 359.33,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 159
+          },
+          "Новые записи": {
+            "firstT": 5243,
+            "firstTop": 481.16,
+            "lastTop": 481.16,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 159
+          },
+          "Комментарии к моим записям": {
+            "firstT": 5243,
+            "firstTop": 531.16,
+            "lastTop": 531.16,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 159
+          },
+          "Реакции": {
+            "firstT": 5243,
+            "firstTop": 581.16,
+            "lastTop": 581.16,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 159
+          },
+          "Очистить кэш": {
+            "firstT": 5243,
+            "firstTop": 775.73,
+            "lastTop": 775.73,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 159
+          },
+          "Запуск": {
+            "firstT": 5243,
+            "firstTop": 64,
+            "lastTop": 64,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 159
+          },
+          "Загрузки": {
+            "firstT": 5243,
+            "firstTop": 169.42,
+            "lastTop": 169.42,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 159
+          },
+          "Копии": {
+            "firstT": 5243,
+            "firstTop": 336.66,
+            "lastTop": 336.66,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 159
+          },
+          "Уведомления по умолчанию": {
+            "firstT": 5243,
+            "firstTop": 426.02,
+            "lastTop": 426.02,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 159
+          },
+          "Место на устройстве": {
+            "firstT": 5243,
+            "firstTop": 631.44,
+            "lastTop": 631.44,
+            "dy": 0,
+            "dx": 0,
+            "maxAbsDy": 0,
+            "maxAbsDx": 0,
+            "firstFrameIndex": 159
+          }
+        },
+        "cacheFirst": {
+          "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 8,1 КБ.",
+          "top": 669.11
+        },
+        "cacheLast": {
+          "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 8,1 КБ.",
+          "top": 669.11
+        },
+        "firstFrame": {
+          "t": 79.2,
+          "url": "/settings/app",
+          "markCount": 0,
+          "loadingOpacity": null
+        },
+        "hasServerPushRow": false
+      },
+      "fetchInfo": {
+        "delayed": [
+          {
+            "url": "http://127.0.0.1:52032/api/v1/notify_prefs",
+            "addedDelayMs": 4013
+          }
+        ],
+        "loadingOpacityAtCapture": "1"
+      },
+      "loadingScreenshot": "desktop-cold2-loading-visible.png",
+      "screenshot": "desktop-cold2-settled.png",
+      "themeState": {
+        "reducedMotion": true
+      },
+      "preBodyFrames": [
+        {
+          "t": 79.2,
+          "url": "/settings/app",
+          "loadingCount": 0,
+          "loadingOpacity": null
+        },
+        {
+          "t": 81.4,
+          "url": "/settings/app",
+          "loadingCount": 0,
+          "loadingOpacity": null
+        },
+        {
+          "t": 106.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 138.8,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 170.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 203.8,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 236.3,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 270.2,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 301.5,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 334.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 366.8,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 401.3,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 432.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 464.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 497.2,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 530.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 563,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 595.6,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 628.4,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 660.8,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 693,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 725.8,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 758.8,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 791.6,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 824.6,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 857.6,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 889.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 922.4,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 954.8,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 987.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1020.7,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1053.8,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1086.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1119.2,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1152.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1185.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1218.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1251,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1283.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1316.3,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1348.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1381.5,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1414.3,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1446.7,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1479.6,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1511.7,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1544.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1576.4,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1609.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1642.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1675.2,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1708.3,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1740.4,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1772.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1805.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1837.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1871,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1903.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1935.5,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 1968.4,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2000.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2033.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2066.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2099.5,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2132.5,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2165.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2198,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2231.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2263.4,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2296.7,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2329.6,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2362,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2394.2,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2426.6,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2458.6,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2491,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2523.7,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2556.3,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2589.3,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2621.5,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2654.3,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2686.6,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2719.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2751.8,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2784.5,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2816.7,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2849.6,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2881.8,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2914.8,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2947.4,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 2980.3,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3012.6,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3044.8,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3077.8,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3110.8,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3143.8,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3176.8,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3209.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3242.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3274.3,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3307.5,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3340.6,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3373.2,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3405.5,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3438.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3470.7,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3503.8,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3535.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3568.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3602,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3634.4,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3667.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3699.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3732.5,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3765.5,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3798.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3831.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3864.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3897,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3929.6,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3962.6,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 3995.3,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4028.4,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4061.3,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4094.4,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4126.8,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4159.8,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4192.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4225.8,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4258.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4291.7,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4324.7,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4357.3,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4389.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4422.5,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4454.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4487.5,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4519.7,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4552.4,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4584.5,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4617.4,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4649.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4682.4,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4714.9,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4747.6,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4779.8,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4812.3,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4845.4,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4878.5,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4911.1,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4943.5,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 4976.5,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 5009,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 5041.2,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 5074.2,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 5107.3,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 5139.8,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 5172.7,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        },
+        {
+          "t": 5205.3,
+          "url": "/settings/app",
+          "loadingCount": 1,
+          "loadingOpacity": 1
+        }
+      ],
+      "firstBodyFrames": [
+        {
+          "t": 5243,
+          "url": "/settings/app",
+          "loadingCount": 0,
+          "loadingOpacity": null,
+          "marks": {
+            "Запускать при входе в систему": {
+              "top": 119.14,
+              "left": 16,
+              "width": 636
+            },
+            "Спрашивать, куда сохранять": {
+              "top": 269.97,
+              "left": 16,
+              "width": 636
+            },
+            "Копии по расписанию": {
+              "top": 359.33,
+              "left": 16,
+              "width": 660
+            },
+            "Новые записи": {
+              "top": 481.16,
+              "left": 16,
+              "width": 636
+            },
+            "Комментарии к моим записям": {
+              "top": 531.16,
+              "left": 16,
+              "width": 636
+            },
+            "Реакции": {
+              "top": 581.16,
+              "left": 16,
+              "width": 636
+            },
+            "Очистить кэш": {
+              "top": 775.73,
+              "left": 16,
+              "width": 688
+            },
+            "Запуск": {
+              "top": 64,
+              "left": 16,
+              "width": 688
+            },
+            "Загрузки": {
+              "top": 169.42,
+              "left": 16,
+              "width": 688
+            },
+            "Копии": {
+              "top": 336.66,
+              "left": 16,
+              "width": 688
+            },
+            "Уведомления по умолчанию": {
+              "top": 426.02,
+              "left": 16,
+              "width": 688
+            },
+            "Место на устройстве": {
+              "top": 631.44,
+              "left": 16,
+              "width": 688
+            }
+          },
+          "cache": {
+            "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 8,1 КБ.",
+            "top": 669.11
+          }
+        },
+        {
+          "t": 5271.4,
+          "url": "/settings/app",
+          "loadingCount": 0,
+          "loadingOpacity": null,
+          "marks": {
+            "Запускать при входе в систему": {
+              "top": 119.14,
+              "left": 16,
+              "width": 636
+            },
+            "Спрашивать, куда сохранять": {
+              "top": 269.97,
+              "left": 16,
+              "width": 636
+            },
+            "Копии по расписанию": {
+              "top": 359.33,
+              "left": 16,
+              "width": 660
+            },
+            "Новые записи": {
+              "top": 481.16,
+              "left": 16,
+              "width": 636
+            },
+            "Комментарии к моим записям": {
+              "top": 531.16,
+              "left": 16,
+              "width": 636
+            },
+            "Реакции": {
+              "top": 581.16,
+              "left": 16,
+              "width": 636
+            },
+            "Очистить кэш": {
+              "top": 775.73,
+              "left": 16,
+              "width": 688
+            },
+            "Запуск": {
+              "top": 64,
+              "left": 16,
+              "width": 688
+            },
+            "Загрузки": {
+              "top": 169.42,
+              "left": 16,
+              "width": 688
+            },
+            "Копии": {
+              "top": 336.66,
+              "left": 16,
+              "width": 688
+            },
+            "Уведомления по умолчанию": {
+              "top": 426.02,
+              "left": 16,
+              "width": 688
+            },
+            "Место на устройстве": {
+              "top": 631.44,
+              "left": 16,
+              "width": 688
+            }
+          },
+          "cache": {
+            "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 8,1 КБ.",
+            "top": 669.11
+          }
+        },
+        {
+          "t": 5302.9,
+          "url": "/settings/app",
+          "loadingCount": 0,
+          "loadingOpacity": null,
+          "marks": {
+            "Запускать при входе в систему": {
+              "top": 119.14,
+              "left": 16,
+              "width": 636
+            },
+            "Спрашивать, куда сохранять": {
+              "top": 269.97,
+              "left": 16,
+              "width": 636
+            },
+            "Копии по расписанию": {
+              "top": 359.33,
+              "left": 16,
+              "width": 660
+            },
+            "Новые записи": {
+              "top": 481.16,
+              "left": 16,
+              "width": 636
+            },
+            "Комментарии к моим записям": {
+              "top": 531.16,
+              "left": 16,
+              "width": 636
+            },
+            "Реакции": {
+              "top": 581.16,
+              "left": 16,
+              "width": 636
+            },
+            "Очистить кэш": {
+              "top": 775.73,
+              "left": 16,
+              "width": 688
+            },
+            "Запуск": {
+              "top": 64,
+              "left": 16,
+              "width": 688
+            },
+            "Загрузки": {
+              "top": 169.42,
+              "left": 16,
+              "width": 688
+            },
+            "Копии": {
+              "top": 336.66,
+              "left": 16,
+              "width": 688
+            },
+            "Уведомления по умолчанию": {
+              "top": 426.02,
+              "left": 16,
+              "width": 688
+            },
+            "Место на устройстве": {
+              "top": 631.44,
+              "left": 16,
+              "width": 688
+            }
+          },
+          "cache": {
+            "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 8,1 КБ.",
+            "top": 669.11
+          }
+        }
+      ],
+      "lastBodyFrame": {
+        "t": 20001.8,
+        "url": "/settings/app",
+        "loadingCount": 0,
+        "loadingOpacity": null,
+        "marks": {
+          "Запускать при входе в систему": {
+            "top": 119.14,
+            "left": 16,
+            "width": 636
+          },
+          "Спрашивать, куда сохранять": {
+            "top": 269.97,
+            "left": 16,
+            "width": 636
+          },
+          "Копии по расписанию": {
+            "top": 359.33,
+            "left": 16,
+            "width": 660
+          },
+          "Новые записи": {
+            "top": 481.16,
+            "left": 16,
+            "width": 636
+          },
+          "Комментарии к моим записям": {
+            "top": 531.16,
+            "left": 16,
+            "width": 636
+          },
+          "Реакции": {
+            "top": 581.16,
+            "left": 16,
+            "width": 636
+          },
+          "Очистить кэш": {
+            "top": 775.73,
+            "left": 16,
+            "width": 688
+          },
+          "Запуск": {
+            "top": 64,
+            "left": 16,
+            "width": 688
+          },
+          "Загрузки": {
+            "top": 169.42,
+            "left": 16,
+            "width": 688
+          },
+          "Копии": {
+            "top": 336.66,
+            "left": 16,
+            "width": 688
+          },
+          "Уведомления по умолчанию": {
+            "top": 426.02,
+            "left": 16,
+            "width": 688
+          },
+          "Место на устройстве": {
+            "top": 631.44,
+            "left": 16,
+            "width": 688
+          }
+        },
+        "cache": {
+          "text": "0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 638 Б. Всего Wynd на устройстве — 8,1 КБ.",
+          "top": 669.11
+        }
+      }
+    }
+  ],
+  "screenshotSha256": {
+    "desktop-720-loading-visible.png": "76cf6cf0ce0396a46f2e143a3db162f302c2e21d28eb3bd74c5777c28771fe02",
+    "desktop-spa1-settled-light.png": "7792ce6c58ed26fe76c284263ac08c2b62246943a8168ace6265f982b6080586",
+    "desktop-spa2-settled-dark.png": "e49a8188711e25fbf5ac1530037efe31fe5e7e5dc83f0fa34b8cd3a19ea640cf",
+    "desktop-cold1-settled.png": "2c8fc9e70023e5982586e5aad06cd125e2ea436d14d54ee5bcbff911590b789a",
+    "desktop-cold2-slowprefs-settled.png": "2c8fc9e70023e5982586e5aad06cd125e2ea436d14d54ee5bcbff911590b789a"
+  },
+  "notes": "Снято на окне Wynd Настольный 0.5.33 из origin/main e64ad808 (сборка scripts/build-desktop.bat + локальная пересборка go build с временным флагом --remote-debugging-port=9448 только для CDP, откачен после съёмки). Временный флаг в коде и маркер embedded-interface.json откачены до коммита."
+}
