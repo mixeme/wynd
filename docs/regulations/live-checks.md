@@ -67,7 +67,7 @@
 | **realme RMX3085** | Android 13 | Android 13+, C102, C238, §48, уведомления | USB доступен не всегда; `could not load root hash`; `adb install -r`; разрешение уведомлений; тайм-аут экрана 10 минут — не дать уснуть |
 | **iPhone владельца** | iOS, Safari | PWA, «на экран „Домой“», скачивание, веб-push | Кадры — скриншоты владельца; окно скачивания; PWA-обновление; нет ADB |
 | **Эмулятор Android 10** (`wynd-push-720`) | WebView 74 | Только instrumentation-тесты Wynd Push (13 тестов контракта) | Для живых прогонов Wynd не годится: `e.replaceAll is not a function`, WebView 74 |
-| **Windows ПК (эта)** | Windows, WebView2 | Окна Настольного/Мастерской/Подписи, CDP, PrintWindow | Computer Use не кликает по Wails (UIA видит только chrome-окна); windows-mcp с `--control` требует активной RDP-сессии (без неё захват даёт `screen grab failed`, ввод недоступен); без активного стола — `--no-control` и `PrintWindow` |
+| **Windows ПК (эта)** | Windows, WebView2 | Окна Настольного/Мастерской/Подписи, Computer Use, CDP, PrintWindow | Computer Use (`@oai/sky`): действуют координатные клики и ввод в Wails, системный диалог файла и доступные элементы UIA ([живой прогон](../testing/live-2026-12-29-computer-use/README.md)). Старый windows-mcp с `--control` требует активной RDP-сессии; без активного стола — `--no-control` и `PrintWindow` |
 | **Linux Desktop** | MX Linux 23.6 X11, VNC/RDP, WebKitGTK | Linux-Настольный, Мастерская | Нет `/dev/video*` и `arecord`; Secret Service; `pkexec`; AppImage/FUSE |
 | **Браузеры на ПК/телефоне** | Edge, Vivaldi 8.3, Firefox 160 | Веб-клиент, PWA, кадры | `127.0.0.1` и `localhost` — разные origin и IndexedDB; VPN режет VPS — проверять без VPN; `file://` недопустим |
 
@@ -229,7 +229,7 @@
 **Окна и Linux:**
 
 - Wails: CDP через `AdditionalBrowserArgs`; `PrintWindow` для кадра окна; `SetWindowPos` принимается, но окно может вернуться к сохранённой геометрии — сверять при одинаковом размере.
-- Computer Use не кликает по Wails (UIA видит только chrome-окна). `windows-mcp` кликает только с включённым управлением (`serve` без `--no-control`) и активной интерактивной RDP-сессией; без неё — `screen grab failed` или `No active interactive desktop`. Конфиг — `~/.zcode/cli/config.json`; после прогона вернуть `serve --no-control`, иначе сервер может не стартовать при отключённом столе.
+- Computer Use (`@oai/sky`) подтвердил настоящий координатный клик, ввод текста, перетаскивание и клавиши в Wails/WebView2 и системном диалоге Windows. Доступное дерево UIA помогает сверять элементы; если элемент не имеет координат, использовать свежий снимок. После изменения размера окна снимок захватить повторно. [Протокол](../testing/live-2026-12-29-computer-use/README.md). Старый `windows-mcp` кликает только с включённым управлением (`serve` без `--no-control`) и активной интерактивной RDP-сессией; без неё — `screen grab failed` или `No active interactive desktop`. Конфиг — `~/.zcode/cli/config.json`; после прогона вернуть `serve --no-control`, иначе сервер может не стартовать при отключённом столе.
 - Linux: нет камеры/микрофона; Secret Service; `pkexec`; AppImage FUSE; `.deb` ставится `pkexec dpkg -i` (нужно окно пароля).
 - Настольный: Credential Manager, трей, горячая клавиша `Ctrl+Alt+W`, копии архивов по расписанию, папка загрузок — отдельные живые прогоны.
 
