@@ -1,0 +1,223 @@
+{
+  "expectedCss": "0.CKeEULUc.css",
+  "expectedFontPreloads": 2,
+  "allPass": true,
+  "sessions": [
+    {
+      "session": "cold1",
+      "pid": "29323",
+      "checks": [
+        {
+          "url": "https://wynd.mixfed.ru/circles",
+          "title": "Wynd",
+          "styles": [
+            "/_app/immutable/assets/0.CKeEULUc.css",
+            "https://wynd.mixfed.ru/_app/immutable/assets/Loading.CXNXjAHS.css",
+            "https://wynd.mixfed.ru/_app/immutable/assets/ServerRow.B7NEH0H8.css",
+            "https://wynd.mixfed.ru/_app/immutable/assets/9.tWtEdExB.css",
+            "https://wynd.mixfed.ru/_app/immutable/assets/PayGateLayout.Z0EgtwLG.css",
+            "https://wynd.mixfed.ru/_app/immutable/assets/SearchResultRow.Bjc_ZFc_.css",
+            "https://wynd.mixfed.ru/_app/immutable/assets/StreetLayout.DZ7wpble.css"
+          ],
+          "preloads": [
+            "/fonts/GolosText-Variable-cyrillic.woff2",
+            "/fonts/GolosText-Variable-latin.woff2"
+          ],
+          "navTransferSize": 300,
+          "navEncodedBodySize": 0,
+          "swControlled": false,
+          "textSample": "Уведомления выключены Включите, чтобы узнавать о новых записях и ответах. Включить Позже Ни одного круга Круг — это место, куда сворачивают.",
+          "swRegistrationsCount": 0,
+          "step": "step1_initial_street",
+          "pass": true
+        },
+        {
+          "url": "https://wynd.mixfed.ru/settings/app",
+          "title": "Wynd",
+          "styles": [
+            "/_app/immutable/assets/0.CKeEULUc.css",
+            "https://wynd.mixfed.ru/_app/immutable/assets/Loading.CXNXjAHS.css"
+          ],
+          "preloads": [
+            "/fonts/GolosText-Variable-cyrillic.woff2",
+            "/fonts/GolosText-Variable-latin.woff2"
+          ],
+          "navTransferSize": 300,
+          "navEncodedBodySize": 0,
+          "swControlled": false,
+          "textSample": "Приложение Уведомления на этом телефоне УВЕДОМЛЕНИЯ ПО УМОЛЧАНИЮ Для новых кругов и тех, где настройки уведомлений не менялись. Новые записи",
+          "swRegistrationsCount": 0,
+          "step": "step2_nav_settings_app",
+          "pass": true
+        },
+        {
+          "url": "https://wynd.mixfed.ru/settings/app",
+          "title": "Wynd",
+          "styles": [
+            "/_app/immutable/assets/0.CKeEULUc.css",
+            "https://wynd.mixfed.ru/_app/immutable/assets/Loading.CXNXjAHS.css"
+          ],
+          "preloads": [
+            "/fonts/GolosText-Variable-cyrillic.woff2",
+            "/fonts/GolosText-Variable-latin.woff2"
+          ],
+          "navTransferSize": 300,
+          "navEncodedBodySize": 0,
+          "swControlled": false,
+          "textSample": "Приложение Уведомления на этом телефоне УВЕДОМЛЕНИЯ ПО УМОЛЧАНИЮ Для новых кругов и тех, где настройки уведомлений не менялись. Новые записи",
+          "swRegistrationsCount": 0,
+          "step": "step3_reload_settings_app",
+          "pass": true
+        },
+        {
+          "url": "https://wynd.mixfed.ru/settings/app/notify",
+          "title": "Wynd",
+          "styles": [
+            "/_app/immutable/assets/0.CKeEULUc.css",
+            "https://wynd.mixfed.ru/_app/immutable/assets/DangerNote.5BiO4jzL.css",
+            "https://wynd.mixfed.ru/_app/immutable/assets/Loading.CXNXjAHS.css",
+            "https://wynd.mixfed.ru/_app/immutable/assets/118.qIKZ8V39.css"
+          ],
+          "preloads": [
+            "/fonts/GolosText-Variable-cyrillic.woff2",
+            "/fonts/GolosText-Variable-latin.woff2"
+          ],
+          "navTransferSize": 300,
+          "navEncodedBodySize": 0,
+          "swControlled": false,
+          "textSample": "Уведомления Уведомления на этом телефоне",
+          "swRegistrationsCount": 0,
+          "step": "step4_nav_settings_app_notify",
+          "pass": true
+        },
+        {
+          "url": "https://wynd.mixfed.ru/settings",
+          "title": "Wynd",
+          "styles": [
+            "/_app/immutable/assets/0.CKeEULUc.css"
+          ],
+          "preloads": [
+            "/fonts/GolosText-Variable-cyrillic.woff2",
+            "/fonts/GolosText-Variable-latin.woff2"
+          ],
+          "navTransferSize": 300,
+          "navEncodedBodySize": 0,
+          "swControlled": false,
+          "textSample": "Настройки Серверы 1 сервер Приложение уведомления, место, тема Что нового в Wynd Проверить обновления это последняя версия Wynd 0.77.4 · при",
+          "swRegistrationsCount": 0,
+          "step": "step5_nav_settings",
+          "pass": true
+        }
+      ],
+      "all_nav_pass": true
+    },
+    {
+      "session": "cold2",
+      "pid": "29619",
+      "checks": [
+        {
+          "url": "https://wynd.mixfed.ru/circles",
+          "title": "Wynd",
+          "styles": [
+            "/_app/immutable/assets/0.CKeEULUc.css",
+            "https://wynd.mixfed.ru/_app/immutable/assets/Loading.CXNXjAHS.css",
+            "https://wynd.mixfed.ru/_app/immutable/assets/ServerRow.B7NEH0H8.css",
+            "https://wynd.mixfed.ru/_app/immutable/assets/9.tWtEdExB.css",
+            "https://wynd.mixfed.ru/_app/immutable/assets/PayGateLayout.Z0EgtwLG.css",
+            "https://wynd.mixfed.ru/_app/immutable/assets/SearchResultRow.Bjc_ZFc_.css",
+            "https://wynd.mixfed.ru/_app/immutable/assets/StreetLayout.DZ7wpble.css"
+          ],
+          "preloads": [
+            "/fonts/GolosText-Variable-cyrillic.woff2",
+            "/fonts/GolosText-Variable-latin.woff2"
+          ],
+          "navTransferSize": 300,
+          "navEncodedBodySize": 0,
+          "swControlled": false,
+          "textSample": "Уведомления выключены Включите, чтобы узнавать о новых записях и ответах. Включить Позже Ни одного круга Круг — это место, куда сворачивают.",
+          "swRegistrationsCount": 0,
+          "step": "step1_initial_street",
+          "pass": true
+        },
+        {
+          "url": "https://wynd.mixfed.ru/settings/app",
+          "title": "Wynd",
+          "styles": [
+            "/_app/immutable/assets/0.CKeEULUc.css",
+            "https://wynd.mixfed.ru/_app/immutable/assets/Loading.CXNXjAHS.css"
+          ],
+          "preloads": [
+            "/fonts/GolosText-Variable-cyrillic.woff2",
+            "/fonts/GolosText-Variable-latin.woff2"
+          ],
+          "navTransferSize": 300,
+          "navEncodedBodySize": 0,
+          "swControlled": false,
+          "textSample": "Приложение Уведомления на этом телефоне УВЕДОМЛЕНИЯ ПО УМОЛЧАНИЮ Для новых кругов и тех, где настройки уведомлений не менялись. Новые записи",
+          "swRegistrationsCount": 0,
+          "step": "step2_nav_settings_app",
+          "pass": true
+        },
+        {
+          "url": "https://wynd.mixfed.ru/settings/app",
+          "title": "Wynd",
+          "styles": [
+            "/_app/immutable/assets/0.CKeEULUc.css",
+            "https://wynd.mixfed.ru/_app/immutable/assets/Loading.CXNXjAHS.css"
+          ],
+          "preloads": [
+            "/fonts/GolosText-Variable-cyrillic.woff2",
+            "/fonts/GolosText-Variable-latin.woff2"
+          ],
+          "navTransferSize": 300,
+          "navEncodedBodySize": 0,
+          "swControlled": false,
+          "textSample": "Приложение Уведомления на этом телефоне УВЕДОМЛЕНИЯ ПО УМОЛЧАНИЮ Для новых кругов и тех, где настройки уведомлений не менялись. Новые записи",
+          "swRegistrationsCount": 0,
+          "step": "step3_reload_settings_app",
+          "pass": true
+        },
+        {
+          "url": "https://wynd.mixfed.ru/settings/app/notify",
+          "title": "Wynd",
+          "styles": [
+            "/_app/immutable/assets/0.CKeEULUc.css",
+            "https://wynd.mixfed.ru/_app/immutable/assets/DangerNote.5BiO4jzL.css",
+            "https://wynd.mixfed.ru/_app/immutable/assets/Loading.CXNXjAHS.css",
+            "https://wynd.mixfed.ru/_app/immutable/assets/118.qIKZ8V39.css"
+          ],
+          "preloads": [
+            "/fonts/GolosText-Variable-cyrillic.woff2",
+            "/fonts/GolosText-Variable-latin.woff2"
+          ],
+          "navTransferSize": 300,
+          "navEncodedBodySize": 0,
+          "swControlled": false,
+          "textSample": "Уведомления Уведомления на этом телефоне",
+          "swRegistrationsCount": 0,
+          "step": "step4_nav_settings_app_notify",
+          "pass": true
+        },
+        {
+          "url": "https://wynd.mixfed.ru/settings",
+          "title": "Wynd",
+          "styles": [
+            "/_app/immutable/assets/0.CKeEULUc.css"
+          ],
+          "preloads": [
+            "/fonts/GolosText-Variable-cyrillic.woff2",
+            "/fonts/GolosText-Variable-latin.woff2"
+          ],
+          "navTransferSize": 300,
+          "navEncodedBodySize": 0,
+          "swControlled": false,
+          "textSample": "Настройки Серверы 1 сервер Приложение уведомления, место, тема Что нового в Wynd Проверить обновления это последняя версия Wynd 0.77.4 · при",
+          "swRegistrationsCount": 0,
+          "step": "step5_nav_settings",
+          "pass": true
+        }
+      ],
+      "all_nav_pass": true
+    }
+  ]
+}

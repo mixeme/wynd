@@ -638,3 +638,24 @@ HEAD — main; Realme 0.1.30 + Push 0.1.14 (вход wynd2 вышел), OPPO 0.1
 
 ### Состояние дерева
 - Рабочие worktree и ветка `font-early-preload` удалены, временные папки и debug-пакет `mixeme.wynd.debug` убраны. На OPPO CPH1931 остались только подписанные `mixeme.wynd` 0.1.30 (1 вход `wynd.mixfed.ru`, 0 кругов, тема «Как в системе», уведомления включены на `push.wynd.mixfed.ru`) и `mixeme.wynd.push` 0.1.14. Временная сессия `Wynd Android` от `2026-12-29T04:27:09Z` и скриптовая сессия отозваны через API (HTTP 200). Пробросы `adb forward` моих портов сняты. Основная копия чистая на `d63b5c13` (или новее от параллельных сессий).
+## 29.12.2026 — C257 исправлен в коде и проверен живьём на debug на OPPO, влит без выпуска («ждёт выпуска»)
+
+### Сделано
+- По решению владельца (вариант А — чинить C257 сейчас, влить без выпуска) исправлены `EmbeddedAssets.java` (`NOOP_WORKER` без обработчика `fetch`, чистка кэшей и `self.registration.unregister()` при активации; `servesIndex` с `isDocumentAccept` по заголовку `Accept` для HTML-навигаций из SW-перехватчика), комментарий в `MainActivity.java` и `EmbeddedAssetsTest.java` (11 тестов). Коммит кода `62df0445` в ветке `c257-embedded-sw`.
+- Проверки: `testStandardDebugUnitTest` 150/150 (0 failures/errors/skipped), `lintStandardDebug` и `assembleStandardDebug` зелёные. Живой прогон на OPPO debug (`mixeme.wynd.debug` рядом с подписанной 0.1.30) без CDP `Fetch`-подмены HTML: 2 холодные сессии, 10/10 переходов и перезагрузок на `/settings/app`, `/settings/app/notify`, `/settings` отдались из APK (`transferSize` = 300, локальный CSS `0.CKeEULUc.css`, 2 font-preload, logcat `main frame embedded intercept=true`), активного SW нет (`controller=false`, регистраций 0). Протокол, JSON, логи и 4 кадра: `docs/testing/live-2026-12-29-c257-embedded-sw/README.md`.
+- C257 в `debt.plans.md` оставлен `- [ ]`, строка в `tasks.md` перенесена из «ждёт решения» (13 → 12) в «ждёт выпуска» (4 → 5). Закрытие — на подписанном выпущенном APK после общего выпуска. `check-docs.mjs` — 0 ошибок.
+- Очистка: `mixeme.wynd.debug` удалён (`Success`), сессия debug-входа на проде и временная скриптовая сессия отозваны (HTTP 200), форварды портов сняты.
+
+### Открыто и дальше
+- Следующие вопросы владельцу по одному: остатки §56 («Android» — медленный мост/формулировка под вшитый интерфейс, «Настольный/браузер, 720 px», «Сбой чтения»), §59 «Удаление используемого» (последний неразобранный шаг §59 кроме «Смены из Wynd» до выпуска), остальные 4 открытых шага §60. Параллельные сессии завели C258/C259 — перед правкой `tasks.md` перечитывать счётчики и строки.
+
+### Решения
+- Вердикт «закрыть только после общего выпуска на подписанном APK» — по согласованному с владельцем варианту А.
+
+### Грабли
+- `lintStandardDebug` / `PropertyEscape` ругается на `local.properties` с `sdk.dir=D:/...`, а `lintAnalyzeStandardDebug` и `lintReportStandardDebug` кэшируют результат и не считают `local.properties` триггером; `--rerun` в Gradle — опция одной задачи (только непосредственно перед ней стоящей). Надёжнее вообще не класть `local.properties` в worktree (SDK через `ANDROID_HOME`/`ANDROID_SDK_ROOT`) и при кэше удалить `app/build/intermediates/lint_partial_results` и `lint-cache` перед `lintStandardDebug`.
+- В javadoc Java нельзя писать `*/*` внутри комментария — `*/` закрывает комментарий (`illegal start of type`). При удалении своих сессий через `DELETE /api/v1/sessions/{id}` сначала удалять чужие/устройственные, а свою текущую — последней (иначе последующие запросы дают 403).
+- В скрипте съёмки имя файла скриншота от `step` без префикса сессии перезаписало PNG первой холодной сессии второй — все 10 шагов сохранены в JSON `cdp-results.json`, PNG в протоколе — вторая сессия.
+
+### Состояние дерева
+- Ветка `c257-embedded-sw` вливается в `origin/main` без выпуска; worktree `dev/wynd-c257-sw` и ветка удалены после push. Основная копия `D:\Local\Git\wynd` подтянута `merge --ff-only origin/main`, чистая. На OPPO только подписанные `mixeme.wynd` 0.1.30 и `mixeme.wynd.push` 0.1.14, временных пакетов и сессий нашего прогона нет.
