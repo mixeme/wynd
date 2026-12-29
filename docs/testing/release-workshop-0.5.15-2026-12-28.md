@@ -22,3 +22,7 @@
 - GitHub Workshop `52327026762` — success (Windows, Linux и создание черновика). Server `52327026174`, Android `52327026234`, Desktop checks `52327026225` — success.
 - [Черновик Мастерской 0.5.15](https://github.com/mixeme/wynd/releases/tag/untagged-918d9533ab4cda13dbca) содержит exe, deb, AppImage и файлы сумм. Все три файла скачаны, SHA-256 сверены, `gh attestation verify` для `refs/tags/workshop-v0.5.15` и `91d104a8091aecf90fbdcff309677777045305ea` успешно завершена для каждого; в exe ProductVersion 0.5.15.
 - Подпись и публикация — владельцу через Wynd Подпись или `scripts\sign-workshop.bat workshop-v0.5.15`. На момент записи выпуск остаётся черновиком. Серверный выпуск и развёртывания не требовались.
+
+## Подпись и публикация — подтверждено 29.12
+
+Мастерская 0.5.15 опубликована владельцем 28.12.2026 в 22:55 МСК, `isDraft=false`. Скачаны exe/deb/AppImage и три файла `.sig`; SHA-256 всех файлов совпали, подписи успешно проверены открытым ключом Wynd (`workshop-sign verify`), exe ProductVersion 0.5.15. Живой сценарий C132 уже выполнен с тем же кодом; выпуск подтверждён, C132 снят из реестра.
