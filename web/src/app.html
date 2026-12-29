@@ -17,6 +17,23 @@
 		     берёт его при запуске и метку, вставленную скриптом, не видел —
 		     строка оставалась белой. Тёмную тему ставит корневой макет в эту же метку. -->
 		<meta name="theme-color" content="#F4F0E9" />
+		<!-- Основные поднаборы Golos Text предзагружаются с HTML: crossorigin
+		     обязателен, чтобы режим запроса совпал со шрифтовым и браузер не
+		     скачивал файл дважды. -->
+		<link
+			rel="preload"
+			href="/fonts/GolosText-Variable-cyrillic.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<link
+			rel="preload"
+			href="/fonts/GolosText-Variable-latin.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
 		<script>
 			// iPhone увеличивает страницу, когда фокус попадает в поле мельче 16 px
 			// (строка ввода, кнопка фото рядом с ней). maximum-scale=1 iOS понимает

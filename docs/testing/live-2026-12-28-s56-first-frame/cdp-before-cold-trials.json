@@ -1,0 +1,5375 @@
+[
+  {
+    "url": "https://wynd.mixfed.ru/settings/app",
+    "styles": [
+      "/_app/immutable/assets/0.B3koeFy2.css",
+      "https://wynd.mixfed.ru/_app/immutable/assets/Loading.CXNXjAHS.css"
+    ],
+    "preloads": [],
+    "inlineStyleWithGolos": true,
+    "swActive": true,
+    "probe": {
+      "raf": [
+        {
+          "t": 213,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 236,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 250,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 283,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 286,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 373,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 387,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 391,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 403,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 413,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 435,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 447,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 463,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 480,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 498,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 617,
+          "textLen": 20,
+          "sample": "Приложение Загрузка…",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 647,
+          "textLen": 20,
+          "sample": "Приложение Загрузка…",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 660,
+          "textLen": 20,
+          "sample": "Приложение Загрузка…",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 682,
+          "textLen": 20,
+          "sample": "Приложение Загрузка…",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 698,
+          "textLen": 20,
+          "sample": "Приложение Загрузка…",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 819,
+          "textLen": 20,
+          "sample": "Приложение Загрузка…",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 921,
+          "textLen": 20,
+          "sample": "Приложение Загрузка…",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 970,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 997,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1053,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1067,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1081,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1099,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1119,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1131,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1150,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1166,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1183,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1202,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1217,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1232,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1249,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1266,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1283,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1301,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1316,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1334,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1350,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1365,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1383,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1401,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1417,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1433,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1451,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1466,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1484,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1500,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1519,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1534,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1551,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1568,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1584,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1604,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1619,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1637,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1655,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1671,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1685,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1703,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1718,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1735,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1752,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1768,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1787,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1802,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1819,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1834,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1852,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1869,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1886,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1903,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1920,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1935,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1953,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1969,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1986,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2003,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2020,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2037,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2054,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2071,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2087,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2108,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2121,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2139,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2155,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2172,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2189,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2207,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2224,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2241,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2253,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2271,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2289,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2307,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2323,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2340,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2358,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2378,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2388,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2404,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2420,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2438,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2455,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2472,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2488,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2507,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2523,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2542,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2555,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2573,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2592,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2609,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2623,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2641,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2658,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2675,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2691,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2709,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2724,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2742,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2758,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2778,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2793,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2808,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2831,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2845,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2860,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2875,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2896,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2912,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2928,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2944,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2959,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2975,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2993,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3007,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3023,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3040,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3056,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3075,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3093,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3109,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3125,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3140,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3156,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3173,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3192,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3210,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3226,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3241,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3259,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3277,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3293,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3311,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3325,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3339,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3357,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3374,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3394,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3406,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3424,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3442,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3458,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3476,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3492,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3506,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3524,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3540,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3556,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3572,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3590,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3607,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3623,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3639,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3656,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3673,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3689,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3707,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3723,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3741,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3759,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3777,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3792,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3814,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3826,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3843,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3858,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3875,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3891,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3909,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3925,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3942,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3961,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3978,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3991,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4009,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4028,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4043,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4062,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4075,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4092,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4112,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4126,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4141,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4157,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4175,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4191,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4208,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4225,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4242,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4261,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4278,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4292,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4309,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4328,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4345,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4362,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4375,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4392,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4412,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4426,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4442,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4460,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4476,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4493,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4509,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4530,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4544,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4559,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4576,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4594,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4613,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4631,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4648,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4663,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4677,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4695,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4713,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4729,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4743,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4759,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4777,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4796,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4811,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        }
+      ],
+      "paints": [
+        {
+          "name": "first-paint",
+          "start": 1060
+        },
+        {
+          "name": "first-contentful-paint",
+          "start": 1060
+        }
+      ]
+    },
+    "resources": [
+      {
+        "name": "GolosText-Variable-cyrillic.woff2",
+        "start": 990,
+        "end": 1000,
+        "dur": 11,
+        "transfer": 0
+      },
+      {
+        "name": "GolosText-Variable-latin.woff2",
+        "start": 1000,
+        "end": 1021,
+        "dur": 21,
+        "transfer": 0
+      }
+    ],
+    "label": "before-trial1"
+  },
+  {
+    "url": "https://wynd.mixfed.ru/settings/app",
+    "styles": [
+      "/_app/immutable/assets/0.B3koeFy2.css",
+      "https://wynd.mixfed.ru/_app/immutable/assets/Loading.CXNXjAHS.css"
+    ],
+    "preloads": [],
+    "inlineStyleWithGolos": true,
+    "swActive": true,
+    "probe": {
+      "raf": [
+        {
+          "t": 191,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 211,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 224,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 262,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 264,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 328,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 333,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 417,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 429,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 440,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 449,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 459,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 475,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 494,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 510,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 528,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 655,
+          "textLen": 20,
+          "sample": "Приложение Загрузка…",
+          "golosCheck": false,
+          "faces": "loaded,unloaded,loading,unloaded"
+        },
+        {
+          "t": 701,
+          "textLen": 20,
+          "sample": "Приложение Загрузка…",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 743,
+          "textLen": 20,
+          "sample": "Приложение Загрузка…",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 868,
+          "textLen": 20,
+          "sample": "Приложение Загрузка…",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 949,
+          "textLen": 20,
+          "sample": "Приложение Загрузка…",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 989,
+          "textLen": 20,
+          "sample": "Приложение Загрузка…",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1003,
+          "textLen": 20,
+          "sample": "Приложение Загрузка…",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1009,
+          "textLen": 20,
+          "sample": "Приложение Загрузка…",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1016,
+          "textLen": 20,
+          "sample": "Приложение Загрузка…",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1088,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1112,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1113,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1128,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1144,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1163,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1182,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1195,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1211,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1230,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1244,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1263,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1279,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1297,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1313,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1330,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1345,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1363,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1379,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1397,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1412,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1432,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1446,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1464,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1480,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1497,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1515,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1531,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1548,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1564,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1579,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1597,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1613,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1630,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1647,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1664,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1681,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1699,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1713,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1731,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1748,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1764,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1781,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1798,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1814,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1831,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1848,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1866,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1884,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1903,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1915,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1930,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1948,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1968,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1986,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2001,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2018,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2035,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2052,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2067,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2080,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2101,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2116,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2135,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2155,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2164,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2181,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2199,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2215,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2232,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2248,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2267,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2287,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2297,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2313,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2331,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2351,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2367,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2383,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2401,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2417,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2434,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2450,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2464,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2484,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2509,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2535,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2554,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2563,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2582,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2599,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2617,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2633,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2649,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2668,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2685,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2699,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2715,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2732,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2750,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2766,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2784,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2800,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2815,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2833,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2848,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2866,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2882,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2899,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2916,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2932,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2950,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2969,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2984,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3002,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3016,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3030,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3047,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3067,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3083,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3101,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3113,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3128,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3145,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3162,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3180,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3196,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3212,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3230,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3246,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3265,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3283,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3296,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3311,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3328,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3345,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3361,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3369,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3386,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3402,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3420,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3435,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3452,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3469,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3490,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3506,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3521,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3538,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3553,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3570,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3587,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3608,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3623,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3637,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3654,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3670,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3687,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3707,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3721,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3737,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3754,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3772,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3789,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3804,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3821,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3841,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3855,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3874,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3891,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3908,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3925,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3941,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3958,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3975,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3992,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4006,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4024,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4042,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4057,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4072,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4090,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4108,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4125,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4140,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4161,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4170,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4185,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4204,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4220,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4237,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4254,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4269,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4289,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4306,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4320,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4340,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4357,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4373,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4386,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4407,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4420,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4437,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4457,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4474,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4492,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4507,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4526,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4538,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4555,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4572,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4591,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4608,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4626,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4644,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4659,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4677,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4696,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4711,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4729,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4741,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4759,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4771,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4790,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4805,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4825,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        }
+      ],
+      "paints": [
+        {
+          "name": "first-paint",
+          "start": 1060
+        },
+        {
+          "name": "first-contentful-paint",
+          "start": 1060
+        }
+      ]
+    },
+    "resources": [
+      {
+        "name": "GolosText-Variable-cyrillic.woff2",
+        "start": 898,
+        "end": 921,
+        "dur": 22,
+        "transfer": 0
+      },
+      {
+        "name": "GolosText-Variable-latin.woff2",
+        "start": 909,
+        "end": 943,
+        "dur": 34,
+        "transfer": 0
+      }
+    ],
+    "label": "before-trial2"
+  },
+  {
+    "url": "https://wynd.mixfed.ru/settings/app",
+    "styles": [
+      "/_app/immutable/assets/0.B3koeFy2.css",
+      "https://wynd.mixfed.ru/_app/immutable/assets/Loading.CXNXjAHS.css"
+    ],
+    "preloads": [],
+    "inlineStyleWithGolos": true,
+    "swActive": true,
+    "probe": {
+      "raf": [
+        {
+          "t": 88,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 102,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 122,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 137,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 154,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 239,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 255,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 262,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 276,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 286,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 305,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 346,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 369,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 379,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 388,
+          "textLen": 0,
+          "sample": "",
+          "golosCheck": true,
+          "faces": ""
+        },
+        {
+          "t": 521,
+          "textLen": 20,
+          "sample": "Приложение Загрузка…",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 554,
+          "textLen": 20,
+          "sample": "Приложение Загрузка…",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 583,
+          "textLen": 20,
+          "sample": "Приложение Загрузка…",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 593,
+          "textLen": 20,
+          "sample": "Приложение Загрузка…",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 707,
+          "textLen": 20,
+          "sample": "Приложение Загрузка…",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 809,
+          "textLen": 20,
+          "sample": "Приложение Загрузка…",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 823,
+          "textLen": 20,
+          "sample": "Приложение Загрузка…",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 832,
+          "textLen": 20,
+          "sample": "Приложение Загрузка…",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 893,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 918,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 924,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 937,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 955,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 972,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 988,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1005,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1022,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1039,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1058,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1073,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1091,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1108,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1122,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1139,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1155,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1172,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1190,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1206,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1222,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1240,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1256,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1272,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1289,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1307,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1323,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1341,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1355,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1373,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1389,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1407,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1423,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1440,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1457,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1474,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1491,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1506,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1524,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1540,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1559,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1574,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1591,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1607,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1625,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1642,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1660,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1677,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1694,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1709,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1730,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1743,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1764,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1780,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1794,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1809,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1830,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1846,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1865,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1880,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1896,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1910,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1928,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1947,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1965,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1980,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 1995,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2016,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2029,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2049,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2065,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2083,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2099,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2112,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2130,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2150,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2165,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2183,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2202,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2217,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2231,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2247,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2266,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2283,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2296,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2315,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2331,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2365,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2378,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2395,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2411,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2429,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2450,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2466,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2479,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2497,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2512,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2531,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2549,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2565,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2581,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2598,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2615,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2632,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2649,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2666,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2683,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2700,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2716,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2734,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2751,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2767,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2784,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2802,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2818,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2835,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2852,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2870,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2885,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2903,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2920,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2939,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2959,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2971,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 2985,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3001,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3020,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3038,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3054,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3080,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3097,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3113,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3131,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3151,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3165,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3181,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3199,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3213,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3231,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3249,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3267,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3284,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3298,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3317,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3331,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3346,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3364,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3382,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3400,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3416,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3434,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3450,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3466,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3483,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3498,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3516,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3530,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3545,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3566,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3581,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3599,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3616,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3631,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3647,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3667,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3683,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3702,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3725,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3729,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3745,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3763,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3779,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3797,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3813,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3831,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3850,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3868,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3883,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3900,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3915,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3933,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3951,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3970,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 3982,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4000,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4019,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4037,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4052,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4067,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4086,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4099,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4118,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4134,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4154,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4170,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4187,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4205,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4220,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4238,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4255,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4270,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4289,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4302,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4318,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4335,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4359,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4377,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4386,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4402,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4419,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4436,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4454,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4471,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4491,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4506,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4526,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4539,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4555,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4565,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4583,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4601,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4619,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4633,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4650,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4672,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4687,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        },
+        {
+          "t": 4701,
+          "textLen": 490,
+          "sample": "Приложение Уведомления на этом телефоне УВЕДО",
+          "golosCheck": true,
+          "faces": "loaded,unloaded,loaded,unloaded"
+        }
+      ],
+      "paints": [
+        {
+          "name": "first-paint",
+          "start": 1056
+        },
+        {
+          "name": "first-contentful-paint",
+          "start": 1056
+        }
+      ]
+    },
+    "resources": [
+      {
+        "name": "GolosText-Variable-cyrillic.woff2",
+        "start": 901,
+        "end": 913,
+        "dur": 12,
+        "transfer": 0
+      },
+      {
+        "name": "GolosText-Variable-latin.woff2",
+        "start": 911,
+        "end": 931,
+        "dur": 19,
+        "transfer": 0
+      }
+    ],
+    "label": "before-trial3"
+  }
+]
