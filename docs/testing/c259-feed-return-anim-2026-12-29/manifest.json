@@ -1,0 +1,332 @@
+{
+  "sourceCommit": "386e3c3312fc745cf48c7d432c58aa41704e6475",
+  "dirtyWebSrc": [],
+  "theme": "light",
+  "frames": [
+    {
+      "file": "ptr-0-pulled.png",
+      "label": "Палец тянет ленту вниз (38 px — ниже порога обновления 48 px): лента и полоса со знаком следуют за пальцем",
+      "sha256": "796d1c3ebe262822cc8c81f61f1bb1d5683d2cf369647f12dc80ffea939ee75d",
+      "measure": {
+        "pulledHeight": 43.296875,
+        "feedTop": 127.296875,
+        "feedReqBefore": 1
+      }
+    },
+    {
+      "file": "ptr-1-release-0ms.png",
+      "label": "Палец отпущен: возврат начинается с вытянутой высоты без скачка (T = 0 мс)",
+      "sha256": "adcc260e32cccd7cf799486dfd4c771b4fa1a923798effa33ed1616025b9f851",
+      "viewport": {
+        "w": 420,
+        "h": 860,
+        "dpr": 1
+      },
+      "timelineTMs": 0,
+      "geometry": {
+        "ok": true,
+        "bandH": 43.296875,
+        "n1Top": null
+      },
+      "captureMethod": "WAAPI pause + currentTime, проверка paused и неизменности до/после снимка"
+    },
+    {
+      "file": "ptr-2-release-60ms.png",
+      "label": "Полоса и лента плавно поднимаются вверх (начало возврата) (T = 60 мс)",
+      "sha256": "a232d8accb7cb64b739df1a26f7bc76d33bd3fb915a56656d075385f6b4443ae",
+      "viewport": {
+        "w": 420,
+        "h": 860,
+        "dpr": 1
+      },
+      "timelineTMs": 60,
+      "geometry": {
+        "ok": true,
+        "bandH": 17.5625,
+        "n1Top": null
+      },
+      "captureMethod": "WAAPI pause + currentTime, проверка paused и неизменности до/после снимка"
+    },
+    {
+      "file": "ptr-3-release-140ms.png",
+      "label": "Возврат близится к концу: высота полосы заметно меньше, резкого срыва нет (T = 140 мс)",
+      "sha256": "cffa9a9662c46a0fa660e86f981a5e5cc0946cde67295dd99101d01b654b23b6",
+      "viewport": {
+        "w": 420,
+        "h": 860,
+        "dpr": 1
+      },
+      "timelineTMs": 140,
+      "geometry": {
+        "ok": true,
+        "bandH": 3.46875,
+        "n1Top": null
+      },
+      "captureMethod": "WAAPI pause + currentTime, проверка paused и неизменности до/после снимка"
+    },
+    {
+      "file": "ptr-4-release-210ms.png",
+      "label": "Финальная часть плавного перехода (210 из 240 мс): полоса почти закрылась, лента почти у верха (T = 210 мс)",
+      "sha256": "12b9e6d7c1831987fc8dc77ff71d7a15d5aba4c4d0322f65e591947e674447c7",
+      "viewport": {
+        "w": 420,
+        "h": 860,
+        "dpr": 1
+      },
+      "timelineTMs": 210,
+      "geometry": {
+        "ok": true,
+        "bandH": 0.234375,
+        "n1Top": null
+      },
+      "captureMethod": "WAAPI pause + currentTime, проверка paused и неизменности до/после снимка"
+    },
+    {
+      "file": "ptr-5-returned.png",
+      "label": "Возврат завершён: полоса убрана, лента стоит у верха, сетевое обновление не запускалось",
+      "sha256": "d7791510e61d4586f36fd301715d823783b450c437a4195464cea38367458711",
+      "measure": {
+        "bandInDom": false,
+        "feedTop": 84,
+        "feedReq": 1
+      }
+    },
+    {
+      "file": "ptr-6-refreshing.png",
+      "label": "Отпустили за порогом: полоса плавно встала на высоту обновления (91 px), знак на месте",
+      "sha256": "b9dd83bb13f5edea21ef775af9932361b0ad9a110650660a0549c5b7073c9ce6"
+    },
+    {
+      "file": "ptr-7-collapse-120ms.png",
+      "label": "Обновление закончилось: полоса плавно схлопывается вверх, а не исчезает рывком (середина возврата) (T = 120 мс)",
+      "sha256": "5080dac490bc9b3c65938fd8210462228d0c001121306a672b32544f79c4f0f5",
+      "viewport": {
+        "w": 420,
+        "h": 860,
+        "dpr": 1
+      },
+      "timelineTMs": 120,
+      "geometry": {
+        "ok": true,
+        "bandH": 11.5625,
+        "n1Top": null
+      },
+      "captureMethod": "WAAPI pause + currentTime, проверка paused и неизменности до/после снимка"
+    },
+    {
+      "file": "ret-0-before-leaving.png",
+      "label": "Лента до ухода в запись: 6 исходных записей, человек у верха (scrollTop = 0)",
+      "sha256": "bddaadfaae76324b230ee828b5b88d9458c0fa68b800c1c5cd4571f216f7ce60"
+    },
+    {
+      "file": "ret-1-drop-060ms.png",
+      "label": "Возврат в ленту: новые записи входят из-под шапки компактной стопкой",
+      "sha256": "419baa211b61173e8609decb19d0c4a2189f8ea710e6e42b95be4e1247809d3b",
+      "viewport": {
+        "w": 1440,
+        "h": 900,
+        "dpr": 1
+      },
+      "timelineTMs": 60,
+      "n1Top": -70.8055419921875,
+      "b1Top": 301.8709716796875
+    },
+    {
+      "file": "ret-2-drop-140ms.png",
+      "label": "Возврат в ленту, T = 140 мс: листы пачки разворачиваются по порядку",
+      "sha256": "1add2c06d12f242a9545d092455ea15fd3ce9601f1a01262301a6055824c744e",
+      "viewport": {
+        "w": 1440,
+        "h": 900,
+        "dpr": 1
+      },
+      "timelineTMs": 140,
+      "n1Top": 36.05811309814453,
+      "b1Top": 451.1920471191406
+    },
+    {
+      "file": "ret-3-drop-230ms.png",
+      "label": "Возврат в ленту, T = 230 мс: пачка в полёте, старые записи плавно уступают место",
+      "sha256": "3438cd2c5da74e6fe85b679bbcacf8252182295533ed30951fd7caf971869ed8",
+      "viewport": {
+        "w": 1440,
+        "h": 900,
+        "dpr": 1
+      },
+      "timelineTMs": 230,
+      "n1Top": 76.55014038085938,
+      "b1Top": 507.7713623046875
+    },
+    {
+      "file": "ret-4-drop-330ms.png",
+      "label": "Возврат в ленту, T = 330 мс: наклон выпрямляется, листы встают на слоты",
+      "sha256": "807b5ea929bf92f5262475da6e77deb1d9e3010688e5750a525df9b983c0ccfe",
+      "viewport": {
+        "w": 1440,
+        "h": 900,
+        "dpr": 1
+      },
+      "timelineTMs": 330,
+      "n1Top": 89.72001647949219,
+      "b1Top": 526.173583984375
+    },
+    {
+      "file": "ret-5-settled.png",
+      "label": "Пачка завершилась после возврата: все записи ровно на месте без остаточного transform",
+      "sha256": "25ac0e3bd9d092d5fe44f67c5e19fd841458f0c06c9760b91d0f6858c1e46e61",
+      "measure": {
+        "ids": [
+          "n1",
+          "n2",
+          "n3",
+          "b1",
+          "b2",
+          "b3"
+        ],
+        "dropLeft": 0,
+        "nonIdentity": 0,
+        "scrollTop": 0
+      }
+    },
+    {
+      "file": "ret-6-from-street-settled.png",
+      "label": "Возврат с улочки в круг с новыми записями: пачка отыграла, записи на месте",
+      "sha256": "3d42a92e8ec1bd9b47b9e53a754b66239beed75462b9fea4bcda828afdc8cf25",
+      "measure": {
+        "firstIds": [
+          "m1",
+          "m2",
+          "n1",
+          "n2",
+          "n3"
+        ],
+        "dropLeft": 0
+      }
+    },
+    {
+      "file": "ret-7-reduced-motion.png",
+      "label": "prefers-reduced-motion: при возврате в ленту новые записи на месте мгновенно, без падения",
+      "sha256": "47279c205afb7f7aa522e2e7a91bc2b928ae21f3488ca5de24751f1e3f4f448e",
+      "measure": {
+        "dropElements": 0,
+        "activeAnims": 0,
+        "firstIds": [
+          "rm1",
+          "rm2"
+        ]
+      }
+    },
+    {
+      "file": "ret-8-scrolled-spot-preserved.png",
+      "label": "Возврат в прокрученную середину ленты при новых сообщениях сверху: пачка не форсируется и не срывает человека наверх",
+      "sha256": "9a992c3d33085343d8cb003c7ebf516562daf98e77ef7cac52510baa71750ebb",
+      "before": {
+        "scrollTop": 950,
+        "anchorId": "n3",
+        "anchorOffset": -110
+      },
+      "after": {
+        "scrollTop": 843,
+        "anchorOffset": 217.5,
+        "s1Present": true,
+        "dropLeft": 0
+      }
+    }
+  ],
+  "scenarios": {
+    "ptr-below-threshold": {
+      "start": {
+        "pulledHeight": 43.296875,
+        "feedTop": 127.296875,
+        "feedReqBefore": 1
+      },
+      "phases": [
+        {
+          "t": 0,
+          "bandHeight": 43.296875
+        },
+        {
+          "t": 60,
+          "bandHeight": 17.5625
+        },
+        {
+          "t": 140,
+          "bandHeight": 3.46875
+        },
+        {
+          "t": 210,
+          "bandHeight": 0.234375
+        }
+      ],
+      "end": {
+        "bandInDom": false,
+        "feedTop": 84,
+        "feedReq": 1
+      }
+    },
+    "ptr-after-refresh": {
+      "midHeight": 11.5625,
+      "end": {
+        "bandInDom": false,
+        "feedReq": 2
+      },
+      "reqBefore": 1
+    },
+    "return-from-post-waapi": {
+      "dropCount": 3,
+      "flipCount": 7,
+      "dropElements": 3,
+      "allPaused": true,
+      "scrollTop": 0
+    },
+    "return-from-post-settled": {
+      "ids": [
+        "n1",
+        "n2",
+        "n3",
+        "b1",
+        "b2",
+        "b3"
+      ],
+      "dropLeft": 0,
+      "nonIdentity": 0,
+      "scrollTop": 0
+    },
+    "after-leave-circle-1": {
+      "url": "/circles",
+      "hasCircleText": true
+    },
+    "return-from-street": {
+      "firstIds": [
+        "m1",
+        "m2",
+        "n1",
+        "n2",
+        "n3"
+      ],
+      "dropLeft": 0
+    },
+    "return-reduced-motion": {
+      "dropElements": 0,
+      "activeAnims": 0,
+      "firstIds": [
+        "rm1",
+        "rm2"
+      ]
+    },
+    "return-scrolled-spot": {
+      "before": {
+        "scrollTop": 950,
+        "anchorId": "n3",
+        "anchorOffset": -110
+      },
+      "after": {
+        "scrollTop": 843,
+        "anchorOffset": 217.5,
+        "s1Present": true,
+        "dropLeft": 0
+      }
+    }
+  },
+  "runtimeErrors": []
+}
