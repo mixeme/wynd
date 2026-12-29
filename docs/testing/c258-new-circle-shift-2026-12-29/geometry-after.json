@@ -5,7 +5,7 @@
     "coldPending": {
       "file": "after-1-before-network.png",
       "label": "Кадр 1: сеть кругов ещё не ответила — первый показ экрана",
-      "sha256": "f9ea5035714bf74a7bce3c26d0b26561b6033880571aca4fa10b8780366bf7fb",
+      "sha256": "3d9f238172bd5c18748a13098f5720857c25e5249e11da35a77483b4d09c371b",
       "viewport": {
         "w": 390,
         "h": 844,
@@ -16,14 +16,14 @@
         "buttonBottom": 579.1,
         "cardTop": 84.7,
         "cardHeight": 86,
-        "cardText": "Wynd\n127.0.0.1:5220",
+        "cardText": "Wynd\n127.0.0.1:5220\nЗагружаем круги…",
         "subLines": [
           {
             "text": "127.0.0.1:5220",
             "h": 20
           },
           {
-            "text": "",
+            "text": "Загружаем круги…",
             "h": 20
           }
         ],
@@ -71,7 +71,7 @@
     "originPending": {
       "file": "after-3-origin-before-network.png",
       "label": "Кадр 3: переход по ?origin= на второй сервер до ответа сети",
-      "sha256": "3bf13e5a3741dfc0f2cd8e99297988bf7529d040bd94e318f0b7c473c76fc707",
+      "sha256": "a1152a8fffb8d151b6108c9bfec1c19aa892ebc96bac2d62449b19cf1069d222",
       "viewport": {
         "w": 390,
         "h": 844,
@@ -82,14 +82,14 @@
         "buttonBottom": 579.1,
         "cardTop": 84.7,
         "cardHeight": 86,
-        "cardText": "У Славы\nzarya.example.org",
+        "cardText": "У Славы\nzarya.example.org\nЗагружаем круги…",
         "subLines": [
           {
             "text": "zarya.example.org",
             "h": 20
           },
           {
-            "text": "",
+            "text": "Загружаем круги…",
             "h": 20
           }
         ],
@@ -136,7 +136,7 @@
     "originCardSubtitlePending": "zarya.example.org",
     "originCardSubtitleLoaded": "zarya.example.org"
   },
-  "sourceCommit": "e656d4261e6a1ac319726438c0f011b3a80cf78e",
+  "sourceCommit": "61b69ab53d678f649fdf035c0f7845f8f7626136",
   "dirtyWebSrc": "",
   "runtimeErrors": []
 }
