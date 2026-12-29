@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount, unmount } from 'svelte';
 import RevivePage from '../../routes/settings/servers/accept/+page.svelte';
 import { apiJson } from '$lib/api/client';
-import { replaceState } from '$app/navigation';
+import { goto, replaceState } from '$app/navigation';
 import { loadArchive, openFile, type LoadedArchive, type ReviveRoom } from './revive';
 import { readRevivePendingSummary } from './revive';
 
@@ -57,18 +57,22 @@ const archive = {
 } as unknown as LoadedArchive;
 
 let serverRequest: NonNullable<ReviveRoom['request']> | undefined;
+let serverMove: Record<string, unknown> | null = null;
 let dispose: (() => Promise<void>) | undefined;
 
 beforeEach(() => {
 	localStorage.clear();
 	vi.mocked(apiJson).mockReset();
 	vi.mocked(replaceState).mockClear();
+	vi.mocked(goto).mockClear();
 	vi.mocked(openFile)
 		.mockReset()
 		.mockResolvedValue({ encrypted: false, src: {} } as never);
 	vi.mocked(loadArchive).mockReset().mockResolvedValue(archive);
 	serverRequest = undefined;
+	serverMove = null;
 	vi.mocked(apiJson).mockImplementation(async (_origin, path, init) => {
+		if (path === '/moves/incoming') return { move: serverMove };
 		if (path === '/revive/place_request' && init?.method === 'POST') {
 			const body = JSON.parse(String(init.body)) as {
 				bytes: number;
@@ -116,10 +120,14 @@ async function mountPage(): Promise<HTMLElement> {
 	return target;
 }
 
-function entryRow(target: HTMLElement): HTMLButtonElement | undefined {
-	return [...target.querySelectorAll('button')].find(
-		(el) => el.classList.contains('row2') && el.textContent?.includes('Место попросили')
-	) as HTMLButtonElement | undefined;
+function entryCard(
+	target: HTMLElement,
+	buttonText = 'Открыть просьбу'
+): HTMLButtonElement | undefined {
+	const card = [...target.querySelectorAll('.task-card')].find((el) =>
+		el.querySelector('button.task-btn')?.textContent?.includes(buttonText)
+	);
+	return card?.querySelector('button.task-btn') as HTMLButtonElement | undefined;
 }
 
 function textButton(target: HTMLElement, text: string): HTMLButtonElement {
@@ -136,9 +144,9 @@ async function pickArchive(target: HTMLElement) {
 }
 
 describe('C253: возврат на «Место попросили» без повторного выбора файла', () => {
-	it('после ухода с 7.31 открывает просьбу с «Принять круг» без чтения .wynd заново', async () => {
+	it('после ухода с 7.31 открывает просьбу карточкой задачи без чтения .wynd заново', async () => {
 		const first = await mountPage();
-		expect(entryRow(first)).toBeUndefined();
+		expect(entryCard(first)).toBeUndefined();
 		await pickArchive(first);
 		await vi.waitFor(() => expect(first.textContent).toContain('Круг сюда не помещается'));
 		textButton(first, 'Попросить место').click();
@@ -154,14 +162,15 @@ describe('C253: возврат на «Место попросили» без п�
 		vi.mocked(loadArchive).mockClear();
 
 		const second = await mountPage();
-		await vi.waitFor(() => expect(entryRow(second)).toBeDefined());
-		entryRow(second)!.click();
+		await vi.waitFor(() => expect(entryCard(second)).toBeDefined());
+		expect(second.querySelector('.task-card')?.textContent).toContain('Оживление из архива');
+		entryCard(second)!.click();
 		await vi.waitFor(() =>
 			expect(second.querySelector('.status-card-title')?.textContent).toBe('Место попросили')
 		);
 		expect(second.textContent).toContain('Семья');
 		expect(second.textContent).toContain('3 записи');
-		expect(second.textContent).toContain('через «Принять круг»');
+		expect(second.textContent).toContain('в «Задачах»');
 		expect(openFile).not.toHaveBeenCalled();
 		expect(loadArchive).not.toHaveBeenCalled();
 		expect(vi.mocked(replaceState).mock.calls.at(-1)?.[0].toString()).toContain('pending=req-c253');
@@ -181,8 +190,8 @@ describe('C253: возврат на «Место попросили» без п�
 		vi.mocked(openFile).mockClear();
 
 		const second = await mountPage();
-		await vi.waitFor(() => expect(entryRow(second)).toBeDefined());
-		entryRow(second)!.click();
+		await vi.waitFor(() => expect(entryCard(second)).toBeDefined());
+		entryCard(second)!.click();
 		await vi.waitFor(() =>
 			expect(second.querySelector('.status-card-title')?.textContent).toBe('Место попросили')
 		);
@@ -191,7 +200,7 @@ describe('C253: возврат на «Место попросили» без п�
 		expect(openFile).not.toHaveBeenCalled();
 	});
 
-	it('если администратор ответил между отрисовкой строки и нажатием, не открывает зависшую 7.31', async () => {
+	it('если администратор ответил между отрисовкой карточки и нажатием, не открывает зависшую 7.31', async () => {
 		const first = await mountPage();
 		await pickArchive(first);
 		await vi.waitFor(() => expect(first.textContent).toContain('Круг сюда не помещается'));
@@ -203,12 +212,76 @@ describe('C253: возврат на «Место попросили» без п�
 		dispose = undefined;
 
 		const second = await mountPage();
-		await vi.waitFor(() => expect(entryRow(second)).toBeDefined());
-		// Ответ администратора пришёл, когда строка уже нарисована.
+		await vi.waitFor(() => expect(entryCard(second)).toBeDefined());
+		// Ответ администратора пришёл, когда карточка уже нарисована.
 		serverRequest = { ...serverRequest!, status: 'approved' };
-		entryRow(second)!.click();
-		await vi.waitFor(() => expect(entryRow(second)).toBeUndefined());
+		entryCard(second)!.click();
+		await vi.waitFor(() => expect(entryCard(second)).toBeUndefined());
 		expect(second.querySelector('.status-card')).toBeNull();
 		expect(readRevivePendingSummary('wynd:revive-pending:a1:')).toBeUndefined();
+	});
+
+	it('показывает параллельно идущий перенос и ожидающую просьбу по архиву двумя карточками', async () => {
+		serverMove = {
+			id: 'm-1',
+			status: 'pulling',
+			source_url: 'https://old.example.org',
+			expires_at: '2026-12-31T12:00:00Z',
+			pulled_bytes: 3000,
+			circle: { name: 'Дача', color: 'teal', posts: 10, members: 4, bytes: 6000 }
+		};
+		serverRequest = {
+			id: 'req-c253',
+			status: 'pending',
+			requested_bytes: 5000,
+			circle_name: 'Семья',
+			operation_key: 'archive:other',
+			created_at: '2026-12-26T09:41:00Z'
+		};
+		const target = await mountPage();
+		await vi.waitFor(() => expect(target.querySelectorAll('.task-card').length).toBe(2));
+		expect(target.textContent).toContain('Задачи');
+		const cards = [...target.querySelectorAll('.task-card')];
+		expect(cards[0].textContent).toContain('Перенос с другого сервера');
+		expect(cards[0].textContent).toContain('Дача');
+		expect(cards[0].querySelector('.meter u')).not.toBeNull();
+		expect(cards[1].textContent).toContain('Оживление из архива');
+		expect(cards[1].textContent).toContain('Семья');
+
+		entryCard(target, 'Открыть перенос')!.click();
+		expect(vi.mocked(goto).mock.calls.at(-1)?.[0]).toContain('/settings/servers/accept/move');
+
+		entryCard(target, 'Открыть просьбу')!.click();
+		await vi.waitFor(() =>
+			expect(target.querySelector('.status-card-title')?.textContent).toBe('Место попросили')
+		);
+	});
+
+	it('не дублирует просьбу места переноса отдельной карточкой оживления', async () => {
+		serverRequest = {
+			id: 'req-move',
+			status: 'pending',
+			requested_bytes: 5000,
+			circle_name: 'Семья',
+			operation_key: 'move:source-circle',
+			created_at: '2026-12-26T09:41:00Z'
+		};
+		serverMove = {
+			id: 'm-draft',
+			status: 'draft',
+			operation_key: 'move:source-circle',
+			source_url: 'https://old.example.org',
+			expires_at: '2026-12-31T12:00:00Z',
+			link_alive: true,
+			fits: false,
+			request: serverRequest,
+			pulled_bytes: 0,
+			circle: { name: 'Семья', color: 'terracotta', posts: 3, members: 2, bytes: 5000 }
+		};
+		const target = await mountPage();
+		await vi.waitFor(() => expect(target.querySelectorAll('.task-card').length).toBe(1));
+		expect(target.querySelector('.task-card')?.textContent).toContain('Перенос с другого сервера');
+		expect(entryCard(target, 'Открыть перенос')).toBeDefined();
+		expect(entryCard(target, 'Открыть просьбу')).toBeUndefined();
 	});
 });

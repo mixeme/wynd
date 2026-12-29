@@ -112,6 +112,8 @@ PhoneFrame, StatusBar, AppBar, CircleBar, BackBar, AdminBar, **ComposeHeader**, 
 
 `StatusCard` — карточка «что происходит» (**#e6-26**, **#e6-31**): `title` и `text`, скругление и подложка карточки; без действия — кнопка или тихая ссылка стоят под ней. `SettingsRow trailingIcon` — значок справа вместо шеврона (скачать файл, **#e6-27**).
 
+`AcceptTaskCard` — карточка задачи принятия круга (C253, план `docs/plans/c253-accept-tasks.plan.md`): `kind` (вид работы), `title` (имя круга), `initial` и `color` плитки, плашка `statusLabel` с точкой (`tone`: `pending` | `active`), `text`, необязательная полоса `progress` (0..1) и кнопка `actionLabel`/`onaction` внутри карточки. Для списка незавершённых задач на «Принять круг» под `<Label>Задачи</Label>`, в любом числе вертикально; не замена пунктам меню.
+
 `PayTermPicker` — срок подписки в панели (**#e10-12**, **#e10-15** и окно включения подписки): одной группой чипы «30 дней», «3 месяца», «Год», «Своё…» (поле дней), «Бессрочно»; `noneLabel` добавляет «Не давать». Привязки `days`, `custom`, `customDays`, `unlimited`, `none`.
 
 `CirclePlace` — «Место» круга (**#e6-15**, **#e6-18**): подпись, шкала и «776 МБ из 1,0 ГБ» (без квоты — «· ограничение не задано», круг полон — «· писать в круг больше нельзя»); `usedBytes`, `quotaBytes`. Одно и то же на «Архиве и очистке» и на «Попросить место».
@@ -186,7 +188,7 @@ Guard: `npm run check:ui` — экран = существующие `$ui` + `$li
 
 ### `data/`
 
-SectionLabel, Avatar, EventDivider, **FeedDayPromptCard**, CircleRow, PostCard, **ReactionBar**, **CommentPreview**, **CommentRow**, **ReactionListRow**, **SettingsRow**, MemberRow, SearchGroupHeader, **SearchResultRow**, **ServerRow**, **ServerPlate**, FoldHeader, **GroupFoldCard**, AttachmentRow, PhotoPlaceholder, PhotoGrid, **MediaTile**, **HintBanner**, **MapBadge**, **MapPostSheet**, MonthLabel, DayCard, DayGrid, DayHeader, EntryDateMark, ArchiveBanner, **PayStreetBanner**, **MentionText**, **AttachmentList**, **QrCode**, **InviteLinkCard**, **EmptyState**, **PullRefresh**, **FeedEnd**, **ResponseEntry**, **PostRef**, **PostByline**, **BylineParts**, **PeekMemberList**, **AboutFooter**, **CirclePlace**, **PayTermPicker**, **PushInstallBlock**, **CollapsibleRows**
+SectionLabel, Avatar, EventDivider, **FeedDayPromptCard**, CircleRow, PostCard, **ReactionBar**, **CommentPreview**, **CommentRow**, **ReactionListRow**, **SettingsRow**, MemberRow, SearchGroupHeader, **SearchResultRow**, **ServerRow**, **ServerPlate**, FoldHeader, **GroupFoldCard**, AttachmentRow, PhotoPlaceholder, PhotoGrid, **MediaTile**, **HintBanner**, **MapBadge**, **MapPostSheet**, MonthLabel, DayCard, DayGrid, DayHeader, EntryDateMark, ArchiveBanner, **PayStreetBanner**, **MentionText**, **AttachmentList**, **QrCode**, **InviteLinkCard**, **EmptyState**, **PullRefresh**, **FeedEnd**, **ResponseEntry**, **PostRef**, **PostByline**, **BylineParts**, **PeekMemberList**, **AboutFooter**, **CirclePlace**, **PayTermPicker**, **PushInstallBlock**, **CollapsibleRows**, **AcceptTaskCard**
 
 `CollapsibleRows` — раскрывающийся блок строк под нажимаемой строкой («Серверы»: карточка сервера и её пункты; план 82, шаг 2): `open` и children. Слайд по высоте `grid-template-rows 0fr → 1fr` за `--anim-dur`/`--anim-ease`; строки остаются в DOM (иначе анимировать нечем), `prefers-reduced-motion` гасит переход.
 

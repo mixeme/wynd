@@ -19,6 +19,8 @@
 	import type { SessionRecord } from '$lib/idb/db';
 	import SettingsRow from '$ui/data/SettingsRow.svelte';
 	import StatusCard from '$ui/data/StatusCard.svelte';
+	import AcceptTaskCard from '$ui/data/AcceptTaskCard.svelte';
+	import Loading from '$ui/Loading.svelte';
 	import MemberRow from '$ui/data/MemberRow.svelte';
 	import IdentityForm from '$ui/forms/IdentityForm.svelte';
 	import PeopleStrip from '$ui/forms/PeopleStrip.svelte';
@@ -71,10 +73,11 @@
 		type ReviveResult,
 		type ReviveRoom
 	} from '$lib/archive/revive';
+	import { fetchIncomingMove, moveErrorText, type IncomingMoveView } from '$lib/circles/movein';
 
 	// «Принять круг» (7.19) и оживление из архива (7.27–7.32, 7.33, 7.34).
-	// Файл и пароль живут только на этом экране. Ожидающую просьбу о месте
-	// (7.31) можно открыть снова без файла — с «Принять круг» (C253).
+	// Файл и пароль живут только на этом экране. Незавершённые задачи принятия
+	// (7.31 и перенос по ссылке) показаны карточками в «Задачах» (C253).
 	// Просим столько, сколько нужно кругу, с запасом до мегабайта: при
 	// округлении до гигабайта «попросить меньше» после отказа было нельзя.
 	const MB = 1024 * 1024;
@@ -99,6 +102,7 @@
 	let serverName = $state('');
 	const host = $derived(displayHost(origin));
 	let freeRoom = $state<ReviveRoom | undefined>();
+	let incomingMove = $state<IncomingMoveView | null>(null);
 	let file = $state<File | undefined>();
 	let opened = $state<OpenedFile | undefined>();
 	let password = $state('');
@@ -147,9 +151,6 @@
 	const circleColor = $derived(
 		circleColorToken in CIRCLE_COLORS ? (circleColorToken as CircleColor) : undefined
 	);
-	const pendingEntry = $derived(
-		step === 'choose' && freeRoom?.request?.status === 'pending' ? freeRoom.request : undefined
-	);
 	const pendingRequest = $derived(
 		step === 'pending' && pendingRoom?.request?.status === 'pending'
 			? pendingRoom.request
@@ -169,11 +170,12 @@
 		myEmail = s?.email ?? '';
 		accountId = s?.account_id ?? '';
 		const saved = readRevivePendingSummary(revivePendingStorageKey(origin, accountId));
-		try {
-			freeRoom = await fetchReviveRoom(origin, saved?.circleBytes ?? 0);
-		} catch {
-			/* без «свободно» */
-		}
+		const [roomRes, moveRes] = await Promise.all([
+			fetchReviveRoom(origin, saved?.circleBytes ?? 0).catch(() => undefined),
+			fetchIncomingMove(origin).catch(() => undefined)
+		]);
+		freeRoom = roomRes;
+		incomingMove = moveRes?.move ?? null;
 		pendingSummary = summaryMatchesRequest(saved, freeRoom?.request) ? saved : undefined;
 		if (saved && !pendingSummary)
 			clearRevivePendingSummary(revivePendingStorageKey(origin, accountId));
@@ -313,7 +315,10 @@
 			room = await fetchReviveRoom(origin, need);
 		}
 		const nextNeed = archive ? need : 0;
-		const nextRoom = await fetchReviveRoom(session.origin, nextNeed);
+		const [nextRoom, nextMoveRes] = await Promise.all([
+			fetchReviveRoom(session.origin, nextNeed),
+			fetchIncomingMove(session.origin).catch(() => undefined)
+		]);
 		const nextInvitable = archive ? await fetchInvitable(session.origin, archive.emails) : 0;
 		const card = await loadServerCard(session.origin);
 		origin = session.origin;
@@ -322,6 +327,7 @@
 		accountId = session.account_id ?? '';
 		serverCard = card;
 		freeRoom = nextRoom;
+		incomingMove = nextMoveRes?.move ?? null;
 		if (archive) room = nextRoom;
 		invitable = nextInvitable;
 		if (!invitable) sendInvites = false;
@@ -482,6 +488,110 @@
 	function day(iso: string | undefined): string {
 		return iso ? formatSessionDay(iso) : '';
 	}
+
+	// C253: незавершённые задачи принятия круга на этом сервере — карточками,
+	// в любом числе. Просьбу места переноса и общую просьбу одного круга не
+	// показываем дважды: просьба переноса уже входит в карточку переноса.
+	type AcceptTaskView = {
+		key: string;
+		kind: string;
+		title: string;
+		initial: string;
+		color?: string;
+		statusLabel: string;
+		tone: 'pending' | 'active';
+		text: string;
+		progress?: number;
+		actionLabel: string;
+		onaction: () => void;
+	};
+	const acceptTasks = $derived.by((): AcceptTaskView[] => {
+		const list: AcceptTaskView[] = [];
+		const openMove = () =>
+			void goto(`/settings/servers/accept/move?origin=${encodeURIComponent(origin)}`);
+		const m = incomingMove;
+		const mColor =
+			m && m.circle.color in CIRCLE_COLORS
+				? CIRCLE_COLORS[m.circle.color as CircleColor].cssVar
+				: undefined;
+		const movePendingCard =
+			!!m && m.status === 'draft' && !m.fits && m.request?.status === 'pending';
+		if (m && (m.status === 'pulling' || m.status === 'reviving')) {
+			list.push({
+				key: `move-${m.id}`,
+				kind: 'Перенос с другого сервера',
+				title: m.circle.name,
+				initial: circleInitial(m.circle.name),
+				color: mColor,
+				statusLabel: 'Идёт перенос',
+				tone: 'active',
+				text:
+					m.status === 'reviving'
+						? `Файлы скачаны с ${displayHost(m.source_url)} — сервер проверяет и собирает круг. Перенос продолжается, даже если закрыть приложение.`
+						: `Скачиваем с ${displayHost(m.source_url)}: ${formatBytes(m.pulled_bytes)} из ${formatBytes(m.circle.bytes)}. Перенос продолжается, даже если закрыть приложение.`,
+				progress:
+					m.status === 'reviving'
+						? 1
+						: m.circle.bytes
+							? Math.min(1, m.pulled_bytes / m.circle.bytes)
+							: 0,
+				actionLabel: 'Открыть перенос',
+				onaction: openMove
+			});
+		} else if (movePendingCard && m?.request) {
+			list.push({
+				key: `move-req-${m.request.id ?? m.id}`,
+				kind: 'Перенос с другого сервера',
+				title: m.circle.name,
+				initial: circleInitial(m.circle.name),
+				color: mColor,
+				statusLabel: 'Место попросили',
+				tone: 'pending',
+				text: `${day(m.request.created_at)} вы попросили ${formatBytes(m.request.requested_bytes)}. Ответ придёт письмом; ссылка действует до ${day(m.expires_at)}.`,
+				actionLabel: 'Открыть перенос',
+				onaction: openMove
+			});
+		} else if (m && m.status === 'failed') {
+			list.push({
+				key: `move-failed-${m.id}`,
+				kind: 'Перенос с другого сервера',
+				title: m.circle.name,
+				initial: circleInitial(m.circle.name),
+				color: mColor,
+				statusLabel: 'Не удался',
+				tone: 'pending',
+				text: moveErrorText(m.error),
+				actionLabel: 'Открыть перенос',
+				onaction: openMove
+			});
+		}
+		const req = freeRoom?.request;
+		if (req?.status === 'pending') {
+			const shownByMove =
+				movePendingCard &&
+				((!!req.id && req.id === m?.request?.id) ||
+					(!!req.operation_key && !!m?.operation_key && req.operation_key === m.operation_key));
+			if (!shownByMove) {
+				const color =
+					pendingSummary && pendingSummary.circleColor in CIRCLE_COLORS
+						? CIRCLE_COLORS[pendingSummary.circleColor as CircleColor].cssVar
+						: undefined;
+				list.push({
+					key: `revive-req-${req.id ?? req.circle_name}`,
+					kind: 'Оживление из архива',
+					title: req.circle_name,
+					initial: circleInitial(req.circle_name),
+					color,
+					statusLabel: 'Место попросили',
+					tone: 'pending',
+					text: `${day(req.created_at)} вы попросили у администратора ${formatBytes(req.requested_bytes)} для этого круга. Ответ придёт письмом.`,
+					actionLabel: 'Открыть просьбу',
+					onaction: () => void openPending()
+				});
+			}
+		}
+		return list;
+	});
 </script>
 
 {#snippet placeAsk(label: string)}
@@ -529,46 +639,57 @@
 	>
 		<FilePicker bind:this={picker} accept=".wynd" onfiles={(files) => void pick(files)} />
 		{#if step === 'choose'}
-			<!-- 7.19: две дороги — перенос по ссылке (план 53) и оживление из файла. -->
-			<ServerRow
-				name={serverCard.info?.name || serverName || host}
-				subtitle={host}
-				detail={freeRoom ? roomCaption(freeRoom, formatBytes) : undefined}
-				gdpr={serverCard.info?.allow_name_erasure}
-				connection={serverCard.connection}
-				variant="select"
-				card
-				top={10}
-				onclick={!busy && !readingNote && !preparing ? () => (choosingServer = true) : undefined}
-			/>
-			<SettingsRow
-				class="mt-16"
-				title="Перенести с другого сервера"
-				subtitle="по ссылке переноса — сервер скачает круг сам"
-				divided="top"
-				onclick={() => goto(`/settings/servers/accept/move?origin=${encodeURIComponent(origin)}`)}
-			/>
-			<SettingsRow
-				title="Оживить из архива"
-				subtitle="из файла круга на этом устройстве"
-				divided="both"
-				onclick={() => picker?.open()}
-			/>
-			<Hint>Круг будет перенесён полностью. Вы станете его владельцем.</Hint>
-			{#if readingNote}
-				<Hint class="ink">{readingNote}</Hint>
-			{/if}
-			<!-- C253: возврат к ожидающей просьбе снизу экрана — её появление после
-			     ответа сервера не двигает строки выше (правило первого кадра). -->
-			{#if pendingEntry}
+			{#if preparing}
+				<!-- Первый кадр = конечный: ждём задачи с сервера, чтобы блок «Задачи»
+				     не вставал над меню после отрисовки (быстрый ответ без спиннера). -->
+				<Loading />
+			{:else}
+				<!-- 7.19: две дороги — перенос по ссылке (план 53) и оживление из файла. -->
+				<ServerRow
+					name={serverCard.info?.name || serverName || host}
+					subtitle={host}
+					detail={freeRoom ? roomCaption(freeRoom, formatBytes) : undefined}
+					gdpr={serverCard.info?.allow_name_erasure}
+					connection={serverCard.connection}
+					variant="select"
+					card
+					top={10}
+					onclick={!busy && !readingNote ? () => (choosingServer = true) : undefined}
+				/>
+				{#if acceptTasks.length}
+					<Label>Задачи</Label>
+					{#each acceptTasks as task (task.key)}
+						<AcceptTaskCard
+							kind={task.kind}
+							title={task.title}
+							initial={task.initial}
+							color={task.color}
+							statusLabel={task.statusLabel}
+							tone={task.tone}
+							text={task.text}
+							progress={task.progress}
+							actionLabel={task.actionLabel}
+							onaction={task.onaction}
+						/>
+					{/each}
+				{/if}
 				<SettingsRow
 					class="mt-16"
-					title="Место попросили"
-					subtitle={`${pendingEntry.circle_name} · ${formatBytes(pendingEntry.requested_bytes)}`}
-					divided="both"
-					opacity={openingPending ? 0.6 : undefined}
-					onclick={() => void openPending()}
+					title="Перенести с другого сервера"
+					subtitle="по ссылке переноса — сервер скачает круг сам"
+					divided="top"
+					onclick={() => goto(`/settings/servers/accept/move?origin=${encodeURIComponent(origin)}`)}
 				/>
+				<SettingsRow
+					title="Оживить из архива"
+					subtitle="из файла круга на этом устройстве"
+					divided="both"
+					onclick={() => picker?.open()}
+				/>
+				<Hint>Круг будет перенесён полностью. Вы станете его владельцем.</Hint>
+				{#if readingNote}
+					<Hint class="ink">{readingNote}</Hint>
+				{/if}
 			{/if}
 		{:else if step === 'pending' && pendingRequest}
 			<!-- 7.31 после ухода и возврата: просьба читается с сервера, файл не нужен. -->
@@ -616,8 +737,8 @@
 				text={`${day(pendingRequest.created_at)} вы попросили у администратора ${formatBytes(pendingRequest.requested_bytes)} для этого круга. Ответ администратора придёт письмом. Когда место дадут, здесь появится кнопка «Оживить круг».`}
 			/>
 			<Hint class="mt-16">
-				Можно уйти и вернуться позже: просьба останется. Вернуться к ней можно через «Принять круг».
-				Файл понадобится, когда место дадут.
+				Можно уйти и вернуться позже: просьба останется. Вернуться к ней можно в «Задачах» на
+				«Принять круг». Файл понадобится, когда место дадут.
 			</Hint>
 		{:else if step === 'password' && file}
 			<!-- 7.27 / 7.28: файл расшифровывается на этом устройстве. -->
@@ -724,8 +845,8 @@
 					text={`${day(room.request.created_at)} вы попросили у администратора ${formatBytes(room.request.requested_bytes)} для этого круга. Ответ администратора придёт письмом. Когда место дадут, здесь появится кнопка «Оживить круг».`}
 				/>
 				<Hint class="mt-16">
-					Можно уйти и вернуться позже: просьба останется. Вернуться к ней можно через «Принять
-					круг». Файл понадобится, когда место дадут.
+					Можно уйти и вернуться позже: просьба останется. Вернуться к ней можно в «Задачах» на
+					«Принять круг». Файл понадобится, когда место дадут.
 				</Hint>
 			{:else if room.request?.status === 'rejected'}
 				<StatusCard
