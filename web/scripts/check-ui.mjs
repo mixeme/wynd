@@ -4,7 +4,7 @@ import { checkProject, formatReport } from './ui-guard.mjs';
 import { checkChromeOwners } from './chrome-guard.mjs';
 import { checkViewportMeta } from './viewport-guard.mjs';
 import { checkDialogFit } from './dialog-guard.mjs';
-import { checkFirstFrameReturn } from './first-frame-guard.mjs';
+import { checkFirstFrameReturn, checkFontEarlyLoad } from './first-frame-guard.mjs';
 import { checkWorkshopBaselineFiles } from '../../docs/visual/workshop-baseline-guard.mjs';
 
 const webRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -60,5 +60,15 @@ if (firstFrameHits.length) {
 	process.exit(1);
 }
 console.log('first-frame-guard: OK (поиск помнит кадр возврата, поле не фокусируется на popstate)');
+// Шрифт первого кадра (§56): @font-face в статическом CSS, preload с crossorigin.
+const fontEarlyHits = checkFontEarlyLoad(webRoot);
+if (fontEarlyHits.length) {
+	console.error(
+		'font-early-guard: шрифт первого кадра снова ждёт монтирования Svelte.\n' +
+			fontEarlyHits.join('\n')
+	);
+	process.exit(1);
+}
+console.log('font-early-guard: OK (@font-face в статическом CSS, preload с crossorigin)');
 // Лесенка вертикальных зазоров (C120) — часть проверки интерфейса.
 await import('./check-spacing.mjs');
