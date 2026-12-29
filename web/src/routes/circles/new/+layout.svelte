@@ -5,7 +5,11 @@
 	import { fetchCircles } from '$lib/circles/circles';
 	import { displayHost } from '$lib/auth/origin';
 	import { WORD, plural } from '$lib/format/plural';
-	import { loadServerCard, type ServerCardState } from '$lib/instance/serverCard';
+	import {
+		loadServerCard,
+		loadServerCardCached,
+		type ServerCardState
+	} from '$lib/instance/serverCard';
 	import { loadSessions } from '$lib/session/session.svelte';
 	import type { SessionRecord } from '$lib/idb/db';
 	import { NEW_CIRCLE_CTX, type NewCircleContext } from '$lib/circles/new-circle';
@@ -67,18 +71,28 @@
 			return;
 		}
 		form.sessions = sessions;
-		const counts: Record<string, number | undefined> = {};
-		const cards: Record<string, ServerCardState> = {};
-		for (const session of sessions) {
-			const [list, card] = await Promise.all([
-				fetchCircles(session.origin).catch(() => undefined),
-				loadServerCard(session.origin)
-			]);
-			counts[session.origin] = list?.length;
-			cards[session.origin] = card;
-		}
-		form.circleCounts = counts;
-		form.serverCards = cards;
+		// Выбор ?origin= применяется до сети (C258): карточка и поля не перескакивают
+		// на другой сервер после ответа fetchCircles.
+		applyOriginFromUrl(sessions);
+		// Снимок карточки сервера из IDB — до сети: имя и GDPR стоят сразу, если были.
+		const cached = await Promise.all(sessions.map((s) => loadServerCardCached(s.origin)));
+		const initialCards: Record<string, ServerCardState> = {};
+		sessions.forEach((s, i) => {
+			if (cached[i]?.info) initialCards[s.origin] = cached[i];
+		});
+		if (Object.keys(initialCards).length) form.serverCards = initialCards;
+		// Серверы спрашиваем параллельно, а не по очереди; слот третьей строки
+		// зарезервирован в ServerRow, поэтому догрузка ничего не сдвигает.
+		await Promise.all(
+			sessions.map(async (session) => {
+				const [list, card] = await Promise.all([
+					fetchCircles(session.origin).catch(() => undefined),
+					loadServerCard(session.origin)
+				]);
+				form.circleCounts = { ...form.circleCounts, [session.origin]: list?.length };
+				form.serverCards = { ...form.serverCards, [session.origin]: card };
+			})
+		);
 		applyOriginFromUrl(sessions);
 		form.ready = true;
 	});

@@ -68,9 +68,10 @@
 				selectedSession.name ||
 				form.serverSubtitle(selectedSession)}
 			subtitle={form.serverSubtitle(selectedSession)}
-			detail={form.serverDetail(selectedSession)}
+			detail={form.serverDetail(selectedSession) ?? (!form.ready ? 'Загружаем круги…' : undefined)}
 			gdpr={form.serverCards[selectedSession.origin]?.info?.allow_name_erasure}
 			connection={form.serverCards[selectedSession.origin]?.connection}
+			reserveCaption
 			variant="select"
 			onclick={openServerPick}
 		/>
