@@ -127,3 +127,59 @@ export function animateShiftDown(
 		);
 	}
 }
+
+const MAX_SEEN_FEEDS = 40;
+const seenFeedIds = new Map<string, string[]>();
+
+/**
+ * C259: последний отрисованный список ID ленты в этой сессии вкладки. Живёт в
+ * модуле, а не в компоненте, чтобы пережить уход на запись или на улочку.
+ */
+export function rememberFeedSeen(key: string, ids: readonly string[]): void {
+	if (!ids.length) return;
+	if (seenFeedIds.has(key)) seenFeedIds.delete(key);
+	seenFeedIds.set(key, [...ids]);
+	if (seenFeedIds.size > MAX_SEEN_FEEDS) {
+		const oldest = seenFeedIds.keys().next().value;
+		if (oldest !== undefined) seenFeedIds.delete(oldest);
+	}
+}
+
+/** Последний увиденный список ленты круга или undefined, если в неё ещё не входили. */
+export function recallFeedSeen(key: string): string[] | undefined {
+	const ids = seenFeedIds.get(key);
+	return ids ? [...ids] : undefined;
+}
+
+/**
+ * FLIP для старых элементов при первичном рендере возврата, когда новые карточки
+ * уже присутствуют в `posts` с первого кадра (C259): их верхние вставленные
+ * карточки стоят в потоке и сдвинули соседей вниз на свою внешнюю высоту. Перед
+ * падением пачки старые элементы визуально стоят на прежних местах (dy < 0).
+ */
+export function initialPrependFlipItems(
+	scroller: HTMLElement,
+	addedIds: readonly string[]
+): FeedFlipItem[] {
+	const addedSet = new Set(addedIds);
+	const st = scroller.scrollTop;
+	let insertedOuterHeight = 0;
+	const items: FeedFlipItem[] = [];
+	for (const child of Array.from(scroller.children)) {
+		if (!(child instanceof HTMLElement)) continue;
+		const id = child.dataset?.postId ?? '';
+		if (id && addedSet.has(id)) {
+			const cs = getComputedStyle(child);
+			insertedOuterHeight +=
+				child.offsetHeight +
+				(Number.parseFloat(cs.marginTop) || 0) +
+				(Number.parseFloat(cs.marginBottom) || 0);
+			continue;
+		}
+		items.push({
+			el: child,
+			prevContentTop: child.getBoundingClientRect().top + st - insertedOuterHeight
+		});
+	}
+	return items;
+}

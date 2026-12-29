@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
 	PTR,
 	pullEnd,
+	pullFinished,
 	pullGap,
 	pullHeight,
 	pullIdle,
 	pullMarkHeight,
 	pullMove,
+	pullReturned,
 	pullSettled,
 	pullStart,
 	pullVisible
@@ -48,12 +50,36 @@ describe('потянуть, чтобы обновить', () => {
 		expect(s.pull).toBe(PTR.maxPull);
 	});
 
-	it('отпустили не дотянув — всё возвращается', () => {
+	it('отпустили не дотянув — полоса плавно возвращается вверх, а не исчезает скачком', () => {
 		let s = pullStart(pullIdle(), 0, 0);
 		s = pullMove(s, PTR.threshold - 5, 0);
+		expect(pullHeight(s)).toBeGreaterThan(PTR.slop);
 		s = pullEnd(s);
+		expect(s.phase).toBe('returning');
+		expect(pullHeight(s)).toBe(0);
+		expect(pullMarkHeight(s)).toBe(0);
+		expect(pullGap(s)).toBe(0);
+		expect(pullVisible(s)).toBe(true);
+		s = pullReturned(s);
 		expect(s).toEqual(pullIdle());
 		expect(pullVisible(s)).toBe(false);
+	});
+
+	it('касание без знака (меньше slop) убирается сразу, без пустой фазы возврата', () => {
+		let s = pullStart(pullIdle(), 0, 0);
+		s = pullMove(s, PTR.slop - 1, 0);
+		s = pullEnd(s);
+		expect(s).toEqual(pullIdle());
+	});
+
+	it('после завершения обновления полоса тоже плавно схлопывается вверх', () => {
+		const refreshing = pullSettled(pullEnd(pullMove(pullStart(pullIdle(), 0, 0), 80, 0)));
+		const finished = pullFinished();
+		expect(finished.phase).toBe('returning');
+		expect(pullVisible(finished)).toBe(true);
+		expect(pullHeight(finished)).toBe(0);
+		expect(pullReturned(refreshing).phase).toBe('refreshing');
+		expect(pullReturned(finished)).toEqual(pullIdle());
 	});
 
 	it('отпустили за чертой — полоса замирает и ждёт паузу', () => {

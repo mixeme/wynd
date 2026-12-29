@@ -21,12 +21,14 @@ export const PTR = {
 	gap: 22,
 	/** Пауза между «отпустил» и запросом — на ней доигрывает знак. */
 	settleMs: 280,
+	/** Плавный возврат полосы вверх (C259): совпадает с --anim-ptr-return-dur. */
+	returnMs: 240,
 	/** До этого хода палец просто касается: тап по кругу или записи у
 	 *  верха списка не должен показывать знак обновления. */
 	slop: 8
 } as const;
 
-export type PullPhase = 'idle' | 'pulling' | 'settling' | 'refreshing';
+export type PullPhase = 'idle' | 'pulling' | 'settling' | 'refreshing' | 'returning';
 
 export interface PullState {
 	phase: PullPhase;
@@ -61,13 +63,17 @@ export function pullMove(state: PullState, y: number, scrollTop: number, x = 0):
 }
 
 /**
- * Палец отпустили. Дальше порога — фаза settling: полоса замирает, а
- * вызывающий через PTR.settleMs зовёт pullSettled. Иначе всё возвращается.
+ * Палец отпустили. Дальше порога — фаза settling: полоса плавно встаёт на
+ * высоту обновления, а через PTR.settleMs вызывающий зовёт pullSettled.
+ * Ниже порога (но знак уже показан) — фаза returning: высота плавно уходит в 0.
  */
 export function pullEnd(state: PullState): PullState {
 	if (state.phase !== 'pulling') return state;
 	if (state.pull > PTR.threshold) {
 		return { phase: 'settling', pull: PTR.restHeight, startY: null };
+	}
+	if (state.pull > PTR.slop) {
+		return { phase: 'returning', pull: 0, startY: null };
 	}
 	return pullIdle();
 }
@@ -78,31 +84,41 @@ export function pullSettled(state: PullState): PullState {
 	return { phase: 'refreshing', pull: PTR.restHeight, startY: null };
 }
 
-/** Обновление закончилось (успехом или ошибкой — неважно). */
+/** Обновление закончилось (успехом или ошибкой): полоса плавно схлопывается вверх. */
 export function pullFinished(): PullState {
+	return { phase: 'returning', pull: 0, startY: null };
+}
+
+/** Плавный возврат доиграл (пауза PTR.returnMs) — полосу можно убрать из потока. */
+export function pullReturned(state: PullState): PullState {
+	if (state.phase !== 'returning') return state;
 	return pullIdle();
 }
 
 /** Высота полосы для отрисовки. */
 export function pullHeight(state: PullState): number {
+	if (state.phase === 'returning') return 0;
 	if (state.phase === 'settling' || state.phase === 'refreshing') return PTR.restHeight + PTR.gap;
 	return pullMarkHeight(state) + pullGap(state);
 }
 
 /** Отступ над знаком: подрастает с жестом до PTR.gap. */
 export function pullGap(state: PullState): number {
+	if (state.phase === 'returning') return 0;
 	if (state.phase === 'settling' || state.phase === 'refreshing') return PTR.gap;
 	return Math.min(PTR.gap, Math.round(state.pull * 0.3));
 }
 
-/** Высота знака внутри полосы: он подрастает вместе с жестом. */
+/** Высота знака внутри полосы: он подрастает вместе с жестом и схлопывается на возврате. */
 export function pullMarkHeight(state: PullState): number {
+	if (state.phase === 'returning') return 0;
 	if (state.phase === 'settling' || state.phase === 'refreshing') return PTR.restHeight;
 	return Math.max(8, state.pull * 0.85);
 }
 
 /** Показывать ли полосу вообще. Касание без хода вниз — ещё не жест. */
 export function pullVisible(state: PullState): boolean {
-	if (state.phase === 'settling' || state.phase === 'refreshing') return true;
+	if (state.phase === 'settling' || state.phase === 'refreshing' || state.phase === 'returning')
+		return true;
 	return state.pull > PTR.slop;
 }
