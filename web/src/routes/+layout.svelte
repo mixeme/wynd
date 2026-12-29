@@ -6,7 +6,8 @@
 	import { initPush } from '$lib/push/push';
 	import {
 		isCirclePanelTransition,
-		shouldAnimateScreenTransition
+		shouldAnimateScreenTransition,
+		skipAuthorScreenTransition
 	} from '$lib/navigation/transitions';
 	import {
 		beginCircleFirstPaint,
@@ -93,12 +94,19 @@
 		return () => window.removeEventListener('keydown', onKey);
 	});
 
+	// Адрес, на который SvelteKit откатит историю (`history.go(-delta)`) после
+	// нашего `nav.cancel()` отменённого шага назад. Откат — служебный возврат на
+	// место, а не переход человека: его переход мы не анимируем (C263).
+	let cancelledBackTarget: string | null = null;
+
 	// «Назад» на уровень вверх и системной кнопкой (план 46, C13).
 	beforeNavigate((nav) => {
 		// Как мы попали на следующий экран: обычным переходом или шагом по
 		// истории. Поиск по возврату не поднимает клавиатуру заново (C160).
 		noteArrival(nav.type);
+		if (nav.type !== 'popstate') cancelledBackTarget = null;
 		if (nav.type === 'popstate' && interceptHistoryBack(nav.delta, nav.from?.url, nav.to?.url)) {
+			cancelledBackTarget = nav.from ? nav.from.url.pathname + nav.from.url.search : null;
 			nav.cancel();
 			return;
 		}
@@ -121,6 +129,21 @@
 		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		const from = nav.from?.url;
 		const to = nav.to?.url;
+		const toKey = to ? to.pathname + to.search : '';
+		const rollback =
+			nav.type === 'popstate' && cancelledBackTarget !== null && toKey === cancelledBackTarget;
+		if (nav.type === 'popstate') cancelledBackTarget = null;
+		// C263: у жеста «назад» iOS своя системная анимация — поверх неё свой
+		// слайд не запускаем; служебный откат отменённого шага тоже без анимации.
+		if (
+			skipAuthorScreenTransition({
+				type: nav.type,
+				event: (nav as { event?: unknown }).event,
+				rollback
+			})
+		) {
+			return;
+		}
 		const search = searchScopeChanges(from, to);
 
 		// Не анимируем «виды одного экрана»: вкладки круга и поиск по кругу
