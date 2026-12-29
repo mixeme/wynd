@@ -1,0 +1,134 @@
+{
+  "tag": "before",
+  "codeRoot": "D:\\Local\\Git\\wynd\\dev\\wynd-c258-base",
+  "scenarios": {
+    "coldPending": {
+      "file": "before-1-before-network.png",
+      "label": "Кадр 1: сеть кругов ещё не ответила — первый показ экрана",
+      "sha256": "adfe672f8adc7afb459543a778005c3b16b034c1442afe01b30af04e69ef7d9a",
+      "viewport": {
+        "w": 390,
+        "h": 844,
+        "dpr": 1
+      },
+      "measure": {
+        "buttonTop": 511.5,
+        "buttonBottom": 559.1,
+        "cardTop": 84.7,
+        "cardHeight": 66,
+        "cardText": "Wynd\n127.0.0.1:5220",
+        "subLines": [
+          {
+            "text": "127.0.0.1:5220",
+            "h": 20
+          }
+        ],
+        "viewport": {
+          "w": 390,
+          "h": 844,
+          "dpr": 1
+        }
+      }
+    },
+    "coldLoaded": {
+      "file": "before-2-after-network.png",
+      "label": "Кадр 2: пришёл ответ сервера — «Ещё 5 ваших кругов»",
+      "sha256": "47d84f46f1a323a52e98fa47ade52b60bb65280c0968b0f71a2a90034c1078eb",
+      "viewport": {
+        "w": 390,
+        "h": 844,
+        "dpr": 1
+      },
+      "measure": {
+        "buttonTop": 531.5,
+        "buttonBottom": 579.1,
+        "cardTop": 84.7,
+        "cardHeight": 86,
+        "cardText": "Wynd\n127.0.0.1:5220\nЕщё 5 ваших кругов",
+        "subLines": [
+          {
+            "text": "127.0.0.1:5220",
+            "h": 20
+          },
+          {
+            "text": "Ещё 5 ваших кругов",
+            "h": 20
+          }
+        ],
+        "viewport": {
+          "w": 390,
+          "h": 844,
+          "dpr": 1
+        }
+      }
+    },
+    "coldButtonShiftPx": 20,
+    "coldCardHeightDeltaPx": 20,
+    "originPending": {
+      "file": "before-3-origin-before-network.png",
+      "label": "Кадр 3: переход по ?origin= на второй сервер до ответа сети",
+      "sha256": "adfe672f8adc7afb459543a778005c3b16b034c1442afe01b30af04e69ef7d9a",
+      "viewport": {
+        "w": 390,
+        "h": 844,
+        "dpr": 1
+      },
+      "measure": {
+        "buttonTop": 511.5,
+        "buttonBottom": 559.1,
+        "cardTop": 84.7,
+        "cardHeight": 66,
+        "cardText": "Wynd\n127.0.0.1:5220",
+        "subLines": [
+          {
+            "text": "127.0.0.1:5220",
+            "h": 20
+          }
+        ],
+        "viewport": {
+          "w": 390,
+          "h": 844,
+          "dpr": 1
+        }
+      }
+    },
+    "originLoaded": {
+      "file": "before-4-origin-after-network.png",
+      "label": "Кадр 4: переход по ?origin= после ответа сети",
+      "sha256": "47eedbfdccae43e45ea42066757f71a0bc88301146efea15dea84f3b75ad7a63",
+      "viewport": {
+        "w": 390,
+        "h": 844,
+        "dpr": 1
+      },
+      "measure": {
+        "buttonTop": 531.5,
+        "buttonBottom": 579.1,
+        "cardTop": 84.7,
+        "cardHeight": 86,
+        "cardText": "У Славы\nzarya.example.org\nЕщё 2 ваших круга",
+        "subLines": [
+          {
+            "text": "zarya.example.org",
+            "h": 20
+          },
+          {
+            "text": "Ещё 2 ваших круга",
+            "h": 20
+          }
+        ],
+        "viewport": {
+          "w": 390,
+          "h": 844,
+          "dpr": 1
+        }
+      }
+    },
+    "originButtonShiftPx": 20,
+    "originCardSubtitlePending": "127.0.0.1:5220",
+    "originCardSubtitleLoaded": "zarya.example.org"
+  },
+  "sourceCommit": "47725217d71e33027b50e6da7692d7802e7e56c4",
+  "dirtyWebSrc": "",
+  "runtimeErrors": []
+}
