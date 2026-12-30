@@ -39,7 +39,7 @@
     "url": "http://127.0.0.1:5226/settings/servers/accept?origin=",
     "sha256": "e70f2de037809b2cb8af2b6b63bbe670767f97a62d8b2dbf9ac11b9cc6e9a803"
   },
-  "vc-02-auto-uploading": {
+  "vc-02-uploading-auto": {
     "width": 390,
     "height": 844,
     "overflow": false,
@@ -62,7 +62,7 @@
         "pill": "Загружаем",
         "kind": "Оживление из архива",
         "title": "Семья",
-        "text": "1,0 ГБ из 3,0 ГБ на сервере. Загрузка идёт — можно уйти по приложению, она продолжится сама.",
+        "text": "1,0 ГБ из 3,0 ГБ на сервере. Загрузка идёт — можно перейти на другой экран, она продолжится сама.",
         "extraText": "",
         "extraRowButtons": [],
         "hintInExtra": "",
@@ -77,9 +77,9 @@
     "doneBlobs": 2,
     "scrollHeight": 844,
     "url": "http://127.0.0.1:5226/settings/servers/accept?origin=",
-    "sha256": "7bcbb440155e9c781f1aa58683bfa15e345a6ed3a9d7d59075fa8c424b63ac04"
+    "sha256": "93f97b3cd62aae4aec4cb77b4d666e9ab54188667f94d67ba720e35c3510021a"
   },
-  "vc-03-uploading-return": {
+  "vc-03-uploading-after-return": {
     "width": 390,
     "height": 844,
     "overflow": false,
@@ -102,7 +102,7 @@
         "pill": "Загружаем",
         "kind": "Оживление из архива",
         "title": "Семья",
-        "text": "2,0 ГБ из 3,0 ГБ на сервере. Загрузка идёт — можно уйти по приложению, она продолжится сама.",
+        "text": "2,0 ГБ из 3,0 ГБ на сервере. Загрузка идёт — можно перейти на другой экран, она продолжится сама.",
         "extraText": "",
         "extraRowButtons": [],
         "hintInExtra": "",
@@ -123,7 +123,7 @@
       "filePicksTotal": 1,
       "spaContextKept": true
     },
-    "sha256": "cd891c80db1dbc746d1150d871f69c58178302ca82586ab9545299b47b807014"
+    "sha256": "89817ee13b282cc2ef1a729041e40de913efeb0162c1ab861786893ab42cf4bd"
   },
   "vc-04-collecting": {
     "width": 390,
