@@ -35,8 +35,7 @@ type Proxy struct {
 	backgroundUpload bool
 }
 
-// bridgeBackgroundField — необязательное поле моста: без флага JSON моста
-// остаётся побайтно прежним (совместимость со старыми страницами и тестами).
+// bridgeBackgroundField — поле моста пишется только при включённом флаге.
 func bridgeBackgroundField(backgroundUpload []bool) string {
 	if len(backgroundUpload) > 0 && backgroundUpload[0] {
 		return `,"backgroundUpload":true`

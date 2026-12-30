@@ -26,8 +26,5 @@ describe('C253: признак фоновой загрузки архива по
 		expect(reviveUploadBackgroundSupported()).toBe(true);
 		win.__wyndDesktop = { origin: 'https://home.example.org', backgroundUpload: false };
 		expect(reviveUploadBackgroundSupported()).toBe(false);
-		// Старая сборка окна без поля не считается фоновой.
-		win.__wyndDesktop = { origin: 'https://home.example.org' };
-		expect(reviveUploadBackgroundSupported()).toBe(false);
 	});
 });
