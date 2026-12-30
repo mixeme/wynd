@@ -88,6 +88,7 @@ function clearModuleState() {
 	for (const k of Object.keys(reviveTaskLists)) delete reviveTaskLists[k];
 	for (const k of Object.keys(liveUploadProgress)) delete liveUploadProgress[k];
 	for (const k of Object.keys(heldReviveSources)) delete heldReviveSources[k];
+	delete (window as unknown as { __wyndReviveBackground?: boolean }).__wyndReviveBackground;
 }
 
 function requestBody(init?: RequestInit): {
@@ -604,6 +605,40 @@ describe('C253: одобрение места автозапускает заг�
 		expect(updated.textContent).not.toContain('Приглашения не отправлены');
 		expect(updated.textContent).not.toContain('Кто войдёт сюда той же почтой');
 		expect(cardButton(updated, 'Открыть круг')).toBeDefined();
+	});
+});
+
+describe('C253: подпись «Загружаем» разная с фоновой загрузкой и без неё (решение владельца 30.12)', () => {
+	it('с фоновой загрузкой говорит «Приложение можно закрыть», без фона — не закрывать приложение', async () => {
+		serverReviveTasks = [
+			{
+				id: 'rt-up-bg',
+				status: 'uploading',
+				circle_name: 'Семья',
+				total_bytes: 3 * GB,
+				uploaded_bytes: GB,
+				created_at: '2026-12-30T00:00:00Z'
+			}
+		];
+		liveUploadProgress['rt-up-bg'] = { uploaded: GB, total: 3 * GB };
+
+		// Без фоновой загрузки (PWA/браузер, Android до нативного воркера).
+		let target = await mountPage();
+		await vi.waitFor(() => expect(cardByText(target, 'Загружаем')).toBeDefined());
+		expect(cardByText(target, 'Загружаем')!.textContent).toContain(
+			'Можно перейти на другой экран, но не закрывайте приложение — загрузка прервётся.'
+		);
+		expect(cardByText(target, 'Загружаем')!.textContent).not.toContain('Приложение можно закрыть');
+		await unmountPage();
+
+		// С фоновой загрузкой (нативный загрузчик Android / окно в трее).
+		(window as unknown as { __wyndReviveBackground?: boolean }).__wyndReviveBackground = true;
+		target = await mountPage();
+		await vi.waitFor(() => expect(cardByText(target, 'Загружаем')).toBeDefined());
+		expect(cardByText(target, 'Загружаем')!.textContent).toContain(
+			'Приложение можно закрыть — загрузка продолжится.'
+		);
+		expect(cardByText(target, 'Загружаем')!.textContent).not.toContain('не закрывайте приложение');
 	});
 });
 

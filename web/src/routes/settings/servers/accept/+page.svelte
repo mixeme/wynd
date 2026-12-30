@@ -65,6 +65,7 @@
 		createReviveTask,
 		type RevivePendingSummary,
 		reviverIsStranger,
+		reviveUploadBackgroundSupported,
 		unlock,
 		type LoadedArchive,
 		type OpenedFile,
@@ -773,7 +774,9 @@
 					tone: stalled ? 'pending' : 'active',
 					text: stalled
 						? `${formatBytes(uploaded)} из ${formatBytes(totalBytes)} уже на сервере. Приложение перезапускали — выберите тот же файл, уже залитое повторно не пойдёт.`
-						: `${formatBytes(uploaded)} из ${formatBytes(totalBytes)} на сервере. Загрузка идёт — можно перейти на другой экран, она продолжится сама.`,
+						: reviveUploadBackgroundSupported()
+							? `${formatBytes(uploaded)} из ${formatBytes(totalBytes)} на сервере. Приложение можно закрыть — загрузка продолжится.`
+							: `${formatBytes(uploaded)} из ${formatBytes(totalBytes)} на сервере. Можно перейти на другой экран, но не закрывайте приложение — загрузка прервётся.`,
 					progress: prog,
 					action: stalled ? 'resume' : undefined,
 					actionLabel: stalled ? 'Выбрать файл и продолжить' : undefined

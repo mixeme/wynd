@@ -964,6 +964,11 @@ func main() {
 	tray.SetIcon(trayIcon)
 	tray.SetTooltip("Wynd Настольный")
 	setupPlatformTray(app, tray, win, shell)
+	// С треем крестик окна лишь прячет его: страница знает, что фоновая
+	// загрузка продолжится и «Приложение можно закрыть» верно (C253).
+	hasTray := platformCanHideToTray(tray)
+	proxy.SetBackgroundUpload(hasTray)
+	proxy.SetEmbeddedUI(desktop.EmbeddedHandler(dist, proxy.Target, "http://"+apiLn.Addr().String(), hasTray))
 	// Закрытие окна любым путём (крестик, Alt+F4, задача) с треем не
 	// завершает программу, а прячет окно: работа продолжается в значке.
 	// На Linux без подтверждённого трея окно закрывается обычным образом.

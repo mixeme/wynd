@@ -16,6 +16,12 @@ export interface DesktopBridge {
 	 * origin — выбранный сервер для данных. Не задано на страницах сервера.
 	 */
 	embedded?: boolean;
+	/**
+	 * Крестик окна прячет его в трей, а фон не троттлится (C66, C253):
+	 * загрузка файлов переживает закрытие окна. Появляется в новых сборках
+	 * оболочки; без поля считаем, что фона после закрытия нет.
+	 */
+	backgroundUpload?: boolean;
 }
 
 export function desktopBridge(): DesktopBridge | undefined {

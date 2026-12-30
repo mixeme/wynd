@@ -1,4 +1,5 @@
 import { localDayOf } from '$lib/journal/present';
+import { desktopBridge } from '$lib/desktop/bridge';
 import { apiFetch, apiJson } from '$lib/api/client';
 import { invalidateSnapshots } from '$lib/idb/db';
 import {
@@ -203,6 +204,25 @@ export function noRoomText(need: string, room: ReviveRoom, fmt: (n: number) => s
 			? `новому кругу здесь дают ${fmt(room.room_bytes)}`
 			: `на сервере свободно ${fmt(room.room_bytes)}`;
 	return `Нужно ${need} — ${has}. Попросите место у администратора или выберите другой сервер.`;
+}
+
+/**
+ * Переживает ли загрузка архива закрытие приложения/окна (C253, решение
+ * владельца 30.12 11:21): подпись на карточке «Загружаем» разная там, где
+ * фоновая загрузка есть, и там, где её нет.
+ * - true: Android с нативным WorkManager-загрузчиком (мост ставит
+ *   `window.__wyndReviveBackground = true`) или Настольное окно, которое
+ *   по крестику прячется в трей (`backgroundUpload` в `__wyndDesktop`).
+ * - false: PWA/браузер (в т.ч. iPhone, где iOS будит JS только на экране) и
+ *   окно без трея. Пока нативного загрузчика архива на Android нет, мост
+ *   флаг не ставит — там честно показывается подпись «без фона».
+ */
+export function reviveUploadBackgroundSupported(): boolean {
+	if (typeof window === 'undefined') return false;
+	if ((window as unknown as { __wyndReviveBackground?: unknown }).__wyndReviveBackground === true) {
+		return true;
+	}
+	return desktopBridge()?.backgroundUpload === true;
 }
 
 export function fetchReviveRoom(origin: string, bytes: number): Promise<ReviveRoom> {
