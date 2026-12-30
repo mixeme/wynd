@@ -1,0 +1,160 @@
+{
+  "pkg": "mixeme.wynd.c253.debug",
+  "taskId": "01a2c809-d673-7ba8-8ddc-06ac5a55fc9b",
+  "cardBeforeKill": [
+    "Б\nОживление из архива\nБольшой круг C253\nЗагружаем\n150 МБ из 3,0 ГБ на сервере. Приложение можно закрыть — загрузка продолжится."
+  ],
+  "preKill": {
+    "blobs": 3,
+    "blobBytes": 150994944,
+    "sessions": [
+      {
+        "id": "01a2c80a-ceb0-7abb-b364-cb93cbb35918",
+        "received": 7340032,
+        "expected": 50331648
+      }
+    ]
+  },
+  "nativeInProgressBeforeKill": [
+    {
+      "id": "01a2c708-82a6-7f2b-b5c9-3e9062c6a414",
+      "sessionId": "01a2c80a-ceb0-7abb-b364-cb93cbb35918",
+      "offset": 0
+    }
+  ],
+  "resumedBeforeKill": "    mResumedActivity: ActivityRecord{e44ac38 u0 com.oppo.launcher/.Launcher t1}\r |  ResumedActivity:ActivityRecord{e44ac38 u0 com.oppo.launcher/.Launcher t1}\r |   ResumedActivity: ActivityRecord{e44ac38 u0 com.oppo.launcher/.Launcher t1}\r",
+  "killCommand": "am crash 31949",
+  "crashStdout": "",
+  "crashStderr": "",
+  "pidAbsentFromPidof": true,
+  "procStatStateAfterKill": "gone",
+  "timeToDeathMs": 3484,
+  "samples": [
+    {
+      "tSec": 0,
+      "blobs": 4,
+      "blobBytes": 201326592,
+      "activeSessions": [],
+      "taskStatus": "uploading",
+      "pids": "",
+      "uiResumed": false
+    },
+    {
+      "tSec": 5,
+      "blobs": 4,
+      "blobBytes": 201326592,
+      "activeSessions": [],
+      "taskStatus": "uploading",
+      "pids": "",
+      "uiResumed": false
+    },
+    {
+      "tSec": 9,
+      "blobs": 4,
+      "blobBytes": 201326592,
+      "activeSessions": [],
+      "taskStatus": "uploading",
+      "pids": "",
+      "uiResumed": false
+    },
+    {
+      "tSec": 14,
+      "blobs": 4,
+      "blobBytes": 201326592,
+      "activeSessions": [],
+      "taskStatus": "uploading",
+      "pids": "",
+      "uiResumed": false
+    },
+    {
+      "tSec": 18,
+      "blobs": 4,
+      "blobBytes": 201326592,
+      "activeSessions": [],
+      "taskStatus": "uploading",
+      "pids": "",
+      "uiResumed": false
+    },
+    {
+      "tSec": 23,
+      "blobs": 4,
+      "blobBytes": 201326592,
+      "activeSessions": [],
+      "taskStatus": "uploading",
+      "pids": "",
+      "uiResumed": false
+    },
+    {
+      "tSec": 27,
+      "blobs": 4,
+      "blobBytes": 201326592,
+      "activeSessions": [],
+      "taskStatus": "uploading",
+      "pids": "",
+      "uiResumed": false
+    },
+    {
+      "tSec": 31,
+      "blobs": 4,
+      "blobBytes": 201326592,
+      "activeSessions": [],
+      "taskStatus": "uploading",
+      "pids": "877",
+      "uiResumed": false
+    },
+    {
+      "tSec": 36,
+      "blobs": 4,
+      "blobBytes": 201326592,
+      "activeSessions": [
+        {
+          "id": "01a2c80b-6a15-765d-bb03-7c0690ea2b19",
+          "received": 40894464
+        }
+      ],
+      "taskStatus": "uploading",
+      "pids": "877",
+      "uiResumed": false
+    },
+    {
+      "tSec": 40,
+      "blobs": 5,
+      "blobBytes": 251658240,
+      "activeSessions": [
+        {
+          "id": "01a2c80b-7b92-7b42-9292-2248b3c38ba1",
+          "received": 40894464
+        }
+      ],
+      "taskStatus": "uploading",
+      "pids": "877",
+      "uiResumed": false
+    },
+    {
+      "tSec": 45,
+      "blobs": 6,
+      "blobBytes": 301989888,
+      "activeSessions": [
+        {
+          "id": "01a2c80b-8d34-775e-a068-e654c9ec1455",
+          "received": 41943040
+        }
+      ],
+      "taskStatus": "uploading",
+      "pids": "877",
+      "uiResumed": false
+    }
+  ],
+  "progressedWithoutUi": true,
+  "uiStayedBackground": true,
+  "processRebornByWorkManager": true,
+  "preSessionIds": [
+    "01a2c80a-ceb0-7abb-b364-cb93cbb35918"
+  ],
+  "samplesWithSameSession": 0,
+  "cardsAfterReopen": [
+    "Б\nОживление из архива\nБольшой круг C253\nЗагружаем\n589 МБ из 3,0 ГБ на сервере. Приложение можно закрыть — загрузка продолжится."
+  ],
+  "buttonsAfterReopen": [],
+  "pidUi": "877"
+}

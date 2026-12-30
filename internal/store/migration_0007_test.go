@@ -103,8 +103,12 @@ func TestPendingCodesMigration0007UpgradesFrom6(t *testing.T) {
 	if err := s.db.QueryRow(`SELECT COALESCE(MAX(version), 0) FROM schema_migrations`).Scan(&latestVer); err != nil {
 		t.Fatal(err)
 	}
-	if latestVer != 8 {
-		t.Fatalf("схема: %d, ждали 8", latestVer)
+	migs, err := loadMigrations()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if latestVer != migs[len(migs)-1].version {
+		t.Fatalf("схема: %d, ждали вершину %d", latestVer, migs[len(migs)-1].version)
 	}
 	if _, err := s.db.Exec(`DELETE FROM circles WHERE id = 'circle'`); err != nil {
 		t.Fatalf("после 0007 удаление круга: %v", err)

@@ -30,6 +30,17 @@ type Proxy struct {
 	// embedded — вшитый клиент (план 66, функция 9): страницы клиента из exe.
 	// Другого источника интерфейса нет: страницы сервера в окно не грузятся.
 	embedded http.Handler
+	// backgroundUpload — крестик окна только прячет его в трей (C66), поэтому
+	// заливка продолжается после закрытия окна (C253).
+	backgroundUpload bool
+}
+
+// bridgeBackgroundField — поле моста пишется только при включённом флаге.
+func bridgeBackgroundField(backgroundUpload []bool) string {
+	if len(backgroundUpload) > 0 && backgroundUpload[0] {
+		return `,"backgroundUpload":true`
+	}
+	return ""
 }
 
 // NewProxy — прокси без выбранного сервера: до выбора отдаёт 503.
@@ -54,7 +65,18 @@ func (p *Proxy) bridgeAPIBase() string {
 	return p.apiBase
 }
 
-func newReverseProxy(u *url.URL, injectBridge bool, apiBase string) *httputil.ReverseProxy {
+// SetBackgroundUpload задаёт признак «приложение можно закрыть» для моста
+// страницы: ставится по platformCanHideToTray оболочки.
+func (p *Proxy) SetBackgroundUpload(enabled bool) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.backgroundUpload = enabled
+	if p.target != nil {
+		p.rp = newReverseProxy(p.target, true, p.apiBase, p.backgroundUpload)
+	}
+}
+
+func newReverseProxy(u *url.URL, injectBridge bool, apiBase string, backgroundUpload ...bool) *httputil.ReverseProxy {
 	rp := httputil.NewSingleHostReverseProxy(u)
 	base := rp.Director
 	rp.Director = func(req *http.Request) {
@@ -76,7 +98,7 @@ func newReverseProxy(u *url.URL, injectBridge bool, apiBase string) *httputil.Re
 	// адрес, хотя окно живёт на wails.localhost. Для чужих серверов (/__srv)
 	// мост не нужен: там только запросы, а не страница.
 	marker := []byte(`<script>window.__wyndDesktop={"origin":` + strconv.Quote(u.String()) +
-		`,"apiBase":` + strconv.Quote(apiBase) + `};</script>`)
+		`,"apiBase":` + strconv.Quote(apiBase) + bridgeBackgroundField(backgroundUpload) + `};</script>`)
 	rp.ModifyResponse = func(res *http.Response) error {
 		if !injectBridge {
 			// Чужой сервер (/__srv) — только данные. Его страница, открытая на
@@ -162,7 +184,7 @@ func (p *Proxy) Set(origin string) error {
 	if err != nil || u.Scheme == "" || u.Host == "" {
 		return fmt.Errorf("%w: %s", ErrInvalidAddress, origin)
 	}
-	p.target, p.rp = u, newReverseProxy(u, true, p.apiBase)
+	p.target, p.rp = u, newReverseProxy(u, true, p.apiBase, p.backgroundUpload)
 	return nil
 }
 

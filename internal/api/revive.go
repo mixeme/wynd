@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -224,22 +225,10 @@ func (s *Server) handleReviveCircle(w http.ResponseWriter, r *http.Request) {
 		writeError(w, err)
 		return
 	}
-	if body.Manifest.Format != archive.FullFormat {
-		writeDomainError(w, chronicle.ErrArchiveTables)
-		return
-	}
-	if !archive.FullFormatKnown(body.Manifest.FormatVersion) {
-		writeDomainError(w, fmt.Errorf("%w: archive format %d is no longer supported", chronicle.ErrArchiveTables, body.Manifest.FormatVersion))
-		return
-	}
-	newMember, greeting, err := body.NewMember.parse()
+	tables, newMember, greeting, err := body.convertForRevive()
 	if err != nil {
-		writeError(w, err)
+		writeDomainError(w, err)
 		return
-	}
-	tables := map[string]chronicle.FullArchiveTable{}
-	for name, t := range body.Tables {
-		tables[name] = chronicle.FullArchiveTable{Name: name, Columns: t.Columns, Rows: t.Rows}
 	}
 	out, err := s.reviveFromTables(r.Context(), reviveRequest{
 		NewMember:     newMember,
@@ -275,9 +264,31 @@ func (s *Server) handleReviveCircle(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// convertForRevive — общая проверка формата и разбор пакета для POST /revive и
+// фоновой задачи /revive/tasks/{id}/start.
+func (b *reviveBody) convertForRevive() (map[string]chronicle.FullArchiveTable, *chronicle.ReviveNewMember, string, error) {
+	if b.Manifest.Format != archive.FullFormat {
+		return nil, nil, "", chronicle.ErrArchiveTables
+	}
+	if !archive.FullFormatKnown(b.Manifest.FormatVersion) {
+		return nil, nil, "", fmt.Errorf("%w: archive format %d is no longer supported", chronicle.ErrArchiveTables, b.Manifest.FormatVersion)
+	}
+	newMember, greeting, err := b.NewMember.parse()
+	if err != nil {
+		return nil, nil, "", err
+	}
+	tables := map[string]chronicle.FullArchiveTable{}
+	for name, t := range b.Tables {
+		tables[name] = chronicle.FullArchiveTable{Name: name, Columns: t.Columns, Rows: t.Rows}
+	}
+	return tables, newMember, greeting, nil
+}
+
 // reviveRequest — круг из строк архива: от устройства (оживление) или от
 // самого сервера (перенос, план 53).
 type reviveRequest struct {
+	// TaskID — задача фонового оживления (C253), если сбор идёт фоновым воркером.
+	TaskID        string
 	AccountID     string
 	FormatVersion int
 	SchemaVersion int
@@ -416,7 +427,7 @@ func (s *Server) reviveFromTables(ctx context.Context, in reviveRequest) (revive
 	if approved != nil {
 		placeRequestID = approved.ID
 	}
-	res, err := s.Chronicle.ReviveCircle(ctx, chronicle.ReviveInput{
+	revIn := chronicle.ReviveInput{
 		PlaceRequestID: placeRequestID,
 		FormatVersion:  in.FormatVersion,
 		SchemaVersion:  in.SchemaVersion,
@@ -427,7 +438,15 @@ func (s *Server) reviveFromTables(ctx context.Context, in reviveRequest) (revive
 		Now:            time.Now(),
 		MovedFrom:      in.MovedFrom,
 		NewMember:      in.NewMember,
-	})
+	}
+	if in.TaskID != "" {
+		taskID := in.TaskID
+		revIn.BeforeCommit = func(ctx context.Context, tx *sql.Tx, res chronicle.ReviveResult) error {
+			verified := res.Posts == in.Posts && res.Bytes == archiveBytes
+			return chronicle.SaveReviveTaskCircleTx(ctx, tx, taskID, res.CircleID, res.Posts, res.Names, res.Bytes+res.TextBytes, verified)
+		}
+	}
+	res, err := s.Chronicle.ReviveCircle(ctx, revIn)
 	if err != nil {
 		if errors.Is(err, chronicle.ErrInvalid) {
 			log.Printf("revive: %v", err)

@@ -1,0 +1,33 @@
+{
+  "crashed_server_pid": 18136,
+  "restarted_server_pid": 9332,
+  "restart_wait_seconds": 17.59,
+  "task_final": {
+    "circle_color": "terracotta",
+    "circle_name": "Большой круг C253",
+    "created_at": "2026-12-30T13:26:57Z",
+    "id": "01a2c721-e834-79a1-8e04-eb462fff6d88",
+    "result": {
+      "already_here": 0,
+      "bytes": 3221308402,
+      "circle_id": "01a2c724-4516-7c0e-9d79-3292c9d06764",
+      "invited": 0,
+      "names": 1,
+      "not_joined": 0,
+      "posts": 64,
+      "verified": true
+    },
+    "status": "done",
+    "total_bytes": 3221225472,
+    "uploaded_bytes": 3221225472
+  },
+  "circles_in_db": [
+    [
+      "01a2c724-4516-7c0e-9d79-3292c9d06764",
+      "Большой круг C253"
+    ]
+  ],
+  "log_lines": [
+    "2026/12/30 16:29:17 data dir: D:\\Local\\Git\\wynd\\dev\\c253-live\\target-data"
+  ]
+}

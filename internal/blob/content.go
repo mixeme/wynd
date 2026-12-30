@@ -188,8 +188,11 @@ func (s *Store) publishVerified(ctx context.Context, b Blob, part, sessionID str
 	if err != nil {
 		return Blob{}, err
 	}
-	_, err = tx.ExecContext(ctx, `INSERT INTO blobs(id,account_id,sha256,size_bytes,mime_type,original_filename,storage_path,status,created_at,content_sha256)
-		VALUES(?,?,?,?,?,?,?,'complete',?,?)`, b.ID, b.AccountID, b.SHA256, b.SizeBytes, b.MimeType, nullableString(b.OriginalFilename), rel, formatTime(b.CreatedAt), b.SHA256)
+	// revive_task_id берётся из сессии в этой же транзакции до её удаления:
+	// у активных сессий и уже принятых блобов задачи сумма байт остаётся верной.
+	_, err = tx.ExecContext(ctx, `INSERT INTO blobs(id,account_id,sha256,size_bytes,mime_type,original_filename,storage_path,status,created_at,content_sha256,revive_task_id)
+		SELECT ?,?,?,?,?,?,?,'complete',?,?, (SELECT revive_task_id FROM upload_sessions WHERE id = ?)`,
+		b.ID, b.AccountID, b.SHA256, b.SizeBytes, b.MimeType, nullableString(b.OriginalFilename), rel, formatTime(b.CreatedAt), b.SHA256, sessionID)
 	if err != nil {
 		return Blob{}, err
 	}

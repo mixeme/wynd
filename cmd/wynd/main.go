@@ -151,6 +151,7 @@ func runServer() {
 		// Переносы кругов (план 53): то же для архивов под перенос.
 		apiSrv.RecoverMoveArchives(baseCtx)
 		apiSrv.ResumeIncomingMoves(baseCtx)
+		apiSrv.ResumeReviveTasks(baseCtx)
 		maybeRunRoutine(baseCtx, authSvc, blobsDir, ch, blobStore, mailSvc, pushSvc, apiSrv.PublicURL())
 		apiSrv.MaybeSendServerTrouble(baseCtx, time.Now().UTC())
 		expireFullArchives(baseCtx, apiSrv)

@@ -1,0 +1,19 @@
+{
+  "directFetch": {
+    "status": 200,
+    "ok": true,
+    "headers": {
+      "cache-control": "no-store",
+      "client-via": "shouldInterceptRequest",
+      "content-length": "25249917, 25249917",
+      "content-type": "application/octet-stream, application/octet-stream",
+      "x-content-type-options": "nosniff"
+    },
+    "blobSize": 25249917,
+    "blobType": "application/octet-stream, application/octet-stream"
+  },
+  "pagePath": "/settings/servers/accept",
+  "pageText": "Оживить круг\nСЕРВЕР\nСтенд C264 локально\n127.0.0.1:7694\nквота по умолчанию 1,0 ГБ\nСервер хранит данные незашифрованными. Выбирайте сервер, которому доверяете, или запустите свой.\nАРХИВ\nК\nКруг проверки C264\n1 запись · 1 участник · 24 МБ\nАрхив собран 30 декабря 2026 на сервере 127.0.0.1:7694. Последняя запись — 30 декабря.\nУЧАСТНИКИ\nРазослать приглашения\nкроме вас, в круге никого нет\nОживить круг",
+  "prefsHasUriAfterRestore": true,
+  "prefsXmlAfter": "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\r\n<map>\r\n    <long name=\"size\" value=\"0\" />\r\n    <string name=\"origin\">http://127.0.0.1:7694/</string>\r\n    <string name=\"name\">c264-test.wynd</string>\r\n    <string name=\"uri\">file:///storage/emulated/0/Android/data/mixeme.wynd.c264.debug/files/c264-test.wynd</string>\r\n    <string name=\"token\">[скрыт]</string>\r\n</map>"
+}

@@ -247,3 +247,24 @@ Worktree `dev/wynd-android-blank-start` удалён, ветка `android-blank-
 
 ### Состояние дерева
 - Код main 3c46f102, сессия меняет только документы. Тестовые пользовательские и админские сессии завершены, временный wynd3 и свои файлы удалены. Подписанный Wynd на OPPO вернулся на исходную улицу; основное дерево занято другой работой.
+
+## 30.12.2026 — C264: `ArchiveStore.intercept` без дублей `Content-Type` и `Content-Length` (ветка `fix-c264-archive-intercept`)
+
+### Сделано
+- Исправлена отдача запомненного `.wynd` странице в `ArchiveStore.intercept`: карта заголовков вынесена в `responseHeaders()` (`Cache-Control: no-store`, `X-Content-Type-Options: nosniff`) без ручных `Content-Type` и `Content-Length` — их ставит сам WebView из параметра `mimeType` и потока. Добавлен JUnit-тест `archiveResponseHeadersLeaveContentTypeAndLengthToWebView` в `ArchiveStoreTest`.
+- Живая проверка на OPPO CPH1931 в изолированном временном пакете `mixeme.wynd.c264.debug` (базовый прогон из `origin/main`, контрольный с правкой): до правки `fetch` получал `content-type: application/octet-stream, application/octet-stream`, `content-length: 25249917, 25249917` и `blob.type` с запятой; после правки — одиночные `application/octet-stream` и `25249917`, `blob.type` чистый, `HEAD` без склейки. На реальном перезапуске процесса без JS-обёрток `restoreArchive` восстановил настоящий архив (25 249 917 байт, вложение 24 МиБ) до экрана обзора без `forget`, а оживление восстановленного файла дошло до «Готово» (`verified`, без дубля). Протокол и снимки — `docs/testing/c264-android-restore-2026-12-30/README.md`.
+- Гейты: все Gradle-задачи CI из `.github/workflows/android.yaml` (`testStandardDebugUnitTest`, `testFdroidDebugUnitTest`, `lintStandardDebug`, `lintFdroidDebug`, `lintStandardRelease`, `lintFdroidRelease`, `assembleStandardRelease`, `assembleFdroidRelease`) — `BUILD SUCCESSFUL` на чистом `build.gradle`.
+- В реестре C264 перенесён из «в работе» в «ждёт выпуска» (закрытие — после подписанного APK с правкой); закрытая карточка C264 удалена из `docs/plans/debt.plans.md`, запись добавлена в `CHANGELOG.md` (`Unreleased`).
+
+### Открыто и дальше
+1. Выпустить подписанный APK Android с этой правкой (в том же выпуске, что и C253 с WorkManager-заливкой) и закрыть C264; на подписанном пакете можно повторить выбор `.wynd` штатным системным пикером, перезапуск приложения и восстановление.
+
+### Решения
+- `Content-Type` задаётся только параметром `mimeType` конструктора `WebResourceResponse`; `Content-Length` в `responseHeaders` не ставится вручную — его выставляет WebView.
+
+### Грабли
+- `ArchiveStore.remember` пишет prefs через `apply()` — при вызове из временной инструментации без последующего синхронного `commit()` `finish()` инструментации гасит процесс до сброса на диск, и prefs остаётся пустым (выглядит как `open() == null` ещё до всякой страницы).
+- На Android клиент вшитый в APK — свежий Java-код проверяется только пересобранным и установленным APK, а не обращением к серверу.
+
+### Состояние дерева
+- Ветка `fix-c264-archive-intercept` вливается в `main` через fast-forward push; worktree `dev/wynd-c264-archive-intercept` и ветка после влития удаляются. Временная инструментация и правка `applicationId` не коммитились. На телефоне тестовые пакеты C264 удалены, пакеты prod владельца и C260/C262 не менялись; локальный сервер 7694 остановлен, временный каталог `dev/c264-live` удаляется после переноса результатов.

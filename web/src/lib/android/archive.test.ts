@@ -86,3 +86,76 @@ describe('android archive bridge', () => {
 		expect(requests.map((request) => request.op)).toEqual(['open', 'forget']);
 	});
 });
+
+describe('android native revive upload bridge (C253)', () => {
+	beforeEach(() => {
+		vi.resetModules();
+		delete (window as unknown as { __wyndArchive?: unknown }).__wyndArchive;
+	});
+
+	it('reports background capability and passes enqueue and statuses', async () => {
+		const { port, requests } = fake((request) => {
+			if (request.op === 'revive_caps') return { id: request.id, backgroundUpload: true };
+			if (request.op === 'revive_enqueue') return { id: request.id, ok: true };
+			return {
+				id: request.id,
+				tasks: [
+					{
+						server_task_id: 'rt1',
+						state: 'uploading',
+						uploaded_bytes: 10,
+						total_bytes: 20,
+						error: ''
+					},
+					{ server_task_id: '', state: 'bogus' }
+				]
+			};
+		});
+		(window as unknown as { __wyndArchive?: Port }).__wyndArchive = port;
+		const { androidReviveBackgroundSupported, androidReviveEnqueue, androidReviveStatuses } =
+			await import('./archive');
+
+		expect(await androidReviveBackgroundSupported()).toBe(true);
+		expect(
+			await androidReviveEnqueue({
+				serverTaskId: 'rt1',
+				origin: 'https://srv.test',
+				token: 'tok',
+				sendInvites: true,
+				blobs: [
+					{
+						id: 'b1',
+						sha256: 'h1',
+						size: 20,
+						mime: 'image/jpeg',
+						filename: 'a.jpg',
+						entry: 'media/b1.jpg'
+					}
+				]
+			})
+		).toBe(true);
+		const statuses = await androidReviveStatuses();
+		expect(statuses).toEqual([
+			{ server_task_id: 'rt1', state: 'uploading', uploaded_bytes: 10, total_bytes: 20 }
+		]);
+		const enqueue = requests.find((r) => r.op === 'revive_enqueue');
+		expect(enqueue?.server_task_id).toBe('rt1');
+		expect(enqueue?.token).toBe('tok');
+	});
+
+	it('returns false for background support without the Android bridge', async () => {
+		const { androidReviveBackgroundSupported, androidReviveEnqueue, androidReviveStatuses } =
+			await import('./archive');
+		expect(await androidReviveBackgroundSupported()).toBe(false);
+		expect(await androidReviveStatuses()).toEqual([]);
+		expect(
+			await androidReviveEnqueue({
+				serverTaskId: 'rt1',
+				origin: 'https://srv.test',
+				token: 'tok',
+				sendInvites: false,
+				blobs: []
+			})
+		).toBe(false);
+	});
+});

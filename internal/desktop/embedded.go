@@ -21,7 +21,7 @@ import (
 // EmbeddedHandler отдаёт файлы вшитого клиента с SPA-фолбэком на index.html.
 // origin — выбранный сервер для моста (может быть пустым: моста тогда нет),
 // apiBase — локальный порт API окна.
-func EmbeddedHandler(dist fs.FS, origin func() string, apiBase string) http.Handler {
+func EmbeddedHandler(dist fs.FS, origin func() string, apiBase string, backgroundUpload ...bool) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -47,7 +47,7 @@ func EmbeddedHandler(dist fs.FS, origin func() string, apiBase string) http.Hand
 			isIndex = true
 		}
 		if isIndex {
-			data = injectBridge(data, origin(), apiBase)
+			data = injectBridge(data, origin(), apiBase, backgroundUpload...)
 			w.Header().Set("Cache-Control", "no-cache")
 		} else {
 			w.Header().Set("Cache-Control", "public, max-age=3600")
@@ -71,12 +71,13 @@ var bridgeMarker = []byte(`window.__wyndDesktop={`)
 
 // injectBridge вставляет мост окна в index.html до </head>; уже вставленный
 // мост (страница из старой сборки) не дублируется.
-func injectBridge(body []byte, origin, apiBase string) []byte {
+func injectBridge(body []byte, origin, apiBase string, backgroundUpload ...bool) []byte {
 	if bytes.Contains(body, bridgeMarker) {
 		return body
 	}
 	marker := []byte(`<script>window.__wyndDesktop={"origin":` + strconv.Quote(origin) +
-		`,"apiBase":` + strconv.Quote(apiBase) + `,"embedded":true};</script>`)
+		`,"apiBase":` + strconv.Quote(apiBase) + `,"embedded":true` +
+		bridgeBackgroundField(backgroundUpload) + `};</script>`)
 	if at := bytes.Index(bytes.ToLower(body), []byte("</head>")); at >= 0 {
 		next := make([]byte, 0, len(body)+len(marker))
 		next = append(next, body[:at]...)

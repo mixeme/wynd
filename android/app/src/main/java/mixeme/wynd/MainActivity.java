@@ -166,6 +166,7 @@ public final class MainActivity extends Activity implements MediaChromeClient.In
             queueBridge = NativeQueueBridge.attach(this, webView, server);
             archiveBridge = ArchiveBridge.attach(this, webView, server);
             NativeQueueWorker.schedule(this);
+            ReviveArchiveWorker.resume(this);
         } else startup = new StartupBridge(this, webView, catalog, failedUrl);
         AndroidBridge.attach(this, webView, server);
         SystemBarsFrame bars = new SystemBarsFrame(this, webView);

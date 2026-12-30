@@ -1,4 +1,5 @@
 import { localDayOf } from '$lib/journal/present';
+import { desktopBridge } from '$lib/desktop/bridge';
 import { apiFetch, apiJson } from '$lib/api/client';
 import { invalidateSnapshots } from '$lib/idb/db';
 import {
@@ -205,6 +206,25 @@ export function noRoomText(need: string, room: ReviveRoom, fmt: (n: number) => s
 	return `Нужно ${need} — ${has}. Попросите место у администратора или выберите другой сервер.`;
 }
 
+/**
+ * Переживает ли загрузка архива закрытие приложения/окна (C253, решение
+ * владельца 30.12 11:21): подпись на карточке «Загружаем» разная там, где
+ * фоновая загрузка есть, и там, где её нет.
+ * - true: Android с нативным WorkManager-загрузчиком (мост ставит
+ *   `window.__wyndReviveBackground = true`) или Настольное окно, которое
+ *   по крестику прячется в трей (`backgroundUpload` в `__wyndDesktop`).
+ * - false: PWA/браузер (в т.ч. iPhone, где iOS будит JS только на экране) и
+ *   окно без трея. Пока нативного загрузчика архива на Android нет, мост
+ *   флаг не ставит — там честно показывается подпись «без фона».
+ */
+export function reviveUploadBackgroundSupported(): boolean {
+	if (typeof window === 'undefined') return false;
+	if ((window as unknown as { __wyndReviveBackground?: unknown }).__wyndReviveBackground === true) {
+		return true;
+	}
+	return desktopBridge()?.backgroundUpload === true;
+}
+
 export function fetchReviveRoom(origin: string, bytes: number): Promise<ReviveRoom> {
 	return apiJson<ReviveRoom>(origin, `/revive/room?bytes=${Math.max(0, Math.floor(bytes))}`);
 }
@@ -219,6 +239,54 @@ export async function requestRevivePlace(
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify({ bytes, circle_name: circleName, operation_key: operationKey })
+	});
+}
+
+/** Задача оживления из архива, которую помнит сервер (C253): загрузка и сборка. */
+export type ReviveTaskStatus = 'uploading' | 'collecting' | 'done' | 'failed';
+
+export interface ReviveTask {
+	id: string;
+	status: ReviveTaskStatus;
+	circle_name: string;
+	circle_color?: string;
+	total_bytes: number;
+	uploaded_bytes: number;
+	created_at: string;
+	error?: string;
+	result?: ReviveResult;
+}
+
+export function fetchReviveTasks(origin: string): Promise<{ tasks: ReviveTask[] }> {
+	return apiJson<{ tasks: ReviveTask[] }>(origin, '/revive/tasks');
+}
+
+export function createReviveTask(
+	origin: string,
+	body: { circle_name: string; circle_color?: string; total_bytes: number; operation_key?: string }
+): Promise<ReviveTask> {
+	return apiJson(origin, '/revive/tasks', {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify(body)
+	});
+}
+
+export function startReviveTask(
+	origin: string,
+	id: string,
+	body: {
+		manifest: LoadedArchive['manifest'];
+		tables: LoadedArchive['tables'];
+		blob_map: Record<string, string>;
+		send_invites: boolean;
+		new_member?: { name: string; gender: '' | 'm' | 'f'; body?: string };
+	}
+): Promise<ReviveTask> {
+	return apiJson(origin, `/revive/tasks/${encodeURIComponent(id)}/start`, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify(body)
 	});
 }
 
@@ -248,6 +316,105 @@ export function archiveOperationKey(archive: LoadedArchive): string {
 	return JSON.stringify(['archive', archive.manifest.server, id]);
 }
 
+/**
+ * C253: короткое описание архива для возврата к 7.31 без повторного выбора файла.
+ * Сам файл и пароль здесь не хранятся: для просмотра ожидающей просьбы сервер
+ * уже знает статус, имя и объём просьбы, а локальное описание возвращает карточку
+ * круга 7.31 с этого устройства.
+ */
+export interface RevivePendingSummary {
+	requestId: string;
+	operationKey: string;
+	circleName: string;
+	circleColor: string;
+	circleBytes: number;
+	posts: number;
+	members: number;
+	snapshotAt: string;
+	lastEntry: string;
+	server: string;
+}
+
+export function revivePendingStorageKey(origin: string, accountId: string): string {
+	return `wynd:revive-pending:${accountId}:${origin}`;
+}
+
+export function revivePendingSummaryFromArchive(
+	requestId: string,
+	archive: LoadedArchive
+): RevivePendingSummary {
+	return {
+		requestId,
+		operationKey: archiveOperationKey(archive),
+		circleName: String(archive.manifest.circle_name),
+		circleColor: archive.circleColor,
+		circleBytes: archive.circleBytes,
+		posts: archive.posts,
+		members: archive.members,
+		snapshotAt: archive.manifest.snapshot_at,
+		lastEntry: archive.lastEntry,
+		server: archive.manifest.server
+	};
+}
+
+export function readRevivePendingSummary(key: string): RevivePendingSummary | undefined {
+	try {
+		if (typeof localStorage === 'undefined') return undefined;
+		const raw = localStorage.getItem(key);
+		if (!raw) return undefined;
+		const item = JSON.parse(raw) as Partial<RevivePendingSummary> | null;
+		if (
+			!item ||
+			typeof item.requestId !== 'string' ||
+			typeof item.circleName !== 'string' ||
+			typeof item.circleBytes !== 'number'
+		) {
+			return undefined;
+		}
+		return {
+			requestId: item.requestId,
+			operationKey: typeof item.operationKey === 'string' ? item.operationKey : '',
+			circleName: item.circleName,
+			circleColor: typeof item.circleColor === 'string' ? item.circleColor : '',
+			circleBytes: item.circleBytes,
+			posts: Number(item.posts) || 0,
+			members: Number(item.members) || 0,
+			snapshotAt: typeof item.snapshotAt === 'string' ? item.snapshotAt : '',
+			lastEntry: typeof item.lastEntry === 'string' ? item.lastEntry : '',
+			server: typeof item.server === 'string' ? item.server : ''
+		};
+	} catch {
+		return undefined;
+	}
+}
+
+export function saveRevivePendingSummary(key: string, summary: RevivePendingSummary): void {
+	try {
+		localStorage.setItem(key, JSON.stringify(summary));
+	} catch {
+		/* без хранилища точка входа всё равно работает по серверной просьбе */
+	}
+}
+
+export function clearRevivePendingSummary(key: string): void {
+	try {
+		localStorage.removeItem(key);
+	} catch {
+		/* хранилище недоступно */
+	}
+}
+
+export function summaryMatchesRequest(
+	summary: RevivePendingSummary | undefined,
+	request: ReviveRoom['request']
+): boolean {
+	if (!summary || !request) return false;
+	return (
+		summary.requestId === request.id ||
+		(!!summary.operationKey && summary.operationKey === request.operation_key)
+	);
+}
+
 /** Новые просьбы связаны с операцией; старые клиенты оставляли только имя круга. */
 export function operationPlaceRequest(
 	room: ReviveRoom | undefined,
@@ -271,7 +438,8 @@ async function uploadOne(
 	origin: string,
 	archive: LoadedArchive,
 	blob: ArchiveBlob,
-	onBytes: (n: number) => void
+	onBytes: (n: number) => void,
+	taskId?: string
 ): Promise<string> {
 	const session = await apiJson<{ id: string }>(origin, '/uploads', {
 		method: 'POST',
@@ -279,7 +447,8 @@ async function uploadOne(
 		body: JSON.stringify({
 			expected_size: blob.size,
 			mime_type: blob.mime,
-			filename: blob.filename || undefined
+			filename: blob.filename || undefined,
+			...(taskId ? { revive_task_id: taskId } : {})
 		})
 	});
 	let offset = 0;
@@ -332,7 +501,8 @@ async function uploadOne(
 export async function uploadArchiveFiles(
 	origin: string,
 	archive: LoadedArchive,
-	onProgress: (sent: number, total: number) => void
+	onProgress: (sent: number, total: number) => void,
+	taskId?: string
 ): Promise<Record<string, string>> {
 	const { blobs: have } = await apiJson<{ blobs: Record<string, string> }>(
 		origin,
@@ -354,10 +524,16 @@ export async function uploadArchiveFiles(
 			onProgress(sent, archive.bytes);
 			continue;
 		}
-		map[blob.id] = await uploadOne(origin, archive, blob, (n) => {
-			sent += n;
-			onProgress(sent, archive.bytes);
-		});
+		map[blob.id] = await uploadOne(
+			origin,
+			archive,
+			blob,
+			(n) => {
+				sent += n;
+				onProgress(sent, archive.bytes);
+			},
+			taskId
+		);
 	}
 	return map;
 }
@@ -372,6 +548,21 @@ export interface ReviveResult {
 	not_joined: number;
 	/** Уже на этом сервере: письмо им не нужно, круг у них в списке. */
 	already_here?: number;
+}
+
+/** Текст состояния «Не удалось» карточки задачи по коду серверного отказа (C253). */
+export function reviveTaskFailureText(code: string | undefined): string {
+	switch (code) {
+		case 'no_room':
+			return 'Круг не собрался: на сервере не хватило места. Залитые файлы остались на сервере.';
+		case 'archive_invalid':
+			return 'Круг не собрался: сервер не принял данные архива. Залитые файлы остались на сервере.';
+		case 'blob_missing':
+		case 'blob_mismatch':
+			return 'Круг не собрался: часть файлов не дошла или не сошлась сумма. Повторите — уже лежащие на сервере файлы заново не пойдут.';
+		default:
+			return 'Круг не собрался. Залитые файлы остались на сервере — можно повторить.';
+	}
 }
 
 /** Скольким людям из архива уйдёт письмо: тем, чьей почты на сервере нет (7.29). */

@@ -38,9 +38,11 @@ const ArchiveFormatVersion = 3
 // Схема 7 — каскад ON DELETE CASCADE у pending_codes.invite_id (миграция 0007:
 // удаление круга больше не срывается висящим кодом входа по приглашению).
 // Таблицы круга не менялись — правила оживления те же, что у схемы 6.
+// Схема 9 — служебная таблица задач оживления revive_tasks и связь сессий
+// загрузки с задачей (миграция 0009, C253); таблицы круга не менялись.
 // Схема 8 — индексы для каскада удаления круга и ссылок на блобы (миграция 0008,
 // C254). Таблицы и триггеры в схеме не менялись — правила оживления те же.
-var ReviveSchemaVersions = []int{1, 2, 3, 4, 5, 6, 7, 8}
+var ReviveSchemaVersions = []int{1, 2, 3, 4, 5, 6, 7, 8, 9}
 
 // ReviveSchemaKnown — оживляет ли сервер архив такой разметки и схемы.
 func ReviveSchemaKnown(formatVersion, schema int) bool {
@@ -87,6 +89,10 @@ type ReviveInput struct {
 	SameServer bool
 	// afterInsert — доделать в той же транзакции, до служебной строки.
 	afterInsert func(ctx context.Context, tx *sql.Tx, circleID string) error
+	// BeforeCommit — после всех вычислений res (Bytes/TextBytes), до коммита
+	// транзакции оживления. Нужен задачам оживления (C253): связь задачи с
+	// созданным кругом фиксируется атомарно с самим кругом.
+	BeforeCommit func(ctx context.Context, tx *sql.Tx, res ReviveResult) error
 }
 
 // ReviveNewMember — кто оживляет, если он не прежний владелец (7.29в).
@@ -407,6 +413,11 @@ func (c *Chronicle) ReviveCircle(ctx context.Context, in ReviveInput) (ReviveRes
 	// Текст уже сочли триггеры базы.
 	if err := tx.QueryRowContext(ctx, `SELECT text_bytes FROM circles WHERE id = ?`, res.CircleID).Scan(&res.TextBytes); err != nil {
 		return res, err
+	}
+	if in.BeforeCommit != nil {
+		if err := in.BeforeCommit(ctx, tx, res); err != nil {
+			return res, err
+		}
 	}
 	return res, tx.Commit()
 }
