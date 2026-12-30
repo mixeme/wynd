@@ -50,7 +50,7 @@
 
 **Где.** `internal/store/migrate.go` — `migrate`, `rejectFormerNumberings`, `loadMigrations`, `applyMigration`; `internal/store/migrations/0001_schema.sql`; `internal/store/migrations/legacy/0001–0017` (embed только в `migrate_test.go`).
 
-**Маркер.** Таблица `schema_migrations`. Текущая база — четыре отметки: `0` (маяк свёртки), `1` (базовая схема), `2` (сессии устройств, план 72 — `0002_sessions_device.sql`: `device`, `last_seen_at` в `sessions`) и `3` (имя автора в поиске — `0003_search_author.sql`, 0.58.0). Следующая миграция — `0004_*.sql`; таблицу `schema_migrations` создаёт код, не файл. Архивы: `chronicle.ReviveSchemaVersions` = {1, 2} — таблицы круга между ними не менялись, оживление по одним правилам.
+**Маркер.** Таблица `schema_migrations`. Текущая база — отметки `0` (маяк свёртки) и файлы `0001`–`0009` (`0009_revive_tasks.sql`, C253: служебная таблица `revive_tasks` задач оживления и nullable `revive_task_id` в `upload_sessions` и `blobs`; таблицы кругов и их триггеры не меняются). Следующая миграция — `0010_*.sql`; таблицу `schema_migrations` создаёт код, не файл. Архивы: `chronicle.ReviveSchemaVersions` включает схему 9 — таблицы круга в `0009` не менялись, оживление по одним правилам.
 
 **Что делает сейчас.**
 
