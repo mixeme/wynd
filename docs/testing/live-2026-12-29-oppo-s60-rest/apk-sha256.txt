@@ -1,0 +1,4 @@
+e2939dbf6c090f9826fcd95016dbde8b15d519a75f0d9eb1671e21f4d263edb3  Push 0.1.5 (официальный GitHub Release push-v0.1.5, wynd-push.apk)
+d1fb95a58b0b786544a860191b5fcfd0959ff16fe825a7774470e695cec3a69f  Push 0.1.14 (официальный GitHub Release push-v0.1.14, wynd-push.apk)
+ef1d3f3c29aa7885290d878245b53e8f4b3db67c9805155888b4057542ba366d  Wynd 0.1.31 (официальный GitHub Release android-v0.1.31, wynd-android.apk)
+185b30a136183c83a7685b1f0402f533684a0f12e123726ac87fc34749eb6baf  Wynd debug 0.1.31-debug (локальная сборка assembleStandardDebug из origin/main cd1d72c3)

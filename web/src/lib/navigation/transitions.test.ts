@@ -7,7 +7,51 @@ vi.mock('$lib/session/layout.svelte', () => ({
 	initLayoutMode: () => () => {}
 }));
 
-import { isCircleTabPath, shouldAnimateScreenTransition } from './transitions';
+import {
+	isCircleTabPath,
+	shouldAnimateScreenTransition,
+	skipAuthorScreenTransition
+} from './transitions';
+
+describe('skipAuthorScreenTransition (C263)', () => {
+	it('пропускает свой переход при системной анимации жеста iOS (hasUAVisualTransition)', () => {
+		expect(
+			skipAuthorScreenTransition({
+				type: 'popstate',
+				event: { hasUAVisualTransition: true }
+			})
+		).toBe(true);
+	});
+
+	it('не пропускает обычный popstate без системной анимации', () => {
+		expect(
+			skipAuthorScreenTransition({
+				type: 'popstate',
+				event: { hasUAVisualTransition: false }
+			})
+		).toBe(false);
+		expect(skipAuthorScreenTransition({ type: 'popstate' })).toBe(false);
+	});
+
+	it('не применяет флаг системной анимации к программным переходам (goto/ссылка)', () => {
+		expect(
+			skipAuthorScreenTransition({
+				type: 'goto',
+				event: { hasUAVisualTransition: true }
+			})
+		).toBe(false);
+	});
+
+	it('не анимирует служебный откат отменённого шага истории', () => {
+		expect(
+			skipAuthorScreenTransition({
+				type: 'popstate',
+				event: { hasUAVisualTransition: false },
+				rollback: true
+			})
+		).toBe(true);
+	});
+});
 
 describe('shouldAnimateScreenTransition', () => {
 	it('анимирует реальную смену экрана', () => {

@@ -18,6 +18,30 @@ import { splitLayout } from '$lib/session/layout.svelte';
  * Поиск по кругу (поиск ↔ поиск по кругу) анимируется отдельным классом
  * `search-scope-transition` (см. search-scope.ts) — здесь он не учитывается.
  */
+/**
+ * C263: свой View Transition нельзя запускать, когда переход уже сыграла сама
+ * система (`PopStateEvent.hasUAVisualTransition === true` — жест «назад» в iOS
+ * Safari/PWA): иначе экраны сдвигаются дважды и накладывают снимки друг на друга.
+ * Второй случай — внутренний откат истории после того, как наш `beforeNavigate`
+ * отменил `popstate` (`interceptHistoryBack` + `nav.cancel()` → `history.go(-delta)`):
+ * возврат на место тоже должен быть мгновенным, без нашего повторного слайда.
+ * SvelteKit 3 передаёт исходный `PopStateEvent` в поле `event` объекта навигации
+ * (`nav.event`, в публичном типе `OnNavigate` поле не объявлено).
+ */
+export function hasUaVisualTransition(type: string | undefined, event: unknown): boolean {
+	if (type !== 'popstate' || !event || typeof event !== 'object') return false;
+	return (event as { hasUAVisualTransition?: unknown }).hasUAVisualTransition === true;
+}
+
+export function skipAuthorScreenTransition(opts: {
+	type?: string;
+	event?: unknown;
+	rollback?: boolean;
+}): boolean {
+	if (opts.rollback) return true;
+	return hasUaVisualTransition(opts.type, opts.event);
+}
+
 export function isCircleTabPath(pathname: string): boolean {
 	return /^\/circles\/[^/]+(\/(days|grid|map|responses))?\/?$/.test(pathname);
 }

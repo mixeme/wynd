@@ -50,6 +50,27 @@ func TestProfileBridgeDoesNotGuessAServerOrUseUnrequestedCredentials(t *testing.
 	}
 }
 
+func TestServerPageRefreshesReservedMoveSource(t *testing.T) {
+	a, source, target := profileTestApp(t)
+	if _, err := a.workshop.ReserveMove(source.ID, target.ID); err != nil {
+		t.Fatal(err)
+	}
+	// Without SSH the Wizard returns a page describing the missing connection.
+	// The bridge must reach that read rather than reject its own move reservation.
+	if page, err := a.ServerPage(source.ID); err != nil || page.OK || page.Message == "" {
+		t.Fatal("could not refresh the reserved source", page, err)
+	}
+	if _, err := a.ServerPage(target.ID); !errors.Is(err, workshop.ErrProfileBusy) {
+		t.Fatal("reserved destination is accessible", err)
+	}
+	if _, err := a.Service(source.ID, "start"); !errors.Is(err, workshop.ErrProfileBusy) {
+		t.Fatal("move reservation no longer protects service operations", err)
+	}
+	if err := a.Disconnect(source.ID); !errors.Is(err, workshop.ErrProfileBusy) {
+		t.Fatal("move reservation no longer protects the source connection", err)
+	}
+}
+
 func TestSelfUpdateBridgeRejectsWorkOnAnyProfile(t *testing.T) {
 	a, p, q := profileTestApp(t)
 	entered, release, done := make(chan struct{}), make(chan struct{}), make(chan error, 1)

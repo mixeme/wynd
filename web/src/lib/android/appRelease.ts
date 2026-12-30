@@ -7,7 +7,9 @@
  * GitHub недоступен или ответ не разобрался — остаётся страница выпусков:
  * человек дойдёт до APK сам.
  */
-export const ANDROID_RELEASES_PAGE = 'https://github.com/mixeme/wynd/releases?q=android-v';
+// Без параметра ?q=: на GitHub q фильтрует заголовки выпусков («Wynd Android X.Y.Z»),
+// а не теги — адрес ?q=android-v открывал пустую выдачу «No releases found» (C264).
+export const ANDROID_RELEASES_PAGE = 'https://github.com/mixeme/wynd/releases';
 
 const RELEASES_API = 'https://api.github.com/repos/mixeme/wynd/releases?per_page=100';
 const TAG_PREFIX = 'android-v';

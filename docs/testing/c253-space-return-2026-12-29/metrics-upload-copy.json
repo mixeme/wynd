@@ -1,0 +1,84 @@
+{
+  "up-bg-yes": {
+    "width": 390,
+    "height": 844,
+    "overflow": false,
+    "serverCard": {
+      "top": 58,
+      "left": 16,
+      "width": 358,
+      "height": 86
+    },
+    "statusCardsCount": 0,
+    "cards": [
+      {
+        "rect": {
+          "top": 184.7,
+          "left": 16,
+          "width": 358,
+          "height": 123.9
+        },
+        "fitsInViewport": true,
+        "pill": "Загружаем",
+        "kind": "Оживление из архива",
+        "title": "Семья",
+        "text": "1,0 ГБ из 3,0 ГБ на сервере. Приложение можно закрыть — загрузка продолжится.",
+        "extraText": "",
+        "extraRowButtons": [],
+        "hintInExtra": "",
+        "buttons": [],
+        "hasMeter": true,
+        "emptyExtra": false,
+        "emptyFoot": false
+      }
+    ],
+    "fileChangeCount": 1,
+    "spaAlive": null,
+    "doneBlobs": 2,
+    "scrollHeight": 844,
+    "url": "http://127.0.0.1:5227/settings/servers/accept?origin=",
+    "backgroundMode": true,
+    "sha256": "72c54e41f12590c21d97de1b971242456ff6269eadf27f37c6698d7be17dfd56"
+  },
+  "up-bg-no": {
+    "width": 390,
+    "height": 844,
+    "overflow": false,
+    "serverCard": {
+      "top": 58,
+      "left": 16,
+      "width": 358,
+      "height": 86
+    },
+    "statusCardsCount": 0,
+    "cards": [
+      {
+        "rect": {
+          "top": 184.7,
+          "left": 16,
+          "width": 358,
+          "height": 142.7
+        },
+        "fitsInViewport": true,
+        "pill": "Загружаем",
+        "kind": "Оживление из архива",
+        "title": "Семья",
+        "text": "1,0 ГБ из 3,0 ГБ на сервере. Можно перейти на другой экран, но не закрывайте приложение — загрузка прервётся.",
+        "extraText": "",
+        "extraRowButtons": [],
+        "hintInExtra": "",
+        "buttons": [],
+        "hasMeter": true,
+        "emptyExtra": false,
+        "emptyFoot": false
+      }
+    ],
+    "fileChangeCount": 1,
+    "spaAlive": null,
+    "doneBlobs": 2,
+    "scrollHeight": 844,
+    "url": "http://127.0.0.1:5227/settings/servers/accept?origin=",
+    "backgroundMode": false,
+    "sha256": "4f3a7e9ae16941fcb3333cd6b4ac4a14339372868b6324ce23f4f3cc94034517"
+  }
+}

@@ -91,6 +91,12 @@ describe('последний выпуск приложения Android (C139)', 
 			apkUrl: 'https://github.com/mixeme/wynd/releases/download/android-v0.1.5/wynd-android.apk',
 			pageUrl: 'https://github.com/mixeme/wynd/releases/tag/android-v0.1.5'
 		});
-		expect(ANDROID_RELEASES_PAGE).toContain('github.com/mixeme/wynd/releases');
+		expect(ANDROID_RELEASES_PAGE).toBe('https://github.com/mixeme/wynd/releases');
+	});
+
+	it('запасная страница выпусков — полный список без фильтра q (C264)', () => {
+		const url = new URL(ANDROID_RELEASES_PAGE);
+		expect(url.origin + url.pathname).toBe('https://github.com/mixeme/wynd/releases');
+		expect(url.searchParams.get('q')).toBeNull();
 	});
 });

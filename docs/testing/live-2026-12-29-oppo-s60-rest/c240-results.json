@@ -1,0 +1,100 @@
+{
+  "root": {
+    "online_btn": {
+      "enabled": "true",
+      "clickable": "true",
+      "bounds": "[32,870][688,966]",
+      "cx": 360,
+      "cy": 918
+    },
+    "offline_samples": [
+      "false",
+      "false",
+      "false",
+      "false"
+    ],
+    "offline_texts": [
+      "Войти",
+      "Wynd",
+      "wynd2.mixfed.ru",
+      "Сервер не отвечает",
+      "ПОЧТА",
+      "Пришлём код для входа. Пароля нет.",
+      "Получить код",
+      "У меня есть приглашение",
+      "Wynd"
+    ],
+    "offline_btn_with_email": {
+      "enabled": "false",
+      "clickable": "true",
+      "bounds": "[32,870][688,970]",
+      "cx": 360,
+      "cy": 920
+    },
+    "offline_email_present": true,
+    "network_off_confirmed": true,
+    "network_on_confirmed": true,
+    "restored_samples": [
+      "true"
+    ],
+    "pass_offline": true,
+    "pass_online_restore": true
+  },
+  "join": {
+    "online_btn": {
+      "enabled": "true",
+      "clickable": "true",
+      "bounds": "[32,874][688,970]",
+      "cx": 360,
+      "cy": 922
+    },
+    "offline_samples": [
+      "false",
+      "false",
+      "false",
+      "false",
+      "false",
+      "false"
+    ],
+    "offline_btn": {
+      "enabled": "false",
+      "clickable": "true",
+      "bounds": "[32,874][688,974]",
+      "cx": 360,
+      "cy": 924
+    },
+    "offline_email_present": false,
+    "offline_texts": [
+      "Войти на сервер",
+      "Wynd",
+      "wynd2.mixfed.ru",
+      "Сервер не отвечает",
+      "АДРЕС СЕРВЕРА",
+      "Wynd2.mixfed.ru",
+      "Для регистрации нужна ссылка-приглашение. Если вы уже на этом сервере — войдите своей почтой.",
+      "ПОЧТА",
+      "Получить код",
+      "ЕСТЬ ПРИГЛАШЕНИЕ",
+      "Ссылку в круг даёт любой его участник, на сервер — тот, кто его держит.",
+      "Сканировать QR-код",
+      "Фото с QR-кодом",
+      "Wynd"
+    ],
+    "network_off_confirmed": true,
+    "network_on_confirmed": true,
+    "restored_samples": [
+      "true"
+    ],
+    "pass_offline": true,
+    "pass_online_restore": true
+  },
+  "apk": "official signed Wynd 0.1.31 (versionCode 1031) from GitHub Release android-v0.1.31",
+  "c240_commits_in_tag": [
+    "6b53470c",
+    "e52f75a5"
+  ],
+  "notes": {
+    "root": "On `/` tested both immediately after SPA return and after filling a valid email offline; email remained in field and button stayed disabled (enabled=false).",
+    "join": "On `/join?from=servers` address was Wynd2.mixfed.ru; email field ended up empty after blur helper (label tap did not focus input), so offline_email_present=false. This does not affect canSendCode: in join/+page.svelte line 64 canSendCode = instance !== undefined && serverConnection === undefined (email is not part of the formula)."
+  }
+}

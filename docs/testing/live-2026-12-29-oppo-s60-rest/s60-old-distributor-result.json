@@ -1,0 +1,36 @@
+{
+  "push_default_after": "push.wynd.mixfed.ru",
+  "push_ui_after": [
+    "Приложения",
+    "Уведомления могут не доставляться. Проверьте разрешения и оптимизацию батареи.",
+    "Закрыть",
+    "Проверить",
+    "Вышла версия 0.1.14",
+    "Позже",
+    "Обновить",
+    "Сервер по умолчанию",
+    "push.wynd.mixfed.ru",
+    "Wynd",
+    "push.wynd.mixfed.ru · 1 подписка",
+    "Wynd Push только доставляет уведомления. Сами уведомления показывают приложения."
+  ],
+  "wynd_notify_after_restart": [
+    "Что нового? Wynd 0.77: коротко о том, что изменилось",
+    "Q QA60OldPush В круге: SecondOld60 сегодня, 19:31",
+    "Wynd"
+  ],
+  "endpoint_before": [
+    [
+      "01a2c2bc-91c2-7110-9b04-b4a29eed036d",
+      "5Rnv4"
+    ]
+  ],
+  "endpoint_after": [
+    [
+      "01a2c2bc-91c2-7110-9b04-b4a29eed036d",
+      "5Rnv4"
+    ]
+  ],
+  "endpoint_unchanged": true,
+  "delivery_ok": true
+}
