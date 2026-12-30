@@ -1,0 +1,6 @@
+b01a622d035f2cb5a5cb8c162f60f34037582edd02edc91d877f43ae3c26457a  live-s48-0-push-before-uninstall.png
+cd47a414275bb22c3a96a55747c3693853d335b0519171f742523d16e631df31  live-s48-1-notify-after-real-uninstall.png
+0a2adc1e2c33ebcc2598888b6aac455964c1b349db754aa0f37de6dd305a5d62  live-s48-2-street-after-real-uninstall.png
+12e7849276c58ba785b09a1ab12f8e4553a710a1e9972d7d693553542bab8cd4  live-s48-3-push-after-restore.png
+233ba1440ce406506f92562ea32fb2c39955760cdf8d8a8a42ab1f7df33c0e8e  live-s48-4-prod-notify-restored.png
+9a3602751bfbfcd7c94a253c5d814e5356ea376e0f2db827ab9a60b6d56b093b  live-s48-extra-play-protect-dialog.png
