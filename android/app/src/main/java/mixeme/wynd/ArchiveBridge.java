@@ -90,7 +90,7 @@ final class ArchiveBridge {
                     response.put("ok", true);
                     break;
                 case "revive_status":
-                    response.put("tasks", reviveQueue.statusJson(origin.url()));
+                    response.put("tasks", reviveQueue.statusJson(bareOrigin()));
                     break;
                 default:
                     throw new Reject("unknown");
@@ -117,10 +117,15 @@ final class ArchiveBridge {
         String archiveUri = ArchiveStore.uriString(activity, origin);
         if (archiveUri.isEmpty()) throw new Reject("archive_unavailable");
         // Origin записи и HTTP-запросов воркера — всегда доверенный origin моста
-        // (на своём сервере страница держит origin пустой строкой).
-        request.put("origin", origin.url());
+        // (на своём сервере страница держит origin пустой строкой) без хвостового /.
+        request.put("origin", bareOrigin());
         reviveQueue.enqueue(request, archiveUri);
         ReviveArchiveWorker.schedule(activity);
+    }
+
+    private String bareOrigin() {
+        String s = origin.url();
+        return s.endsWith("/") ? s.substring(0, s.length() - 1) : s;
     }
 
     private void uploadChanged() {
