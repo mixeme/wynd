@@ -60,7 +60,8 @@ final class ArchiveStore {
             // Новый выбор заменяет прежний: старое постоянное право снимаем,
             // иначе оно висит до перезапуска (C187).
             String previous = prefs.getString(KEY_URI, "");
-            if (!previous.isEmpty() && !previous.equals(uri.toString())) {
+            if (!previous.isEmpty() && !previous.equals(uri.toString())
+                    && !ReviveArchiveQueue.get(context).isUriReferenced(previous)) {
                 try {
                     resolver.releasePersistableUriPermission(
                             Uri.parse(previous), Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -104,7 +105,7 @@ final class ArchiveStore {
     static synchronized void forget(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         String raw = prefs.getString(KEY_URI, "");
-        if (!raw.isEmpty()) {
+        if (!raw.isEmpty() && !ReviveArchiveQueue.get(context).isUriReferenced(raw)) {
             try {
                 context.getContentResolver().releasePersistableUriPermission(
                         Uri.parse(raw), Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -154,6 +155,13 @@ final class ArchiveStore {
         return new WebResourceResponse("text/plain", "UTF-8", 410, "Gone",
                 Collections.emptyMap(),
                 new ByteArrayInputStream("archive unavailable".getBytes(StandardCharsets.UTF_8)));
+    }
+
+    /** Строка URI текущего выбранного архива этого сервера — для нативной фоновой заливки. */
+    static synchronized String uriString(Context context, ServerOrigin origin) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        if (!origin.url().equals(prefs.getString(KEY_ORIGIN, ""))) return "";
+        return prefs.getString(KEY_URI, "");
     }
 
     private static Stored load(Context context, ServerOrigin origin) {

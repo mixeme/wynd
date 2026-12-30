@@ -15,12 +15,25 @@ import java.util.Collections;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Мост выбранного `.wynd` (план 50, 5.4): только главный фрейм выбранного origin. */
+/**
+ * Мост выбранного `.wynd` (план 50, 5.4 и C253): только главный фрейм выбранного
+ * origin. Помимо чтения файла ставит нативную фоновую заливку архива через
+ * WorkManager (`revive_enqueue`) и отдаёт её живой статус (`revive_status`).
+ */
 final class ArchiveBridge {
+    // Список блобов большого архива в JSON моста: до 16 МБ текста сообщения.
+    private static final int MAX_RAW = 16 * 1024 * 1024;
+    private static final long EVENT_INTERVAL_MS = 400;
+
     private final Activity activity;
     private final WebView web;
     private final ServerOrigin origin;
+    private final ReviveArchiveQueue reviveQueue;
+    private final ReviveArchiveQueue.Listener uploadListener = this::uploadChanged;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    private final Runnable dispatchUploadEvent = this::emitUploadEvent;
+    private long lastEventAt;
+    private boolean trailingScheduled;
     private boolean destroyed;
 
     static ArchiveBridge attach(Activity activity, WebView web, ServerOrigin origin) {
@@ -36,6 +49,8 @@ final class ArchiveBridge {
         this.activity = activity;
         this.web = web;
         this.origin = origin;
+        this.reviveQueue = ReviveArchiveQueue.get(activity);
+        reviveQueue.setListener(uploadListener);
     }
 
     private void onMessage(WebView view, WebMessageCompat message, Uri source, boolean mainFrame,
@@ -44,7 +59,7 @@ final class ArchiveBridge {
                 || !origin.contains(web.getUrl())
                 || message.getType() != WebMessageCompat.TYPE_STRING) return;
         String raw = message.getData();
-        if (raw == null || raw.length() > 2048) return;
+        if (raw == null || raw.length() > MAX_RAW) return;
         worker.execute(() -> handle(raw, reply));
     }
 
@@ -67,21 +82,74 @@ final class ArchiveBridge {
                     ArchiveStore.forget(activity);
                     response.put("ok", true);
                     break;
+                case "revive_caps":
+                    response.put("backgroundUpload", true);
+                    break;
+                case "revive_enqueue":
+                    enqueueRevive(request);
+                    response.put("ok", true);
+                    break;
+                case "revive_status":
+                    response.put("tasks", reviveQueue.statusJson(origin.url()));
+                    break;
                 default:
-                    throw new IllegalArgumentException("unknown");
+                    throw new Reject("unknown");
             }
             final String answer = response.toString();
             final int replyId = id;
             activity.runOnUiThread(() -> post(reply, answer, replyId));
         } catch (Exception error) {
             final int replyId = id;
+            final String code = error instanceof Reject ? ((Reject) error).code : "invalid";
             try {
                 final String answer = new JSONObject().put("id", replyId)
-                        .put("error", "invalid").toString();
+                        .put("error", code).toString();
                 activity.runOnUiThread(() -> post(reply, answer, replyId));
             } catch (Exception ignored) {
                 // Страница получит тайм-аут.
             }
+        }
+    }
+
+    private void enqueueRevive(JSONObject request) throws Exception {
+        String expectedOrigin = origin.url();
+        if (!expectedOrigin.equals(request.optString("origin", ""))) throw new Reject("origin");
+        String token = request.optString("token", "");
+        if (token.isEmpty()) throw new Reject("token");
+        String archiveUri = ArchiveStore.uriString(activity, origin);
+        if (archiveUri.isEmpty()) throw new Reject("archive_unavailable");
+        reviveQueue.enqueue(request, archiveUri);
+        ReviveArchiveWorker.schedule(activity);
+    }
+
+    private void uploadChanged() {
+        if (destroyed) return;
+        web.post(() -> {
+            if (destroyed) return;
+            long now = System.currentTimeMillis();
+            long wait = EVENT_INTERVAL_MS - (now - lastEventAt);
+            if (wait <= 0) {
+                lastEventAt = now;
+                emitUploadEvent();
+            } else if (!trailingScheduled) {
+                trailingScheduled = true;
+                web.postDelayed(dispatchUploadEvent, wait);
+            }
+        });
+    }
+
+    private void emitUploadEvent() {
+        trailingScheduled = false;
+        if (destroyed || activity.isFinishing() || activity.isDestroyed()) return;
+        if (!origin.contains(web.getUrl())) return;
+        web.evaluateJavascript("window.dispatchEvent(new Event('wynd:revive-upload'))", null);
+    }
+
+    private static final class Reject extends Exception {
+        final String code;
+
+        Reject(String code) {
+            this.code = code;
         }
     }
 
@@ -97,6 +165,8 @@ final class ArchiveBridge {
 
     void destroy() {
         destroyed = true;
+        reviveQueue.clearListener(uploadListener);
+        web.removeCallbacks(dispatchUploadEvent);
         worker.shutdownNow();
     }
 }
