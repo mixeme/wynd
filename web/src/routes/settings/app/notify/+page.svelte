@@ -665,19 +665,11 @@
 			{#if pushError}<Hint class="mt-8">{pushError}</Hint>{/if}
 		{:else}
 			<!-- Единый путь настройки при выключенных уведомлениях (C260 вариант А + C262):
-			     одно пояснение про Google и Wynd Push, второе — про встроенный канал, одна ссылка на список. -->
+			     текст владельца 30.12 17:40 — абзац, кнопки, абзац со ссылками. -->
 			<Hint class="mt-8">
-				В этой версии приложения нет пуш-уведомлений через сервисы Google — их доставляет отдельная
-				программа. Подойдёт <a class="under" href={PUSH_RELEASES_PAGE}>Wynd Push</a>
-				или любое приложение из
-				<a class="under" href="https://unifiedpush.org/users/distributors/"
-					>списка доставщиков UnifiedPush</a
-				>.
-			</Hint>
-			<Hint class="mt-8">
-				Встроенные уведомления работают без отдельной программы — Wynd сам проверяет серверы:
-				«Экономно» с задержкой до 15 минут и без постоянной строки в шторке, «Мгновенно» сразу, но с
-				постоянной строкой в шторке и большим расходом батареи.
+				В этой версии приложения нет пуш-уведомлений через сервисы Google. Для получения
+				пуш-уведомлений необходимо поставить отдельную программу или использовать встроенный
+				механизм доставки.
 			</Hint>
 			{#if pushError}<Hint class="mt-8">{pushError}</Hint>{/if}
 			{#if pushMissing}<Hint class="mt-8">{missingHint}</Hint>{/if}
@@ -687,6 +679,13 @@
 					>Использовать встроенные</Button
 				>
 			</div>
+			<Hint class="mt-8">
+				Для доставки уведомлений подойдёт <a class="under" href={PUSH_RELEASES_PAGE}>Wynd Push</a>
+				или любое приложение из
+				<a class="under" href="https://unifiedpush.org/users/distributors/"
+					>списка доставщиков UnifiedPush</a
+				>. Встроенные уведомления работают без отдельной программы — Wynd сам проверяет серверы.
+			</Hint>
 			{#if installUiState !== 'install'}
 				<div class="mt-8">
 					<PushInstallBlock

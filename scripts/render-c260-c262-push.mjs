@@ -201,7 +201,7 @@ try {
 				text,
 				hasReadError: text.includes('Не удалось прочитать настройку уведомлений.'),
 				hasFalseNotInstalled: text.includes('Приложение для доставки уведомлений на телефоне не установлено'),
-				hasDistributorMissingHint: text.includes('их доставляет отдельная программа'),
+				hasPushIntro: text.includes('необходимо поставить отдельную программу или использовать встроенный механизм доставки'),
 				hasMissingSubscriptionHint: text.includes('нет подписки на уведомления для этого телефона'),
 			hasInstallButton: [...document.querySelectorAll('button')].some(b => (b.textContent || '').trim() === 'Установить Wynd Push'),
 			unifiedPushLinks: document.querySelectorAll('a[href="https://unifiedpush.org/users/distributors/"]').length,
@@ -224,7 +224,7 @@ try {
     geometry.file = filename;
     metrics[filename] = geometry;
     console.log(
-      `${filename}: switch=${geometry.switchChecked} readErr=${geometry.hasReadError} falseInstall=${geometry.hasFalseNotInstalled} distHint=${geometry.hasDistributorMissingHint} subHint=${geometry.hasMissingSubscriptionHint}`,
+      `${filename}: switch=${geometry.switchChecked} readErr=${geometry.hasReadError} falseInstall=${geometry.hasFalseNotInstalled} pushIntro=${geometry.hasPushIntro} subHint=${geometry.hasMissingSubscriptionHint}`,
     );
     return geometry;
   }
@@ -405,7 +405,7 @@ try {
       "n2: после отказа моста Switch откатился в OFF",
     );
     assert.equal(
-      n2.hasDistributorMissingHint,
+      n2.hasPushIntro,
       true,
       "n2: текст про Google и доставщик виден при OFF",
     );
@@ -470,7 +470,7 @@ try {
   const n5 = await capture("notify-n5-normal-off-control", suffix);
   if (mode === "after") {
     assert.equal(
-      n4.hasDistributorMissingHint,
+      n4.hasPushIntro,
       true,
       "n4: текст про Google виден и при полном отсутствии дистрибьюторов",
     );
@@ -491,6 +491,8 @@ try {
       n5.text,
       "n4 и n5 (обычный OFF): текст OFF-пути идентичен",
     );
+    assert(n2.text.includes("Для доставки уведомлений подойдёт Wynd Push или любое приложение из списка доставщиков UnifiedPush. Встроенные уведомления работают без отдельной программы — Wynd сам проверяет серверы."), "n2: нижний абзац текста владельца совпадает дословно");
+    assert(n2.text.indexOf("механизм доставки.") < n2.text.indexOf("Установить Wynd Push") && n2.text.indexOf("Установить Wynd Push") < n2.text.indexOf("Для доставки уведомлений подойдёт Wynd Push"), "n2: порядок абзац -> кнопки -> абзац");
   }
 
   // --- Экран «Приложение» (/settings/app): сеть /notify_prefs не держит первый кадр ---
