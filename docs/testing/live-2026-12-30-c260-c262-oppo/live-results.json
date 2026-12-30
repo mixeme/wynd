@@ -1,0 +1,276 @@
+{
+  "saved": {
+    "href": "http://127.0.0.1:7683/settings/app",
+    "k": null,
+    "c": null,
+    "s": null
+  },
+  "realBridge": {
+    "url": "http://127.0.0.1:7683/settings/app/notify",
+    "path": "/settings/app/notify",
+    "text": "Уведомления\nУведомления на этом телефоне\nВ этой версии приложения нет пуш-уведомлений через сервисы Google. Для получения пуш-уведомлений необходимо поставить отдельную программу или использовать встроенный механизм доставки.\nУстановить Wynd Push\nИспользовать встроенные\nДля доставки уведомлений подойдёт Wynd Push или любое приложение из списка доставщиков UnifiedPush. Встроенные уведомления работают без отдельной программы — Wynd сам проверяет серверы.",
+    "switchChecked": "false",
+    "switchDisabled": false,
+    "rectOfSwitch": {
+      "x": 304,
+      "y": 61,
+      "width": 40,
+      "height": 23,
+      "top": 61,
+      "right": 344,
+      "bottom": 84,
+      "left": 304
+    },
+    "btnRects": 2,
+    "btnLayout": [
+      {
+        "left": 0,
+        "right": 163.9,
+        "width": 163.9,
+        "height": 52.3
+      },
+      {
+        "left": 173.9,
+        "right": 360,
+        "width": 186.1,
+        "height": 54.3
+      }
+    ],
+    "hasP1": true,
+    "hasP2": true,
+    "hasReadError": false,
+    "hasFalseNotInstalled": false,
+    "hasInstallButton": true,
+    "upLinks": 1,
+    "rows": {},
+    "overflow": false
+  },
+  "s1BridgeDrop": {
+    "url": "http://127.0.0.1:7683/settings/app/notify",
+    "path": "/settings/app/notify",
+    "text": "Уведомления\nУведомления на этом телефоне\nНе удалось прочитать настройку уведомлений.",
+    "switchChecked": "false",
+    "switchDisabled": true,
+    "rectOfSwitch": {
+      "x": 304,
+      "y": 61,
+      "width": 40,
+      "height": 23,
+      "top": 61,
+      "right": 344,
+      "bottom": 84,
+      "left": 304
+    },
+    "btnRects": 0,
+    "btnLayout": [],
+    "hasP1": false,
+    "hasP2": false,
+    "hasReadError": true,
+    "hasFalseNotInstalled": false,
+    "hasInstallButton": false,
+    "upLinks": 0,
+    "rows": {},
+    "overflow": false
+  },
+  "s2AfterFailedEnable": {
+    "url": "http://127.0.0.1:7683/settings/app/notify",
+    "path": "/settings/app/notify",
+    "text": "Уведомления\nУведомления на этом телефоне\nВ этой версии приложения нет пуш-уведомлений через сервисы Google. Для получения пуш-уведомлений необходимо поставить отдельную программу или использовать встроенный механизм доставки.\nУстановить Wynd Push\nИспользовать встроенные\nДля доставки уведомлений подойдёт Wynd Push или любое приложение из списка доставщиков UnifiedPush. Встроенные уведомления работают без отдельной программы — Wynd сам проверяет серверы.",
+    "switchChecked": "false",
+    "switchDisabled": false,
+    "rectOfSwitch": {
+      "x": 304,
+      "y": 61,
+      "width": 40,
+      "height": 23,
+      "top": 61,
+      "right": 344,
+      "bottom": 84,
+      "left": 304
+    },
+    "btnRects": 2,
+    "btnLayout": [
+      {
+        "left": 0,
+        "right": 163.9,
+        "width": 163.9,
+        "height": 52.3
+      },
+      {
+        "left": 173.9,
+        "right": 360,
+        "width": 186.1,
+        "height": 54.3
+      }
+    ],
+    "hasP1": true,
+    "hasP2": true,
+    "hasReadError": false,
+    "hasFalseNotInstalled": false,
+    "hasInstallButton": true,
+    "upLinks": 1,
+    "rows": {},
+    "overflow": false,
+    "bridgeCalls": [
+      {
+        "op": "status",
+        "t": 315
+      },
+      {
+        "op": "servers",
+        "t": 315
+      },
+      {
+        "op": "builtinStatus",
+        "t": 316
+      },
+      {
+        "op": "registration",
+        "t": 325
+      },
+      {
+        "op": "status",
+        "t": 329
+      },
+      {
+        "op": "registration",
+        "t": 344
+      },
+      {
+        "op": "status",
+        "t": 351
+      },
+      {
+        "op": "registration",
+        "t": 421
+      },
+      {
+        "op": "servers",
+        "t": 524
+      },
+      {
+        "op": "installState",
+        "t": 528
+      },
+      {
+        "op": "enable",
+        "t": 1229
+      }
+    ]
+  },
+  "s3StreetBanner": {
+    "url": "http://127.0.0.1:7683/settings/app/notify",
+    "path": "/settings/app/notify",
+    "text": "Уведомления\nУведомления на этом телефоне\nВ этой версии приложения нет пуш-уведомлений через сервисы Google. Для получения пуш-уведомлений необходимо поставить отдельную программу или использовать встроенный механизм доставки.\nУстановить Wynd Push\nИспользовать встроенные\nДля доставки уведомлений подойдёт Wynd Push или любое приложение из списка доставщиков UnifiedPush. Встроенные уведомления работают без отдельной программы — Wynd сам проверяет серверы.\nWynd",
+    "switchChecked": "false",
+    "switchDisabled": false,
+    "rectOfSwitch": {
+      "x": 304,
+      "y": 61,
+      "width": 40,
+      "height": 23,
+      "top": 61,
+      "right": 344,
+      "bottom": 84,
+      "left": 304
+    },
+    "btnRects": 2,
+    "btnLayout": [
+      {
+        "left": 0,
+        "right": 163.9,
+        "width": 163.9,
+        "height": 52.3
+      },
+      {
+        "left": 173.9,
+        "right": 360,
+        "width": 186.1,
+        "height": 54.3
+      }
+    ],
+    "hasP1": true,
+    "hasP2": true,
+    "hasReadError": false,
+    "hasFalseNotInstalled": false,
+    "hasInstallButton": true,
+    "upLinks": 1,
+    "rows": {},
+    "overflow": false
+  },
+  "s4NoDistributor": {
+    "url": "http://127.0.0.1:7683/settings/app/notify",
+    "path": "/settings/app/notify",
+    "text": "Уведомления\nУведомления на этом телефоне\nВ этой версии приложения нет пуш-уведомлений через сервисы Google. Для получения пуш-уведомлений необходимо поставить отдельную программу или использовать встроенный механизм доставки.\nУстановить Wynd Push\nИспользовать встроенные\nДля доставки уведомлений подойдёт Wynd Push или любое приложение из списка доставщиков UnifiedPush. Встроенные уведомления работают без отдельной программы — Wynd сам проверяет серверы.",
+    "switchChecked": "false",
+    "switchDisabled": true,
+    "rectOfSwitch": {
+      "x": 304,
+      "y": 61,
+      "width": 40,
+      "height": 23,
+      "top": 61,
+      "right": 344,
+      "bottom": 84,
+      "left": 304
+    },
+    "btnRects": 2,
+    "btnLayout": [
+      {
+        "left": 0,
+        "right": 163.9,
+        "width": 163.9,
+        "height": 52.3
+      },
+      {
+        "left": 173.9,
+        "right": 360,
+        "width": 186.1,
+        "height": 54.3
+      }
+    ],
+    "hasP1": true,
+    "hasP2": true,
+    "hasReadError": false,
+    "hasFalseNotInstalled": false,
+    "hasInstallButton": true,
+    "upLinks": 1,
+    "rows": {},
+    "overflow": false
+  },
+  "s5SlowPrefs": {
+    "first": {
+      "firstBodyAfterNavMs": 836,
+      "prefsDoneBeforeFirstBody": false,
+      "prefsDoneBeforeFirstBodyStrict": false,
+      "prefsDoneBeforeBody": false
+    },
+    "networkPrefsDoneMs": 6776,
+    "rowTopsFirst": {
+      "Новые записи": 201.58,
+      "Комментарии к моим записям": 251.58,
+      "Реакции": 301.58
+    },
+    "rowTopsAfter": {
+      "Новые записи": 201.58,
+      "Комментарии к моим записям": 251.58,
+      "Реакции": 301.58
+    },
+    "rowDy": {
+      "Новые записи": 0,
+      "Комментарии к моим записям": 0,
+      "Реакции": 0
+    },
+    "bodyFirstText": "Приложение\nУведомления\nна этом телефоне\nУВЕДОМЛЕНИЯ ПО УМОЛЧАНИЮ\nДля новых кругов и тех, где настройки уведомлений не менялись.\nНовые записи\nКомментарии к моим записям\nРеакции\nМЕСТО НА УСТРОЙСТВЕ\n0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 2,0 КБ. Всего Wynd на устройстве — 169 КБ.\n1 ГБ\n2 ГБ\n5 ГБ\nСвоё…\nСверх потолка удаляются давно не открытые медиа и файлы — при просмотре они скачаются заново.\nОчистить кэш\nАВАТАРЫ\nКруг\nСкруглённый квадрат\nТЕМА\nКак в системе\nСветлая\nТёмная"
+  },
+  "s6FailPrefs": {
+    "bodyTextStart": "Приложение\nУведомления\nна этом телефоне\nУВЕДОМЛЕНИЯ ПО УМОЛЧАНИЮ\nДля новых кругов и тех, где настройки уведомлений не менялись.\nНовые записи\nКомментарии к моим записям\nРеакции\nМЕСТО НА УСТРОЙСТВЕ\n0 Б медиа и файлов из 2,0 ГБ. Тексты для чтения без сети — 2,0 КБ. Всего Wynd на устройстве — 169 КБ.\n1 ",
+    "prefsWrites": 0,
+    "switchChecked": "true",
+    "rows": {
+      "Новые записи": 201.58,
+      "Комментарии к моим записям": 251.58,
+      "Реакции": 301.58
+    }
+  }
+}

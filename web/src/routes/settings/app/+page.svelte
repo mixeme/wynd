@@ -260,19 +260,16 @@
 	async function loadAccountPrefs() {
 		try {
 			const sessions = await loadSessions();
-			if (sessions[0]) {
-				try {
-					const prefs = await fetchAccountNotifyPrefs(sessions[0].origin);
-					posts = prefs.posts;
-					commentsMine = prefs.comments_mine;
-					reactions = prefs.reactions;
-				} catch {
-					/* local defaults */
-				}
-			}
-		} finally {
+			if (!sessions[0]) return;
+			const prefs = await fetchAccountNotifyPrefs(sessions[0].origin);
+			posts = prefs.posts;
+			commentsMine = prefs.comments_mine;
+			reactions = prefs.reactions;
 			baseline = currentDefaults();
 			ready = true;
+		} catch {
+			// Сбой сети /notify_prefs (C260): остаёмся на локальных настройках без
+			// молчаливого отката и не открываем запись этих умолчаний поверх сервера.
 		}
 	}
 
@@ -282,10 +279,10 @@
 				refreshCache(),
 				loadAutostart(),
 				loadLocalSettings(),
-				loadDownloads(),
-				loadAccountPrefs()
+				loadDownloads()
 			]);
 			firstFrame = true;
+			void loadAccountPrefs();
 		})();
 	});
 

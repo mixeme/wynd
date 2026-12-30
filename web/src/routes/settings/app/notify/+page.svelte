@@ -55,8 +55,10 @@
 
 	// --- уведомления через доставщик ---
 	let pushEnabled = $state(false);
+	let switchChecked = $state(false);
 	let pushBusy = $state(true);
 	let pushError = $state('');
+	let pushReadFailed = $state(false);
 	let pushDistributorMissing = $state(false);
 	let pushSync = $state<{ failures: AndroidSyncFailure[]; anyRegistered: boolean } | null>(null);
 	let pushMissing = $state(false);
@@ -128,6 +130,14 @@
 			pushServerState?.selected === true ||
 			pushEnabled
 	);
+
+	// Switch хранит локальный $bindable checked на клик: синхронизируем его с
+	// реальным состоянием после завершения операции (C260: откат в OFF при отказе моста).
+	$effect(() => {
+		if (!pushBusy) {
+			switchChecked = distributorPresent ? pushEnabled : builtin !== null && builtin.mode !== 'off';
+		}
+	});
 
 	// --- установка Wynd Push ---
 	let installState = $state<AndroidPushInstall | null>(null);
@@ -406,7 +416,11 @@
 			pushEnabled = state.enabled;
 			pushMissing = state.missing;
 			pushServerUnsetNotice = state.unsetNotice;
+			pushReadFailed = false;
 		} catch {
+			// Ошибка чтения моста — не «приложение не установлено» (C260).
+			pushReadFailed = true;
+			pushMissing = false;
 			pushError = 'Не удалось прочитать настройку уведомлений.';
 		} finally {
 			pushBusy = false;
@@ -528,6 +542,20 @@
 	});
 </script>
 
+{#snippet pushFailureHints()}
+	{#if pushDistributorMissing}
+		<Hint class="mt-8">
+			В этой версии приложения нет пуш-уведомлений через сервисы Google — их доставляет отдельная
+			программа. Подойдёт <a class="under" href={PUSH_RELEASES_PAGE}>Wynd Push</a>
+			или любое приложение из
+			<a class="under" href="https://unifiedpush.org/users/distributors/"
+				>списка доставщиков UnifiedPush</a
+			>: установите и включите переключатель ещё раз.
+		</Hint>
+	{:else if pushError}<Hint class="mt-8">{pushError}</Hint>{/if}
+	{#if pushMissing}<Hint class="mt-8">{missingHint}</Hint>{/if}
+{/snippet}
+
 <FormLayout shell app title="Уведомления" onback={closePanel}>
 	{#if !firstFrame}
 		<Loading compact />
@@ -544,7 +572,7 @@
 		>
 			{#snippet control()}
 				<Switch
-					checked={notificationsOn}
+					bind:checked={switchChecked}
 					disabled={pushBusy || builtinBusy || (!distributorPresent && !builtinOn)}
 					label="Уведомления на этом телефоне"
 					onchange={(value) => void toggleNotifications(value)}
@@ -553,17 +581,7 @@
 		</SettingsRow>
 		{#if notificationsOn || pushServerUnsetNotice}
 			{#if distributorPresent}
-				{#if pushDistributorMissing}
-					<Hint class="mt-8">
-						В этой версии приложения нет пуш-уведомлений через сервисы Google — их доставляет
-						отдельная программа. Подойдёт <a class="under" href={PUSH_RELEASES_PAGE}>Wynd Push</a>
-						или любое приложение из
-						<a class="under" href="https://unifiedpush.org/users/distributors/"
-							>списка доставщиков UnifiedPush</a
-						>: установите и включите переключатель ещё раз.
-					</Hint>
-				{:else if pushError}<Hint class="mt-8">{pushError}</Hint>{/if}
-				{#if pushMissing}<Hint class="mt-8">{missingHint}</Hint>{/if}
+				{@render pushFailureHints()}
 				{#if pushRunning}<Hint class="mt-8">{pushRunningHint}</Hint>{/if}
 				{#if pushAwaitingAddress}<Hint class="mt-8">{pushAwaitingAddressHint}</Hint>{/if}
 				{#if pushSyncHint}<Hint class="mt-8">{pushSyncHint}</Hint>{/if}
@@ -643,8 +661,18 @@
 				{/if}
 				{#if builtinError}<Hint class="mt-8">{builtinError}</Hint>{/if}
 			{/if}
-		{:else if !distributorPresent}
-			<Hint class="mt-8">Приложение для доставки уведомлений на телефоне не установлено.</Hint>
+		{:else if pushReadFailed}
+			{#if pushError}<Hint class="mt-8">{pushError}</Hint>{/if}
+		{:else}
+			<!-- Единый путь настройки при выключенных уведомлениях (C260 вариант А + C262):
+			     текст владельца 30.12 17:40 — абзац, кнопки, абзац со ссылками. -->
+			<Hint class="mt-8">
+				В этой версии приложения нет пуш-уведомлений через сервисы Google. Для получения
+				пуш-уведомлений необходимо поставить отдельную программу или использовать встроенный
+				механизм доставки.
+			</Hint>
+			{#if pushError}<Hint class="mt-8">{pushError}</Hint>{/if}
+			{#if pushMissing}<Hint class="mt-8">{missingHint}</Hint>{/if}
 			<div class="flex flex-top justify-center gap-10 mt-8">
 				<Button class="compact" onclick={() => void startInstall()}>Установить Wynd Push</Button>
 				<Button class="compact" variant="ghost" onclick={() => void setBuiltinMode('pull')}
@@ -652,8 +680,11 @@
 				>
 			</div>
 			<Hint class="mt-8">
-				Или выберите другого доставщика из
-				<a class="under" href="https://unifiedpush.org/users/distributors/">списка</a>.
+				Для доставки уведомлений подойдёт <a class="under" href={PUSH_RELEASES_PAGE}>Wynd Push</a>
+				или любое приложение из
+				<a class="under" href="https://unifiedpush.org/users/distributors/"
+					>списка доставщиков UnifiedPush</a
+				>. Встроенные уведомления работают без отдельной программы — Wynd сам проверяет серверы.
 			</Hint>
 			{#if installUiState !== 'install'}
 				<div class="mt-8">

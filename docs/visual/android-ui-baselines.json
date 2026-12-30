@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "product": "Wynd Android / веб-экраны в Android-оболочке",
+  "approval": "Кадры C260 (вариант А с текстом владельца 17:40) и C262 приняты владельцем 2026-12-30 в 18:09 ответом «Принимаем». Смысл и вёрстка приняты.",
+  "record": "docs/testing/c260-c262-push-frames-2026-12-30/README.md",
+  "source": {
+    "routes": [
+      "/settings/app/notify",
+      "/settings/app"
+    ],
+    "commitShown": "68d7159c",
+    "baseCommit": "cf6d23c252764d6a9154847def137e23be0da2a8"
+  },
+  "viewport": {
+    "widthCssPx": 390,
+    "heightCssPx": 844,
+    "dpr": 2,
+    "theme": "light"
+  },
+  "frames": {
+    "notify-n1-bridge-error": {
+      "file": "docs/testing/c260-c262-push-frames-2026-12-30/after/notify-n1-bridge-error.png",
+      "sha256": "a230c284e73260199dc9ead8bbb4d72f1147058b4e07f3695db14d8100a2dbfa"
+    },
+    "notify-n2-before-tap": {
+      "file": "docs/testing/c260-c262-push-frames-2026-12-30/after/notify-n2-before-tap.png",
+      "sha256": "03678941ec55516963404bfea6cd079c528371df922fe7bb1458ec24c4982973"
+    },
+    "notify-n2-distributor-failed-after-tap": {
+      "file": "docs/testing/c260-c262-push-frames-2026-12-30/after/notify-n2-distributor-failed-after-tap.png",
+      "sha256": "03678941ec55516963404bfea6cd079c528371df922fe7bb1458ec24c4982973"
+    },
+    "notify-n3-subscription-missing": {
+      "file": "docs/testing/c260-c262-push-frames-2026-12-30/after/notify-n3-subscription-missing.png",
+      "sha256": "db0765130567a66e51eef6809b3717eb44086daebbd4b07d3d34d9d47b99144f"
+    },
+    "notify-n4-no-distributor-control": {
+      "file": "docs/testing/c260-c262-push-frames-2026-12-30/after/notify-n4-no-distributor-control.png",
+      "sha256": "c3fec212c24799f2f036221e4210e87af507df3bdf52dee705b731be3ed3a2d8"
+    },
+    "notify-n5-normal-off-control": {
+      "file": "docs/testing/c260-c262-push-frames-2026-12-30/after/notify-n5-normal-off-control.png",
+      "sha256": "03678941ec55516963404bfea6cd079c528371df922fe7bb1458ec24c4982973"
+    },
+    "app-a1-slow-prefs-first-body": {
+      "file": "docs/testing/c260-c262-push-frames-2026-12-30/after/app-a1-slow-prefs-first-body.png",
+      "sha256": "1f557683161996a3ea926933271d7264101ddbbf5ec664137d6150811045bfad"
+    },
+    "app-a1-slow-prefs-after-network": {
+      "file": "docs/testing/c260-c262-push-frames-2026-12-30/after/app-a1-slow-prefs-after-network.png",
+      "sha256": "89e7762cd3ff2fda03608eb2b674d7e239c790167c12ff0d95cc265907b5c912"
+    },
+    "app-a2-fail-prefs-settled": {
+      "file": "docs/testing/c260-c262-push-frames-2026-12-30/after/app-a2-fail-prefs-settled.png",
+      "sha256": "1f557683161996a3ea926933271d7264101ddbbf5ec664137d6150811045bfad"
+    }
+  }
+}

@@ -227,6 +227,11 @@
 			pushHint = '';
 			try {
 				const result = await setAndroidPushEnabled(true);
+				if (result.reason === 'distributor') {
+					// Мост не нашёл дистрибьютор — на экран «Уведомления», где видна причина и путь дальше.
+					goto('/settings/app/notify');
+					return;
+				}
 				if (result.enabled && result.sync?.anyRegistered) {
 					pushAttention = null;
 					return;
