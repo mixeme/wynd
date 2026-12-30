@@ -22,6 +22,30 @@ export interface LiveUploadProgress {
 export const reviveTaskLists = $state<Record<string, ReviveTask[]>>({});
 export const liveUploadProgress = $state<Record<string, LiveUploadProgress>>({});
 
+/** Уже выбранный и прочитанный архив, по которому ждём ответа о месте. */
+export interface HeldReviveSource {
+	archive: LoadedArchive;
+	sendInvites: boolean;
+	requestId?: string;
+	operationKey?: string;
+}
+
+// Пока приложение не перезапускали, файл и прочитанный архив уже есть у нас:
+// после одобрения места повторно выбирать его не нужно — запускаем заливку сами.
+export const heldReviveSources = $state<Record<string, HeldReviveSource>>({});
+
+export function heldReviveSource(origin: string): HeldReviveSource | undefined {
+	return heldReviveSources[origin];
+}
+
+export function saveHeldReviveSource(origin: string, source: HeldReviveSource): void {
+	heldReviveSources[origin] = source;
+}
+
+export function clearHeldReviveSource(origin: string): void {
+	delete heldReviveSources[origin];
+}
+
 const watchers = new Set<string>();
 
 export function tasksForOrigin(origin: string): ReviveTask[] {

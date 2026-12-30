@@ -15,7 +15,13 @@ import {
 	type ReviveRoom,
 	type ReviveTask
 } from './revive';
-import { liveUploadProgress, reviveTaskLists, tasksForOrigin } from './reviveActive.svelte';
+import {
+	heldReviveSource,
+	heldReviveSources,
+	liveUploadProgress,
+	reviveTaskLists,
+	tasksForOrigin
+} from './reviveActive.svelte';
 
 vi.mock('$app/navigation', () => ({
 	goto: vi.fn(),
@@ -81,6 +87,7 @@ let dispose: (() => Promise<void>) | undefined;
 function clearModuleState() {
 	for (const k of Object.keys(reviveTaskLists)) delete reviveTaskLists[k];
 	for (const k of Object.keys(liveUploadProgress)) delete liveUploadProgress[k];
+	for (const k of Object.keys(heldReviveSources)) delete heldReviveSources[k];
 }
 
 function requestBody(init?: RequestInit): {
@@ -261,7 +268,7 @@ describe('C253: все состояния задачи рисуются на о�
 		expect(loadArchive).not.toHaveBeenCalled();
 	});
 
-	it('ответ администратора сам меняет ту же карточку на «Место дали» с кнопкой «Выбрать архив» (опрос на choose)', async () => {
+	it('после перезапуска (без архива в памяти) «Место дали» честно оставляет запасную кнопку «Выбрать архив»', async () => {
 		serverRequest = {
 			id: 'req-c253',
 			status: 'pending',
@@ -280,6 +287,7 @@ describe('C253: все состояния задачи рисуются на о�
 		const card = cardByText(target, 'Место дали')!;
 		expect(cardByText(target, 'Место попросили')).toBeUndefined();
 		expect(card.querySelector('.task-pill')?.classList.contains('task-pill-done')).toBe(true);
+		expect(card.textContent).toContain('Приложение перезапускали');
 		const button = cardButton(card, 'Выбрать архив');
 		expect(button.closest('.task-foot')).not.toBeNull();
 		expect(openFile).not.toHaveBeenCalled();
@@ -475,6 +483,127 @@ describe('C253: все состояния задачи рисуются на о�
 		const target = await mountPage();
 		await vi.waitFor(() => expect(target.querySelectorAll('.task-card')).toHaveLength(1));
 		expect(target.querySelector('.task-card')?.textContent).toContain('Перенос с другого сервера');
+	});
+});
+
+describe('C253: одобрение места автозапускает загрузку уже выбранного архива, «Готово» сохраняет итог (7.33/7.34)', () => {
+	it('после «Попросить место» при одобрении администратором заливка стартует сама, без повторного выбора и чтения файла', async () => {
+		const target = await mountPage();
+		await pickArchive(target);
+		await vi.waitFor(() => expect(target.textContent).toContain('Круг сюда не помещается'));
+		textButton(target, 'Попросить место').click();
+		await vi.waitFor(() => expect(cardByText(target, 'Место попросили')).toBeDefined());
+		expect(heldReviveSource('')).toBeDefined();
+		expect(cardByText(target, 'Место попросили')!.textContent).toContain(
+			'файл выбирать заново не нужно'
+		);
+
+		// Администратор дал место: человек ничего не нажимает — опрос сам запускает заливку.
+		roomBytes = 10 * GB;
+		serverRequest = { ...serverRequest!, status: 'approved' };
+		await vi.waitFor(() => expect(cardByText(target, 'Загружаем')).toBeDefined(), {
+			timeout: 6000
+		});
+		expect(openFile).toHaveBeenCalledTimes(1);
+		expect(loadArchive).toHaveBeenCalledTimes(1);
+		expect(heldReviveSource('')).toBeUndefined();
+		expect(cardByText(target, 'Место дали')).toBeUndefined();
+		expect(vi.mocked(uploadArchiveFiles)).toHaveBeenCalledTimes(1);
+
+		// Следующий тик опроса не создаёт вторую задачу по той же одобренной просьбе.
+		await new Promise((r) => setTimeout(r, 3300));
+		const created = vi
+			.mocked(apiJson)
+			.mock.calls.filter((c) => c[1] === '/revive/tasks' && c[2]?.method === 'POST');
+		expect(created).toHaveLength(1);
+	}, 15000);
+
+	it('карточка «Готово» содержит всё с прежнего экрана «Круг на месте»: сверку с именами, варианты приглашений и напоминание', async () => {
+		serverReviveTasks = [
+			{
+				id: 'rt-done-1',
+				status: 'done',
+				circle_name: 'Семья',
+				circle_color: 'terracotta',
+				total_bytes: 3 * GB,
+				uploaded_bytes: 3 * GB,
+				created_at: '2026-12-30T00:00:00Z',
+				result: {
+					circle_id: 'c-done-1',
+					posts: 248,
+					names: 2,
+					bytes: 3 * GB,
+					verified: true,
+					invited: 0,
+					not_joined: 3,
+					already_here: 0
+				}
+			}
+		];
+		const target = await mountPage();
+		await vi.waitFor(() => expect(cardByText(target, 'Готово')).toBeDefined());
+		const card = cardByText(target, 'Готово')!;
+		// Никакого отдельного экрана итога: всё на карточке в секции «Задачи».
+		expect(target.querySelector('.status-card')).toBeNull();
+		expect(card.textContent).toContain(
+			'248 записей, 2 имени, 3,0 ГБ — сверено с файлом архива, ничего не потерялось.'
+		);
+		expect(card.textContent).toContain('Приглашения не отправлены');
+		expect(card.textContent).toContain('позвать можно сейчас или позже — в участниках круга');
+		expect(card.textContent).toContain('Кто войдёт сюда той же почтой, попадёт в своё имя.');
+		expect(cardButton(card, 'Открыть круг')).toBeDefined();
+		// Дверь к «Позвать всех письмом» (6.6) сохранена: строка ведёт в участников круга.
+		cardButton(card, 'Приглашения не отправлены').click();
+		expect(goto).toHaveBeenCalledWith(
+			expect.stringMatching(/^\/circles\/c-done-1\/settings\/members\?back=/)
+		);
+	});
+
+	it('карточка «Готово»: при отправленных приглашениях показывает число, а когда все уже здесь — строку без напоминания', async () => {
+		serverReviveTasks = [
+			{
+				id: 'rt-done-inv',
+				status: 'done',
+				circle_name: 'Семья',
+				circle_color: 'terracotta',
+				total_bytes: 3 * GB,
+				uploaded_bytes: 3 * GB,
+				created_at: '2026-12-30T00:00:00Z',
+				result: {
+					circle_id: 'c-inv',
+					posts: 10,
+					names: 4,
+					bytes: 3 * GB,
+					verified: true,
+					invited: 4,
+					not_joined: 1,
+					already_here: 0
+				}
+			}
+		];
+		const target = await mountPage();
+		await vi.waitFor(() => expect(cardByText(target, 'Готово')).toBeDefined());
+		const card = cardByText(target, 'Готово')!;
+		expect(card.textContent).toContain('Приглашения отправлены');
+		expect(card.querySelector('.val')?.textContent?.trim()).toBe('4');
+		expect(card.textContent).toContain('Кто войдёт сюда той же почтой, попадёт в своё имя.');
+
+		// Все остальные уже на сервере (7.33 / C51).
+		serverReviveTasks = [
+			{
+				...serverReviveTasks[0],
+				result: { ...serverReviveTasks[0].result!, invited: 0, not_joined: 0, already_here: 3 }
+			}
+		];
+		await vi.waitFor(
+			() => expect(cardByText(target, 'Готово')!.textContent).toContain('Все уже на этом сервере'),
+			{ timeout: 6000 }
+		);
+		const updated = cardByText(target, 'Готово')!;
+		expect(updated.textContent).toContain('круг уже в их списке кругов — письма не нужны');
+		expect(updated.textContent).not.toContain('Приглашения не отправлены');
+		expect(updated.textContent).not.toContain('Кто войдёт сюда той же почтой');
+		expect(cardButton(updated, 'Открыть круг')).toBeDefined();
 	});
 });
 

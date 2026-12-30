@@ -6,7 +6,7 @@ import { apiJson, ApiError } from '$lib/api/client';
 import { goto, replaceState } from '$app/navigation';
 import { loadArchive, openFile, archiveOperationKey, type LoadedArchive } from './revive';
 import { uploadArchiveFiles, type ReviveTask } from './revive';
-import { liveUploadProgress, reviveTaskLists } from './reviveActive.svelte';
+import { heldReviveSources, liveUploadProgress, reviveTaskLists } from './reviveActive.svelte';
 
 vi.mock('$app/navigation', () => ({
 	goto: vi.fn(),
@@ -71,6 +71,7 @@ beforeEach(() => {
 	localStorage.clear();
 	for (const k of Object.keys(reviveTaskLists)) delete reviveTaskLists[k];
 	for (const k of Object.keys(liveUploadProgress)) delete liveUploadProgress[k];
+	for (const k of Object.keys(heldReviveSources)) delete heldReviveSources[k];
 	vi.mocked(apiJson).mockReset();
 	vi.mocked(replaceState).mockClear();
 	vi.mocked(goto).mockClear();

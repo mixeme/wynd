@@ -2676,6 +2676,13 @@ img {
 .task-extra .lab {
 	margin: 0 0 8px;
 }
+.task-extra .row2 {
+	padding: 10px 0;
+	border-radius: 0;
+}
+.task-extra .hint {
+	margin: 8px 0 0;
+}
 .task-meter {
 	margin-top: 8px;
 }

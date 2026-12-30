@@ -73,10 +73,13 @@
 	} from '$lib/archive/revive';
 	import { fetchIncomingMove, moveErrorText, type IncomingMoveView } from '$lib/circles/movein';
 	import {
+		clearHeldReviveSource,
+		heldReviveSource,
 		liveUploadProgress,
 		refreshReviveTasks,
 		reviveTaskLists,
 		runBackgroundReviveUpload,
+		saveHeldReviveSource,
 		tasksForOrigin
 	} from '$lib/archive/reviveActive.svelte';
 
@@ -94,7 +97,7 @@
 		loadSourceUrl(origin);
 	});
 
-	type Step = 'choose' | 'password' | 'review' | 'who' | 'done';
+	type Step = 'choose' | 'password' | 'review' | 'who';
 	let step = $state<Step>('choose');
 	let accountId = $state('');
 	let pendingSummary = $state<RevivePendingSummary | undefined>();
@@ -109,7 +112,6 @@
 	let archive = $state<LoadedArchive | undefined>();
 	let room = $state<ReviveRoom | undefined>();
 	let sendInvites = $state(false);
-	let result = $state<ReviveResult | undefined>();
 	let busy = $state(false);
 	let busyNote = $state('');
 	let error = $state('');
@@ -140,19 +142,14 @@
 	);
 	const morePeople = $derived(Math.max(0, (archive?.people.length ?? 0) - people.length));
 	const need = $derived(archive?.circleBytes ?? 0);
-	let doneCircle = $state<{ name: string; color: string } | undefined>();
-	const circleName = $derived(String(archive?.manifest.circle_name ?? doneCircle?.name ?? ''));
-	const circleColorToken = $derived(archive?.circleColor ?? doneCircle?.color ?? '');
+	const circleName = $derived(String(archive?.manifest.circle_name ?? ''));
+	const circleColorToken = $derived(archive?.circleColor ?? '');
 	const circleColor = $derived(
 		circleColorToken in CIRCLE_COLORS ? (circleColorToken as CircleColor) : undefined
-	);
-	const allHere = $derived(
-		!!result && result.invited === 0 && result.not_joined === 0 && (result.already_here ?? 0) > 0
 	);
 
 	onMount(async () => {
 		void loadServerCard(origin).then((next) => (serverCard = next));
-		restoreDone();
 		const sessions = await loadSessions();
 		const s = sessions.find((x) => x.origin === origin);
 		serverName = s?.name ?? '';
@@ -173,7 +170,10 @@
 			placeBytes = Math.ceil(pendingSummary.circleBytes / MB) * MB;
 		}
 		preparing = false;
-		if (step === 'choose') void restoreArchive();
+		if (step === 'choose') {
+			maybeAutoStartApproved(freeRoom?.request);
+			if (!autoStartingPlace) void restoreArchive();
+		}
 	});
 
 	// Пока человек смотрит «Принять круг», карточки задач сами получают
@@ -193,6 +193,7 @@
 					if (saved && !matched) {
 						clearRevivePendingSummary(revivePendingStorageKey(origin, accountId));
 					}
+					maybeAutoStartApproved(roomNext.request);
 				})
 				.catch(() => undefined);
 		}, 3000);
@@ -300,6 +301,12 @@
 		}
 		if (!room.fits && room.request?.status === 'pending') {
 			// Просьба о месте уже висит на сервере — её состояние живёт на карточке.
+			saveHeldReviveSource(origin, {
+				archive,
+				sendInvites,
+				requestId: room.request.id,
+				operationKey: room.request.operation_key ?? archiveOperationKey(archive)
+			});
 			clearPreparedArchive();
 			step = 'choose';
 			return;
@@ -328,6 +335,12 @@
 			).id;
 			pendingSummary = revivePendingSummaryFromArchive(placeRequestId, archive);
 			saveRevivePendingSummary(revivePendingStorageKey(origin, accountId), pendingSummary);
+			saveHeldReviveSource(origin, {
+				archive,
+				sendInvites,
+				requestId: placeRequestId,
+				operationKey: archiveOperationKey(archive)
+			});
 			freeRoom = await fetchReviveRoom(origin, archive.circleBytes);
 			// Задача создана — её состояние теперь на карточке в «Задачах».
 			clearPreparedArchive();
@@ -374,49 +387,147 @@
 
 	async function launchRevive(asNew = false) {
 		if (!archive) return;
-		error = '';
-		askOwner = false;
 		const name = newName.trim();
 		if (asNew && !name) {
 			error = 'Введите имя';
 			return;
 		}
-		const back = asNew ? 'who' : 'review';
+		await launchReviveWith(archive, {
+			sendInvites,
+			...(asNew
+				? {
+						newMember: { name, gender: newGender, body: greeting.trim() || undefined },
+						newAvatar
+					}
+				: {}),
+			back: asNew ? 'who' : 'review'
+		});
+	}
+
+	async function launchReviveWith(
+		arc: LoadedArchive,
+		options: {
+			sendInvites: boolean;
+			newMember?: { name: string; gender: '' | 'm' | 'f'; body?: string };
+			newAvatar?: CroppedImage;
+			back: Step;
+		}
+	) {
+		error = '';
+		askOwner = false;
 		busy = true;
+		const launchOrigin = origin;
 		try {
-			const arc = archive;
-			const task = await createReviveTask(origin, {
+			const task = await createReviveTask(launchOrigin, {
 				circle_name: String(arc.manifest.circle_name),
 				circle_color: arc.circleColor,
 				total_bytes: arc.bytes
 			});
-			reviveTaskLists[origin] = [
-				...(reviveTaskLists[origin] ?? []).filter((t) => t.id !== task.id),
+			reviveTaskLists[launchOrigin] = [
+				...(reviveTaskLists[launchOrigin] ?? []).filter((t) => t.id !== task.id),
 				task
 			];
-			clearRevivePendingSummary(revivePendingStorageKey(origin, accountId));
+			clearRevivePendingSummary(revivePendingStorageKey(launchOrigin, accountId));
 			pendingSummary = undefined;
+			clearHeldReviveSource(launchOrigin);
 			// Сразу на карточку задачи: заливка продолжается в модуле фоном, даже
 			// если человек уйдёт с «Принять круг» на другой экран приложения.
 			clearPreparedArchive();
 			step = 'choose';
-			void runBackgroundReviveUpload(origin, task, arc, {
-				sendInvites: sendInvites,
-				...(asNew
-					? { newMember: { name, gender: newGender, body: greeting.trim() || undefined } }
-					: {}),
+			void runBackgroundReviveUpload(launchOrigin, task, arc, {
+				sendInvites: options.sendInvites,
+				...(options.newMember ? { newMember: options.newMember } : {}),
 				onDone: async (circleId) => {
-					if (asNew && newAvatar) {
-						await setIdentityAvatar(origin, circleId, newAvatar).catch(() => false);
+					if (options.newMember && options.newAvatar) {
+						await setIdentityAvatar(launchOrigin, circleId, options.newAvatar).catch(() => false);
 					}
 				}
 			});
 		} catch (err) {
 			error = authErrorHint(err);
-			step = back;
+			if (options.back !== 'choose') step = options.back;
 		} finally {
 			busy = false;
 		}
+	}
+
+	// Место дали, а выбранный архив ещё в памяти модуля: запускаем заливку без
+	// повторного выбора файла. Кнопка выбора файла остаётся только на случай,
+	// когда само приложение (вкладка) перезапускали.
+	let autoStartingPlace = $state(false);
+	let strangerAskedFor: object | undefined;
+
+	function maybeAutoStartApproved(req: ReviveRoom['request'] | undefined): void {
+		if (!req || req.status !== 'approved' || autoStartingPlace || step !== 'choose') return;
+		const held = heldReviveSource(origin);
+		if (!held) return;
+		if (req.id && held.requestId && req.id !== held.requestId) return;
+		if (req.operation_key && held.operationKey && req.operation_key !== held.operationKey) return;
+		if (String(held.archive.manifest.circle_name) !== req.circle_name) return;
+		if (
+			tasksForOrigin(origin).some(
+				(t) =>
+					t.circle_name === req.circle_name &&
+					(t.status === 'uploading' || t.status === 'collecting')
+			)
+		) {
+			clearHeldReviveSource(origin);
+			return;
+		}
+		if (
+			reviverIsStranger(held.archive, myEmail) &&
+			held.archive.owner &&
+			strangerAskedFor === held
+		) {
+			return;
+		}
+		void startHeldRevive(req.id, held);
+	}
+
+	async function startHeldRevive(
+		requestId?: string,
+		expected = heldReviveSource(origin)
+	): Promise<void> {
+		if (!expected || busy || autoStartingPlace) return;
+		autoStartingPlace = true;
+		const currentOrigin = origin;
+		try {
+			const freshRoom = await fetchReviveRoom(currentOrigin, expected.archive.circleBytes).catch(
+				() => undefined
+			);
+			if (heldReviveSource(currentOrigin) !== expected || origin !== currentOrigin) return;
+			if (!freshRoom?.fits) {
+				error = freshRoom
+					? noRoomText(formatBytes(expected.archive.circleBytes), freshRoom, formatBytes)
+					: '';
+				return;
+			}
+			const arc = expected.archive;
+			if (reviverIsStranger(arc, myEmail) && arc.owner) {
+				// Чужой круг: кто оживляет — владелец архива или новый участник — решает человек.
+				strangerAskedFor = expected;
+				archive = arc;
+				room = freshRoom;
+				sendInvites = expected.sendInvites;
+				placeRequestId = requestId ?? expected.requestId;
+				askOwner = true;
+				return;
+			}
+			await launchReviveWith(arc, { sendInvites: expected.sendInvites, back: 'choose' });
+		} finally {
+			autoStartingPlace = false;
+		}
+	}
+
+	function doneAllHere(r: ReviveResult): boolean {
+		return r.invited === 0 && r.not_joined === 0 && (r.already_here ?? 0) > 0;
+	}
+
+	function doneText(r: ReviveResult): string {
+		const nums = `${plural(r.posts, WORD.post)}, ${plural(r.names, WORD.name)}, ${formatBytes(r.bytes)}`;
+		return r.verified
+			? `${nums} — сверено с файлом архива, ничего не потерялось.`
+			: `${nums} — с файлом архива сошлось не всё.`;
 	}
 
 	async function changeServer(session: SessionRecord) {
@@ -463,22 +574,6 @@
 		choosingServer = false;
 	}
 
-	const DONE_KEY = 'wynd:revive-done';
-
-	function restoreDone() {
-		const id = page.url.searchParams.get('done');
-		if (!id) return;
-		try {
-			const saved = JSON.parse(sessionStorage.getItem(DONE_KEY) ?? 'null');
-			if (saved?.result?.circle_id !== id) return;
-			result = saved.result;
-			doneCircle = { name: String(saved.name ?? ''), color: String(saved.color ?? '') };
-			step = 'done';
-		} catch {
-			/* нечего вернуть */
-		}
-	}
-
 	function day(iso: string | undefined): string {
 		return iso ? formatSessionDay(iso) : '';
 	}
@@ -505,12 +600,14 @@
 				type: 'place';
 				state: 'pending' | 'approved' | 'rejected';
 				minBytes?: number;
+				hasHeld?: boolean;
 		  })
 		| (CardBase & {
 				type: 'revive';
 				action?: 'resume' | 'open-circle';
 				actionLabel?: string;
 				circleId?: string;
+				result?: ReviveResult;
 		  });
 
 	// Все задачи принятия на этом сервере — одной карточкой, все состояния на ней.
@@ -596,6 +693,12 @@
 			if (!shownByMove && !hasTask) {
 				const summaryOk = summaryMatchesRequest(pendingSummary, req);
 				const color = summaryOk ? colorCss(pendingSummary?.circleColor) : undefined;
+				const heldForCircle = (() => {
+					const held = heldReviveSource(origin);
+					if (!held || String(held.archive.manifest.circle_name) !== req.circle_name) return false;
+					if (req.id && held.requestId && req.id !== held.requestId) return false;
+					return true;
+				})();
 				if (req.status === 'pending') {
 					list.push({
 						type: 'place',
@@ -607,7 +710,9 @@
 						color,
 						statusLabel: 'Место попросили',
 						tone: 'pending',
-						text: `${day(req.created_at)} вы попросили у администратора ${formatBytes(req.requested_bytes)} для этого круга. Ответ придёт письмом. Файл архива понадобится, когда место дадут.`
+						text: heldForCircle
+							? `${day(req.created_at)} вы попросили у администратора ${formatBytes(req.requested_bytes)} для этого круга. Ответ придёт письмом. Как только место дадут, загрузка начнётся сама — файл выбирать заново не нужно.`
+							: `${day(req.created_at)} вы попросили у администратора ${formatBytes(req.requested_bytes)} для этого круга. Ответ придёт письмом. Приложение перезапускали — когда место дадут, понадобится один раз выбрать тот же файл архива.`
 					});
 				} else if (req.status === 'approved') {
 					list.push({
@@ -620,7 +725,10 @@
 						color,
 						statusLabel: 'Место дали',
 						tone: 'done',
-						text: `Место ${formatBytes(req.requested_bytes)} выделено. Выберите файл архива на этом устройстве — после чтения загрузка начнётся сразу и дальше пойдёт сама.`
+						hasHeld: heldForCircle,
+						text: heldForCircle
+							? `Место ${formatBytes(req.requested_bytes)} выделено — можно оживить круг без повторного выбора файла.`
+							: `Место ${formatBytes(req.requested_bytes)} выделено. Приложение перезапускали — выберите тот же файл архива: загрузка начнётся сразу, уже залитое повторно не пойдёт.`
 					});
 				} else {
 					list.push({
@@ -679,15 +787,19 @@
 					text: 'Файлы на сервере — сервер собирает и проверяет круг. Приложение можно закрыть, сборка продолжится.'
 				});
 			} else if (t.status === 'done' && t.result) {
+				// Полный состав утверждённого итога «Круг на месте» (7.33/7.34, 7.25):
+				// сверка с числом имён, строка приглашений с переходом в участников,
+				// напоминание о совпадении по почте и «Открыть круг».
 				list.push({
 					...base,
 					type: 'revive',
 					statusLabel: 'Готово',
 					tone: 'done',
-					text: `Круг на месте: ${plural(t.result.posts, WORD.post)} · ${formatBytes(t.result.bytes)} — сверено с файлом архива, ничего не потерялось.`,
+					text: doneText(t.result),
 					action: 'open-circle',
 					actionLabel: 'Открыть круг',
-					circleId: t.result.circle_id
+					circleId: t.result.circle_id,
+					result: t.result
 				});
 			} else if (t.status === 'failed') {
 				list.push({
@@ -728,11 +840,7 @@
 		shell={!circleColor || step === 'choose'}
 		color={step === 'choose' ? undefined : circleColor}
 		app
-		title={step === 'done' || step === 'who'
-			? circleName
-			: step === 'choose'
-				? 'Принять круг'
-				: 'Оживить круг'}
+		title={step === 'who' ? circleName : step === 'choose' ? 'Принять круг' : 'Оживить круг'}
 		onback={() => {
 			if (step === 'who') {
 				step = 'review';
@@ -792,9 +900,17 @@
 								text={card.text}
 							>
 								{#snippet actions()}
-									<Button variant="colored" onclick={() => openPicker('approved')}
-										>Выбрать архив</Button
-									>
+									{#if card.hasHeld}
+										<Button
+											variant="colored"
+											loading={autoStartingPlace}
+											onclick={() => void startHeldRevive()}>Оживить круг</Button
+										>
+									{:else}
+										<Button variant="colored" onclick={() => openPicker('approved')}
+											>Выбрать архив</Button
+										>
+									{/if}
 								{/snippet}
 							</AcceptTaskCard>
 						{:else if card.type === 'place' && card.state === 'rejected'}
@@ -842,7 +958,7 @@
 									</Button>
 								{/snippet}
 							</AcceptTaskCard>
-						{:else if card.type === 'revive' && card.action === 'open-circle' && card.circleId}
+						{:else if card.type === 'revive' && card.action === 'open-circle' && card.circleId && card.result}
 							<AcceptTaskCard
 								kind={card.kind}
 								title={card.title}
@@ -852,6 +968,37 @@
 								tone={card.tone}
 								text={card.text}
 							>
+								{#snippet children()}
+									{#if doneAllHere(card.result!)}
+										<SettingsRow
+											title="Все уже на этом сервере"
+											subtitle="круг уже в их списке кругов — письма не нужны"
+											chevron={false}
+											divided="top"
+										/>
+									{:else if card.result!.invited > 0}
+										<SettingsRow
+											title="Приглашения отправлены"
+											value={String(card.result!.invited)}
+											chevron={false}
+											divided="top"
+										/>
+									{:else}
+										<SettingsRow
+											title="Приглашения не отправлены"
+											subtitle="позвать можно сейчас или позже — в участниках круга"
+											divided="top"
+											onclick={() =>
+												card.circleId &&
+												goto(
+													`/circles/${card.circleId}/settings/members?back=${encodeURIComponent(page.url.pathname + page.url.search)}`
+												)}
+										/>
+									{/if}
+									{#if !doneAllHere(card.result!)}
+										<Hint>Кто войдёт сюда той же почтой, попадёт в своё имя.</Hint>
+									{/if}
+								{/snippet}
 								{#snippet actions()}
 									<Button
 										variant="colored"
@@ -1032,47 +1179,6 @@
 				onclick={() => void launchRevive(true)}
 			>
 				Оживить круг
-			</Button>
-		{:else if step === 'done' && result}
-			<StatusCard
-				title="Круг на месте"
-				text={result.verified
-					? `${plural(result.posts, WORD.post)}, ${plural(result.names, WORD.name)}, ${formatBytes(result.bytes)} — сверено с файлом архива, ничего не потерялось.`
-					: `${plural(result.posts, WORD.post)}, ${plural(result.names, WORD.name)}, ${formatBytes(result.bytes)} — с файлом архива сошлось не всё.`}
-			/>
-			{#if allHere}
-				<SettingsRow
-					class="mt-16"
-					title="Все уже на этом сервере"
-					subtitle="круг уже в их списке кругов — письма не нужны"
-					chevron={false}
-					divided="both"
-				/>
-			{:else if result.invited > 0}
-				<SettingsRow
-					class="mt-16"
-					title="Приглашения отправлены"
-					value={String(result.invited)}
-					chevron={false}
-					divided="both"
-				/>
-			{:else}
-				<SettingsRow
-					class="mt-16"
-					title="Приглашения не отправлены"
-					subtitle="позвать можно сейчас или позже — в участниках круга"
-					divided="both"
-					onclick={() =>
-						goto(
-							`/circles/${result?.circle_id}/settings/members?back=${encodeURIComponent(location.pathname + location.search)}`
-						)}
-				/>
-			{/if}
-			{#if !allHere}
-				<Hint>Кто войдёт сюда той же почтой, попадёт в своё имя.</Hint>
-			{/if}
-			<Button class="mt-16" variant="colored" onclick={() => goto(`/circles/${result?.circle_id}`)}>
-				Открыть круг
 			</Button>
 		{/if}
 		{#if error}
