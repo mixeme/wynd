@@ -1,0 +1,37 @@
+{
+  "pkg": "mixeme.wynd.c264.debug",
+  "expectedFileBytes": 25249917,
+  "directFetch": {
+    "urlPath": true,
+    "get": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store",
+        "client-via": "shouldInterceptRequest",
+        "content-length": "25249917",
+        "content-type": "application/octet-stream",
+        "x-content-type-options": "nosniff"
+      },
+      "blobSize": 25249917,
+      "blobType": "application/octet-stream"
+    },
+    "head": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store",
+        "client-via": "shouldInterceptRequest",
+        "content-length": "0",
+        "content-type": "application/octet-stream",
+        "x-content-type-options": "nosniff"
+      },
+      "bodyLength": 0
+    }
+  },
+  "prefsUriBeforeLaunch": true,
+  "prefsUriAfterRestore": true,
+  "reviewTextBeforeRevive": "Оживить круг\nСЕРВЕР\nСтенд C264 локально\n127.0.0.1:7694\nквота по умолчанию 1,0 ГБ\nСервер хранит данные незашифрованными. Выбирайте сервер, которому доверяете, или запустите свой.\nАРХИВ\nК\nКруг проверки C264\n1 запись · 1 участник · 24 МБ\nАрхив собран 30 декабря 2026 на сервере 127.0.0.1:7694. Последняя запись — 30 декабря.\nУЧАСТНИКИ\nРазослать приглашения\nкроме вас, в круге никого нет\nОживить круг",
+  "doneCardReached": true,
+  "doneCards": [
+    "К\nОживление из архива\nКруг проверки C264\nГотово\n1 запись, 1 имя, 24 МБ — сверено с файлом архива, ничего не потерялось.\nПриглашения не отправлены\nпозвать можно сейчас или позже — в участниках круга\nКто войдёт сюда той же почтой, попадёт в своё имя.\nОткрыть круг"
+  ]
+}
