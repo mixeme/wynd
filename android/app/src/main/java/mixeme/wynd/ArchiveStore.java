@@ -37,6 +37,7 @@ final class ArchiveStore {
     private static final String KEY_SIZE = "size";
     private static final String KEY_TOKEN = "token";
     private static final String PREFIX = "/__wynd_archive/";
+    private static final String MIME = "application/octet-stream";
 
     private ArchiveStore() {
     }
@@ -129,26 +130,30 @@ final class ArchiveStore {
         Stored stored = load(context, origin);
         if (stored == null || !stored.token.equals(token)) return null;
         try {
-            long length;
             try (AssetFileDescriptor descriptor =
                          context.getContentResolver().openAssetFileDescriptor(stored.uri, "r")) {
                 if (descriptor == null) return gone();
-                length = descriptor.getLength();
             }
             InputStream stream = "HEAD".equals(method)
                     ? new ByteArrayInputStream(new byte[0])
                     : context.getContentResolver().openInputStream(stored.uri);
             if (stream == null) return gone();
-            Map<String, String> headers = new HashMap<>();
-            headers.put("Content-Type", "application/octet-stream");
-            headers.put("Cache-Control", "no-store");
-            headers.put("X-Content-Type-Options", "nosniff");
-            if (length >= 0) headers.put("Content-Length", Long.toString(length));
-            return new WebResourceResponse("application/octet-stream", null, 200, "OK",
-                    headers, stream);
+            return new WebResourceResponse(MIME, null, 200, "OK", responseHeaders(), stream);
         } catch (IOException | SecurityException error) {
             return gone();
         }
+    }
+
+    /**
+     * C264: Content-Type и Content-Length в карту не кладём. WebView выставляет
+     * их сам (из mimeType и потока), а ручные значения склеиваются с ними в
+     * «application/octet-stream, application/octet-stream» и «0, N» / «N, N».
+     */
+    static Map<String, String> responseHeaders() {
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Cache-Control", "no-store");
+        headers.put("X-Content-Type-Options", "nosniff");
+        return headers;
     }
 
     private static WebResourceResponse gone() {
