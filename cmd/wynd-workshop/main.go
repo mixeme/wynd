@@ -204,7 +204,9 @@ func (a *App) Rollback(id string, keepData bool) (workshop.RollbackResult, error
 
 // ServerPage — страница сервера, где Wynd уже стоит (пульт, кадры 7а–7е).
 func (a *App) ServerPage(id string) (workshop.ServerPage, error) {
-	return profileCall(a, id, false, func(w *workshop.Wizard) workshop.ServerPage { return w.ServerPage(a.ctx) })
+	// При повторе переезда источник остаётся зарезервированным. Чтение его
+	// состояния должно видеть пометку переноса, не снимая резерва (C236).
+	return profileMoveCall(a, id, false, func(w *workshop.Wizard) workshop.ServerPage { return w.ServerPage(a.ctx) })
 }
 
 // Service — «Запустить», «Остановить», «Перезапустить».
