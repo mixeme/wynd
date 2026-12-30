@@ -846,3 +846,30 @@ HEAD — `018de5c0` (main, не отправлен в Gitea); незакомми
 
 ### Состояние дерева
 - Worktree `D:/Local/Git/wynd/dev/wynd-c253-space-return` (ветка `fix-c253-space-return`, на Gitea `717b3edf`, чистая) оставлен до приёмки C253. Основная копия `D:/Local/Git/wynd` синхронизирована с `origin/main` (чужие незакоммиченные файлы `cmd/wynd-workshop`/`internal/workshop` не тронуты). Временный worktree документов удалён после push.
+
+## 30.12.2026 — C253: карточки приняты владельцем, разведена подпись загрузки с фоном и без (`3da38213`)
+
+### Сделано
+- Владелец (30.12, 11:21): «Карточки принимаем, кроме фразы про уход в процессе загрузки. Её надо писать по-разному там, где есть фоновая загрузка и где её нет». Смысл и вёрстка карточек `AcceptTaskCard` приняты (см. запись «Карточки приняты…» — приёмка фиксирована в `CARD-V2.md` и реестре C253). В `main` UI по-прежнему не влит, потому что клиент вызывает серверные `/revive/tasks`, которых в `main` пока нет (`createReviveTask` упал бы в рантайме).
+- Реализовано разделение подписи «Загружаем» (не `stalled`):
+  - `reviveUploadBackgroundSupported()` в `web/src/lib/archive/revive.ts`: `window.__wyndReviveBackground === true` (поставит мост нативного Android WorkManager-загрузчика при его реализации) или `desktopBridge()?.backgroundUpload === true`.
+  - В `internal/desktop` (`proxy.go`, `embedded.go`) добавлен флаг моста `backgroundUpload` (`SetBackgroundUpload`, variadic параметр, без флага JSON моста побайтно прежний); `cmd/wynd-desktop/main.go` передаёт `platformCanHideToTray(tray)` после создания трея. В `src/lib/desktop/bridge.ts` поле добавлено в `DesktopBridge`.
+  - Тексты: фон есть — «Приложение можно закрыть — загрузка продолжится.»; фона нет — «Можно перейти на другой экран, но не закрывайте приложение — загрузка прервётся.». До нативного воркера Android видит вариант «без фона» (честно по текущей сборке).
+- Проверки: `go vet -tags desktop ./internal/desktop ./cmd/wynd-desktop` и `go test` — OK (собраны настоящие `web/dist` и `cmd/wynd-desktop/frontend/dist` через `npm run build`/`npm ci`; `go` лежит в `/c/Program Files/Go/bin`, в Bash PATH агента его нет — добавлять `export PATH="/c/Program Files/Go/bin:$PATH"`). `svelte-check` 0/0, `check:ui` OK, eslint чист, `npm run build` клиента OK, vitest `src/lib/archive` — 6 файлов / 38 passed.
+- Сняты и визуально проверены `up-bg-yes.png` и `up-bg-no.png` скриптом `scripts/render-c253-upload-copy.mjs` (под ними `metrics-upload-copy.json`); протокол `CARD-V2.md` (новый раздел с хешами и явной фиксацией приёмки 11:21), строка C253 и этот хвост передачи выложены в `main` отдельным документным коммитом. План в ветке обновлён (статус «карточки приняты с правкой подписи»). Ветка на Gitea — `3da38213`.
+
+### Открыто и дальше
+1. Владельцу показаны два кадра новых подписей загрузки — получить «Принимаем» на эти две фразы (смысл/вёрстка остального уже приняты).
+2. Дальше в ветке `fix-c253-space-return` (можно вести от неё, в `main` только после готовности сервера и живой проверки): серверные `GET/POST /revive/tasks` и `POST /revive/tasks/{id}/start`, фоновый воркер сборки вне `r.Context()` с `result` (`invited`, `not_joined`, `already_here`, `verified`), Go-тесты; затем нативный Android загрузчик архива через WorkManager по пути `NativeQueue`/`NativeQueueSender` (ставит `window.__wyndReviveBackground = true`, читает файл из `ArchiveStore`, после заливки сам зовёт `/start` и шлёт прогресс мостом, Java-тесты рядом с `NativeQueueSenderTest`). Живой прогон 3-ГБ архива с уходом/перезапуском на Настольной и Android, `embed:write`/`workshop-embed:write`, влитие UI, удаление строки C253 и worktree. C263 ждёт выпуска клиента и живого прогона жеста на iPhone.
+
+### Решения
+- Принято владельцем 30.12 11:21: карточки задач принятия (состав, вёрстка, автозапуск по одобрению без повтора файла, полное «Готово» с приглашениями).
+- Подпись «можно закрыть» допустима только там, где реально есть фоновая загрузка.
+
+### Грабли
+- Не запускать одновременно `go test -tags desktop` (тяжёлая первая компиляция Wails) и `vitest` — один раз воркер vitest завис до таймаута 880 с; последовательный перезапуск дал 38/38 за минуту.
+- В Git Bash Kimi Work нет `go`/`gofmt` в PATH и `cmd /c` съедается экранированием (`cmd` открывается интерактивно); использовать `export PATH="/c/Program Files/Go/bin:$PATH"` и не вызывать `cmd /c` из Bash.
+- Свежему worktree нужны собранные `web/dist` и `cmd/wynd-desktop/frontend/dist` перед `go test -tags desktop ./cmd/wynd-desktop`.
+
+### Состояние дерева
+- Worktree `D:/Local/Git/wynd/dev/wynd-c253-space-return` (ветка `fix-c253-space-return`, на Gitea `3da38213`) оставлен для продолжения серверной и нативной частей. В git-индексе он чист (gitignored `web/dist` и `frontend/dist` от локального прогона тестов в git не попадают). Основная копия `D:/Local/Git/wynd` синхронизирована с `origin/main` (чужие незакоммиченные правки `cmd/wynd-workshop`/`internal/workshop` не тронуты). Временный worktree документов удалён после push.
