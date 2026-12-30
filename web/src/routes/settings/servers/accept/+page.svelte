@@ -773,7 +773,7 @@
 					tone: stalled ? 'pending' : 'active',
 					text: stalled
 						? `${formatBytes(uploaded)} из ${formatBytes(totalBytes)} уже на сервере. Приложение перезапускали — выберите тот же файл, уже залитое повторно не пойдёт.`
-						: `${formatBytes(uploaded)} из ${formatBytes(totalBytes)} на сервере. Загрузка идёт — можно уйти по приложению, она продолжится сама.`,
+						: `${formatBytes(uploaded)} из ${formatBytes(totalBytes)} на сервере. Загрузка идёт — можно перейти на другой экран, она продолжится сама.`,
 					progress: prog,
 					action: stalled ? 'resume' : undefined,
 					actionLabel: stalled ? 'Выбрать файл и продолжить' : undefined

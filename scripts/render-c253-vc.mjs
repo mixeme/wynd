@@ -574,11 +574,11 @@ try {
 		'auto-started uploading card at 1.0 of 3.0 GB without clicks',
 		60
 	);
-	await capture('vc-02-auto-uploading');
-	assert.equal(metrics['vc-02-auto-uploading'].fileChangeCount, 1, 'повторный выбор файла НЕ происходил');
-	assert.equal(metrics['vc-02-auto-uploading'].cards.length, 1, 'карточка просьбы не дублируется');
-	assert.equal(metrics['vc-02-auto-uploading'].cards[0].buttons.length, 0);
-	assert.equal(metrics['vc-02-auto-uploading'].statusCardsCount, 0);
+	await capture('vc-02-uploading-auto');
+	assert.equal(metrics['vc-02-uploading-auto'].fileChangeCount, 1, 'повторный выбор файла НЕ происходил');
+	assert.equal(metrics['vc-02-uploading-auto'].cards.length, 1, 'карточка просьбы не дублируется');
+	assert.equal(metrics['vc-02-uploading-auto'].cards[0].buttons.length, 0);
+	assert.equal(metrics['vc-02-uploading-auto'].statusCardsCount, 0);
 
 	// Уходим SPA-«Назад» на «Серверы» — в фоне заливка доходит до 4 файлов; возвращаемся.
 	await evaluate(`window.__spaMarker = 'alive-at-leave';`);
@@ -611,17 +611,17 @@ try {
 		'returned to 2.0 of 3.0 GB uploading card',
 		40
 	);
-	await capture('vc-03-uploading-return', {
+	await capture('vc-03-uploading-after-return', {
 		backgroundProof: {
 			blobsCompletedAtLeave: blobsRightAfterLeave,
 			blobsCompletedWhileAway: 4,
-			filePicksTotal: metrics['vc-03-uploading-return']?.fileChangeCount ?? 1,
+			filePicksTotal: metrics['vc-03-uploading-after-return']?.fileChangeCount ?? 1,
 			spaContextKept: (await evaluate(`window.__spaMarker`)) === 'alive-at-leave'
 		}
 	});
-	assert.equal(metrics['vc-03-uploading-return'].fileChangeCount, 1, 'и после возврата выбор файла всё ещё один');
-	assert.equal(metrics['vc-03-uploading-return'].cards[0].buttons.length, 0);
-	assert.equal(metrics['vc-03-uploading-return'].spaAlive, 'alive-at-leave');
+	assert.equal(metrics['vc-03-uploading-after-return'].fileChangeCount, 1, 'и после возврата выбор файла всё ещё один');
+	assert.equal(metrics['vc-03-uploading-after-return'].cards[0].buttons.length, 0);
+	assert.equal(metrics['vc-03-uploading-after-return'].spaAlive, 'alive-at-leave');
 
 	// Отпускаем заливку — сервер начинает сборку.
 	await evaluate(`sessionStorage.setItem('hold-upload', '0');`);
