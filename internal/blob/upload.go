@@ -47,6 +47,8 @@ type CreateSessionInput struct {
 	MimeType         string
 	OriginalFilename string
 	Now              time.Time
+	// ReviveTaskID — задача оживления (C253), чью заливку эта сессия несёт.
+	ReviveTaskID string
 }
 
 // CreateSession starts a chunked upload.
@@ -75,9 +77,9 @@ func (s *Store) CreateSession(ctx context.Context, in CreateSessionInput) (Sessi
 	filename := sanitizeFilename(in.OriginalFilename)
 	expires := now.Add(uploadSessionTTL * time.Second)
 	_, err = s.db.ExecContext(ctx, `
-		INSERT INTO upload_sessions (id, account_id, expected_size, mime_type, original_filename, received_bytes, expires_at, created_at)
-		VALUES (?, ?, ?, ?, ?, 0, ?, ?)
-	`, id, in.AccountID, in.ExpectedSize, in.MimeType, nullableString(filename), formatTime(expires), formatTime(now))
+		INSERT INTO upload_sessions (id, account_id, expected_size, mime_type, original_filename, received_bytes, expires_at, created_at, revive_task_id)
+		VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?)
+	`, id, in.AccountID, in.ExpectedSize, in.MimeType, nullableString(filename), formatTime(expires), formatTime(now), nullableString(in.ReviveTaskID))
 	if err != nil {
 		return Session{}, err
 	}

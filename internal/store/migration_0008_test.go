@@ -44,7 +44,11 @@ func TestCircleDeleteIndexesMigration0008UpgradesFrom7(t *testing.T) {
 		t.Fatalf("migrate 7 → 8: %v", err)
 	}
 	var ver int
-	if err := s.db.QueryRow(`SELECT COALESCE(MAX(version), 0) FROM schema_migrations`).Scan(&ver); err != nil || ver != 8 {
+	migs, err := loadMigrations()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.db.QueryRow(`SELECT COALESCE(MAX(version), 0) FROM schema_migrations`).Scan(&ver); err != nil || ver != migs[len(migs)-1].version {
 		t.Fatalf("version after migrate: %d, %v", ver, err)
 	}
 	var circles int

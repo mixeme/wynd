@@ -858,7 +858,7 @@ paths:
 
   /uploads:
     post:
-      summary: Create blob upload session
+      summary: Create blob upload session (optional revive_task_id links session to a revive task for uploaded_bytes progress)
       responses:
         "201":
           description: Upload session
@@ -1084,6 +1084,18 @@ paths:
     post:
       summary: Revive a circle from a full archive (plan 52)
       description: Body {manifest, tables {name → {columns, rows}}, blob_map {archive blob → uploaded blob}, send_invites}. Every archive file must be uploaded by the caller with the same sha256 and size (400 blob_missing / blob_mismatch). New logical file copies retain archive filenames and MIME types while sharing verified physical bytes. New ids for everything; people by e-mail (unknown e-mails get accounts without a login); the caller owns the circle. Answer {circle_id, posts, names, bytes, verified, invited, not_joined, already_here}. Body up to 256 MB.
+
+  /revive/tasks:
+    get:
+      summary: Revive tasks of the caller for the Tasks cards on Accept circle (C253)
+      description: Returns {tasks [{id, status uploading|collecting|done|failed, circle_name, circle_color?, total_bytes, uploaded_bytes, created_at, error?, result?}]}; active and failed (7 days) plus done (24 h). uploaded_bytes sums bytes received by server in this task's upload sessions and completed blobs. result present on done {circle_id, posts, names, bytes, verified, invited, not_joined, already_here}.
+    post:
+      summary: Create a revive task in uploading status (idempotent by operation_key among active tasks)
+      description: Body {circle_name, circle_color?, total_bytes, operation_key?} -> 201 {task}. Owner-only visibility and linking of upload sessions.
+  /revive/tasks/{id}/start:
+    post:
+      summary: Start background server collection of an uploaded revive task
+      description: Body {manifest, tables, blob_map, send_invites, new_member?} up to 256 MB -> 200 {task} with status collecting (idempotent when already collecting/done: returns current state without a second circle). Server persists payload, builds circle in a background worker outside request context, verifies blobs and sha256, marks done with result or failed with error code.
 
   /circles/{circle_id}/move:
     get:

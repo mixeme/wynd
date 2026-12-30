@@ -90,6 +90,10 @@ type Server struct {
 	MoveRetry time.Duration
 	// incomingRuns — идущие входящие переносы: id → struct{}.
 	incomingRuns sync.Map
+	// reviveRuns — идущие фоновые сборки оживления из архива: id → struct{} (C253).
+	reviveRuns sync.Map
+	// ReviveTimeout — срок одной фоновой сборки оживления; 0 — 30 минут.
+	ReviveTimeout time.Duration
 }
 
 // NewServer wires the services into one HTTP handler and registers every route on Mux.
@@ -289,6 +293,9 @@ func (s *Server) routes() {
 	s.Mux.HandleFunc("POST /api/v1/revive/invitable", paid(s.handleReviveInvitable))
 	s.Mux.HandleFunc("POST /api/v1/revive/place_request", paid(s.handleRevivePlaceRequest))
 	s.Mux.HandleFunc("POST /api/v1/revive", s.withReviveBody(s.handleReviveCircle))
+	s.Mux.HandleFunc("GET /api/v1/revive/tasks", paid(s.handleListReviveTasks))
+	s.Mux.HandleFunc("POST /api/v1/revive/tasks", paid(limitBody(s.handleCreateReviveTask)))
+	s.Mux.HandleFunc("POST /api/v1/revive/tasks/{id}/start", s.withReviveBody(s.handleStartReviveTask))
 	s.Mux.HandleFunc("POST /api/v1/circles/{circle_id}/full_archive/remove_circle", paid(s.handleRemoveFrozenCircle))
 	s.Mux.HandleFunc("GET /api/v1/full_archive/{token}", s.handleFullArchiveByLink)
 	// Перенос круга по ссылке (план 53): владелец на прежнем сервере...

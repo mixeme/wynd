@@ -16,6 +16,7 @@ type createUploadBody struct {
 	ExpectedSize int64  `json:"expected_size"`
 	MimeType     string `json:"mime_type"`
 	Filename     string `json:"filename"`
+	ReviveTaskID string `json:"revive_task_id"`
 }
 
 type completeUploadBody struct {
@@ -31,9 +32,21 @@ func (s *Server) handleCreateUpload(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	if body.ReviveTaskID != "" {
+		okTask, err := s.Chronicle.HasUploadingReviveTask(r.Context(), body.ReviveTaskID, sess.AccountID)
+		if err != nil {
+			writeError(w, err)
+			return
+		}
+		if !okTask {
+			writeDomainError(w, blob.ErrInvalid)
+			return
+		}
+	}
 	session, err := s.Blobs.CreateSession(r.Context(), blob.CreateSessionInput{
 		AccountID: sess.AccountID, ExpectedSize: body.ExpectedSize,
 		MimeType: body.MimeType, OriginalFilename: body.Filename, Now: time.Now().UTC(),
+		ReviveTaskID: body.ReviveTaskID,
 	})
 	if err != nil {
 		writeDomainError(w, err)
