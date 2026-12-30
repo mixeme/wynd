@@ -21,7 +21,9 @@ vi.mock('$app/navigation', () => ({
 }));
 vi.mock('$app/state', async () => ({
 	page: {
-		url: new URL('http://localhost/settings/servers/accept?origin=' + encodeURIComponent('https://srv.test'))
+		url: new URL(
+			'http://localhost/settings/servers/accept?origin=' + encodeURIComponent('https://srv.test')
+		)
 	}
 }));
 vi.mock('$lib/api/client', async (original) => ({
@@ -69,8 +71,22 @@ const archive = {
 	manifest: { circle_name: 'Семья', tables: ['posts'] },
 	tables: { posts: { columns: ['body'], rows: [['привет']] } },
 	blobs: [
-		{ id: 'b1', sha256: 'hash1', size: 60, mime: 'image/jpeg', filename: '1.jpg', entry: 'media/b1.jpg' },
-		{ id: 'b2', sha256: 'hash2', size: 40, mime: 'image/jpeg', filename: '2.jpg', entry: 'media/b2.jpg' }
+		{
+			id: 'b1',
+			sha256: 'hash1',
+			size: 60,
+			mime: 'image/jpeg',
+			filename: '1.jpg',
+			entry: 'media/b1.jpg'
+		},
+		{
+			id: 'b2',
+			sha256: 'hash2',
+			size: 40,
+			mime: 'image/jpeg',
+			filename: '2.jpg',
+			entry: 'media/b2.jpg'
+		}
 	],
 	bytes: 100,
 	circleColor: 'terracotta',
@@ -124,14 +140,18 @@ beforeEach(() => {
 	serverTasks = [task()];
 	enqueued = [];
 	setupBridge(true);
-	vi.mocked(uploadArchiveFiles).mockReset().mockReturnValue(new Promise(() => {}));
-	vi.mocked(apiJson).mockReset().mockImplementation(async (_o, path) => {
-		if (path === '/revive/tasks') return { tasks: serverTasks.map((t) => ({ ...t })) };
-		if (path.startsWith('/revive/room')) return { room_bytes: 1000, fits: true, limit: 'quota' };
-		if (path === '/revive/invitable') return { invitable: 0 };
-		if (path === '/moves/incoming') return { move: null };
-		throw new Error(`unexpected ${path}`);
-	});
+	vi.mocked(uploadArchiveFiles)
+		.mockReset()
+		.mockReturnValue(new Promise(() => {}));
+	vi.mocked(apiJson)
+		.mockReset()
+		.mockImplementation(async (_o, path) => {
+			if (path === '/revive/tasks') return { tasks: serverTasks.map((t) => ({ ...t })) };
+			if (path.startsWith('/revive/room')) return { room_bytes: 1000, fits: true, limit: 'quota' };
+			if (path === '/revive/invitable') return { invitable: 0 };
+			if (path === '/moves/incoming') return { move: null };
+			throw new Error(`unexpected ${path}`);
+		});
 });
 
 afterEach(async () => {
@@ -200,9 +220,7 @@ describe('C253: нативная фоновая заливка архива на
 		];
 		await syncNativeRevive(origin);
 		const target = await mountPage();
-		await vi.waitFor(() =>
-			expect(card(target).textContent).toContain('Загрузка приостановлена')
-		);
+		await vi.waitFor(() => expect(card(target).textContent).toContain('Загрузка приостановлена'));
 		expect(card(target).textContent).toContain('Выберите тот же файл, чтобы продолжить');
 		expect(card(target).textContent).not.toContain('Приложение можно закрыть');
 	});

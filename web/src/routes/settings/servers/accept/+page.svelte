@@ -786,7 +786,9 @@
 			};
 			if (t.status === 'uploading') {
 				const stalled = !live || Boolean(live.stalled);
-				const bg = live?.background ?? (reviveAndroidBackground.supported || reviveUploadBackgroundSupported());
+				const bg =
+					live?.background ??
+					(reviveAndroidBackground.supported || reviveUploadBackgroundSupported());
 				const prog = totalBytes ? Math.min(1, uploaded / totalBytes) : 0;
 				list.push({
 					...base,

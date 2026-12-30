@@ -190,8 +190,7 @@ async function tryNativeRevive(
 	}
 ): Promise<boolean> {
 	try {
-		const supported =
-			reviveAndroidBackground.supported || (await initReviveAndroidBackground());
+		const supported = reviveAndroidBackground.supported || (await initReviveAndroidBackground());
 		if (!supported) return false;
 		const session = await getSession(origin).catch(() => undefined);
 		const token = session?.token ?? '';

@@ -112,11 +112,8 @@ describe('android native revive upload bridge (C253)', () => {
 			};
 		});
 		(window as unknown as { __wyndArchive?: Port }).__wyndArchive = port;
-		const {
-			androidReviveBackgroundSupported,
-			androidReviveEnqueue,
-			androidReviveStatuses
-		} = await import('./archive');
+		const { androidReviveBackgroundSupported, androidReviveEnqueue, androidReviveStatuses } =
+			await import('./archive');
 
 		expect(await androidReviveBackgroundSupported()).toBe(true);
 		expect(
@@ -125,7 +122,16 @@ describe('android native revive upload bridge (C253)', () => {
 				origin: 'https://srv.test',
 				token: 'tok',
 				sendInvites: true,
-				blobs: [{ id: 'b1', sha256: 'h1', size: 20, mime: 'image/jpeg', filename: 'a.jpg', entry: 'media/b1.jpg' }]
+				blobs: [
+					{
+						id: 'b1',
+						sha256: 'h1',
+						size: 20,
+						mime: 'image/jpeg',
+						filename: 'a.jpg',
+						entry: 'media/b1.jpg'
+					}
+				]
 			})
 		).toBe(true);
 		const statuses = await androidReviveStatuses();
