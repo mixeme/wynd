@@ -14,11 +14,30 @@ interface ArchiveInfo {
 	url?: string;
 }
 
+export interface NativeReviveBlob {
+	id: string;
+	sha256: string;
+	size: number;
+	mime: string;
+	filename: string;
+	entry: string;
+}
+
+export interface NativeReviveStatus {
+	server_task_id: string;
+	state: 'uploading' | 'starting' | 'retry' | 'done' | 'failed' | 'unauthorized';
+	uploaded_bytes: number;
+	total_bytes: number;
+	error?: string;
+}
+
 interface Reply {
 	id: number;
 	archive?: unknown;
 	ok?: boolean;
 	error?: string;
+	backgroundUpload?: boolean;
+	tasks?: unknown;
 }
 
 const TIMEOUT_MS = 10_000;
@@ -131,4 +150,69 @@ export async function androidArchiveForget(): Promise<void> {
 	} catch {
 		// Файл уже мог исчезнуть.
 	}
+}
+
+/** Умеет ли нативный мост фоново заливать архив оживления через WorkManager (C253). */
+export async function androidReviveBackgroundSupported(): Promise<boolean> {
+	const target = port();
+	if (!target) return false;
+	const reply = await request(target, { op: 'revive_caps' });
+	return reply.backgroundUpload === true;
+}
+
+/**
+ * Ставит серверную задачу `serverTaskId` в нативную фоновую заливку. Файл native
+ * берёт из `ArchiveStore` по URI (страница для загрузки не нужна). Возвращает
+ * false, если моста нет; ошибку моста пробрасывает вызывающему.
+ */
+export async function androidReviveEnqueue(input: {
+	serverTaskId: string;
+	origin: string;
+	token: string;
+	sendInvites: boolean;
+	newMember?: { name: string; gender: '' | 'm' | 'f'; body?: string };
+	blobs: NativeReviveBlob[];
+}): Promise<boolean> {
+	const target = port();
+	if (!target) return false;
+	const reply = await request(target, {
+		op: 'revive_enqueue',
+		server_task_id: input.serverTaskId,
+		origin: input.origin,
+		token: input.token,
+		send_invites: input.sendInvites,
+		...(input.newMember ? { new_member: input.newMember } : {}),
+		blobs: input.blobs
+	});
+	return reply.ok === true;
+}
+
+/** Статусы нативных заливок этого сервера (прогресс в памяти воркера + сохранённые blobId). */
+export async function androidReviveStatuses(): Promise<NativeReviveStatus[]> {
+	const target = port();
+	if (!target) return [];
+	const reply = await request(target, { op: 'revive_status' });
+	if (!Array.isArray(reply.tasks)) return [];
+	const states = new Set(['uploading', 'starting', 'retry', 'done', 'failed', 'unauthorized']);
+	const out: NativeReviveStatus[] = [];
+	for (const raw of reply.tasks) {
+		if (!raw || typeof raw !== 'object') continue;
+		const item = raw as Partial<NativeReviveStatus>;
+		if (
+			typeof item.server_task_id !== 'string' ||
+			!item.server_task_id ||
+			typeof item.state !== 'string' ||
+			!states.has(item.state)
+		) {
+			continue;
+		}
+		out.push({
+			server_task_id: item.server_task_id,
+			state: item.state as NativeReviveStatus['state'],
+			uploaded_bytes: Math.max(0, Number(item.uploaded_bytes) || 0),
+			total_bytes: Math.max(0, Number(item.total_bytes) || 0),
+			...(typeof item.error === 'string' && item.error ? { error: item.error } : {})
+		});
+	}
+	return out;
 }

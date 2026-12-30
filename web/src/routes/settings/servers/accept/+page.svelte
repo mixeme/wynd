@@ -77,11 +77,14 @@
 	import {
 		clearHeldReviveSource,
 		heldReviveSource,
+		initReviveAndroidBackground,
 		liveUploadProgress,
 		refreshReviveTasks,
+		reviveAndroidBackground,
 		reviveTaskLists,
 		runBackgroundReviveUpload,
 		saveHeldReviveSource,
+		syncNativeRevive,
 		tasksForOrigin
 	} from '$lib/archive/reviveActive.svelte';
 
@@ -161,7 +164,9 @@
 		const [roomRes, moveRes] = await Promise.all([
 			fetchReviveRoom(origin, saved?.circleBytes ?? 0).catch(() => undefined),
 			fetchIncomingMove(origin).catch(() => undefined),
-			refreshReviveTasks(origin)
+			refreshReviveTasks(origin),
+			initReviveAndroidBackground(),
+			syncNativeRevive(origin)
 		]);
 		freeRoom = roomRes;
 		incomingMove = moveRes?.move ?? null;
@@ -185,6 +190,7 @@
 		const currentOrigin = origin;
 		const timer = setInterval(() => {
 			void refreshReviveTasks(currentOrigin);
+			void syncNativeRevive(currentOrigin);
 			fetchReviveRoom(currentOrigin, 0)
 				.then((roomNext) => {
 					if (origin !== currentOrigin) return;
@@ -293,7 +299,10 @@
 			if (task) {
 				const arc = archive;
 				step = 'choose';
-				void runBackgroundReviveUpload(origin, task, arc, { sendInvites: false });
+				void runBackgroundReviveUpload(origin, task, arc, {
+					sendInvites: false,
+					nativeBackground: !(opened?.encrypted === true)
+				});
 				return;
 			}
 		}
@@ -306,6 +315,7 @@
 			saveHeldReviveSource(origin, {
 				archive,
 				sendInvites,
+				encrypted: opened?.encrypted === true,
 				requestId: room.request.id,
 				operationKey: room.request.operation_key ?? archiveOperationKey(archive)
 			});
@@ -340,6 +350,7 @@
 			saveHeldReviveSource(origin, {
 				archive,
 				sendInvites,
+				encrypted: opened?.encrypted === true,
 				requestId: placeRequestId,
 				operationKey: archiveOperationKey(archive)
 			});
@@ -412,9 +423,11 @@
 			sendInvites: boolean;
 			newMember?: { name: string; gender: '' | 'm' | 'f'; body?: string };
 			newAvatar?: CroppedImage;
+			nativeBackground?: boolean;
 			back: Step;
 		}
 	) {
+		const nativeBackground = options.nativeBackground ?? !(opened?.encrypted === true);
 		error = '';
 		askOwner = false;
 		busy = true;
@@ -439,6 +452,7 @@
 			step = 'choose';
 			void runBackgroundReviveUpload(launchOrigin, task, arc, {
 				sendInvites: options.sendInvites,
+				nativeBackground,
 				...(options.newMember ? { newMember: options.newMember } : {}),
 				onDone: async (circleId) => {
 					if (options.newMember && options.newAvatar) {
@@ -516,7 +530,11 @@
 				askOwner = true;
 				return;
 			}
-			await launchReviveWith(arc, { sendInvites: expected.sendInvites, back: 'choose' });
+			await launchReviveWith(arc, {
+				sendInvites: expected.sendInvites,
+				nativeBackground: !expected.encrypted,
+				back: 'choose'
+			});
 		} finally {
 			autoStartingPlace = false;
 		}
@@ -768,6 +786,7 @@
 			};
 			if (t.status === 'uploading') {
 				const stalled = !live || Boolean(live.stalled);
+				const bg = live?.background ?? (reviveAndroidBackground.supported || reviveUploadBackgroundSupported());
 				const prog = totalBytes ? Math.min(1, uploaded / totalBytes) : 0;
 				list.push({
 					...base,
@@ -775,8 +794,10 @@
 					statusLabel: stalled ? 'Загрузка приостановлена' : 'Загружаем',
 					tone: stalled ? 'pending' : 'active',
 					text: stalled
-						? `${formatBytes(uploaded)} из ${formatBytes(totalBytes)} уже на сервере. Приложение перезапускали — выберите тот же файл, уже залитое повторно не пойдёт.`
-						: reviveUploadBackgroundSupported()
+						? live?.nativeInterrupted
+							? `${formatBytes(uploaded)} из ${formatBytes(totalBytes)} уже на сервере. Выберите тот же файл, чтобы продолжить — уже залитое повторно не пойдёт.`
+							: `${formatBytes(uploaded)} из ${formatBytes(totalBytes)} уже на сервере. Приложение перезапускали — выберите тот же файл, уже залитое повторно не пойдёт.`
+						: bg
 							? `${formatBytes(uploaded)} из ${formatBytes(totalBytes)} на сервере. Приложение можно закрыть — загрузка продолжится.`
 							: `${formatBytes(uploaded)} из ${formatBytes(totalBytes)} на сервере. Можно перейти на другой экран, но не закрывайте приложение — загрузка прервётся.`,
 					progress: prog,
