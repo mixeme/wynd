@@ -112,12 +112,13 @@ final class ArchiveBridge {
     }
 
     private void enqueueRevive(JSONObject request) throws Exception {
-        String expectedOrigin = origin.url();
-        if (!expectedOrigin.equals(request.optString("origin", ""))) throw new Reject("origin");
         String token = request.optString("token", "");
         if (token.isEmpty()) throw new Reject("token");
         String archiveUri = ArchiveStore.uriString(activity, origin);
         if (archiveUri.isEmpty()) throw new Reject("archive_unavailable");
+        // Origin записи и HTTP-запросов воркера — всегда доверенный origin моста
+        // (на своём сервере страница держит origin пустой строкой).
+        request.put("origin", origin.url());
         reviveQueue.enqueue(request, archiveUri);
         ReviveArchiveWorker.schedule(activity);
     }
