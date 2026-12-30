@@ -2654,14 +2654,27 @@ img {
 	background: var(--ochre);
 	flex: 0 0 auto;
 }
-.task-pill-active .task-dot {
+.task-pill-active .task-dot,
+.task-pill-done .task-dot {
 	background: var(--teal);
+}
+.task-pill-bad .task-dot {
+	background: var(--terracotta);
 }
 .task-text {
 	margin-top: 8px;
 	font-size: 12.5px;
 	line-height: 1.5;
 	color: var(--muted);
+}
+.task-extra {
+	margin-top: 8px;
+}
+.task-extra .rowin {
+	margin-top: 0;
+}
+.task-extra .lab {
+	margin: 0 0 8px;
 }
 .task-meter {
 	margin-top: 8px;
@@ -2670,17 +2683,17 @@ img {
 	margin: 0;
 }
 .task-foot {
-	padding: 0 14px 12px;
+	display: flex;
+	gap: 8px;
+	padding: 0 14px 14px;
 }
-.task-card .task-btn {
+.task-card .task-foot .btn {
 	margin: 0;
-	width: 100%;
+	width: auto;
+	flex: 1 1 auto;
 	padding: 10px 12px;
 	font-size: 13px;
 	font-weight: 600;
-	border: 1px solid var(--line);
-	background: var(--paper);
-	color: var(--ink);
 	border-radius: 10px;
 }
 /* Та же полоса наверху экрана правки (4.31): писать нельзя, удалить можно. */

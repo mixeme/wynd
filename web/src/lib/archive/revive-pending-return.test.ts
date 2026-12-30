@@ -2,21 +2,27 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount, unmount } from 'svelte';
 import RevivePage from '../../routes/settings/servers/accept/+page.svelte';
 import { apiJson } from '$lib/api/client';
-import { goto, replaceState } from '$app/navigation';
+import { goto } from '$app/navigation';
 import {
+	archiveOperationKey,
 	loadArchive,
 	openFile,
+	revivePendingStorageKey,
+	revivePendingSummaryFromArchive,
+	saveRevivePendingSummary,
+	uploadArchiveFiles,
 	type LoadedArchive,
 	type ReviveRoom,
 	type ReviveTask
 } from './revive';
-import { readRevivePendingSummary } from './revive';
+import { liveUploadProgress, reviveTaskLists, tasksForOrigin } from './reviveActive.svelte';
 
 vi.mock('$app/navigation', () => ({
 	goto: vi.fn(),
 	replaceState: vi.fn(),
 	afterNavigate: vi.fn(),
-	beforeNavigate: vi.fn()
+	beforeNavigate: vi.fn(),
+	pushState: vi.fn()
 }));
 vi.mock('$app/state', async () => ({
 	page: { url: new URL('http://localhost/settings/servers/accept') }
@@ -28,7 +34,8 @@ vi.mock('$lib/api/client', async (original) => ({
 vi.mock('$lib/archive/revive', async (original) => ({
 	...(await original<typeof import('$lib/archive/revive')>()),
 	openFile: vi.fn(),
-	loadArchive: vi.fn()
+	loadArchive: vi.fn(),
+	uploadArchiveFiles: vi.fn()
 }));
 vi.mock('$lib/instance/serverCard', () => ({
 	loadServerCard: vi.fn(async () => ({
@@ -47,6 +54,8 @@ vi.mock('$lib/session/session.svelte', async (original) => ({
 	])
 }));
 
+const GB = 1024 ** 3;
+
 const archive = {
 	manifest: {
 		circle_name: 'Семья',
@@ -56,7 +65,8 @@ const archive = {
 	tables: { circles: { columns: ['id'], rows: [['source-circle']] } },
 	posts: 3,
 	members: 2,
-	circleBytes: 5000,
+	circleBytes: 3 * GB,
+	bytes: 3 * GB,
 	circleColor: 'terracotta',
 	emails: ['anya@example.org'],
 	people: ['Аня']
@@ -65,13 +75,34 @@ const archive = {
 let serverRequest: NonNullable<ReviveRoom['request']> | undefined;
 let serverMove: Record<string, unknown> | null = null;
 let serverReviveTasks: ReviveTask[] = [];
+let roomBytes = GB;
 let dispose: (() => Promise<void>) | undefined;
+
+function clearModuleState() {
+	for (const k of Object.keys(reviveTaskLists)) delete reviveTaskLists[k];
+	for (const k of Object.keys(liveUploadProgress)) delete liveUploadProgress[k];
+}
+
+function requestBody(init?: RequestInit): {
+	bytes: number;
+	circle_name: string;
+	operation_key?: string;
+} {
+	return JSON.parse(String(init?.body ?? '{}')) as {
+		bytes: number;
+		circle_name: string;
+		operation_key?: string;
+	};
+}
 
 beforeEach(() => {
 	localStorage.clear();
+	clearModuleState();
 	vi.mocked(apiJson).mockReset();
-	vi.mocked(replaceState).mockClear();
 	vi.mocked(goto).mockClear();
+	vi.mocked(uploadArchiveFiles).mockReset();
+	// По умолчанию заливка висит незавершённой — тесты карточек не ждут её.
+	vi.mocked(uploadArchiveFiles).mockReturnValue(new Promise(() => {}));
 	vi.mocked(openFile)
 		.mockReset()
 		.mockResolvedValue({ encrypted: false, src: {} } as never);
@@ -79,30 +110,61 @@ beforeEach(() => {
 	serverRequest = undefined;
 	serverMove = null;
 	serverReviveTasks = [];
+	roomBytes = GB;
 	vi.mocked(apiJson).mockImplementation(async (_origin, path, init) => {
 		if (path === '/moves/incoming') return { move: serverMove };
-		if (path === '/revive/tasks') return { tasks: serverReviveTasks };
-		if (path === '/revive/place_request' && init?.method === 'POST') {
+		if (path === '/revive/tasks' && init?.method === 'POST') {
 			const body = JSON.parse(String(init.body)) as {
-				bytes: number;
 				circle_name: string;
-				operation_key?: string;
+				circle_color?: string;
+				total_bytes: number;
 			};
+			const task: ReviveTask = {
+				id: `rt-bg-${serverReviveTasks.length + 1}`,
+				status: 'uploading',
+				circle_name: body.circle_name,
+				circle_color: body.circle_color,
+				total_bytes: body.total_bytes,
+				uploaded_bytes: 0,
+				created_at: '2026-12-30T00:00:00Z'
+			};
+			serverReviveTasks = [...serverReviveTasks, task];
+			return task;
+		}
+		if (path === '/revive/tasks') return { tasks: serverReviveTasks.map((t) => ({ ...t })) };
+		if (path.startsWith('/revive/tasks/') && path.endsWith('/start')) {
+			const id = path.slice('/revive/tasks/'.length, -'/start'.length);
+			const existing = serverReviveTasks.find((t) => t.id === id);
+			const updated: ReviveTask = {
+				...(existing ?? {
+					id,
+					circle_name: 'Семья',
+					total_bytes: 3 * GB,
+					uploaded_bytes: 3 * GB,
+					created_at: '2026-12-30T00:00:00Z'
+				}),
+				status: 'collecting',
+				uploaded_bytes: 3 * GB
+			};
+			serverReviveTasks = serverReviveTasks.map((t) => (t.id === id ? updated : t));
+			return updated;
+		}
+		if (path === '/revive/place_request' && init?.method === 'POST') {
+			const body = requestBody(init);
 			serverRequest = {
-				id: 'req-c253',
+				id: serverRequest?.id ?? 'req-c253',
 				status: 'pending',
 				requested_bytes: body.bytes,
 				circle_name: body.circle_name,
-				operation_key: body.operation_key,
-				created_at: '2026-12-26T09:41:00Z'
+				operation_key: body.operation_key ?? serverRequest?.operation_key,
+				created_at: serverRequest?.created_at ?? '2026-12-26T09:41:00Z'
 			};
 			return { id: serverRequest.id, status: 'pending' };
 		}
 		if (path.startsWith('/revive/room')) {
-			const bytes = Number(new URL(path, 'http://local').searchParams.get('bytes') || 0);
 			return {
-				room_bytes: 1000,
-				fits: bytes <= 1000,
+				room_bytes: roomBytes,
+				fits: roomBytes >= 3 * GB,
 				limit: 'quota',
 				...(serverRequest ? { request: serverRequest } : {})
 			};
@@ -129,14 +191,21 @@ async function mountPage(): Promise<HTMLElement> {
 	return target;
 }
 
-function entryCard(
-	target: HTMLElement,
-	buttonText = 'Открыть задачу'
-): HTMLButtonElement | undefined {
-	const card = [...target.querySelectorAll('.task-card')].find((el) =>
-		el.querySelector('button.task-btn')?.textContent?.includes(buttonText)
+async function unmountPage() {
+	await dispose?.();
+	dispose = undefined;
+}
+
+function cardByText(target: HTMLElement, text: string): HTMLElement | undefined {
+	return [...target.querySelectorAll<HTMLElement>('.task-card')].find((el) =>
+		el.textContent?.includes(text)
 	);
-	return card?.querySelector('button.task-btn') as HTMLButtonElement | undefined;
+}
+
+function cardButton(card: HTMLElement, label: string): HTMLButtonElement {
+	return [...card.querySelectorAll('button')].find((b) =>
+		b.textContent?.trim().includes(label)
+	) as HTMLButtonElement;
 }
 
 function textButton(target: HTMLElement, text: string): HTMLButtonElement {
@@ -152,85 +221,194 @@ async function pickArchive(target: HTMLElement) {
 	field.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
-describe('C253: возврат на «Место попросили» без повторного выбора файла', () => {
-	it('после ухода с 7.31 открывает просьбу карточкой задачи без чтения .wynd заново', async () => {
-		const first = await mountPage();
-		expect(entryCard(first)).toBeUndefined();
-		await pickArchive(first);
-		await vi.waitFor(() => expect(first.textContent).toContain('Круг сюда не помещается'));
-		textButton(first, 'Попросить место').click();
-		await vi.waitFor(() =>
-			expect(first.querySelector('.status-card-title')?.textContent).toBe('Место попросили')
-		);
+describe('C253: все состояния задачи рисуются на одной карточке в «Задачах»', () => {
+	it('«Попросить место» сразу возвращает на «Принять круг» с карточкой «Место попросили» (без 7.31 и без кнопки открытия)', async () => {
+		const target = await mountPage();
+		await pickArchive(target);
+		await vi.waitFor(() => expect(target.textContent).toContain('Круг сюда не помещается'));
+		textButton(target, 'Попросить место').click();
+
+		await vi.waitFor(() => expect(cardByText(target, 'Место попросили')).toBeDefined());
+		const card = cardByText(target, 'Место попросили')!;
+		// Это секция «Задачи» на «Принять круг», а не отдельный экран просьбы.
+		expect(target.textContent).toContain('Задачи');
+		expect(target.querySelectorAll('.row2').length).toBeGreaterThan(0);
+		for (const row of target.querySelectorAll('.row2')) {
+			expect(row.textContent).not.toContain('Место попросили');
+		}
+		expect(target.querySelector('.status-card')).toBeNull();
+		expect(card.querySelector('.task-pill')?.textContent).toContain('Место попросили');
+		expect(card.textContent).toContain('Семья');
+		// Ожидание — живая карточка без кнопок действия и без «Открыть задачу».
+		expect(card.querySelectorAll('button')).toHaveLength(0);
+		expect(card.querySelector('.task-foot')).toBeNull();
+		expect(card.querySelector('.task-extra')).toBeNull();
 		expect(localStorage.length).toBe(1);
+	});
 
-		// Полный уход со страницы и новый заход — выбор файла не выполняется.
-		await dispose!();
-		dispose = undefined;
-		vi.mocked(openFile).mockClear();
-		vi.mocked(loadArchive).mockClear();
-
-		const second = await mountPage();
-		await vi.waitFor(() => expect(entryCard(second)).toBeDefined());
-		expect(second.querySelector('.task-card')?.textContent).toContain('Оживление из архива');
-		entryCard(second)!.click();
-		await vi.waitFor(() =>
-			expect(second.querySelector('.status-card-title')?.textContent).toBe('Место попросили')
-		);
-		expect(second.textContent).toContain('Семья');
-		expect(second.textContent).toContain('3 записи');
-		expect(second.textContent).toContain('в «Задачах»');
+	it('при новом заходе находит серверную просьбу сразу карточкой, без чтения .wynd и без localStorage', async () => {
+		serverRequest = {
+			id: 'req-c253',
+			status: 'pending',
+			requested_bytes: 3 * GB,
+			circle_name: 'Семья',
+			created_at: '2026-12-26T09:41:00Z'
+		};
+		const target = await mountPage();
+		await vi.waitFor(() => expect(cardByText(target, 'Место попросили')).toBeDefined());
+		expect(cardByText(target, 'Место попросили')!.textContent).toContain('Семья');
 		expect(openFile).not.toHaveBeenCalled();
 		expect(loadArchive).not.toHaveBeenCalled();
-		expect(vi.mocked(replaceState).mock.calls.at(-1)?.[0].toString()).toContain('pending=req-c253');
 	});
 
-	it('находит просьбу на сервере, даже если на этом устройстве нет локального описания архива', async () => {
-		const first = await mountPage();
-		await pickArchive(first);
-		await vi.waitFor(() => expect(first.textContent).toContain('Круг сюда не помещается'));
-		textButton(first, 'Попросить место').click();
-		await vi.waitFor(() =>
-			expect(first.querySelector('.status-card-title')?.textContent).toBe('Место попросили')
-		);
-		await dispose!();
-		dispose = undefined;
-		localStorage.clear();
-		vi.mocked(openFile).mockClear();
+	it('ответ администратора сам меняет ту же карточку на «Место дали» с кнопкой «Выбрать архив» (опрос на choose)', async () => {
+		serverRequest = {
+			id: 'req-c253',
+			status: 'pending',
+			requested_bytes: 3 * GB,
+			circle_name: 'Семья',
+			created_at: '2026-12-26T09:41:00Z'
+		};
+		const target = await mountPage();
+		await vi.waitFor(() => expect(cardByText(target, 'Место попросили')).toBeDefined());
 
-		const second = await mountPage();
-		await vi.waitFor(() => expect(entryCard(second)).toBeDefined());
-		entryCard(second)!.click();
-		await vi.waitFor(() =>
-			expect(second.querySelector('.status-card-title')?.textContent).toBe('Место попросили')
-		);
-		expect(second.textContent).toContain('Семья');
-		expect(second.textContent).toContain('просьба на');
+		// Администратор дал место, страница не перезагружается — срабатывает опрос раз в 3 с.
+		serverRequest = { ...serverRequest, status: 'approved' };
+		await vi.waitFor(() => expect(cardByText(target, 'Место дали')).toBeDefined(), {
+			timeout: 6000
+		});
+		const card = cardByText(target, 'Место дали')!;
+		expect(cardByText(target, 'Место попросили')).toBeUndefined();
+		expect(card.querySelector('.task-pill')?.classList.contains('task-pill-done')).toBe(true);
+		const button = cardButton(card, 'Выбрать архив');
+		expect(button.closest('.task-foot')).not.toBeNull();
 		expect(openFile).not.toHaveBeenCalled();
 	});
 
-	it('если администратор ответил между отрисовкой карточки и нажатием, не открывает зависшую 7.31', async () => {
-		const first = await mountPage();
-		await pickArchive(first);
-		await vi.waitFor(() => expect(first.textContent).toContain('Круг сюда не помещается'));
-		textButton(first, 'Попросить место').click();
-		await vi.waitFor(() =>
-			expect(first.querySelector('.status-card-title')?.textContent).toBe('Место попросили')
+	it('при отказе карточка «В месте отказали» показывает SizeField и кнопку «Попросить ещё раз» прямо в себе', async () => {
+		serverRequest = {
+			id: 'req-c253',
+			status: 'rejected',
+			requested_bytes: 3 * GB,
+			circle_name: 'Семья',
+			operation_key: archiveOperationKey(archive),
+			created_at: '2026-12-26T09:41:00Z',
+			resolved_at: '2026-12-27T10:00:00Z'
+		};
+		saveRevivePendingSummary(
+			revivePendingStorageKey('', 'a1'),
+			revivePendingSummaryFromArchive('req-c253', archive)
 		);
-		await dispose!();
-		dispose = undefined;
+		const target = await mountPage();
+		await vi.waitFor(() => expect(cardByText(target, 'В месте отказали')).toBeDefined());
+		const card = cardByText(target, 'В месте отказали')!;
+		expect(card.querySelector('.task-pill')?.classList.contains('task-pill-bad')).toBe(true);
+		expect(card.querySelector('.task-extra input')).not.toBeNull();
+		expect(card.querySelector('.task-extra')?.textContent).toContain('Сколько попросить');
+		expect(cardByText(target, 'Место попросили')).toBeUndefined();
 
-		const second = await mountPage();
-		await vi.waitFor(() => expect(entryCard(second)).toBeDefined());
-		// Ответ администратора пришёл, когда карточка уже нарисована.
-		serverRequest = { ...serverRequest!, status: 'approved' };
-		entryCard(second)!.click();
-		await vi.waitFor(() => expect(entryCard(second)).toBeUndefined());
-		expect(second.querySelector('.status-card')).toBeNull();
-		expect(readRevivePendingSummary('wynd:revive-pending:a1:')).toBeUndefined();
+		cardButton(card, 'Попросить ещё раз').click();
+		await vi.waitFor(() => expect(cardByText(target, 'Место попросили')).toBeDefined());
+		const updated = cardByText(target, 'Место попросили')!;
+		expect(updated.querySelector('input')).toBeNull();
+		expect(updated.querySelectorAll('button')).toHaveLength(0);
+		const posts = vi
+			.mocked(apiJson)
+			.mock.calls.filter((c) => c[1] === '/revive/place_request' && c[2]?.method === 'POST');
+		expect(posts).toHaveLength(1);
 	});
 
-	it('показывает параллельно идущий перенос и ожидающую просьбу по архиву двумя карточками', async () => {
+	it('не дублирует задачу оживления карточкой просьбы того же круга ни во время работы, ни в «Готово»', async () => {
+		serverRequest = {
+			id: 'req-same',
+			status: 'approved',
+			requested_bytes: 3 * GB,
+			circle_name: 'Семья',
+			created_at: '2026-12-26T09:41:00Z'
+		};
+		serverReviveTasks = [
+			{
+				id: 'rt-same',
+				status: 'uploading',
+				circle_name: 'Семья',
+				total_bytes: 3 * GB,
+				uploaded_bytes: 1 * GB,
+				created_at: '2026-12-30T00:00:00Z'
+			}
+		];
+		liveUploadProgress['rt-same'] = { uploaded: 1.5 * GB, total: 3 * GB };
+		const target = await mountPage();
+		await vi.waitFor(() => expect(cardByText(target, 'Загружаем')).toBeDefined());
+		expect(target.querySelectorAll('.task-card')).toHaveLength(1);
+		const card = cardByText(target, 'Загружаем')!;
+		expect(card.textContent).not.toContain('Место дали');
+		expect(card.querySelector('.meter u')).not.toBeNull();
+		// Идёт загрузка в открытом приложении — выбирать файл заново не нужно, кнопок нет.
+		expect(card.querySelectorAll('button')).toHaveLength(0);
+
+		// Серверная просьба в ответе /room ещё approved, но задача уже готова:
+		// карточка «Место дали» не должна всплывать рядом с «Готово».
+		serverReviveTasks = [
+			{
+				...serverReviveTasks[0],
+				status: 'done',
+				uploaded_bytes: 3 * GB,
+				result: {
+					circle_id: 'c-done',
+					posts: 3,
+					names: 2,
+					bytes: 3 * GB,
+					verified: true,
+					invited: 0,
+					not_joined: 0,
+					already_here: 0
+				}
+			}
+		];
+		await vi.waitFor(() => expect(cardByText(target, 'Готово')).toBeDefined(), {
+			timeout: 6000
+		});
+		expect(target.querySelectorAll('.task-card')).toHaveLength(1);
+		expect(cardByText(target, 'Место дали')).toBeUndefined();
+	});
+
+	it('задача uploading без живой заливки модуля показывает «Загрузка приостановлена» и «Выбрать файл и продолжить»', async () => {
+		serverReviveTasks = [
+			{
+				id: 'rt-stall',
+				status: 'uploading',
+				circle_name: 'Семья',
+				total_bytes: 3 * GB,
+				uploaded_bytes: GB,
+				created_at: '2026-12-30T00:00:00Z'
+			}
+		];
+		const target = await mountPage();
+		await vi.waitFor(() => expect(cardByText(target, 'Загрузка приостановлена')).toBeDefined());
+		const card = cardByText(target, 'Загрузка приостановлена')!;
+		expect(card.textContent).toContain('Приложение перезапускали');
+		expect(cardButton(card, 'Выбрать файл и продолжить')).toBeDefined();
+	});
+
+	it('задача failed показывает «Не удалось» и кнопку повтора на карточке', async () => {
+		serverReviveTasks = [
+			{
+				id: 'rt-fail',
+				status: 'failed',
+				circle_name: 'Семья',
+				total_bytes: 3 * GB,
+				uploaded_bytes: 3 * GB,
+				created_at: '2026-12-30T00:00:00Z',
+				error: 'контрольная сумма'
+			}
+		];
+		const target = await mountPage();
+		await vi.waitFor(() => expect(cardByText(target, 'Не удалось')).toBeDefined());
+		const card = cardByText(target, 'Не удалось')!;
+		expect(cardButton(card, 'Выбрать файл и повторить')).toBeDefined();
+	});
+
+	it('показывает параллельно идущий перенос, ожидающую просьбу архива и сборку тремя карточками одного вида', async () => {
 		serverMove = {
 			id: 'm-1',
 			status: 'pulling',
@@ -240,41 +418,44 @@ describe('C253: возврат на «Место попросили» без п�
 			circle: { name: 'Дача', color: 'teal', posts: 10, members: 4, bytes: 6000 }
 		};
 		serverRequest = {
-			id: 'req-c253',
+			id: 'req-2',
 			status: 'pending',
-			requested_bytes: 5000,
-			circle_name: 'Семья',
+			requested_bytes: 3 * GB,
+			circle_name: 'Книги',
 			operation_key: 'archive:other',
 			created_at: '2026-12-26T09:41:00Z'
 		};
+		serverReviveTasks = [
+			{
+				id: 'rt-col-2',
+				status: 'collecting',
+				circle_name: 'Работа',
+				total_bytes: GB,
+				uploaded_bytes: GB,
+				created_at: '2026-12-30T00:00:00Z'
+			}
+		];
 		const target = await mountPage();
-		await vi.waitFor(() => expect(target.querySelectorAll('.task-card').length).toBe(2));
-		expect(target.textContent).toContain('Задачи');
-		const cards = [...target.querySelectorAll('.task-card')];
+		await vi.waitFor(() => expect(target.querySelectorAll('.task-card')).toHaveLength(3));
+		const cards = [...target.querySelectorAll<HTMLElement>('.task-card')];
 		expect(cards[0].textContent).toContain('Перенос с другого сервера');
 		expect(cards[0].textContent).toContain('Дача');
 		expect(cards[0].querySelector('.meter u')).not.toBeNull();
-		expect(cards[1].textContent).toContain('Оживление из архива');
-		expect(cards[1].textContent).toContain('Семья');
+		expect(cardButton(cards[0], 'Открыть перенос')).toBeDefined();
+		expect(cards[1].textContent).toContain('Место попросили');
+		expect(cards[1].querySelectorAll('button')).toHaveLength(0);
+		expect(cards[2].textContent).toContain('Сервер собирает');
+		expect(cards[2].querySelectorAll('button')).toHaveLength(0);
 
-		entryCard(target, 'Открыть задачу')!.click();
+		cardButton(cards[0], 'Открыть перенос').click();
 		expect(vi.mocked(goto).mock.calls.at(-1)?.[0]).toContain('/settings/servers/accept/move');
-
-		const reqBtn = [...target.querySelectorAll('.task-card')][1]?.querySelector(
-			'button.task-btn'
-		) as HTMLButtonElement;
-		expect(reqBtn).toBeDefined();
-		reqBtn.click();
-		await vi.waitFor(() =>
-			expect(target.querySelector('.status-card-title')?.textContent).toBe('Место попросили')
-		);
 	});
 
 	it('не дублирует просьбу места переноса отдельной карточкой оживления', async () => {
 		serverRequest = {
 			id: 'req-move',
 			status: 'pending',
-			requested_bytes: 5000,
+			requested_bytes: 3 * GB,
 			circle_name: 'Семья',
 			operation_key: 'move:source-circle',
 			created_at: '2026-12-26T09:41:00Z'
@@ -289,82 +470,86 @@ describe('C253: возврат на «Место попросили» без п�
 			fits: false,
 			request: serverRequest,
 			pulled_bytes: 0,
-			circle: { name: 'Семья', color: 'terracotta', posts: 3, members: 2, bytes: 5000 }
+			circle: { name: 'Семья', color: 'terracotta', posts: 3, members: 2, bytes: 3 * GB }
 		};
 		const target = await mountPage();
-		await vi.waitFor(() => expect(target.querySelectorAll('.task-card').length).toBe(1));
+		await vi.waitFor(() => expect(target.querySelectorAll('.task-card')).toHaveLength(1));
 		expect(target.querySelector('.task-card')?.textContent).toContain('Перенос с другого сервера');
-		expect(entryCard(target, 'Открыть задачу')).toBeDefined();
-		expect(target.querySelectorAll('.task-card').length).toBe(1);
 	});
 });
 
-describe('C253: задачи загрузки архива и сборки круга сервером', () => {
-	it('карточка незавершённой загрузки открывает шаг продолжения с уже залитым объёмом', async () => {
-		serverReviveTasks = [
-			{
-				id: 'rt-up',
-				status: 'uploading',
-				circle_name: 'Семья',
-				circle_color: 'terracotta',
-				total_bytes: 3 * 1024 ** 3,
-				uploaded_bytes: 1.5 * 1024 ** 3,
-				created_at: '2026-12-29T18:00:00Z'
-			}
-		];
-		const target = await mountPage();
-		await vi.waitFor(() => expect(target.querySelectorAll('.task-card').length).toBe(1));
-		const card = target.querySelector('.task-card')!;
-		expect(card.textContent).toContain('Загружаем');
-		expect(card.textContent).toContain('1,5');
-		expect(card.querySelector('.meter u')).not.toBeNull();
-		(card.querySelector('button.task-btn') as HTMLButtonElement).click();
-		await vi.waitFor(() => expect(target.textContent).toContain('Выбрать файл и продолжить'));
-		expect(target.textContent).toContain('Загрузка архива');
-		expect(target.textContent).toContain('3,0 ГБ');
-		expect(openFile).not.toHaveBeenCalled();
-	});
+describe('C253: фоновая загрузка и сбор сервером на одной карточке без повторного выбора файла', () => {
+	it('заливка продолжается после ухода с экрана, затем карточка сама проходит «Сервер собирает» → «Готово»', async () => {
+		roomBytes = 10 * GB;
+		const taskId = 'rt-bg-1';
+		let progressFn: ((sent: number, total: number) => void) | undefined;
+		let finishUpload!: (map: Record<string, string>) => void;
+		vi.mocked(uploadArchiveFiles).mockImplementationOnce(
+			(_origin, _arc, onProgress) =>
+				new Promise((resolve) => {
+					progressFn = onProgress;
+					finishUpload = resolve;
+				})
+		);
 
-	it('карточка сбора сервером открывает «Сервер собирает круг» и доводит до «Круг на месте»', async () => {
-		serverReviveTasks = [
-			{
-				id: 'rt-col',
-				status: 'collecting',
-				circle_name: 'Семья',
-				circle_color: 'terracotta',
-				total_bytes: 3 * 1024 ** 3,
-				uploaded_bytes: 3 * 1024 ** 3,
-				created_at: '2026-12-29T18:00:00Z'
-			}
-		];
-		const target = await mountPage();
-		await vi.waitFor(() => expect(target.querySelectorAll('.task-card').length).toBe(1));
-		expect(target.querySelector('.task-card')!.textContent).toContain('Сервер собирает');
-		(target.querySelector('.task-card button.task-btn') as HTMLButtonElement).click();
+		const first = await mountPage();
+		await pickArchive(first);
+		await vi.waitFor(() => expect(first.textContent).toContain('Оживить круг'));
+		textButton(first, 'Оживить круг').click();
+
+		// Сразу «Принять круг» с живой карточкой «Загружаем» — отдельного экрана заливки нет.
+		await vi.waitFor(() => expect(cardByText(first, 'Загружаем')).toBeDefined());
+		expect(vi.mocked(uploadArchiveFiles)).toHaveBeenCalledTimes(1);
+		progressFn!(1 * GB, 3 * GB);
+		await vi.waitFor(() => expect(cardByText(first, 'Загружаем')!.textContent).toContain('1,0'));
+		expect(openFile).toHaveBeenCalledTimes(1);
+
+		// Уход со страницы внутри приложения: компонент размонтирован, но заливка идёт.
+		await unmountPage();
+		progressFn!(2 * GB, 3 * GB);
+		expect(liveUploadProgress[taskId]?.uploaded).toBe(2 * GB);
+
+		// Файлы долились — модуль сам запускает сбор сервером (`/start`).
+		finishUpload({ b1: 'server-blob' });
 		await vi.waitFor(() =>
-			expect(target.querySelector('.status-card-title')?.textContent).toBe('Сервер собирает круг')
+			expect(tasksForOrigin('').find((t) => t.id === taskId)?.status).toBe('collecting')
 		);
-		expect(openFile).not.toHaveBeenCalled();
+		const startCalls = vi
+			.mocked(apiJson)
+			.mock.calls.filter((c) => c[1] === `/revive/tasks/${taskId}/start`);
+		expect(startCalls).toHaveLength(1);
 
-		serverReviveTasks = [
-			{
-				...serverReviveTasks[0],
-				status: 'done',
-				result: {
-					circle_id: 'new-circle',
-					posts: 12,
-					names: 2,
-					bytes: 3 * 1024 ** 3,
-					verified: true,
-					invited: 1,
-					not_joined: 0,
-					already_here: 0
-				}
-			}
-		];
-		await vi.waitFor(
-			() => expect(target.querySelector('.status-card-title')?.textContent).toBe('Круг на месте'),
-			{ timeout: 5000 }
+		// Возвращаемся на «Принять круг»: файл заново не выбирали, карточка уже «Сервер собирает».
+		const second = await mountPage();
+		await vi.waitFor(() => expect(cardByText(second, 'Сервер собирает')).toBeDefined());
+		expect(openFile).toHaveBeenCalledTimes(1);
+		expect(loadArchive).toHaveBeenCalledTimes(1);
+		expect(cardByText(second, 'Сервер собирает')!.querySelectorAll('button')).toHaveLength(0);
+		expect(second.querySelector('.status-card')).toBeNull();
+
+		// Сервер закончил сборку — карточка сама становится «Готово» с «Открыть круг».
+		serverReviveTasks = serverReviveTasks.map((t) =>
+			t.id === taskId
+				? {
+						...t,
+						status: 'done',
+						result: {
+							circle_id: 'new-circle',
+							posts: 248,
+							names: 2,
+							bytes: 3 * GB,
+							verified: true,
+							invited: 0,
+							not_joined: 0,
+							already_here: 0
+						}
+					}
+				: t
 		);
+		await vi.waitFor(() => expect(cardByText(second, 'Готово')).toBeDefined(), { timeout: 7000 });
+		const doneCard = cardByText(second, 'Готово')!;
+		expect(doneCard.querySelector('.task-pill')?.classList.contains('task-pill-done')).toBe(true);
+		cardButton(doneCard, 'Открыть круг').click();
+		expect(goto).toHaveBeenCalledWith('/circles/new-circle');
 	});
 });
