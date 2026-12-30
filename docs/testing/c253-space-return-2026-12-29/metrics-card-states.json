@@ -1,0 +1,311 @@
+{
+  "uc-01-pending": {
+    "width": 390,
+    "height": 844,
+    "overflow": false,
+    "serverCard": {
+      "top": 58,
+      "left": 16,
+      "width": 358,
+      "height": 86
+    },
+    "statusCardsCount": 0,
+    "cards": [
+      {
+        "rect": {
+          "top": 184.7,
+          "left": 16,
+          "width": 358,
+          "height": 125.7
+        },
+        "pill": "Место попросили",
+        "kind": "Оживление из архива",
+        "title": "Семья",
+        "text": "30 декабря вы попросили у администратора 3,0 ГБ для этого круга. Ответ придёт письмом. Файл архива понадобится, когда место дадут.",
+        "buttons": [],
+        "hasMeter": false,
+        "hasInput": false,
+        "emptyExtra": false,
+        "emptyFoot": false
+      }
+    ],
+    "fileChangeCount": 1,
+    "spaAlive": null,
+    "doneBlobs": 0,
+    "scrollHeight": 844,
+    "url": "http://127.0.0.1:5225/settings/servers/accept?origin=",
+    "sha256": "ebb6defbab8115c856778e639359883d0ab2fc397b63531709bc44b6a403dbc7"
+  },
+  "uc-02-approved": {
+    "width": 390,
+    "height": 844,
+    "overflow": false,
+    "serverCard": {
+      "top": 58,
+      "left": 16,
+      "width": 358,
+      "height": 86
+    },
+    "statusCardsCount": 0,
+    "cards": [
+      {
+        "rect": {
+          "top": 184.7,
+          "left": 16,
+          "width": 358,
+          "height": 178.5
+        },
+        "pill": "Место дали",
+        "kind": "Оживление из архива",
+        "title": "Семья",
+        "text": "Место 3,0 ГБ выделено. Выберите файл архива на этом устройстве — после чтения загрузка начнётся сразу и дальше пойдёт сама.",
+        "buttons": [
+          "Выбрать архив"
+        ],
+        "hasMeter": false,
+        "hasInput": false,
+        "emptyExtra": false,
+        "emptyFoot": false
+      }
+    ],
+    "fileChangeCount": 1,
+    "spaAlive": null,
+    "doneBlobs": 0,
+    "scrollHeight": 844,
+    "url": "http://127.0.0.1:5225/settings/servers/accept?origin=",
+    "sha256": "2aae90571d90a3afa5e770937abd452450c3bce6976d068146f9f9f672a19322"
+  },
+  "uc-03-uploading-background": {
+    "width": 390,
+    "height": 844,
+    "overflow": false,
+    "serverCard": {
+      "top": 58,
+      "left": 16,
+      "width": 358,
+      "height": 86
+    },
+    "statusCardsCount": 0,
+    "cards": [
+      {
+        "rect": {
+          "top": 184.7,
+          "left": 16,
+          "width": 358,
+          "height": 123.9
+        },
+        "pill": "Загружаем",
+        "kind": "Оживление из архива",
+        "title": "Семья",
+        "text": "2,0 ГБ из 3,0 ГБ на сервере. Загрузка идёт — можно уйти по приложению, она продолжится сама.",
+        "buttons": [],
+        "hasMeter": true,
+        "hasInput": false,
+        "emptyExtra": false,
+        "emptyFoot": false
+      }
+    ],
+    "fileChangeCount": 2,
+    "spaAlive": "alive-at-leave",
+    "doneBlobs": 4,
+    "scrollHeight": 844,
+    "url": "http://127.0.0.1:5225/settings/servers/accept?origin=",
+    "backgroundProof": {
+      "leftAtCardText": "1,0 ГБ из 3,0 ГБ на сервере",
+      "blobsCompletedAtLeave": 2,
+      "blobsCompletedWhileAway": 4,
+      "returnedCardText": "2,0 ГБ из 3,0 ГБ на сервере",
+      "filePicksTotal": 2,
+      "spaContextKept": true
+    },
+    "sha256": "1658519e557f6a91c58d89bee378148d4db00d9bd8cb312b3cc8498f92a5fe3c"
+  },
+  "uc-04-collecting": {
+    "width": 390,
+    "height": 844,
+    "overflow": false,
+    "serverCard": {
+      "top": 58,
+      "left": 16,
+      "width": 358,
+      "height": 86
+    },
+    "statusCardsCount": 0,
+    "cards": [
+      {
+        "rect": {
+          "top": 184.7,
+          "left": 16,
+          "width": 358,
+          "height": 125.7
+        },
+        "pill": "Сервер собирает",
+        "kind": "Оживление из архива",
+        "title": "Семья",
+        "text": "Файлы на сервере — сервер собирает и проверяет круг. Приложение можно закрыть, сборка продолжится.",
+        "buttons": [],
+        "hasMeter": false,
+        "hasInput": false,
+        "emptyExtra": false,
+        "emptyFoot": false
+      }
+    ],
+    "fileChangeCount": 2,
+    "spaAlive": "alive-at-leave",
+    "doneBlobs": 6,
+    "scrollHeight": 844,
+    "url": "http://127.0.0.1:5225/settings/servers/accept?origin=",
+    "sha256": "e6b8a1007930ec850601795ed5113fe31cb4ab524e7eff227725a1849d9fd880"
+  },
+  "uc-05-done": {
+    "width": 390,
+    "height": 844,
+    "overflow": false,
+    "serverCard": {
+      "top": 58,
+      "left": 16,
+      "width": 358,
+      "height": 86
+    },
+    "statusCardsCount": 0,
+    "cards": [
+      {
+        "rect": {
+          "top": 184.7,
+          "left": 16,
+          "width": 358,
+          "height": 159.8
+        },
+        "pill": "Готово",
+        "kind": "Оживление из архива",
+        "title": "Семья",
+        "text": "Круг на месте: 248 записей · 3,0 ГБ — сверено с файлом архива, ничего не потерялось.",
+        "buttons": [
+          "Открыть круг"
+        ],
+        "hasMeter": false,
+        "hasInput": false,
+        "emptyExtra": false,
+        "emptyFoot": false
+      }
+    ],
+    "fileChangeCount": 2,
+    "spaAlive": "alive-at-leave",
+    "doneBlobs": 6,
+    "scrollHeight": 844,
+    "url": "http://127.0.0.1:5225/settings/servers/accept?origin=",
+    "sha256": "2c84a02bca82f0de2c81069769a67e765eaf997c44f0ea26de28e791ff31039b"
+  },
+  "uc-06-rejected": {
+    "width": 390,
+    "height": 844,
+    "overflow": false,
+    "serverCard": {
+      "top": 58,
+      "left": 16,
+      "width": 358,
+      "height": 86
+    },
+    "statusCardsCount": 0,
+    "cards": [
+      {
+        "rect": {
+          "top": 184.7,
+          "left": 16,
+          "width": 358,
+          "height": 256.8
+        },
+        "pill": "В месте отказали",
+        "kind": "Оживление из архива",
+        "title": "Семья",
+        "text": "30 декабря администратор отказал в 3,0 ГБ для этого круга. Кругу нужно 3,0 ГБ — можно попросить меньше или выбрать другой сервер.",
+        "buttons": [
+          "Попросить ещё раз"
+        ],
+        "hasMeter": false,
+        "hasInput": true,
+        "emptyExtra": false,
+        "emptyFoot": false
+      }
+    ],
+    "fileChangeCount": 0,
+    "spaAlive": null,
+    "doneBlobs": 6,
+    "scrollHeight": 844,
+    "url": "http://127.0.0.1:5225/settings/servers/accept",
+    "sha256": "5620813a1c3d4d12b6c8167cd453159e2cd64cb0139166d55d463f919bbfea8c"
+  },
+  "uc-07-parallel": {
+    "width": 390,
+    "height": 844,
+    "overflow": false,
+    "serverCard": {
+      "top": 58,
+      "left": 16,
+      "width": 358,
+      "height": 86
+    },
+    "statusCardsCount": 0,
+    "cards": [
+      {
+        "rect": {
+          "top": 184.7,
+          "left": 16,
+          "width": 358,
+          "height": 176.8
+        },
+        "pill": "Идёт перенос",
+        "kind": "Перенос с другого сервера",
+        "title": "Дача",
+        "text": "Скачиваем с old.example.org: 1,2 ГБ из 3,0 ГБ. Перенос идёт в фоне.",
+        "buttons": [
+          "Открыть перенос"
+        ],
+        "hasMeter": true,
+        "hasInput": false,
+        "emptyExtra": false,
+        "emptyFoot": false
+      },
+      {
+        "rect": {
+          "top": 377.4,
+          "left": 16,
+          "width": 358,
+          "height": 125.7
+        },
+        "pill": "Место попросили",
+        "kind": "Оживление из архива",
+        "title": "Семья",
+        "text": "30 декабря вы попросили у администратора 3,0 ГБ для этого круга. Ответ придёт письмом. Файл архива понадобится, когда место дадут.",
+        "buttons": [],
+        "hasMeter": false,
+        "hasInput": false,
+        "emptyExtra": false,
+        "emptyFoot": false
+      },
+      {
+        "rect": {
+          "top": 519.1,
+          "left": 16,
+          "width": 358,
+          "height": 125.7
+        },
+        "pill": "Сервер собирает",
+        "kind": "Оживление из архива",
+        "title": "Работа",
+        "text": "Файлы на сервере — сервер собирает и проверяет круг. Приложение можно закрыть, сборка продолжится.",
+        "buttons": [],
+        "hasMeter": false,
+        "hasInput": false,
+        "emptyExtra": false,
+        "emptyFoot": false
+      }
+    ],
+    "fileChangeCount": 0,
+    "spaAlive": null,
+    "doneBlobs": 6,
+    "scrollHeight": 844,
+    "url": "http://127.0.0.1:5225/settings/servers/accept",
+    "sha256": "848287c9959fabf01fcdf94414dfc36e980cd2e3dbf5ab89dac13bb7d9bd040c"
+  }
+}
