@@ -665,14 +665,19 @@
 			{#if pushError}<Hint class="mt-8">{pushError}</Hint>{/if}
 		{:else}
 			<!-- Единый путь настройки при выключенных уведомлениях (C260 вариант А + C262):
-			     объяснение про сервисы Google + кнопки установки/встроенных и список доставщиков. -->
+			     одно пояснение про Google и Wynd Push, второе — про встроенный канал, одна ссылка на список. -->
 			<Hint class="mt-8">
 				В этой версии приложения нет пуш-уведомлений через сервисы Google — их доставляет отдельная
 				программа. Подойдёт <a class="under" href={PUSH_RELEASES_PAGE}>Wynd Push</a>
 				или любое приложение из
 				<a class="under" href="https://unifiedpush.org/users/distributors/"
 					>списка доставщиков UnifiedPush</a
-				>: установите и включите переключатель ещё раз.
+				>.
+			</Hint>
+			<Hint class="mt-8">
+				Встроенные уведомления работают без отдельной программы — Wynd сам проверяет серверы:
+				«Экономно» с задержкой до 15 минут и без постоянной строки в шторке, «Мгновенно» сразу, но с
+				постоянной строкой в шторке и большим расходом батареи.
 			</Hint>
 			{#if pushError}<Hint class="mt-8">{pushError}</Hint>{/if}
 			{#if pushMissing}<Hint class="mt-8">{missingHint}</Hint>{/if}
@@ -682,10 +687,6 @@
 					>Использовать встроенные</Button
 				>
 			</div>
-			<Hint class="mt-8">
-				Или выберите другого доставщика из
-				<a class="under" href="https://unifiedpush.org/users/distributors/">списка</a>.
-			</Hint>
 			{#if installUiState !== 'install'}
 				<div class="mt-8">
 					<PushInstallBlock

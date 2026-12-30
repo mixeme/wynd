@@ -204,6 +204,9 @@ try {
 				hasDistributorMissingHint: text.includes('их доставляет отдельная программа'),
 				hasMissingSubscriptionHint: text.includes('нет подписки на уведомления для этого телефона'),
 			hasInstallButton: [...document.querySelectorAll('button')].some(b => (b.textContent || '').trim() === 'Установить Wynd Push'),
+			unifiedPushLinks: document.querySelectorAll('a[href="https://unifiedpush.org/users/distributors/"]').length,
+			hasBuiltinExplanation: text.includes('Встроенные уведомления работают без отдельной программы'),
+			hasOldListTail: text.includes('Или выберите другого доставщика из списка'),
 				rowTops: [...document.querySelectorAll('button, a, label, h2, h3')].slice(0, 20).map(e => +e.getBoundingClientRect().top.toFixed(2))
 			};
 		})()`);
@@ -472,6 +475,12 @@ try {
       "n4: текст про Google виден и при полном отсутствии дистрибьюторов",
     );
     assert.equal(n4.hasInstallButton, true, "n4: кнопки установки на месте");
+    for (const [name, m] of [["n2", n2], ["n3", n3], ["n4", n4], ["n5", n5]]) {
+      assert.equal(m.unifiedPushLinks, 1, `${name}: ссылка на список доставщиков ровно одна`);
+      assert.equal(m.hasBuiltinExplanation, true, `${name}: есть объяснение встроенных уведомлений`);
+      assert.equal(m.hasOldListTail, false, `${name}: дублирующей строки списка нет`);
+    }
+    assert.equal(n1.hasBuiltinExplanation, false, "n1: при ошибке чтения моста блок настройки не показывается");
     assert.equal(
       n2.text,
       n4.text,

@@ -12,6 +12,9 @@
     "hasDistributorMissingHint": false,
     "hasMissingSubscriptionHint": false,
     "hasInstallButton": false,
+    "unifiedPushLinks": 0,
+    "hasBuiltinExplanation": false,
+    "hasOldListTail": false,
     "rowTops": [
       13,
       61
@@ -26,22 +29,24 @@
     "overflow": false,
     "switchChecked": "false",
     "switchDisabled": false,
-    "text": "Уведомления Уведомления на этом телефоне В этой версии приложения нет пуш-уведомлений через сервисы Google — их доставляет отдельная программа. Подойдёт Wynd Push или любое приложение из списка доставщиков UnifiedPush: установите и включите переключатель ещё раз. Установить Wynd Push Использовать встроенные Или выберите другого доставщика из списка.",
+    "text": "Уведомления Уведомления на этом телефоне В этой версии приложения нет пуш-уведомлений через сервисы Google — их доставляет отдельная программа. Подойдёт Wynd Push или любое приложение из списка доставщиков UnifiedPush. Встроенные уведомления работают без отдельной программы — Wynd сам проверяет серверы: «Экономно» с задержкой до 15 минут и без постоянной строки в шторке, «Мгновенно» сразу, но с постоянной строкой в шторке и большим расходом батареи. Установить Wynd Push Использовать встроенные",
     "hasReadError": false,
     "hasFalseNotInstalled": false,
     "hasDistributorMissingHint": true,
     "hasMissingSubscriptionHint": false,
     "hasInstallButton": true,
+    "unifiedPushLinks": 1,
+    "hasBuiltinExplanation": true,
+    "hasOldListTail": false,
     "rowTops": [
       13,
       61,
       143.5,
       143.5,
-      206.75,
-      206.75,
-      251.88
+      289.75,
+      289.75
     ],
-    "sha256": "f6750b3d36c66d9b26a99e9f7d3bc551dd1d86869517f8cdaf4cd42622c08649",
+    "sha256": "801b8444075769e9074195494fd213cd873fbe2e606e42b075cae43cb7b389d6",
     "file": "notify-n2-before-tap.png"
   },
   "notify-n2-distributor-failed-after-tap.png": {
@@ -51,22 +56,24 @@
     "overflow": false,
     "switchChecked": "false",
     "switchDisabled": false,
-    "text": "Уведомления Уведомления на этом телефоне В этой версии приложения нет пуш-уведомлений через сервисы Google — их доставляет отдельная программа. Подойдёт Wynd Push или любое приложение из списка доставщиков UnifiedPush: установите и включите переключатель ещё раз. Установить Wynd Push Использовать встроенные Или выберите другого доставщика из списка.",
+    "text": "Уведомления Уведомления на этом телефоне В этой версии приложения нет пуш-уведомлений через сервисы Google — их доставляет отдельная программа. Подойдёт Wynd Push или любое приложение из списка доставщиков UnifiedPush. Встроенные уведомления работают без отдельной программы — Wynd сам проверяет серверы: «Экономно» с задержкой до 15 минут и без постоянной строки в шторке, «Мгновенно» сразу, но с постоянной строкой в шторке и большим расходом батареи. Установить Wynd Push Использовать встроенные",
     "hasReadError": false,
     "hasFalseNotInstalled": false,
     "hasDistributorMissingHint": true,
     "hasMissingSubscriptionHint": false,
     "hasInstallButton": true,
+    "unifiedPushLinks": 1,
+    "hasBuiltinExplanation": true,
+    "hasOldListTail": false,
     "rowTops": [
       13,
       61,
       143.5,
       143.5,
-      206.75,
-      206.75,
-      251.88
+      289.75,
+      289.75
     ],
-    "sha256": "f6750b3d36c66d9b26a99e9f7d3bc551dd1d86869517f8cdaf4cd42622c08649",
+    "sha256": "801b8444075769e9074195494fd213cd873fbe2e606e42b075cae43cb7b389d6",
     "file": "notify-n2-distributor-failed-after-tap.png"
   },
   "notify-n3-subscription-missing.png": {
@@ -76,22 +83,24 @@
     "overflow": false,
     "switchChecked": "false",
     "switchDisabled": false,
-    "text": "Уведомления Уведомления на этом телефоне В этой версии приложения нет пуш-уведомлений через сервисы Google — их доставляет отдельная программа. Подойдёт Wynd Push или любое приложение из списка доставщиков UnifiedPush: установите и включите переключатель ещё раз. В Wynd Push нет подписки на уведомления для этого телефона. Включите переключатель, чтобы создать её. Установить Wynd Push Использовать встроенные Или выберите другого доставщика из списка.",
+    "text": "Уведомления Уведомления на этом телефоне В этой версии приложения нет пуш-уведомлений через сервисы Google — их доставляет отдельная программа. Подойдёт Wynd Push или любое приложение из списка доставщиков UnifiedPush. Встроенные уведомления работают без отдельной программы — Wynd сам проверяет серверы: «Экономно» с задержкой до 15 минут и без постоянной строки в шторке, «Мгновенно» сразу, но с постоянной строкой в шторке и большим расходом батареи. В Wynd Push нет подписки на уведомления для этого телефона. Включите переключатель, чтобы создать её. Установить Wynd Push Использовать встроенные",
     "hasReadError": false,
     "hasFalseNotInstalled": false,
     "hasDistributorMissingHint": true,
     "hasMissingSubscriptionHint": true,
     "hasInstallButton": true,
+    "unifiedPushLinks": 1,
+    "hasBuiltinExplanation": true,
+    "hasOldListTail": false,
     "rowTops": [
       13,
       61,
       143.5,
       143.5,
-      252.25,
-      252.25,
-      297.38
+      335.25,
+      335.25
     ],
-    "sha256": "938ecdc61658be66664a3ccb489606b9c36c72d99ac5036d8d9518ecd3e1f82e",
+    "sha256": "8a9620b58d92873d6283eacfd3f8fbff07b01a4b2f7cf24732afd8710716650f",
     "file": "notify-n3-subscription-missing.png"
   },
   "notify-n4-no-distributor-control.png": {
@@ -101,22 +110,24 @@
     "overflow": false,
     "switchChecked": "false",
     "switchDisabled": true,
-    "text": "Уведомления Уведомления на этом телефоне В этой версии приложения нет пуш-уведомлений через сервисы Google — их доставляет отдельная программа. Подойдёт Wynd Push или любое приложение из списка доставщиков UnifiedPush: установите и включите переключатель ещё раз. Установить Wynd Push Использовать встроенные Или выберите другого доставщика из списка.",
+    "text": "Уведомления Уведомления на этом телефоне В этой версии приложения нет пуш-уведомлений через сервисы Google — их доставляет отдельная программа. Подойдёт Wynd Push или любое приложение из списка доставщиков UnifiedPush. Встроенные уведомления работают без отдельной программы — Wynd сам проверяет серверы: «Экономно» с задержкой до 15 минут и без постоянной строки в шторке, «Мгновенно» сразу, но с постоянной строкой в шторке и большим расходом батареи. Установить Wynd Push Использовать встроенные",
     "hasReadError": false,
     "hasFalseNotInstalled": false,
     "hasDistributorMissingHint": true,
     "hasMissingSubscriptionHint": false,
     "hasInstallButton": true,
+    "unifiedPushLinks": 1,
+    "hasBuiltinExplanation": true,
+    "hasOldListTail": false,
     "rowTops": [
       13,
       61,
       143.5,
       143.5,
-      206.75,
-      206.75,
-      251.88
+      289.75,
+      289.75
     ],
-    "sha256": "b95356422379b51933f342f3230f39210237e77e1fcf8f4eed53ef3bd154c41a",
+    "sha256": "b3cf70b639b35c639808da10eb99e58347b8f9248dba24ba2e747ac0d097b1d7",
     "file": "notify-n4-no-distributor-control.png"
   },
   "notify-n5-normal-off-control.png": {
@@ -126,22 +137,24 @@
     "overflow": false,
     "switchChecked": "false",
     "switchDisabled": false,
-    "text": "Уведомления Уведомления на этом телефоне В этой версии приложения нет пуш-уведомлений через сервисы Google — их доставляет отдельная программа. Подойдёт Wynd Push или любое приложение из списка доставщиков UnifiedPush: установите и включите переключатель ещё раз. Установить Wynd Push Использовать встроенные Или выберите другого доставщика из списка.",
+    "text": "Уведомления Уведомления на этом телефоне В этой версии приложения нет пуш-уведомлений через сервисы Google — их доставляет отдельная программа. Подойдёт Wynd Push или любое приложение из списка доставщиков UnifiedPush. Встроенные уведомления работают без отдельной программы — Wynd сам проверяет серверы: «Экономно» с задержкой до 15 минут и без постоянной строки в шторке, «Мгновенно» сразу, но с постоянной строкой в шторке и большим расходом батареи. Установить Wynd Push Использовать встроенные",
     "hasReadError": false,
     "hasFalseNotInstalled": false,
     "hasDistributorMissingHint": true,
     "hasMissingSubscriptionHint": false,
     "hasInstallButton": true,
+    "unifiedPushLinks": 1,
+    "hasBuiltinExplanation": true,
+    "hasOldListTail": false,
     "rowTops": [
       13,
       61,
       143.5,
       143.5,
-      206.75,
-      206.75,
-      251.88
+      289.75,
+      289.75
     ],
-    "sha256": "f6750b3d36c66d9b26a99e9f7d3bc551dd1d86869517f8cdaf4cd42622c08649",
+    "sha256": "801b8444075769e9074195494fd213cd873fbe2e606e42b075cae43cb7b389d6",
     "file": "notify-n5-normal-off-control.png"
   },
   "app-a1-slow-prefs-first-body.png": {
@@ -157,6 +170,9 @@
     "hasDistributorMissingHint": false,
     "hasMissingSubscriptionHint": false,
     "hasInstallButton": false,
+    "unifiedPushLinks": 0,
+    "hasBuiltinExplanation": false,
+    "hasOldListTail": false,
     "rowTops": [
       13,
       48,
@@ -190,6 +206,9 @@
     "hasDistributorMissingHint": false,
     "hasMissingSubscriptionHint": false,
     "hasInstallButton": false,
+    "unifiedPushLinks": 0,
+    "hasBuiltinExplanation": false,
+    "hasOldListTail": false,
     "rowTops": [
       13,
       48,
@@ -211,7 +230,7 @@
     "file": "app-a1-slow-prefs-after-network.png"
   },
   "timing-a1": {
-    "firstBodyAfterCommitMs": 1337,
+    "firstBodyAfterCommitMs": 1061,
     "prefsDoneBeforeFirstBody": false,
     "mode": "after"
   },
@@ -228,6 +247,9 @@
     "hasDistributorMissingHint": false,
     "hasMissingSubscriptionHint": false,
     "hasInstallButton": false,
+    "unifiedPushLinks": 0,
+    "hasBuiltinExplanation": false,
+    "hasOldListTail": false,
     "rowTops": [
       13,
       48,
