@@ -77,15 +77,22 @@ export async function runBackgroundReviveUpload(
 		total: task.total_bytes || archive.bytes
 	};
 	try {
-		const map = await uploadArchiveFiles(origin, archive, (sent, total) => {
-			liveUploadProgress[task.id] = { uploaded: sent, total };
-			const list = reviveTaskLists[origin] ?? [];
-			reviveTaskLists[origin] = list.map((item) =>
-				item.id === task.id ? { ...item, uploaded_bytes: sent, total_bytes: total } : item
-			);
-		});
+		const map = await uploadArchiveFiles(
+			origin,
+			archive,
+			(sent, total) => {
+				liveUploadProgress[task.id] = { uploaded: sent, total };
+				const list = reviveTaskLists[origin] ?? [];
+				reviveTaskLists[origin] = list.map((item) =>
+					item.id === task.id ? { ...item, uploaded_bytes: sent, total_bytes: total } : item
+				);
+			},
+			task.id
+		);
 		delete liveUploadProgress[task.id];
 		const collecting = await startReviveTask(origin, task.id, {
+			manifest: archive.manifest,
+			tables: archive.tables,
 			blob_map: map,
 			send_invites: options.sendInvites,
 			...(options.newMember ? { new_member: options.newMember } : {})

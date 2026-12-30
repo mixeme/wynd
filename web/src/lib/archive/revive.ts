@@ -263,7 +263,7 @@ export function fetchReviveTasks(origin: string): Promise<{ tasks: ReviveTask[] 
 
 export function createReviveTask(
 	origin: string,
-	body: { circle_name: string; circle_color?: string; total_bytes: number }
+	body: { circle_name: string; circle_color?: string; total_bytes: number; operation_key?: string }
 ): Promise<ReviveTask> {
 	return apiJson(origin, '/revive/tasks', {
 		method: 'POST',
@@ -276,6 +276,8 @@ export function startReviveTask(
 	origin: string,
 	id: string,
 	body: {
+		manifest: LoadedArchive['manifest'];
+		tables: LoadedArchive['tables'];
 		blob_map: Record<string, string>;
 		send_invites: boolean;
 		new_member?: { name: string; gender: '' | 'm' | 'f'; body?: string };
@@ -436,7 +438,8 @@ async function uploadOne(
 	origin: string,
 	archive: LoadedArchive,
 	blob: ArchiveBlob,
-	onBytes: (n: number) => void
+	onBytes: (n: number) => void,
+	taskId?: string
 ): Promise<string> {
 	const session = await apiJson<{ id: string }>(origin, '/uploads', {
 		method: 'POST',
@@ -444,7 +447,8 @@ async function uploadOne(
 		body: JSON.stringify({
 			expected_size: blob.size,
 			mime_type: blob.mime,
-			filename: blob.filename || undefined
+			filename: blob.filename || undefined,
+			...(taskId ? { revive_task_id: taskId } : {})
 		})
 	});
 	let offset = 0;
@@ -497,7 +501,8 @@ async function uploadOne(
 export async function uploadArchiveFiles(
 	origin: string,
 	archive: LoadedArchive,
-	onProgress: (sent: number, total: number) => void
+	onProgress: (sent: number, total: number) => void,
+	taskId?: string
 ): Promise<Record<string, string>> {
 	const { blobs: have } = await apiJson<{ blobs: Record<string, string> }>(
 		origin,
@@ -519,10 +524,16 @@ export async function uploadArchiveFiles(
 			onProgress(sent, archive.bytes);
 			continue;
 		}
-		map[blob.id] = await uploadOne(origin, archive, blob, (n) => {
-			sent += n;
-			onProgress(sent, archive.bytes);
-		});
+		map[blob.id] = await uploadOne(
+			origin,
+			archive,
+			blob,
+			(n) => {
+				sent += n;
+				onProgress(sent, archive.bytes);
+			},
+			taskId
+		);
 	}
 	return map;
 }
@@ -537,6 +548,21 @@ export interface ReviveResult {
 	not_joined: number;
 	/** Уже на этом сервере: письмо им не нужно, круг у них в списке. */
 	already_here?: number;
+}
+
+/** Текст состояния «Не удалось» карточки задачи по коду серверного отказа (C253). */
+export function reviveTaskFailureText(code: string | undefined): string {
+	switch (code) {
+		case 'no_room':
+			return 'Круг не собрался: на сервере не хватило места. Залитые файлы остались на сервере.';
+		case 'archive_invalid':
+			return 'Круг не собрался: сервер не принял данные архива. Залитые файлы остались на сервере.';
+		case 'blob_missing':
+		case 'blob_mismatch':
+			return 'Круг не собрался: часть файлов не дошла или не сошлась сумма. Повторите — уже лежащие на сервере файлы заново не пойдут.';
+		default:
+			return 'Круг не собрался. Залитые файлы остались на сервере — можно повторить.';
+	}
 }
 
 /** Скольким людям из архива уйдёт письмо: тем, чьей почты на сервере нет (7.29). */

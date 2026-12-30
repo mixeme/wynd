@@ -65,6 +65,7 @@
 		createReviveTask,
 		type RevivePendingSummary,
 		reviverIsStranger,
+		reviveTaskFailureText,
 		reviveUploadBackgroundSupported,
 		unlock,
 		type LoadedArchive,
@@ -422,7 +423,8 @@
 			const task = await createReviveTask(launchOrigin, {
 				circle_name: String(arc.manifest.circle_name),
 				circle_color: arc.circleColor,
-				total_bytes: arc.bytes
+				total_bytes: arc.bytes,
+				operation_key: archiveOperationKey(arc)
 			});
 			reviveTaskLists[launchOrigin] = [
 				...(reviveTaskLists[launchOrigin] ?? []).filter((t) => t.id !== task.id),
@@ -810,9 +812,7 @@
 					type: 'revive',
 					statusLabel: 'Не удалось',
 					tone: 'bad',
-					text: t.error
-						? `Круг не собрался: ${t.error}. Залитые файлы остались на сервере.`
-						: 'Круг не собрался. Залитые файлы остались на сервере — можно повторить.',
+					text: reviveTaskFailureText(t.error),
 					action: 'resume',
 					actionLabel: 'Выбрать файл и повторить'
 				});
