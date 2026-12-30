@@ -1,0 +1,351 @@
+{
+  "vc-01-pending": {
+    "width": 390,
+    "height": 844,
+    "overflow": false,
+    "serverCard": {
+      "top": 58,
+      "left": 16,
+      "width": 358,
+      "height": 86
+    },
+    "statusCardsCount": 0,
+    "cards": [
+      {
+        "rect": {
+          "top": 184.7,
+          "left": 16,
+          "width": 358,
+          "height": 144.4
+        },
+        "fitsInViewport": true,
+        "pill": "Место попросили",
+        "kind": "Оживление из архива",
+        "title": "Семья",
+        "text": "30 декабря вы попросили у администратора 3,0 ГБ для этого круга. Ответ придёт письмом. Как только место дадут, загрузка начнётся сама — файл выбирать заново не нужно.",
+        "extraText": "",
+        "extraRowButtons": [],
+        "hintInExtra": "",
+        "buttons": [],
+        "hasMeter": false,
+        "emptyExtra": false,
+        "emptyFoot": false
+      }
+    ],
+    "fileChangeCount": 1,
+    "spaAlive": null,
+    "doneBlobs": 0,
+    "scrollHeight": 844,
+    "url": "http://127.0.0.1:5226/settings/servers/accept?origin=",
+    "sha256": "e70f2de037809b2cb8af2b6b63bbe670767f97a62d8b2dbf9ac11b9cc6e9a803"
+  },
+  "vc-02-auto-uploading": {
+    "width": 390,
+    "height": 844,
+    "overflow": false,
+    "serverCard": {
+      "top": 58,
+      "left": 16,
+      "width": 358,
+      "height": 86
+    },
+    "statusCardsCount": 0,
+    "cards": [
+      {
+        "rect": {
+          "top": 184.7,
+          "left": 16,
+          "width": 358,
+          "height": 123.9
+        },
+        "fitsInViewport": true,
+        "pill": "Загружаем",
+        "kind": "Оживление из архива",
+        "title": "Семья",
+        "text": "1,0 ГБ из 3,0 ГБ на сервере. Загрузка идёт — можно уйти по приложению, она продолжится сама.",
+        "extraText": "",
+        "extraRowButtons": [],
+        "hintInExtra": "",
+        "buttons": [],
+        "hasMeter": true,
+        "emptyExtra": false,
+        "emptyFoot": false
+      }
+    ],
+    "fileChangeCount": 1,
+    "spaAlive": null,
+    "doneBlobs": 2,
+    "scrollHeight": 844,
+    "url": "http://127.0.0.1:5226/settings/servers/accept?origin=",
+    "sha256": "7bcbb440155e9c781f1aa58683bfa15e345a6ed3a9d7d59075fa8c424b63ac04"
+  },
+  "vc-03-uploading-return": {
+    "width": 390,
+    "height": 844,
+    "overflow": false,
+    "serverCard": {
+      "top": 58,
+      "left": 16,
+      "width": 358,
+      "height": 86
+    },
+    "statusCardsCount": 0,
+    "cards": [
+      {
+        "rect": {
+          "top": 184.7,
+          "left": 16,
+          "width": 358,
+          "height": 123.9
+        },
+        "fitsInViewport": true,
+        "pill": "Загружаем",
+        "kind": "Оживление из архива",
+        "title": "Семья",
+        "text": "2,0 ГБ из 3,0 ГБ на сервере. Загрузка идёт — можно уйти по приложению, она продолжится сама.",
+        "extraText": "",
+        "extraRowButtons": [],
+        "hintInExtra": "",
+        "buttons": [],
+        "hasMeter": true,
+        "emptyExtra": false,
+        "emptyFoot": false
+      }
+    ],
+    "fileChangeCount": 1,
+    "spaAlive": "alive-at-leave",
+    "doneBlobs": 4,
+    "scrollHeight": 844,
+    "url": "http://127.0.0.1:5226/settings/servers/accept?origin=",
+    "backgroundProof": {
+      "blobsCompletedAtLeave": 2,
+      "blobsCompletedWhileAway": 4,
+      "filePicksTotal": 1,
+      "spaContextKept": true
+    },
+    "sha256": "cd891c80db1dbc746d1150d871f69c58178302ca82586ab9545299b47b807014"
+  },
+  "vc-04-collecting": {
+    "width": 390,
+    "height": 844,
+    "overflow": false,
+    "serverCard": {
+      "top": 58,
+      "left": 16,
+      "width": 358,
+      "height": 86
+    },
+    "statusCardsCount": 0,
+    "cards": [
+      {
+        "rect": {
+          "top": 184.7,
+          "left": 16,
+          "width": 358,
+          "height": 125.7
+        },
+        "fitsInViewport": true,
+        "pill": "Сервер собирает",
+        "kind": "Оживление из архива",
+        "title": "Семья",
+        "text": "Файлы на сервере — сервер собирает и проверяет круг. Приложение можно закрыть, сборка продолжится.",
+        "extraText": "",
+        "extraRowButtons": [],
+        "hintInExtra": "",
+        "buttons": [],
+        "hasMeter": false,
+        "emptyExtra": false,
+        "emptyFoot": false
+      }
+    ],
+    "fileChangeCount": 1,
+    "spaAlive": "alive-at-leave",
+    "doneBlobs": 6,
+    "scrollHeight": 844,
+    "url": "http://127.0.0.1:5226/settings/servers/accept?origin=",
+    "sha256": "6f82039fad0114d58772c03b6725f56e79ca774364a79b79850bd3359a6095fc"
+  },
+  "vc-05-done-not-invited": {
+    "width": 390,
+    "height": 844,
+    "overflow": false,
+    "serverCard": {
+      "top": 58,
+      "left": 16,
+      "width": 358,
+      "height": 86
+    },
+    "statusCardsCount": 0,
+    "cards": [
+      {
+        "rect": {
+          "top": 184.7,
+          "left": 16,
+          "width": 358,
+          "height": 271.3
+        },
+        "fitsInViewport": true,
+        "pill": "Готово",
+        "kind": "Оживление из архива",
+        "title": "Семья",
+        "text": "248 записей, 2 имени, 3,0 ГБ — сверено с файлом архива, ничего не потерялось.",
+        "extraText": "Приглашения не отправлены позвать можно сейчас или позже — в участниках круга Кто войдёт сюда той же почтой, попадёт в своё имя.",
+        "extraRowButtons": [
+          {
+            "tag": "BUTTON",
+            "text": "Приглашения не отправлены позвать можно сейчас или позже — в участниках круга"
+          }
+        ],
+        "hintInExtra": "Кто войдёт сюда той же почтой, попадёт в своё имя.",
+        "buttons": [
+          "Открыть круг"
+        ],
+        "hasMeter": false,
+        "emptyExtra": false,
+        "emptyFoot": false
+      }
+    ],
+    "fileChangeCount": 1,
+    "spaAlive": "alive-at-leave",
+    "doneBlobs": 6,
+    "scrollHeight": 844,
+    "url": "http://127.0.0.1:5226/settings/servers/accept?origin=",
+    "sha256": "d84fcbed0961de962d5cd4af70f70c53f510bc7ff3a7f94637338fd67e23ccf9"
+  },
+  "vc-06-done-invited": {
+    "width": 390,
+    "height": 844,
+    "overflow": false,
+    "serverCard": {
+      "top": 58,
+      "left": 16,
+      "width": 358,
+      "height": 86
+    },
+    "statusCardsCount": 0,
+    "cards": [
+      {
+        "rect": {
+          "top": 184.7,
+          "left": 16,
+          "width": 358,
+          "height": 235.1
+        },
+        "fitsInViewport": true,
+        "pill": "Готово",
+        "kind": "Оживление из архива",
+        "title": "Семья",
+        "text": "248 записей, 2 имени, 3,0 ГБ — сверено с файлом архива, ничего не потерялось.",
+        "extraText": "Приглашения отправлены 21 Кто войдёт сюда той же почтой, попадёт в своё имя.",
+        "extraRowButtons": [
+          {
+            "tag": "DIV",
+            "text": "Приглашения отправлены 21"
+          }
+        ],
+        "hintInExtra": "Кто войдёт сюда той же почтой, попадёт в своё имя.",
+        "buttons": [
+          "Открыть круг"
+        ],
+        "hasMeter": false,
+        "emptyExtra": false,
+        "emptyFoot": false
+      }
+    ],
+    "fileChangeCount": 1,
+    "spaAlive": "alive-at-leave",
+    "doneBlobs": 6,
+    "scrollHeight": 844,
+    "url": "http://127.0.0.1:5226/settings/servers/accept?origin=",
+    "sha256": "09469eb415dd455001d110c7235515f75e737c2efda627c691a8e0940d5f535e"
+  },
+  "vc-07-done-all-here": {
+    "width": 390,
+    "height": 844,
+    "overflow": false,
+    "serverCard": {
+      "top": 58,
+      "left": 16,
+      "width": 358,
+      "height": 86
+    },
+    "statusCardsCount": 0,
+    "cards": [
+      {
+        "rect": {
+          "top": 184.7,
+          "left": 16,
+          "width": 358,
+          "height": 226.5
+        },
+        "fitsInViewport": true,
+        "pill": "Готово",
+        "kind": "Оживление из архива",
+        "title": "Семья",
+        "text": "248 записей, 2 имени, 3,0 ГБ — сверено с файлом архива, ничего не потерялось.",
+        "extraText": "Все уже на этом сервере круг уже в их списке кругов — письма не нужны",
+        "extraRowButtons": [
+          {
+            "tag": "DIV",
+            "text": "Все уже на этом сервере круг уже в их списке кругов — письма не нужны"
+          }
+        ],
+        "hintInExtra": "",
+        "buttons": [
+          "Открыть круг"
+        ],
+        "hasMeter": false,
+        "emptyExtra": false,
+        "emptyFoot": false
+      }
+    ],
+    "fileChangeCount": 1,
+    "spaAlive": "alive-at-leave",
+    "doneBlobs": 6,
+    "scrollHeight": 844,
+    "url": "http://127.0.0.1:5226/settings/servers/accept?origin=",
+    "sha256": "02048a8ab58705232361c399d52878f6235066592451785a957e004f6db3647a"
+  },
+  "vc-08-approved-after-restart": {
+    "width": 390,
+    "height": 844,
+    "overflow": false,
+    "serverCard": {
+      "top": 58,
+      "left": 16,
+      "width": 358,
+      "height": 86
+    },
+    "statusCardsCount": 0,
+    "cards": [
+      {
+        "rect": {
+          "top": 184.7,
+          "left": 16,
+          "width": 358,
+          "height": 178.5
+        },
+        "fitsInViewport": true,
+        "pill": "Место дали",
+        "kind": "Оживление из архива",
+        "title": "Семья",
+        "text": "Место 3,0 ГБ выделено. Приложение перезапускали — выберите тот же файл архива: загрузка начнётся сразу, уже залитое повторно не пойдёт.",
+        "extraText": "",
+        "extraRowButtons": [],
+        "hintInExtra": "",
+        "buttons": [
+          "Выбрать архив"
+        ],
+        "hasMeter": false,
+        "emptyExtra": false,
+        "emptyFoot": false
+      }
+    ],
+    "fileChangeCount": 0,
+    "spaAlive": null,
+    "doneBlobs": 6,
+    "scrollHeight": 844,
+    "url": "http://127.0.0.1:5226/settings/servers/accept",
+    "sha256": "bba1b0921e0f858f302f1d792e27692ca03ac4786a3f3afe4ea0237e121dde73"
+  }
+}
