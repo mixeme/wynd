@@ -33,10 +33,10 @@ const output = path.resolve(
 );
 mkdirSync(output, { recursive: true });
 
-const port = Number(process.env.WYND_RENDER_PORT ?? 5231);
+const port = Number(process.env.WYND_RENDER_PORT ?? argOf("--port", 5231));
 const base = `http://127.0.0.1:${port}`;
-const WIDTH = 390;
-const HEIGHT = 844;
+const WIDTH = Number(argOf("--width", 390));
+const HEIGHT = Number(argOf("--height", 844));
 const DPR = 2;
 
 const profile = path.join(
@@ -207,7 +207,15 @@ try {
 			unifiedPushLinks: document.querySelectorAll('a[href="https://unifiedpush.org/users/distributors/"]').length,
 			hasBuiltinExplanation: text.includes('Встроенные уведомления работают без отдельной программы'),
 			hasOldListTail: text.includes('Или выберите другого доставщика из списка'),
-				rowTops: [...document.querySelectorAll('button, a, label, h2, h3')].slice(0, 20).map(e => +e.getBoundingClientRect().top.toFixed(2))
+				rowTops: [...document.querySelectorAll('button, a, label, h2, h3')].slice(0, 20).map(e => +e.getBoundingClientRect().top.toFixed(2)),
+				actionButtons: [...document.querySelectorAll('button')].filter(b => ['Установить Wynd Push', 'Использовать встроенные'].includes((b.textContent || '').trim())).map(b => {
+					const r = b.getBoundingClientRect();
+					const range = document.createRange();
+					range.selectNodeContents(b);
+					const lines = new Set([...range.getClientRects()].map(x => Math.round(x.top))).size;
+					return { text: b.textContent.trim(), left: +r.left.toFixed(2), top: +r.top.toFixed(2), width: +r.width.toFixed(2), height: +r.height.toFixed(2), lines, lineHeight: getComputedStyle(b).lineHeight, whiteSpace: getComputedStyle(b).whiteSpace };
+				}),
+				actionHints: [...document.querySelectorAll('.hint')].filter(h => (h.textContent || '').includes('В этой версии приложения нет пуш') || (h.textContent || '').includes('Для доставки уведомлений подойдёт')).map(h => { const r = h.getBoundingClientRect(); return { left: +r.left.toFixed(2), top: +r.top.toFixed(2), bottom: +r.bottom.toFixed(2), width: +r.width.toFixed(2) }; })
 			};
 		})()`);
     assert.equal(geometry.width, WIDTH, name + " width");
@@ -493,6 +501,24 @@ try {
     );
     assert(n2.text.includes("Для доставки уведомлений подойдёт Wynd Push или любое приложение из списка доставщиков UnifiedPush. Встроенные уведомления работают без отдельной программы — Wynd сам проверяет серверы."), "n2: нижний абзац текста владельца совпадает дословно");
     assert(n2.text.indexOf("механизм доставки.") < n2.text.indexOf("Установить Wynd Push") && n2.text.indexOf("Установить Wynd Push") < n2.text.indexOf("Для доставки уведомлений подойдёт Wynd Push"), "n2: порядок абзац -> кнопки -> абзац");
+    if (WIDTH === 360) {
+      for (const [name, m] of [["n2", n2], ["n3", n3], ["n4", n4], ["n5", n5]]) {
+        assert.equal(m.actionButtons.length, 2, `${name}: обе кнопки на месте`);
+        const [b1, b2] = m.actionButtons;
+        assert.equal(b1.left, 16, `${name}: левый край кнопки 1 на полях 16 px`);
+        assert.equal(b2.left, 16, `${name}: левый край кнопки 2 на полях 16 px`);
+        assert.equal(b1.width, WIDTH - 32, `${name}: ширина кнопки 1 = колонке текста`);
+        assert.equal(b2.width, WIDTH - 32, `${name}: ширина кнопки 2 = колонке текста`);
+        assert.equal(b1.lines, 1, `${name}: подпись кнопки 1 в одну строку`);
+        assert.equal(b2.lines, 1, `${name}: подпись кнопки 2 в одну строку`);
+        assert(Math.abs(b1.height - b2.height) <= 2, `${name}: высоты кнопок отличаются только рамкой ghost (${b1.height} / ${b2.height})`);
+        for (const h of m.actionHints) {
+          assert.equal(h.left, b1.left, `${name}: левый край абзаца совпадает с кнопками`);
+          assert.equal(h.width, b1.width, `${name}: ширина абзаца совпадает с кнопками`);
+        }
+        assert(b2.top - b1.top >= b1.height, `${name}: кнопки идут друг под другом`);
+      }
+    }
   }
 
   // --- Экран «Приложение» (/settings/app): сеть /notify_prefs не держит первый кадр ---

@@ -665,7 +665,8 @@
 			{#if pushError}<Hint class="mt-8">{pushError}</Hint>{/if}
 		{:else}
 			<!-- Единый путь настройки при выключенных уведомлениях (C260 вариант А + C262):
-			     текст владельца 30.12 17:40 — абзац, кнопки, абзац со ссылками. -->
+			     текст владельца 30.12 17:40 — абзац, кнопки, абзац со ссылками.
+			     Кнопки друг под другом на ширину текстовой колонки (вариант А владельца 31.12). -->
 			<Hint class="mt-8">
 				В этой версии приложения нет пуш-уведомлений через сервисы Google. Для получения
 				пуш-уведомлений необходимо поставить отдельную программу или использовать встроенный
@@ -673,12 +674,10 @@
 			</Hint>
 			{#if pushError}<Hint class="mt-8">{pushError}</Hint>{/if}
 			{#if pushMissing}<Hint class="mt-8">{missingHint}</Hint>{/if}
-			<div class="flex flex-top justify-center gap-10 mt-8">
-				<Button class="compact" onclick={() => void startInstall()}>Установить Wynd Push</Button>
-				<Button class="compact" variant="ghost" onclick={() => void setBuiltinMode('pull')}
-					>Использовать встроенные</Button
-				>
-			</div>
+			<Button onclick={() => void startInstall()}>Установить Wynd Push</Button>
+			<Button variant="ghost" onclick={() => void setBuiltinMode('pull')}
+				>Использовать встроенные</Button
+			>
 			<Hint class="mt-8">
 				Для доставки уведомлений подойдёт <a class="under" href={PUSH_RELEASES_PAGE}>Wynd Push</a>
 				или любое приложение из
