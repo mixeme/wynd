@@ -1,0 +1,169 @@
+{
+  "cycles": [
+    {
+      "cycle": 1,
+      "before_top": 236,
+      "before_row_cy_css": 424.9,
+      "target": "C261 Проверка 08",
+      "opened_path": "/circles/01a2cb79-88d3-7eb1-908d-e8e7721005ee",
+      "opened_target_title_found": true,
+      "first_street_t_ms": 841,
+      "first_street_top": 236,
+      "first_street_row_cy_css": 424.9,
+      "last_top": 236,
+      "last_row_cy_css": 424.9,
+      "series": [
+        [
+          841,
+          236,
+          424.9,
+          false
+        ],
+        [
+          1933,
+          236,
+          424.9,
+          false
+        ],
+        [
+          2162,
+          236,
+          424.9,
+          false
+        ],
+        [
+          2484,
+          236,
+          424.9,
+          false
+        ],
+        [
+          2715,
+          236,
+          424.9,
+          false
+        ],
+        [
+          2929,
+          236,
+          424.9,
+          false
+        ]
+      ],
+      "loading_or_login": []
+    },
+    {
+      "cycle": 2,
+      "before_top": 380.5,
+      "before_row_cy_css": 418.4,
+      "target": "C261 Проверка 10",
+      "opened_path": "/circles/01a2cb79-8938-790b-9309-b228f728355c",
+      "opened_target_title_found": true,
+      "first_street_t_ms": 908,
+      "first_street_top": 381,
+      "first_street_row_cy_css": 417.9,
+      "last_top": 381,
+      "last_row_cy_css": 417.9,
+      "series": [
+        [
+          908,
+          381,
+          417.9,
+          false
+        ],
+        [
+          2099,
+          381,
+          417.9,
+          false
+        ],
+        [
+          2300,
+          381,
+          417.9,
+          false
+        ],
+        [
+          2485,
+          381,
+          417.9,
+          false
+        ],
+        [
+          2702,
+          381,
+          417.9,
+          false
+        ],
+        [
+          2961,
+          381,
+          417.9,
+          false
+        ]
+      ],
+      "loading_or_login": []
+    },
+    {
+      "cycle": 3,
+      "before_top": 434.5,
+      "before_row_cy_css": 433.4,
+      "target": "C261 Проверка 11",
+      "opened_path": "/circles/01a2cb79-8994-7173-9ec4-c8218cb5f1fb",
+      "opened_target_title_found": true,
+      "first_street_t_ms": 934,
+      "first_street_top": 435,
+      "first_street_row_cy_css": 432.9,
+      "last_top": 435,
+      "last_row_cy_css": 432.9,
+      "series": [
+        [
+          810,
+          null,
+          null,
+          false
+        ],
+        [
+          1977,
+          435,
+          432.9,
+          false
+        ],
+        [
+          2195,
+          435,
+          432.9,
+          false
+        ],
+        [
+          2428,
+          435,
+          432.9,
+          false
+        ],
+        [
+          2702,
+          435,
+          432.9,
+          false
+        ],
+        [
+          2889,
+          435,
+          432.9,
+          false
+        ]
+      ],
+      "loading_or_login": []
+    }
+  ],
+  "settingsPath": {
+    "after_open_settings": "/settings",
+    "after_back_path": "/circles",
+    "after_back_top": 0
+  },
+  "secondBack": {
+    "before": "/circles",
+    "focusAfter": "Window{ce907ac u0 com.oppo.launcher/com.oppo.launcher.Launcher}"
+  }
+}

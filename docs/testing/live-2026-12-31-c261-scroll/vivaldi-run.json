@@ -1,0 +1,41 @@
+{
+  "cycles": [
+    {
+      "cycle": 1,
+      "before_top": 425,
+      "before_cy": 471.5,
+      "target": "C261 Проверка 09",
+      "opened_path": "/circles/01a2cb79-88e5-772b-8fbf-699289d7889b",
+      "title_found": true,
+      "first_top": 425,
+      "first_cy": 471.5,
+      "first_t_ms": 846,
+      "last_top": 425,
+      "last_cy": 471.5,
+      "loading_or_login": []
+    },
+    {
+      "cycle": 2,
+      "before_top": 774.5,
+      "before_cy": 467,
+      "target": "C261 Проверка 14",
+      "opened_path": "/circles/01a2cb79-8a09-7798-85bb-4b25a5f6a0d7",
+      "title_found": true,
+      "first_top": 775,
+      "first_cy": 466.5,
+      "first_t_ms": 830,
+      "last_top": 775,
+      "last_cy": 466.5,
+      "loading_or_login": []
+    }
+  ],
+  "settingsPath": {
+    "after_open_settings": "/settings",
+    "after_back_path": "/circles",
+    "after_back_top": 0
+  },
+  "ourTabsToClose": [
+    "16",
+    "16"
+  ]
+}
