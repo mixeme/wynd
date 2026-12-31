@@ -6,9 +6,12 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
+import android.os.SystemClock;
 import android.provider.Settings;
 
 import org.json.JSONException;
@@ -47,6 +50,12 @@ final class UpdateController {
     private volatile long downloadTotal;
     private WeakReference<Activity> foreground = new WeakReference<>(null);
     private Intent confirmation;
+    /** Момент возврата в приложение при незавершённой установке; 0 — возврата
+     *  ещё не было (человек держит системный диалог на экране). По возврату
+     *  даём системе короткое окно на колбэк, потом закрываем зависание (§63
+     *  — тот же механизм, что у PushInstallController). */
+    private volatile long resumeAt;
+    private static final long RECONCILE_MILLIS = 30_000;
 
     static synchronized UpdateController get(Context context) {
         if (instance == null) instance = new UpdateController((Application) context.getApplicationContext());
@@ -63,6 +72,9 @@ final class UpdateController {
 
     synchronized JSONObject status() throws JSONException {
         revokeUnavailableBypass();
+        // Страница опрашивает status, пока блок открыт: если колбэк установки
+        // потерялся, закрываем «устанавливаем…» по факту, а не до перезапуска процесса.
+        reconcile();
         return new JSONObject().put("version", BuildConfig.APP_VERSION).put("debug", BuildConfig.DEBUG)
                 .put("development", developmentEnabled())
                 .put("protocol", 1).put("capabilities", new JSONObject().put("updates", true)
@@ -162,6 +174,7 @@ final class UpdateController {
         signatureBlocked |= error.equals("signature") || error.equals("checksum") || error.equals("package") || error.equals("version");
         ready = false;
         installing = false;
+        resumeAt = 0;
         state = "failed";
         downloadDone = 0;
         downloadTotal = 0;
@@ -183,6 +196,8 @@ final class UpdateController {
             awaitingPermission = false;
             installing = true;
             state = "installing";
+            resumeAt = 0;
+            confirmation = null;
         }
         worker.execute(() -> {
             try { commitSession(); }
@@ -230,9 +245,27 @@ final class UpdateController {
         if (confirmation != null) {
             Intent intent = confirmation;
             confirmation = null;
-            activity.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            try {
+                activity.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                // Диалог сейчас открыт перед человеком — окно сверки не идёт.
+                resumeAt = 0;
+            } catch (RuntimeException e) {
+                // Запуск системного диалога заблокирован оболочкой: не роняем
+                // приложение из onResume. Сохраняем диалог на следующий возврат,
+                // но заводим окно сверки, чтобы «устанавливаем…» не висело вечно.
+                confirmation = intent;
+                if (installing && resumeAt == 0) resumeAt = SystemClock.elapsedRealtime();
+            }
         } else if (awaitingPermission && Build.VERSION.SDK_INT >= 26
-                && context.getPackageManager().canRequestPackageInstalls()) install(activity);
+                && context.getPackageManager().canRequestPackageInstalls()) {
+            install(activity);
+        } else if (installing) {
+            // Вернулись из системного установщика: пакет мог уже встать без
+            // колбэка или диалог мог закрыться без ответа. Сразу сверяем факт;
+            // если ещё идёт — отсчитываем короткое окно до снятия блока.
+            reconcile();
+            if (installing && resumeAt == 0) resumeAt = SystemClock.elapsedRealtime();
+        }
     }
 
     synchronized void pause(Activity activity) {
@@ -244,25 +277,79 @@ final class UpdateController {
         // -1 допускается только при переходе со старого каркаса без ID.
         if (sessionId >= 0 ? sessionId != activeSessionId : activeSessionId >= 0) return;
         if (status == PackageInstaller.STATUS_PENDING_USER_ACTION && next != null) {
+            // Пока диалог подтверждения не закрыт, человек может думать сколько
+            // угодно — окно сверки не идёт.
+            resumeAt = 0;
             Activity activity = foreground.get();
-            if (activity != null) activity.startActivity(next.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            else confirmation = next;
+            if (activity != null) {
+                try {
+                    activity.startActivity(next.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (RuntimeException e) {
+                    // Например, окно уже ушло в фон: покажем при следующем resume.
+                    confirmation = next;
+                }
+            } else {
+                confirmation = next;
+            }
         } else if (status == PackageInstaller.STATUS_SUCCESS) {
-            installing = false;
-            ready = false;
-            release = null;
-            state = "latest";
-            activeSessionId = -1;
-            preferences.edit().remove("activeSessionId").apply();
-            if (apk.exists()) apk.delete();
+            completeSuccess();
         } else {
             installing = false;
             state = "ready";
+            resumeAt = 0;
+            confirmation = null;
             // STATUS_FAILURE_ABORTED бывает и при отказе системной проверки,
             // а не только при нажатии человеком «Отмена».
             error = "install";
             activeSessionId = -1;
             preferences.edit().remove("activeSessionId").apply();
         }
+    }
+
+    /** Закрывает зависшую установку по факту после потери системного колбэка. */
+    private void reconcile() {
+        if (!installing) return;
+        if (installedMatches()) {
+            completeSuccess();
+            return;
+        }
+        if (UpdatePolicy.reconcileExpired(resumeAt, SystemClock.elapsedRealtime(), RECONCILE_MILLIS)) {
+            installing = false;
+            resumeAt = 0;
+            confirmation = null;
+            // Проверенный APK и release остаются: повторный тап по «Обновить»
+            // ставит его сразу без перекачивания (state "ready", ready=true).
+            // Показываем прежний утверждённый текст «Android не завершил установку обновления».
+            state = "ready";
+            error = "install";
+            // activeSessionId не сбрасываем: поздний STATUS_SUCCESS от системы
+            // ещё должен превратить ошибку в успех (новая попытка заменит ID).
+        }
+    }
+
+    private boolean installedMatches() {
+        ReleaseCatalog.Release target = release;
+        return target != null && UpdatePolicy.installedMatches(installedVersionCode(), target.code);
+    }
+
+    private long installedVersionCode() {
+        try {
+            PackageInfo info = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
+            return Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
+        } catch (PackageManager.NameNotFoundException e) {
+            return -1;
+        }
+    }
+
+    private void completeSuccess() {
+        installing = false;
+        ready = false;
+        release = null;
+        resumeAt = 0;
+        confirmation = null;
+        state = "latest";
+        activeSessionId = -1;
+        preferences.edit().remove("activeSessionId").apply();
+        if (apk.exists()) apk.delete();
     }
 }

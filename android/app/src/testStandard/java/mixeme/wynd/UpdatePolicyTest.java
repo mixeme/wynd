@@ -66,6 +66,33 @@ public final class UpdatePolicyTest {
         assertNull(ReleaseCatalog.select(new JSONArray().put(foreign).put(duplicate).put(invalidDate).put(draft).put(prerelease).toString(), 1000, Long.MAX_VALUE, true, true, true, ""));
     }
 
+    @Test public void updateInstalledMatchesExpectedVersionCode() {
+        assertTrue(UpdatePolicy.installedMatches(1034, 1034));
+        assertTrue(UpdatePolicy.installedMatches(1035, 1034));
+        assertFalse(UpdatePolicy.installedMatches(1033, 1034));
+        assertFalse(UpdatePolicy.installedMatches(-1, 1034));
+        assertFalse(UpdatePolicy.installedMatches(1033, 0));
+        assertFalse(UpdatePolicy.installedMatches(0, 0));
+    }
+
+    @Test public void updateReconcileNeverExpiresWhileDialogOpen() {
+        // resumeAt = 0 — человек ещё в системном диалоге установки (или диалог
+        // только ожидает показа): сколько бы времени ни прошло, окно не идёт.
+        assertFalse(UpdatePolicy.reconcileExpired(0, 1_000_000, 30_000));
+        assertFalse(UpdatePolicy.reconcileExpired(0, 0, 30_000));
+    }
+
+    @Test public void updateReconcileTimeoutCountsFromReturnAndHasExactBoundary() {
+        long resumeAt = 50_000;
+        long window = 30_000;
+        assertFalse(UpdatePolicy.reconcileExpired(resumeAt, resumeAt, window));
+        assertFalse(UpdatePolicy.reconcileExpired(resumeAt, resumeAt + window - 1, window));
+        assertTrue(UpdatePolicy.reconcileExpired(resumeAt, resumeAt + window, window));
+        assertTrue(UpdatePolicy.reconcileExpired(resumeAt, resumeAt + window + 1, window));
+        // Обратный ход системных часов не должен схлопнуть окно.
+        assertFalse(UpdatePolicy.reconcileExpired(100_000, 99_999, window));
+    }
+
     private JSONObject release(String version, String publishedAt) throws Exception {
         String url = UpdatePolicy.assetUrl(version);
         return new JSONObject().put("tag_name", "android-v" + version).put("published_at", publishedAt)
