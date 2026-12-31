@@ -1,0 +1,135 @@
+{
+  "location_mode": "0",
+  "initialLocPerms": {
+    "ACCESS_FINE_LOCATION": false,
+    "ACCESS_COARSE_LOCATION": false
+  },
+  "G1_initial_dialog_not_now": {
+    "wyndDialogShown": true,
+    "dialogTexts": [
+      "Место на карте",
+      "Карта откроется там, где вы сейчас. Доступ к месту нужен только для этого; приложение его не сохраняет.",
+      "НЕ СЕЙЧАС",
+      "РАЗРЕШИТЬ"
+    ],
+    "screenshot": "a3f44b448d540cf767d29fc547e69aac3d07c9740ee4c3a98207d07c7ab80bb2",
+    "tappedNode": {
+      "text": "НЕ СЕЙЧАС",
+      "desc": "",
+      "rid": "android:id/button2",
+      "pkg": "mixeme.wynd.c186.debug",
+      "cx": 332,
+      "cy": 915,
+      "clickable": true
+    },
+    "res": {
+      "ok": false,
+      "code": 1,
+      "msg": "User denied Geolocation",
+      "ms": 3421
+    },
+    "locPermsAfter": {
+      "ACCESS_FINE_LOCATION": false,
+      "ACCESS_COARSE_LOCATION": false
+    }
+  },
+  "G2_same_run_declined": {
+    "ok": false,
+    "code": 1,
+    "msg": "User denied Geolocation",
+    "ms": 8,
+    "wyndDialogShownAfter": false,
+    "permissionControllerNodes": [],
+    "screenshot": "83e966a6338a2fb593beb28c014b13ef18c456b20a5649f396b85eb57a7bff94"
+  },
+  "G3_after_restart_dialog_returns": {
+    "afterRestartPath": "/circles",
+    "afterRestartText": "Уведомления выключены\nВключите, чтобы узнавать о новых записях и ответах.\nВключить\nПозже\nЧто нового?",
+    "locPermsAtStart": {
+      "ACCESS_FINE_LOCATION": false,
+      "ACCESS_COARSE_LOCATION": false
+    },
+    "wyndDialogShown": true,
+    "screenshot": "fd06590b21d8d218e00517c15d8b8b66b5f63594004bff9c0b01cba1af3e3027"
+  },
+  "G4_allow_flow": {
+    "wyndAllowNode": {
+      "text": "РАЗРЕШИТЬ",
+      "desc": "",
+      "rid": "android:id/button1",
+      "pkg": "mixeme.wynd.c186.debug",
+      "cx": 539,
+      "cy": 915,
+      "clickable": true
+    },
+    "systemDialogFound": true,
+    "sysDialogNodes": [
+      {
+        "text": "",
+        "desc": "",
+        "rid": "com.android.permissioncontroller:id/permission_icon",
+        "pkg": "com.google.android.permissioncontroller",
+        "cx": 360,
+        "cy": 554,
+        "clickable": false
+      },
+      {
+        "text": "Разрешить приложению Wynd доступ к данным о местоположении устройства?",
+        "desc": "",
+        "rid": "com.android.permissioncontroller:id/permission_message",
+        "pkg": "com.google.android.permissioncontroller",
+        "cx": 360,
+        "cy": 699,
+        "clickable": false
+      },
+      {
+        "text": "РАЗРЕШИТЬ ТОЛЬКО ВО ВРЕМЯ ИСПОЛЬЗОВАНИЯ ПРИЛОЖЕНИЯ",
+        "desc": "",
+        "rid": "com.android.permissioncontroller:id/permission_allow_foreground_only_button",
+        "pkg": "com.google.android.permissioncontroller",
+        "cx": 360,
+        "cy": 903,
+        "clickable": true
+      },
+      {
+        "text": "ОТКЛОНИТЬ",
+        "desc": "",
+        "rid": "com.android.permissioncontroller:id/permission_deny_button",
+        "pkg": "com.google.android.permissioncontroller",
+        "cx": 360,
+        "cy": 1017,
+        "clickable": true
+      }
+    ],
+    "sysDialogScreenshot": "fb785bfccbf2f205e42c98dbf88b4b157a3e769954a26b2d9ad977e22c01f2eb",
+    "allowBtn": {
+      "text": "РАЗРЕШИТЬ ТОЛЬКО ВО ВРЕМЯ ИСПОЛЬЗОВАНИЯ ПРИЛОЖЕНИЯ",
+      "desc": "",
+      "rid": "com.android.permissioncontroller:id/permission_allow_foreground_only_button",
+      "pkg": "com.google.android.permissioncontroller",
+      "cx": 360,
+      "cy": 903,
+      "clickable": true
+    },
+    "res": {
+      "ok": false,
+      "code": 3,
+      "msg": "Timeout expired",
+      "ms": 23306
+    },
+    "locPermsAfter": {
+      "ACCESS_FINE_LOCATION": true,
+      "ACCESS_COARSE_LOCATION": true
+    }
+  },
+  "G5_retain_false": {
+    "res": {
+      "ok": false,
+      "code": 3,
+      "msg": "Timeout expired",
+      "ms": 20002
+    },
+    "wyndDialogShown": false,
+    "appWebviewDefaultFiles": []
+  }
+}

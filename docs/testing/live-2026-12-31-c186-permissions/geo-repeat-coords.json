@@ -1,0 +1,21 @@
+{
+  "locationModeBefore": "0",
+  "locationModeOn": "3",
+  "pid": "23264",
+  "calls": [
+    {
+      "ok": false,
+      "code": 3,
+      "msg": "Timeout expired",
+      "ms": 20002
+    },
+    {
+      "ok": false,
+      "code": 3,
+      "msg": "Timeout expired",
+      "ms": 20006
+    }
+  ],
+  "wyndDialogShown": false,
+  "locationModeRestored": "0"
+}

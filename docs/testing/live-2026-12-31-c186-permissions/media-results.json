@@ -1,0 +1,117 @@
+{
+  "M1_no_gesture_initial": {
+    "ok": false,
+    "name": "NotAllowedError",
+    "msg": "Permission denied",
+    "code": 0,
+    "ms": 414,
+    "sinceTouchAtCallMs": null,
+    "permissionDialogTexts": [],
+    "osPermsAfter": {
+      "CAMERA": false,
+      "RECORD_AUDIO": false,
+      "ACCESS_FINE_LOCATION": false
+    }
+  },
+  "M2_with_gesture_first_grant": {
+    "tapPx": [
+      360,
+      1134
+    ],
+    "allowTaps": [
+      [
+        360,
+        880,
+        "РАЗРЕШИТЬ",
+        "com.android.permissioncontroller:id/permission_allow_button"
+      ],
+      [
+        360,
+        856,
+        "РАЗРЕШИТЬ",
+        "com.android.permissioncontroller:id/permission_allow_button"
+      ]
+    ],
+    "res": {
+      "ok": true,
+      "ms": 7806,
+      "sinceTouchAtCallMs": 78,
+      "videoTracks": 1,
+      "audioTracks": 1,
+      "states": [
+        "audio:live",
+        "video:live"
+      ],
+      "label": "camera 1, facing front"
+    },
+    "sinceTouchAtCallMs": 9657,
+    "touchTrusted": true,
+    "pathAfterTap": "/circles",
+    "osPermsAfter": {
+      "CAMERA": true,
+      "RECORD_AUDIO": true,
+      "ACCESS_FINE_LOCATION": false
+    },
+    "cameraDumpWhileLive": [
+      "(Camera ID: 1, Cost: 100, PID: 21201, Score: 0, State: 2User Id: 0, Client Package Name: mixeme.wynd.c186.debug, Conflicting Client Devices: {})",
+      "12-31 15:19:43 : CONNECT device 1 client for package mixeme.wynd.c186.debug (PID 21201)",
+      "Client package: mixeme.wynd.c186.debug",
+      "(Camera ID: 1, Cost: 100, PID: 21201, Score: 0, State: 2User Id: 0, Client Package Name: mixeme.wynd.c186.debug, Conflicting Client Devices: {})",
+      "12-31 15:19:43 : CONNECT device 1 client for package mixeme.wynd.c186.debug (PID 21201)",
+      "Client package: mixeme.wynd.c186.debug"
+    ]
+  },
+  "M3_granted_but_no_gesture": {
+    "ok": false,
+    "name": "NotAllowedError",
+    "msg": "Permission denied",
+    "code": 0,
+    "ms": 124,
+    "sinceTouchAtCallMs": 10953,
+    "permissionDialogTexts": [],
+    "osPermsBeforeStillGranted": {
+      "CAMERA": true,
+      "RECORD_AUDIO": true,
+      "ACCESS_FINE_LOCATION": false
+    }
+  },
+  "M4_with_gesture_second_time": {
+    "tapPx": [
+      360,
+      1134
+    ],
+    "res": {
+      "ok": true,
+      "ms": 602,
+      "sinceTouchAtCallMs": 234,
+      "videoTracks": 1,
+      "audioTracks": 1,
+      "states": [
+        "audio:live",
+        "video:live"
+      ],
+      "label": "camera 1, facing front"
+    },
+    "cameraDumpWhileLive": [
+      "(Camera ID: 1, Cost: 100, PID: 21201, Score: 0, State: 2User Id: 0, Client Package Name: mixeme.wynd.c186.debug, Conflicting Client Devices: {})",
+      "12-31 15:19:52 : CONNECT device 1 client for package mixeme.wynd.c186.debug (PID 21201)",
+      "12-31 15:19:46 : DISCONNECT device 1 client for package mixeme.wynd.c186.debug (PID 21201)",
+      "12-31 15:19:43 : CONNECT device 1 client for package mixeme.wynd.c186.debug (PID 21201)",
+      "Client package: mixeme.wynd.c186.debug",
+      "(Camera ID: 1, Cost: 100, PID: 21201, Score: 0, State: 2User Id: 0, Client Package Name: mixeme.wynd.c186.debug, Conflicting Client Devices: {})",
+      "12-31 15:19:52 : CONNECT device 1 client for package mixeme.wynd.c186.debug (PID 21201)",
+      "12-31 15:19:46 : DISCONNECT device 1 client for package mixeme.wynd.c186.debug (PID 21201)",
+      "12-31 15:19:43 : CONNECT device 1 client for package mixeme.wynd.c186.debug (PID 21201)",
+      "Client package: mixeme.wynd.c186.debug"
+    ]
+  },
+  "M4b_touch_expired_window_3_6s": {
+    "ok": false,
+    "name": "NotAllowedError",
+    "msg": "Permission denied",
+    "code": 0,
+    "ms": 168,
+    "sinceTouchAtCallMs": 3770,
+    "touchTrusted": true
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "maskedResult": {
+    "ok": true,
+    "ms": 4081,
+    "lat": 59.948,
+    "lon": 30.482,
+    "accuracy": 41.361000061035156
+  },
+  "permissionsQueryGeolocation": "prompt",
+  "appWebviewFilesContainingPort": "app_webview/Default/Local Storage/leveldb/000003.log\r\napp_webview/Default/Session Storage/000003.log\r\napp_webview/Default/WebStorage/QuotaManager\r\napp_webview/Default/Service Worker/Database/000003.log\r\napp_webview/Default/IndexedDB/http_127.0.0.1_7697.indexeddb.leveldb/LOG\r\napp_webview/Default/IndexedDB/http_127.0.0.1_7697.indexeddb.leveldb/LOG.old",
+  "locationModeRestored": "0"
+}

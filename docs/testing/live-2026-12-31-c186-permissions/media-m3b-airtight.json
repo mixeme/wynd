@@ -1,0 +1,13 @@
+{
+  "osCameraGranted": true,
+  "osMicGranted": true,
+  "noTouchForAtLeastMs": 6500,
+  "getUserMediaResult": {
+    "rejected": true,
+    "name": "NotAllowedError",
+    "msg": "Permission denied",
+    "ms": 407
+  },
+  "anyPermissionControllerDialogOnScreen": false,
+  "cameraDumpSnippet": "[]\r\nAllowed user IDs: 0\r\n\r\n== Camera service events log (most recent at top): ==\r\n  12-31 15:19:53 : DISCONNECT device 1 client for package mixeme.wynd.c186.debug (PID 21201)\r\n  12-31 15:19:52 : CONNECT device 1 client for package mixeme.wynd.c186.debug (PID 21201)\r\n  12-31 15:19:46 : DISCONNECT device 1 client for package mixeme.wynd.c186.debug (PID 21201)\r\n  12-31 15:19:43 : CONNECT device 1 client for package mixeme.wynd.c186.debug (PID 21201)\r\n  12-27 22:40:36 : USER_SWITCH previous allowed "
+}
