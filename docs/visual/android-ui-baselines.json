@@ -54,5 +54,48 @@
       "file": "docs/testing/c260-c262-push-frames-2026-12-30/after/app-a2-fail-prefs-settled.png",
       "sha256": "1f557683161996a3ea926933271d7264101ddbbf5ec664137d6150811045bfad"
     }
+  },
+  "viewport360VariantA": {
+    "approval": "Вариант А строки кнопок OFF-пути (друг под другом, штатный .btn на ширину текстовой колонки 16 px) принят владельцем 2026-12-31 в 11:41 ответом «Принимаем». Смысл и вёрстка приняты. Не заменяет 390 px основу выше — добавляет принятую ширину OPPO 360 CSS px.",
+    "record": "docs/testing/c260-c262-buttons-360-2026-12-31/README.md",
+    "source": {
+      "routes": [
+        "/settings/app/notify"
+      ],
+      "commitShown": "cade8dbc1f1aba756217c7cf8873df4651158ceb",
+      "baseCommit": "6fcc3d557756fde0d3067fcaf2378b8fd1893372"
+    },
+    "viewport": {
+      "widthCssPx": 360,
+      "heightCssPx": 800,
+      "dpr": 2,
+      "theme": "light"
+    },
+    "frames": {
+      "notify-n1-bridge-error": {
+        "file": "docs/testing/c260-c262-buttons-360-2026-12-31/after/notify-n1-bridge-error.png",
+        "sha256": "fc86ccd9bdbb314112b3ab97a57c2e10034e973736023db33be2aa6615a0d8ed"
+      },
+      "notify-n2-before-tap": {
+        "file": "docs/testing/c260-c262-buttons-360-2026-12-31/after/notify-n2-before-tap.png",
+        "sha256": "b1b3ccd020a86b3ebb441f5469d02d7c6e096f91b7b3e9ab2bd9ea9008f18f86"
+      },
+      "notify-n2-distributor-failed-after-tap": {
+        "file": "docs/testing/c260-c262-buttons-360-2026-12-31/after/notify-n2-distributor-failed-after-tap.png",
+        "sha256": "b1b3ccd020a86b3ebb441f5469d02d7c6e096f91b7b3e9ab2bd9ea9008f18f86"
+      },
+      "notify-n3-subscription-missing": {
+        "file": "docs/testing/c260-c262-buttons-360-2026-12-31/after/notify-n3-subscription-missing.png",
+        "sha256": "37ad5c359c3ebe94235e80a2b46b791e4cda77f286fb17d41db93618f9fe8965"
+      },
+      "notify-n4-no-distributor-control": {
+        "file": "docs/testing/c260-c262-buttons-360-2026-12-31/after/notify-n4-no-distributor-control.png",
+        "sha256": "fc818adfa56458369d2f8aae684567276b370f9d83ad497e4f9a6c6a53e844ed"
+      },
+      "notify-n5-normal-off-control": {
+        "file": "docs/testing/c260-c262-buttons-360-2026-12-31/after/notify-n5-normal-off-control.png",
+        "sha256": "b1b3ccd020a86b3ebb441f5469d02d7c6e096f91b7b3e9ab2bd9ea9008f18f86"
+      }
+    }
   }
 }
