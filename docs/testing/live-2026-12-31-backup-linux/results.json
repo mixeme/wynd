@@ -1,0 +1,95 @@
+{
+  "goTestsLinux": {
+    "rc": 0,
+    "ms": 1641
+  },
+  "repeatBackupSameDir": {
+    "b1Ms": 129,
+    "b2Ms": 152,
+    "check1Markers": [
+      "v1"
+    ],
+    "check2Markers": [
+      "v1",
+      "v2"
+    ],
+    "shaChangedOnNewVersion": true,
+    "inodeChangedOnRename": true,
+    "lockFileStillExistsAfterNormalRun": true,
+    "manifestExists": true
+  },
+  "killBetweenSnapshotAndRename": {
+    "tracekill": {
+      "phase": "entry",
+      "targetHit": true,
+      "syscallNr": 264,
+      "oldPath": "/root/wynd-bak-linux-test/dest/wynd.db.vacuum",
+      "newPath": "/root/wynd-bak-linux-test/dest/wynd.db",
+      "wpidAtHit": 263452,
+      "mainPid": 263446,
+      "trackedTidsCount": 4,
+      "seccompStops": 6,
+      "syscallInfoOp": 3
+    },
+    "previousVersionIntactSha": true,
+    "inodeUnchanged": true,
+    "checkDbAfterKillMarkers": [
+      "v1",
+      "v2"
+    ],
+    "orphanVacuumPresentAtKill": true,
+    "orphanVacuumMarkersAtKill": [
+      "v1",
+      "v2",
+      "v3"
+    ],
+    "lockFileRemainsAfterKill": true,
+    "immediateBackupAfterKillMs": 164,
+    "immediateBackupAfterKillRc": 0,
+    "checkAfterRerunMarkers": [
+      "v1",
+      "v2",
+      "v3"
+    ],
+    "leftoverVacuumClearedByRerun": true
+  },
+  "killRightAfterRenameExit": {
+    "tracekill": {
+      "phase": "exit",
+      "targetHit": true,
+      "wpidAtHit": 263482,
+      "mainPid": 263476,
+      "trackedTidsCount": 4,
+      "seccompStops": 6,
+      "syscallInfoOp": 2
+    },
+    "inodeChangedNewFilePublished": true,
+    "checkDbMarkersAfterKill": [
+      "v1",
+      "v2",
+      "v3",
+      "v4"
+    ],
+    "integrityOk": true
+  },
+  "concurrentRefusalAndKillUnlock": {
+    "p1LockFdFoundAndStoppedStateT": true,
+    "p2WhileP1Stopped": {
+      "rc": 1,
+      "ms": 27,
+      "stdout": "",
+      "stderr": "2026/12/31 20:20:34 backup: backup: another backup is already writing this directory"
+    },
+    "p2RefusedWithBusyError": true,
+    "p2LeftExistingDbUntouched": true,
+    "p3ImmediatelyAfterKillOfP1Rc": 0,
+    "p3ImmediatelyAfterKillOfP1Ms": 170,
+    "p3CheckMarkers": [
+      "v1",
+      "v2",
+      "v3",
+      "v4",
+      "v5"
+    ]
+  }
+}
