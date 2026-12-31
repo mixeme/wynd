@@ -3,8 +3,27 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import StreetLayout from './StreetLayout.svelte';
 import { goto } from '$app/navigation';
 
+const navHooks = vi.hoisted(() => ({
+	before: [] as Array<(nav: unknown) => void>,
+	after: [] as Array<(nav: unknown) => void>
+}));
+
 vi.mock('$app/navigation', () => ({
-	goto: vi.fn(async () => undefined)
+	goto: vi.fn(async () => undefined),
+	beforeNavigate: (cb: (nav: unknown) => void) => {
+		navHooks.before.push(cb);
+		return () => {
+			const i = navHooks.before.indexOf(cb);
+			if (i >= 0) navHooks.before.splice(i, 1);
+		};
+	},
+	afterNavigate: (cb: (nav: unknown) => void) => {
+		navHooks.after.push(cb);
+		return () => {
+			const i = navHooks.after.indexOf(cb);
+			if (i >= 0) navHooks.after.splice(i, 1);
+		};
+	}
 }));
 
 const fixtureSession = {
@@ -180,6 +199,8 @@ describe('StreetLayout: лестница на ступени рейла 76 (пл
 
 	beforeEach(() => {
 		localStorage.clear();
+		navHooks.before.length = 0;
+		navHooks.after.length = 0;
 		vi.clearAllMocks();
 		mm = installRailMatchMedia(true);
 		target = document.createElement('div');
@@ -383,5 +404,124 @@ describe('StreetLayout: лестница на ступени рейла 76 (пл
 		findRow('Большой семейный круг').click();
 		await settle();
 		expect(vi.mocked(goto)).toHaveBeenCalled();
+	});
+});
+
+describe('StreetLayout: прокрутка при возврате «Назад» (C261, §21)', () => {
+	const mounted: Array<{ comp: Record<string, unknown>; target: HTMLDivElement }> = [];
+
+	beforeEach(() => {
+		localStorage.clear();
+		navHooks.before.length = 0;
+		navHooks.after.length = 0;
+		installRailMatchMedia(false);
+	});
+
+	afterEach(async () => {
+		for (const item of mounted.splice(0).reverse()) {
+			await unmount(item.comp);
+			item.target.remove();
+		}
+		navHooks.before.length = 0;
+		navHooks.after.length = 0;
+	});
+
+	async function mountStreet() {
+		const target = document.createElement('div');
+		document.body.append(target);
+		const comp = mount(StreetLayout, { target }) as Record<string, unknown>;
+		const item = { comp, target };
+		mounted.push(item);
+		await settle();
+		const body = target.querySelector<HTMLElement>('.shell-body');
+		expect(body).toBeTruthy();
+		return body!;
+	}
+
+	async function leaveStreet(body: HTMLElement, top: number, search = '') {
+		body.scrollTop = top;
+		navHooks.before.forEach((cb) =>
+			cb({
+				type: 'goto',
+				from: { url: new URL(`http://localhost/circles${search}`) },
+				to: { url: new URL('http://localhost/circles/c1') },
+				delta: 1,
+				cancel() {}
+			})
+		);
+		const current = mounted.pop()!;
+		await unmount(current.comp);
+		current.target.remove();
+		// Следующая навигация придёт уже от нового экземпляра улицы.
+		navHooks.before.length = 0;
+		navHooks.after.length = 0;
+	}
+
+	async function backToStreet(search = '', type = 'popstate') {
+		const body = await mountStreet();
+		navHooks.after.forEach((cb) =>
+			cb({
+				type,
+				from: { url: new URL('http://localhost/circles/c1') },
+				to: { url: new URL(`http://localhost/circles${search}`) },
+				delta: -1,
+				cancel() {}
+			})
+		);
+		return body;
+	}
+
+	it('улица → круг → системная Назад возвращает прежний scrollTop .shell-body к первому кадру', async () => {
+		const first = await mountStreet();
+		await leaveStreet(first, 537, '?c261=1');
+
+		const restored = await backToStreet('?c261=1');
+		expect(restored).not.toBe(first);
+		expect(restored.scrollTop).toBe(537);
+	});
+
+	it('шаг назад с подъёмом через goto (например wynd:android-back → navigateBack → gotoUp) возвращает прежний scrollTop', async () => {
+		const first = await mountStreet();
+		await leaveStreet(first, 611, '?c261=2');
+
+		const back = await backToStreet('?c261=2', 'goto');
+		expect(back.scrollTop).toBe(611);
+	});
+
+	it('прямой переход вперёд на улицу по ссылке (link) не восстанавливает старую прокрутку', async () => {
+		const first = await mountStreet();
+		await leaveStreet(first, 611, '?c261=2');
+
+		const fresh = await backToStreet('?c261=2', 'link');
+		expect(fresh.scrollTop).toBe(0);
+	});
+
+	it('popstate на маршрут круга не трогает прокрутку открытого списка', async () => {
+		const first = await mountStreet();
+		await leaveStreet(first, 490, '?c261=3');
+
+		const inCircle = await mountStreet();
+		navHooks.after.forEach((cb) =>
+			cb({
+				type: 'popstate',
+				from: { url: new URL('http://localhost/circles/c2') },
+				to: { url: new URL('http://localhost/circles/c1') },
+				delta: -1,
+				cancel() {}
+			})
+		);
+		expect(inCircle.scrollTop).toBe(0);
+	});
+
+	it('уход с улицы на верхушке (scrollTop = 0) забывает прежнюю позицию', async () => {
+		const first = await mountStreet();
+		await leaveStreet(first, 823, '?c261=4');
+		const second = await backToStreet('?c261=4');
+		expect(second.scrollTop).toBe(823);
+
+		// Пользователь дошёл наверх и снова ушёл в круг — старое место не всплывает.
+		await leaveStreet(second, 0, '?c261=4');
+		const third = await backToStreet('?c261=4');
+		expect(third.scrollTop).toBe(0);
 	});
 });

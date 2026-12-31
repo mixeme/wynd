@@ -15,7 +15,8 @@
 	import EmptyState from '$ui/data/EmptyState.svelte';
 	import { uuid } from '$lib/uuid';
 	import { onDestroy, onMount } from 'svelte';
-	import { goto } from '$app/navigation';
+	import { afterNavigate, beforeNavigate, goto } from '$app/navigation';
+	import { rememberScroll, restoreScroll, scrollKey } from '$lib/navigation/scrollSpot';
 	import { detailEntryOptions } from '$lib/navigation/detailEntry';
 	import CircleRow from '$ui/data/CircleRow.svelte';
 	import Chip from '$ui/forms/Chip.svelte';
@@ -140,12 +141,39 @@
 	// от верха, знак дорисовывается, отпустил — круги перечитываются.
 	let listEl: HTMLDivElement | undefined = $state();
 
-	function listScrollTop(): number {
-		return (listEl?.closest('.shell-body') as HTMLElement | null)?.scrollTop ?? 0;
+	function shellBody(): HTMLElement | null {
+		return (listEl?.closest('.shell-body') as HTMLElement | null) ?? null;
 	}
+
+	function listScrollTop(): number {
+		return shellBody()?.scrollTop ?? 0;
+	}
+
+	// Прокрутка улицы (C261, возврат принятого в C154/C157): StreetLayout
+	// всегда рисует .shell-body, даже в браузере — SvelteKit восстанавливает
+	// только прокрутку окна, внутренний контейнер помним сами, как в FormLayout.
+	// Ставим её сразу в afterNavigate (restoreScroll шагает синхронно), к первому
+	// кадру с содержимым из памяти улицы (C97). На Android системная «Назад»
+	// приходит событием wynd:android-back → navigateBack(), и шаг с подъёмом
+	// идёт через goto(..., { replaceState: true }) (type === 'goto', без popstate);
+	// restoreScroll срабатывает только при наличии сохранённого места, поэтому
+	// прямой переход по ссылке (type === 'link') старую прокрутку не поднимает.
+	let stopScrollRestore = () => {};
+	beforeNavigate(({ from }) => {
+		const body = shellBody();
+		if (body && from?.url) rememberScroll(scrollKey(from.url), body.scrollTop);
+	});
+	afterNavigate(({ type, to }) => {
+		stopScrollRestore();
+		if ((type === 'popstate' || type === 'goto') && to?.url && to.url.pathname === '/circles') {
+			const body = shellBody();
+			if (body) stopScrollRestore = restoreScroll(body, scrollKey(to.url));
+		}
+	});
 
 	const ptr = new PullRefresh(listScrollTop, () => live.request());
 	onDestroy(() => {
+		stopScrollRestore();
 		ptr.destroy();
 		live.stop();
 		clearTimeout(railBannersTimer);
