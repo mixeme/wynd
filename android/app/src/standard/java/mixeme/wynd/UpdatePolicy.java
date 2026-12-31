@@ -42,6 +42,25 @@ final class UpdatePolicy {
         return "https://github.com/" + REPOSITORY + "/releases/download/android-v" + version + "/" + ASSET;
     }
 
+    /**
+     * Установленный пакет уже подходит по versionCode — сверка при возврате
+     * из системного установщика, когда колбэк PackageInstaller мог потеряться
+     * (как в PushInstallPolicy.installedMatches). installedCode < 0 — версия
+     * не прочитана, успех не объявляем.
+     */
+    static boolean installedMatches(long installedCode, long expectedCode) {
+        return expectedCode > 0 && installedCode >= expectedCode;
+    }
+
+    /**
+     * Истекло ли окно сверки после возврата в приложение.
+     * `resumeAt = 0` — возврата из системного диалога ещё не было: человек
+     * может держать его открытым сколько угодно, и ошибку показывать нельзя.
+     */
+    static boolean reconcileExpired(long resumeAt, long now, long window) {
+        return resumeAt > 0 && now >= resumeAt && now - resumeAt >= window;
+    }
+
     static boolean transportUrlAllowed(String url, boolean debugBuild, String fixtureOrigin) {
         try {
             URI uri = new URI(url);
