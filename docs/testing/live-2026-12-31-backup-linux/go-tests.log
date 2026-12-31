@@ -1,0 +1,30 @@
+=== RUN   TestBackupRefusesConcurrentRun
+--- PASS: TestBackupRefusesConcurrentRun (0.10s)
+=== RUN   TestBackupKeepsPreviousDatabaseOnSnapshotFailure
+--- PASS: TestBackupKeepsPreviousDatabaseOnSnapshotFailure (0.12s)
+=== RUN   TestBackupCapturesUploadDuringBackup
+=== RUN   TestBackupCapturesUploadDuringBackup/false
+=== RUN   TestBackupCapturesUploadDuringBackup/true
+--- PASS: TestBackupCapturesUploadDuringBackup (0.31s)
+    --- PASS: TestBackupCapturesUploadDuringBackup/false (0.13s)
+    --- PASS: TestBackupCapturesUploadDuringBackup/true (0.18s)
+=== RUN   TestBackupFullAndIncremental
+--- PASS: TestBackupFullAndIncremental (0.18s)
+=== RUN   TestBackupUpdatesLastBackupAt
+--- PASS: TestBackupUpdatesLastBackupAt (0.15s)
+=== RUN   TestBackupCapturesWALData
+--- PASS: TestBackupCapturesWALData (0.10s)
+=== RUN   TestBackupKeepsSecretsPrivate
+--- PASS: TestBackupKeepsSecretsPrivate (0.10s)
+=== RUN   TestBackupIncrementalRepairsTruncatedCopy
+--- PASS: TestBackupIncrementalRepairsTruncatedCopy (0.13s)
+=== RUN   TestBackupIncrementalTrustsManifestBySize
+--- PASS: TestBackupIncrementalTrustsManifestBySize (0.15s)
+=== RUN   TestBackupRestoresIntoWorkingDataDir
+--- PASS: TestBackupRestoresIntoWorkingDataDir (0.10s)
+=== RUN   TestBackupRefusesDestinationInsideCopiedData
+--- PASS: TestBackupRefusesDestinationInsideCopiedData (0.10s)
+=== RUN   TestBackupNoBlobs
+--- PASS: TestBackupNoBlobs (0.09s)
+PASS
+--- STDERR ---
