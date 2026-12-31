@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "product": "Вход на сервер: старт Настольного, старт Android, «Войти на сервер» (/join) — предупреждение об устаревшем сервере",
+  "approval": "Кадры предупреждения «Сервер устарел — не все функции доступны» приняты владельцем 2026-12-31 в 21:15 ответом «Принимаем». Смысл и вёрстка приняты.",
+  "record": "docs/testing/c123-outdated-2026-12-31/README.md",
+  "source": {
+    "routes": [
+      "/__shell/",
+      "/dev/smoke/android-startup",
+      "/join"
+    ],
+    "commitShown": "94b50691",
+    "baseCommit": "81013289c4f528f9982d61a25880a1ac8df7af1f"
+  },
+  "viewport": {
+    "note": "desktop-900 — 900x700; smoke и join — 390x780; dpr 1, масштаб 1, светлая тема",
+    "dpr": 1,
+    "theme": "light"
+  },
+  "frames": {
+    "desktop-900-outdated": {
+      "file": "docs/testing/c123-outdated-2026-12-31/frames/desktop-900-outdated.png",
+      "width": 900,
+      "height": 700,
+      "sha256": "23488d1fb0e2c8ea6a5382b5c960ac2008acb857846403c0f2b2d66fd118d346"
+    },
+    "android-startup-390-outdated": {
+      "file": "docs/testing/c123-outdated-2026-12-31/frames/smoke-390-outdated.png",
+      "width": 390,
+      "height": 780,
+      "sha256": "fa3dc9caf39d157983258470119b2c554b2d792d79f9c30d306b6aa485d996e4"
+    },
+    "join-390-outdated": {
+      "file": "docs/testing/c123-outdated-2026-12-31/frames/join-390-outdated.png",
+      "width": 390,
+      "height": 780,
+      "sha256": "c7e0b0ba4ef44eb86e1cf47f67986a0e6771daefd9a039f5b503c2387128e942"
+    }
+  }
+}
