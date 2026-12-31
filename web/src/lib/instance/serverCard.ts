@@ -1,11 +1,15 @@
 import { fetchInstance, type InstanceInfo } from '$lib/auth/auth';
 import { readCachedSnapshot } from '$lib/api/snapshots';
 import { putSnapshot, snapshotKey } from '$lib/idb/db';
+import { appVersion } from '$lib/appinfo';
+import { isServerOutdated } from './serverVersion';
 
 export type ServerConnection = 'checking' | 'unavailable' | 'outdated';
 export interface ServerCardState {
 	info?: InstanceInfo;
 	connection?: ServerConnection;
+	/** Браузеру закрыт CORS старого сервера: письмо с этого origin не уйдёт. */
+	corsBlocked?: boolean;
 }
 
 /** Режим регистрации описывает приём новых людей, а не доступность сервера. */
@@ -18,7 +22,10 @@ export function registrationCaption(mode: InstanceInfo['registration_mode']): st
 }
 
 /** Сохранённые свойства остаются сведениями сервера; они не доказывают связь. */
-export async function loadServerCard(origin: string): Promise<ServerCardState> {
+export async function loadServerCard(
+	origin: string,
+	clientVersion: string = appVersion
+): Promise<ServerCardState> {
 	let saved: InstanceInfo | undefined;
 	try {
 		saved = await readCachedSnapshot<InstanceInfo>(origin, 'instance', '');
@@ -31,15 +38,19 @@ export async function loadServerCard(origin: string): Promise<ServerCardState> {
 			data: info,
 			fetched_at: Date.now()
 		}).catch(() => {});
+		// C123, §34 (решение владельца 31.12): версия ниже интерфейса клиента —
+		// предупреждение «устарел», но вход не запирается (API не сломан).
+		if (isServerOutdated(info.version, clientVersion)) {
+			return { info, connection: 'outdated' };
+		}
 		return { info };
 	} catch (err) {
-		// Старый сервер без CORS (C123, шаг 5) отвечает сети, но не клиенту с
-		// чужого адреса: обычный запрос падает TypeError, а прямой
-		// «прозрачный» (no-cors) доходит. Тогда это не «не отвечает», а
-		// «устарел» — вход откроется после обновления сервера. HTTP-ошибка
-		// (ApiError) и мёртвая сеть остаются «не отвечает».
+		// Старый сервер без CORS (C123, шаг 5) отвечает сети, но браузер не
+		// отдаёт его ответ клиенту с чужого адреса: письмо с этого origin
+		// действительно не уйдёт (corsBlocked), в отличие от просто старой
+		// версии сервера. Мёртвая сеть и HTTP-ошибка — «не отвечает».
 		if (err instanceof TypeError && (await reachableWithoutCors(origin))) {
-			return { info: saved, connection: 'outdated' };
+			return { info: saved, connection: 'outdated', corsBlocked: true };
 		}
 		return { info: saved, connection: 'unavailable' };
 	}

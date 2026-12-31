@@ -2,6 +2,7 @@
 	import Icon from '$ui/Icon.svelte';
 	import IconButton from '$ui/forms/IconButton.svelte';
 	import Row from '$ui/data/Row.svelte';
+	import { OUTDATED_SERVER_CAPTION } from '$lib/instance/serverVersion';
 
 	type ServerRowVariant = 'select' | 'ok' | 'warn' | 'info';
 
@@ -67,7 +68,7 @@
 			: connection === 'unavailable'
 				? 'Сервер не отвечает'
 				: connection === 'outdated'
-					? 'Сервер устарел'
+					? OUTDATED_SERVER_CAPTION
 					: detail
 	);
 </script>

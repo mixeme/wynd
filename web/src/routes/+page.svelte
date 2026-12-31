@@ -39,6 +39,7 @@
 	let booting = $state(true);
 	let checking = $state(false);
 	let serverConnection = $state<ServerConnection>();
+	let serverCorsBlocked = $state(false);
 	let serverError = $state('');
 	let checkGeneration = 0;
 	let error = $state('');
@@ -52,6 +53,7 @@
 			origin = '';
 			checking = false;
 			serverConnection = undefined;
+			serverCorsBlocked = false;
 			return;
 		}
 		checking = true;
@@ -62,6 +64,7 @@
 		origin = resolved;
 		instance = card.info ?? known;
 		serverConnection = card.connection;
+		serverCorsBlocked = card.corsBlocked === true;
 		if (card.connection === 'unavailable') {
 			serverError = instance
 				? 'Сервер не отвечает — попробуйте позже'
@@ -161,8 +164,13 @@
 	// Код просит только сервер, который ответил по делу. Имя сервера приходит
 	// и из снимка в кеше (C100): при недоступном сервере `instance` заполнен, и
 	// по одному ему кнопка стояла тёмной под плашкой «Сервер не отвечает»
-	// (C240). «Устарел» (C123) тоже не пускает: вход с этого адреса не откроется.
-	const canSendCode = $derived(instance !== undefined && serverConnection === undefined);
+	// (C240). «Устарел» по версии не запирает вход (решение владельца 31.12:
+	// запирать нельзя, если API не сломан); стоп — только реальный отказ сети
+	// или браузерного CORS (corsBlocked).
+	const canSendCode = $derived(
+		instance !== undefined &&
+			(!serverConnection || (serverConnection === 'outdated' && !serverCorsBlocked))
+	);
 
 	// Назад с экрана входа — к вводу адреса сервера (план 50). В окне — экран
 	// оболочки «Войти в Wynd» с прежним адресом, в Android — стартовый экран

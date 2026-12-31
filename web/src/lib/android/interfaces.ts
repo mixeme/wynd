@@ -6,6 +6,8 @@ interface InterfacePort {
 export interface InterfaceServer {
 	origin: string;
 	name: string;
+	/** Версия сервера из /api/v1/instance (приходит в новом мосте старта). */
+	version?: string;
 }
 export class InterfaceError extends Error {
 	constructor(readonly code: string) {

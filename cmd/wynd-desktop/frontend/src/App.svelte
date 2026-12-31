@@ -3,6 +3,8 @@
 	import { installDesktopContextMenu } from './contextmenu';
 	import FilePicker from '$ui/forms/FilePicker.svelte';
 	import { decodeQrFromFile, inviteLinkTarget, loginLinkTarget } from '$lib/auth/links';
+	import { appVersion } from '$lib/appinfo';
+	import { isServerOutdated } from '$lib/instance/serverVersion';
 	import TitleBar from '$ui/workshop/TitleBar.svelte';
 	import BackBar from '$ui/chrome/BackBar.svelte';
 	import Logo from '$ui/Logo.svelte';
@@ -68,6 +70,9 @@ import ServerPlate from '$ui/data/ServerPlate.svelte';
 	// шага — как на принятом стартовом экране Android (03.12). «Дальше»
 	// только когда плашка стоит.
 	let preview = $state<CheckResult | null>(null);
+	// Старый сервер (версия ниже интерфейса клиента) предупреждает, но не
+	// запирает: кнопка остаётся «Дальше» (решение владельца 31.12, C123/§34).
+	const previewOutdated = $derived(preview ? isServerOutdated(preview.version, appVersion) : false);
 	// Адрес проверен и не ответил: плашка «Сервер не отвечает».
 	let failed = $state(false);
 	// Почта из ссылки подключения, если адрес пришёл «/?email=…» (план 72).
@@ -626,7 +631,15 @@ import ServerPlate from '$ui/data/ServerPlate.svelte';
 				     поле и кнопки не сдвигаются. Состояние несёт сама плашка,
 				     текста ошибки под ней нет (10.12). -->
 				<ServerPlate
-					state={preview ? 'ready' : checking ? 'checking' : failed ? 'unavailable' : 'empty'}
+					state={preview
+						? previewOutdated
+							? 'outdated'
+							: 'ready'
+						: checking
+							? 'checking'
+							: failed
+								? 'unavailable'
+								: 'empty'}
 					name={preview ? preview.name : 'Сервер'}
 					subtitle={preview ? preview.origin.replace(/^https?:\/\//, '') : address}
 					detail={preview ? 'Сервер доступен' : undefined}

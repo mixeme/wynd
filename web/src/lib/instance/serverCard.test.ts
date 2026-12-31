@@ -13,7 +13,7 @@ const known = {
 	name: 'Дом Ани',
 	registration_mode: 'invite' as const,
 	allow_name_erasure: true,
-	version: '0.43.8',
+	version: '0.78.0',
 	loopback: false,
 	bootstrapped: true
 };
@@ -59,15 +59,41 @@ describe('server card information', () => {
 		expect(await loadServerCard('')).toEqual({ info: fresh });
 	});
 
-	// C123, шаг 5: сервер старой версии без CORS слышен, но входу с чужого
-	// адреса мешает его версия — это «устарел», а не «не отвечает».
-	it('старый сервер без CORS распознаётся как устаревший', async () => {
+	// C123, шаг 5: сервер без CORS слышен, но браузер не пускает вход с чужого
+	// адреса — это «устарел» с corsBlocked (кнопка письма неактивна по факту сети).
+	it('старый сервер без CORS распознаётся как устаревший с corsBlocked', async () => {
 		vi.mocked(fetchInstance).mockRejectedValue(new TypeError('Failed to fetch'));
 		const probe = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
 		vi.stubGlobal('fetch', probe);
-		expect(await loadServerCard('https://old.example')).toEqual({ connection: 'outdated' });
+		expect(await loadServerCard('https://old.example')).toEqual({
+			connection: 'outdated',
+			corsBlocked: true
+		});
 		expect(probe).toHaveBeenCalledOnce();
 		expect(probe.mock.calls[0][0]).toBe('https://old.example/api/v1/instance');
+	});
+
+	// C123, §34 (решение владельца 31.12): любая версия ниже клиента — устарел,
+	// но вход НЕ запирается: свежий info возвращается, corsBlocked не ставится.
+	it('сервер ниже версии клиента — устаревший, но с открытым входом', async () => {
+		const old = { ...known, version: '0.77.5' };
+		vi.mocked(fetchInstance).mockResolvedValue(old);
+		expect(await loadServerCard('https://old.example', '0.78.0')).toEqual({
+			info: old,
+			connection: 'outdated'
+		});
+	});
+
+	it('патч клиента новее сервера тоже показывает предупреждение, а равная версия — нет', async () => {
+		const patchOld = { ...known, version: '0.78.0' };
+		vi.mocked(fetchInstance).mockResolvedValue(patchOld);
+		expect(await loadServerCard('https://patch.example', '0.78.1')).toEqual({
+			info: patchOld,
+			connection: 'outdated'
+		});
+		expect(await loadServerCard('https://same.example', '0.78.0')).toEqual({
+			info: patchOld
+		});
 	});
 
 	it('мёртвый сервер остаётся «не отвечает»', async () => {

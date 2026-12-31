@@ -27,7 +27,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const outDir = path.join(root, "docs/testing/serverplate-frames-2026-12-28");
+const outDir = process.env.WYND_PLATE_OUT
+  ? path.resolve(root, process.env.WYND_PLATE_OUT)
+  : path.join(root, "docs/testing/serverplate-frames-2026-12-28");
 const webBase = process.env.WYND_WEB_BASE ?? "http://127.0.0.1:5197";
 const deskBase = process.env.WYND_DESK_BASE ?? "http://127.0.0.1:5198";
 const profile = path.join(tmpdir(), `wynd-serverplate-edge-${process.pid}`);
@@ -287,6 +289,9 @@ try {
 					if (mode === 'checking') {
 						await new Promise((r) => setTimeout(r, 5000));
 					}
+					if (mode === 'outdated' && String(addr).includes('home.example.org')) {
+						return { name: 'Дом Ани', origin: 'https://home.example.org', version: '0.77.0', registration_mode: 'open' };
+					}
 					if (String(addr).includes('home.example.org')) {
 						return { name: 'Дом Ани', origin: 'https://home.example.org', version: '', registration_mode: 'open' };
 					}
@@ -320,8 +325,9 @@ try {
 						await new Promise((r) => setTimeout(r, 5000));
 					}
 					const reg = mode === 'invite' ? 'invite' : 'open';
+					const version = mode === 'outdated' ? '0.77.0' : mode === 'patch-newer' ? '0.78.0' : '0.78.0';
 					return new Response(JSON.stringify({
-						name: 'Дом Ани', version: '0.77.3', registration_mode: reg,
+						name: 'Дом Ани', version, registration_mode: reg,
 						loopback: false, bootstrapped: true, code_delivery: 'mail',
 						source_url: 'https://github.com/mixeme/wynd', allow_name_erasure: false
 					}), { status: 200, headers: { 'Content-Type': 'application/json' } });
@@ -335,7 +341,7 @@ try {
   const metrics = { smoke: [], desktop: [], join: [] };
 
   // ── 1. Smoke-экран Android (/dev/smoke/android-startup), 390×780 ─────────
-  for (const scene of ["start", "checking", "ready", "error", "long"]) {
+  for (const scene of ["start", "checking", "ready", "outdated", "error", "long"]) {
     await viewport(390, 780);
     await navigate(`${webBase}/dev/smoke/android-startup?scene=${scene}`);
     await until(
@@ -357,7 +363,7 @@ try {
   // Поле и кнопки обязаны стоять на одном месте во всех состояниях, включая пустое и длинный адрес.
 
   // ── 2. Окно Настольного (/__shell/), 900×700 как в основе desktop-900 ─────
-  for (const scene of ["start", "checking", "ready", "error"]) {
+  for (const scene of ["start", "checking", "ready", "outdated", "error"]) {
     await viewport(900, 700);
     await navigate(`${deskBase}/__shell/?startupScene=${scene}`);
     await until(
@@ -388,9 +394,13 @@ try {
           ),
         "desktop checking plate",
       );
-    } else if (scene === "ready" || scene === "error") {
+    } else if (scene === "ready" || scene === "error" || scene === "outdated") {
       const expected =
-        scene === "ready" ? "Сервер доступен" : "Сервер не отвечает";
+        scene === "ready"
+          ? "Сервер доступен"
+          : scene === "outdated"
+            ? "Сервер устарел"
+            : "Сервер не отвечает";
       await until(
         () =>
           evaluate(
@@ -409,6 +419,7 @@ try {
       cardH: m.card?.h,
       slotH: m.slotHeight,
       cardText: m.cardText,
+      buttonText: m.buttonText,
     });
   }
 
@@ -418,6 +429,7 @@ try {
   const joinScenes = [
     { name: "checking", host: "https://checking.example.org" },
     { name: "ready", host: "https://home.example.org" },
+    { name: "outdated", host: "https://old.example.org" },
     { name: "invite", host: "https://invite.example.org" },
     { name: "unavailable", host: "https://offline.example.org" },
   ];
@@ -448,6 +460,14 @@ try {
             `document.querySelector('.server-slot')?.textContent.includes('Открыт для новых')`,
           ),
         "join ready plate",
+      );
+    } else if (scene === "outdated") {
+      await until(
+        () =>
+          evaluate(
+            `document.querySelector('.server-slot')?.textContent.includes('Сервер устарел')`,
+          ),
+        "join outdated plate",
       );
     } else if (scene === "invite") {
       await until(
@@ -603,6 +623,17 @@ try {
     true,
     "join (кеш): «Получить код» активна при недоступном сервере (C240)",
   );
+  // C123/§34: устаревший сервер предупреждает, но НЕ запирает ни одну форму.
+  for (const scene of metrics.join.filter((x) => x.scene === "outdated")) {
+    assert.equal(scene.buttonDisabled, false, "join: «Получить код» погашена у старого сервера");
+  }
+  for (const group of ["smoke", "desktop", "join"]) {
+    const items = metrics[group].filter((x) => ["ready", "outdated"].includes(x.scene));
+    const ys = items.map((x) => `${x.labelY}/${x.inputY}/${x.buttonY}/${x.cardH}/${x.slotH}`);
+    assert.equal(new Set(ys).size, 1, `${group}: геометрия outdated отличается от ready: ${ys}`);
+  }
+  const deskOutdated = metrics.desktop.find((x) => x.scene === "outdated");
+  assert.equal(deskOutdated.buttonText, "Дальше", "desktop: кнопка старого сервера не «Дальше»");
   assert.equal(
     runtimeErrors.length,
     0,

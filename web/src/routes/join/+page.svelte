@@ -60,8 +60,14 @@
 	// Код просит только сервер, который ответил по делу. Имя сервера приходит
 	// и из снимка в кеше (C100): при недоступном сервере `instance` заполнен, и
 	// по одному ему кнопка стояла тёмной под плашкой «Сервер не отвечает»
-	// (C240). «Устарел» (C123) тоже не пускает: вход с этого адреса не откроется.
-	const canSendCode = $derived(instance !== undefined && serverConnection === undefined);
+	// (C240).
+	let serverCorsBlocked = $state(false);
+	// «Устарел» по версии — предупреждение, а не запрет (решение владельца 31.12).
+	// Кнопку гасит только недоступность сервера или реально закрытый браузером CORS.
+	const canSendCode = $derived(
+		instance !== undefined &&
+			(!serverConnection || (serverConnection === 'outdated' && !serverCorsBlocked))
+	);
 
 	async function checkServer() {
 		const generation = ++checkGeneration;
@@ -71,6 +77,7 @@
 		if (!resolved && !address.trim()) {
 			origin = '';
 			serverConnection = undefined;
+			serverCorsBlocked = false;
 			return;
 		}
 		serverConnection = 'checking';
@@ -83,14 +90,11 @@
 		origin = resolved;
 		instance = card.info ?? known;
 		serverConnection = card.connection;
+		serverCorsBlocked = card.corsBlocked === true;
 		if (card.connection === 'unavailable') {
 			serverError = instance
 				? 'Сервер не отвечает — попробуйте позже'
 				: 'Сервер не отвечает — проверьте адрес';
-		} else if (card.connection === 'outdated') {
-			// Старый сервер без CORS (C123): слышен, но входу с чужого адреса
-			// мешает его версия — понятная причина вместо «не отвечает».
-			serverError = 'Сервер работает, но его Wynd устарел. Обновите сервер — и вход откроется.';
 		}
 	}
 

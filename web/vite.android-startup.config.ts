@@ -6,10 +6,14 @@ import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
 const web = fileURLToPath(new URL('.', import.meta.url));
+const version = readFileSync(path.join(web, '..', 'VERSION'), 'utf8').trim();
 export default defineConfig({
 	root: path.join(web, 'src/android-startup'),
 	base: '/startup/',
 	publicDir: false,
+	define: {
+		__WYND_VERSION__: JSON.stringify(version)
+	},
 	plugins: [
 		svelte({ configFile: false, preprocess: vitePreprocess() }),
 		{

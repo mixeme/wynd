@@ -46,6 +46,6 @@ final class InterfaceServer {
         }
         String canonical = origin.url().substring(0, origin.url().length() - 1);
         if (name.isEmpty()) name = canonical.substring(canonical.indexOf("://") + 3);
-        return new JSONObject().put("origin", canonical).put("name", name);
+        return new JSONObject().put("origin", canonical).put("name", name).put("version", version);
     }
 }

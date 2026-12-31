@@ -136,4 +136,41 @@ describe('вход при недоступном сервере', () => {
 			expect(button().disabled).toBe(false);
 		});
 	});
+
+	it('устаревший сервер показывает предупреждение, но не запирает вход (C123/§34)', async () => {
+		const { loadServerCard } = await import('$lib/instance/serverCard');
+		const { sendAuthCode } = await import('$lib/auth/auth');
+		vi.mocked(sendAuthCode).mockClear();
+		vi.mocked(loadServerCard).mockResolvedValueOnce({
+			info: {
+				name: 'Старый сервер',
+				version: '0.77.0',
+				registration_mode: 'invite',
+				loopback: false,
+				bootstrapped: true,
+				code_delivery: 'mail'
+			},
+			connection: 'outdated' as const
+		});
+		target = document.createElement('div');
+		document.body.append(target);
+		instance = mount(JoinPage, { target });
+		const button = () =>
+			Array.from(target!.querySelectorAll('button')).find(
+				(b) => b.textContent?.trim() === 'Получить код'
+			)!;
+		await vi.waitFor(() => {
+			flushSync();
+			expect(target?.textContent).toContain('Сервер устарел');
+			expect(button().disabled).toBe(false);
+		});
+		expect(target.textContent).not.toContain('Обновите сервер — и вход откроется');
+
+		const email = target.querySelector<HTMLInputElement>('input[type="email"]')!;
+		email.value = 'test@example.org';
+		email.dispatchEvent(new Event('input', { bubbles: true }));
+		flushSync();
+		button().click();
+		await vi.waitFor(() => expect(sendAuthCode).toHaveBeenCalledOnce());
+	});
 });

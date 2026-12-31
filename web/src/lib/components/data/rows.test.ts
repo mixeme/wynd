@@ -63,15 +63,15 @@ describe('row components markup', () => {
 		expect(html).toContain('Сервер не отвечает');
 		expect(html).not.toContain('Квота по умолчанию');
 	});
-	// C123, шаг 5: старый сервер без CORS — «устарел», а не «не отвечает».
-	it('ServerRow: устаревший сервер называет причину', () => {
+	// C123, §34: устаревший сервер предупреждает о функциях, а не «не отвечает».
+	it('ServerRow: устаревший сервер предупреждает о функциях', () => {
 		const html = render(ServerRow, {
 			name: 'Дом',
 			subtitle: 'wynd.example',
 			connection: 'outdated' as const,
 			card: true
 		});
-		expect(html).toContain('Сервер устарел');
+		expect(html).toContain('Сервер устарел — не все функции доступны');
 		expect(html).not.toContain('Сервер не отвечает');
 	});
 	it('ServerRow: неизвестное имя не дублирует адрес', () => {

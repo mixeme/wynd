@@ -18,6 +18,8 @@
 	import FilePicker from '$ui/forms/FilePicker.svelte';
 	import QrScanner from '$ui/forms/QrScanner.svelte';
 	import { decodeQrFromFile, loginLinkTarget } from '$lib/auth/links';
+	import { appVersion } from '$lib/appinfo';
+	import { isServerOutdated } from '$lib/instance/serverVersion';
 
 	// Демонстрационные сцены допустимы только на Vite-стенде, никогда в APK.
 	const native = startupAvailable() || !import.meta.env.DEV;
@@ -32,6 +34,11 @@
 	let loginEmail = $state('');
 	let photoError = $state('');
 	let serverState = $state<'empty' | 'checking' | 'ready' | 'failed'>('empty');
+	let serverVersion = $state('');
+	// Старая версия сервера — предупреждение в плашке, но «Дальше» открыто (31.12).
+	const serverOutdated = $derived(
+		serverState === 'ready' && isServerOutdated(serverVersion, appVersion)
+	);
 	let photoPicker = $state<FilePicker>();
 	let notice = $state('');
 	let unavailable = $state(false);
@@ -55,17 +62,18 @@
 		address =
 			requested === 'long'
 				? 'family-photos-and-stories.example.org:8443'
-				: offlineScene || ['checking', 'ready', 'error'].includes(requested)
+				: offlineScene || ['checking', 'ready', 'outdated', 'error'].includes(requested)
 					? 'home.example.org'
 					: '';
 		serverState =
 			requested === 'checking' || requested === 'offline-checking'
 				? 'checking'
-				: requested === 'ready' || requested === 'long'
+				: requested === 'ready' || requested === 'long' || requested === 'outdated'
 					? 'ready'
 					: requested === 'error' || offlineScene
 						? 'failed'
 						: 'empty';
+		serverVersion = requested === 'outdated' ? '0.77.0' : '';
 		photoError = '';
 		unavailable = offlineScene;
 		scanning = requested === 'scan';
@@ -109,6 +117,7 @@
 		const pending = serverState !== 'empty';
 		++checkGeneration;
 		serverState = 'empty';
+		serverVersion = '';
 		knownName = 'Сервер';
 		photoError = '';
 		loginEmail = '';
@@ -145,6 +154,7 @@
 				}
 				if (!open && result.preview) {
 					knownName = result.preview.name;
+					serverVersion = result.preview.version ?? '';
 					serverState = 'ready';
 					// QR подключения: проверка и открытие — одним сканом.
 					if (loginEmail) void submit();
@@ -246,7 +256,9 @@
 			: serverState === 'checking'
 				? 'checking'
 				: serverState === 'ready'
-					? 'ready'
+					? serverOutdated
+						? 'outdated'
+						: 'ready'
 					: 'unavailable'}
 		name={serverName}
 		subtitle={serverHost}

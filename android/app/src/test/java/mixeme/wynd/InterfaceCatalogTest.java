@@ -100,6 +100,7 @@ public final class InterfaceCatalogTest {
                 "{\"name\":\"Дом\",\"version\":\"0.53.0\",\"registration_mode\":\"closed\"}");
         assertEquals("Дом", result.getString("name"));
         assertEquals("https://home.example.org", result.getString("origin"));
+        assertEquals("0.53.0", result.getString("version"));
     }
 
     private static final String HOME_SERVER_FILE =
