@@ -379,7 +379,7 @@ try {
       await sleep(200);
       // Пустое поле: честный старт /join?from=servers без параметра server для v2
       // (реальный новый старт), для прежних режимов — очистка после предзаполненного.
-      if (mode === "v2") {
+      if (mode === "v2" || mode === "v3") {
         await navigate(`${webBase}/join?from=servers&mock=ready`);
       } else {
         await navigate(
