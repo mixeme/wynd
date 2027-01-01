@@ -4,7 +4,7 @@
 	import Row from '$ui/data/Row.svelte';
 	import { OUTDATED_SERVER_CAPTION } from '$lib/instance/serverVersion';
 
-	type ServerRowVariant = 'select' | 'ok' | 'warn' | 'info';
+	type ServerRowVariant = 'select' | 'ok' | 'warn' | 'info' | 'placeholder' | 'placeholder-dashed';
 
 	let {
 		name,
@@ -29,6 +29,11 @@
 		detail?: string;
 		/** Состояние связи заменяет третью строку, сохраняя имя и адрес. */
 		connection?: 'checking' | 'unavailable' | 'outdated';
+		/**
+		 * Вид карточки: select — выбор, ok — галочка, warn — «!», info — без хвоста;
+		 * placeholder — нейтральная заглушка пустого адреса (приглушённый текст),
+		 * placeholder-dashed — та же заглушка с пунктирной рамкой и без фона.
+		 */
 		variant?: ServerRowVariant;
 		card?: boolean;
 		/**
@@ -54,9 +59,10 @@
 	} = $props();
 
 	// Одна ширина для div и button: auto у кнопки сжимало карточку по содержимому.
+	const isPlaceholder = $derived(variant === 'placeholder' || variant === 'placeholder-dashed');
 	const cardStyle = $derived(
 		card
-			? `margin:${top}px 16px 0;width:calc(100% - 32px);border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px`
+			? `margin:${top}px 16px 0;width:calc(100% - 32px);border:1px ${variant === 'placeholder-dashed' ? 'dashed' : 'solid'} var(--line);background:${variant === 'placeholder-dashed' ? 'transparent' : 'var(--card)'};border-radius:12px;padding:12px 14px`
 			: ''
 	);
 	const rowStyle = $derived(
@@ -76,7 +82,7 @@
 {#snippet row()}
 	<Row
 		{onclick}
-		class={card ? `server-card ${className}`.trim() : className}
+		class={`${card ? 'server-card' : ''} ${isPlaceholder ? 'ph-muted' : ''} ${className}`.trim()}
 		style={rowStyle}
 		{expanded}
 	>

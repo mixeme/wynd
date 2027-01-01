@@ -271,6 +271,9 @@
 	}
 
 	const serverAddress = $derived(displayHost(origin));
+	// Временный выбор кандидата плашки пустого адреса для съёмки кадров (?ep=a|b|c).
+	// После выбора владельцем останется только выбранный вариант без параметра.
+	const ep = $derived(page.url.searchParams.get('ep'));
 </script>
 
 {#if adding}
@@ -285,7 +288,37 @@
 			detail={instance ? registrationCaption(instance.registration_mode) : undefined}
 			gdpr={instance?.allow_name_erasure}
 			top={14}
-		/>
+		>
+			{#if ep && !address.trim()}
+				{#if ep === 'a'}
+					<ServerRow
+						name="Адрес сервера"
+						subtitle="Домен или ссылка-приглашение"
+						detail="Проверим сервер и покажем его здесь"
+						variant="placeholder-dashed"
+						card
+						top={14}
+					/>
+				{:else if ep === 'b'}
+					<ServerRow
+						name="Сервер пока не указан"
+						subtitle="Введите адрес или приглашение"
+						detail="Название и режим входа появятся здесь"
+						variant="placeholder"
+						card
+						top={14}
+					/>
+				{:else if ep === 'c'}
+					<ServerRow
+						name="Сервер для входа"
+						subtitle="Вставьте адрес или ссылку в поле ниже"
+						detail="Или отсканируйте QR-код кнопкой ниже"
+						card
+						top={14}
+					/>
+				{/if}
+			{/if}
+		</ServerPlate>
 		<!-- Состояние несёт сама плашка: текста ошибки под ней нет (10.12). -->
 		<Label>Адрес сервера или приглашение</Label>
 		<Input
