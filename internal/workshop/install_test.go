@@ -579,6 +579,11 @@ func TestRollbackKeepsOrDropsData(t *testing.T) {
 	if revoke < 0 || revoke > down {
 		t.Fatalf("сертификат должен быть отозван до удаления данных: %s", log[0].Command)
 	}
+	preflight := strings.Index(log[0].Command, "docker container inspect --format")
+	proxy := strings.Index(log[0].Command, "dom=$(sed")
+	if preflight < 0 || proxy < 0 || preflight > proxy || preflight > revoke || preflight > down {
+		t.Fatalf("занятые чужим контейнером тома должны проверяться до изменения сайта: %s", log[0].Command)
+	}
 	if host.running {
 		t.Fatal("после отката Wynd работает")
 	}

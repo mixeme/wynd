@@ -1830,8 +1830,7 @@ const (
 // сам ставит причину «ключ раскрыт» вместо названной и больше не выдаёт
 // сертификаты на этот ключ (проба 2026-10-10) — ключ всё равно удаляется.
 func revokeScriptAt(l Layout) string {
-	return `  proj=$(docker compose config 2>/dev/null | sed -n 's/^name: //p' | head -n 1)
-  vol=$(docker volume ls -q --filter label=com.docker.compose.project="${proj:-wynd}" --filter label=com.docker.compose.volume=caddy-data 2>/dev/null | head -n 1)
+	return `  vol=$(docker volume ls -q --filter label=com.docker.compose.project="$proj" --filter label=com.docker.compose.volume=caddy-data 2>/dev/null | head -n 1)
   if [ -d ` + ShellPath(l.Caddy()+"/data/caddy") + ` ]; then vol=` + ShellPath(l.Caddy()+"/data") + `; fi
   if [ -n "$vol" ]; then
     docker run --rm -v "$vol":/data:ro --entrypoint sh ` + certbotImage + ` -c '` + revokeLoop + `' 2>&1 || echo "` + markRevokeFailed + ` certbot did not run"
@@ -1926,7 +1925,7 @@ func Rollback(ctx context.Context, sess *Session, spec Spec, keepData bool) ([]L
 	// другое — очистка ушла бы в чужое содержимое (находка 16.11).
 	guard := ""
 	if !keepData {
-		guard = rootIdentityGuard(layout)
+		guard = rootIdentityGuard(layout) + rollbackVolumePreflight(layout)
 	} else {
 		guard = "if [ -d " + shQuote(legacyBackup(layout)) + " ]; then\n" + rootIdentityGuard(layout) + "\nfi\n"
 	}
@@ -1980,7 +1979,13 @@ fi
 	if !keepData && strings.Contains(res.Output, "WYND_VOLUME_BUSY") {
 		return log, nil, &StepError{
 			Message: "Том занят",
-			Advice:  "Какой-то контейнер держит том этой установки — каталог и тома не тронуты. Посмотрите, кто держит том (docker ps -a), остановите его и повторите удаление.",
+			Advice:  "Какой-то контейнер держит том этой установки — удаление остановлено до очистки каталога. Посмотрите, кто держит том (docker ps -a), остановите его и повторите удаление.",
+		}
+	}
+	if !keepData && strings.Contains(res.Output, "WYND_VOLUME_CHECK_FAILED") {
+		return log, nil, &StepError{
+			Message: "Не удалось проверить тома",
+			Advice:  "Проверьте доступность Docker и повторите удаление.",
 		}
 	}
 	// Каталог остался после очистки: обычно это точка монтирования поверх него.
@@ -2019,12 +2024,43 @@ func rootGoneCheck(layout Layout) string {
 	return `test ! -e ` + ShellPath(layout.Root()) + ` || { echo WYND_ROOT_BUSY; exit 1; }`
 }
 
-// removeVolumesGuarded — удаляет тома установки по метке проекта; занятый том
-// останавливает скрипт меткой понятного отказа до очистки каталога (находка
-// живых проверок 17.11: rm -rf уже прошёл, а «volume is in use» терялся
-// в середине журнала).
+// rollbackVolumePreflight проверяет все тома до остановки Compose, отзыва
+// сертификатов и удаления. Собственные контейнеры освободят тома при down;
+// чужой контейнер останавливает операцию до первого изменения.
+func rollbackVolumePreflight(layout Layout) string {
+	return `if [ -f ` + ShellPath(layout.Compose()) + ` ] && command -v docker >/dev/null 2>&1; then
+  config=$(cd ` + layout.ShellRoot() + ` && docker compose config 2>/dev/null) || { echo WYND_VOLUME_CHECK_FAILED; exit 1; }
+  proj=$(printf '%s\n' "$config" | sed -n 's/^name: //p' | head -n 1)
+  ` + foreignVolumesGuarded() + `
+fi
+`
+}
+
+const listProjectVolumes = `[ -n "${proj:-}" ] || { echo WYND_VOLUME_CHECK_FAILED; exit 1; }
+volumes=$(docker volume ls -q --filter label=com.docker.compose.project="$proj" 2>/dev/null) || { echo WYND_VOLUME_CHECK_FAILED; exit 1; }
+`
+
+func foreignVolumesGuarded() string {
+	return listProjectVolumes + `for vol in $volumes; do
+  holders=$(docker ps -aq --filter volume="$vol") || { echo WYND_VOLUME_CHECK_FAILED; exit 1; }
+  for holder in $holders; do
+    owner=$(docker container inspect --format '{{ index .Config.Labels "com.docker.compose.project" }}' "$holder" 2>/dev/null) || { echo WYND_VOLUME_CHECK_FAILED; exit 1; }
+    [ "$owner" = "$proj" ] || { echo WYND_VOLUME_BUSY; exit 0; }
+  done
+done`
+}
+
+// removeVolumesGuarded сначала проверяет все оставшиеся тома, затем удаляет
+// их. Иначе docker volume rm нескольких томов может удалить свободные даже
+// при отказе на одном занятом томе.
 func removeVolumesGuarded() string {
-	return `  docker volume ls -q --filter label=com.docker.compose.project="${proj:-wynd}" 2>/dev/null | xargs -r docker volume rm 2>&1 || { echo WYND_VOLUME_BUSY; exit 0; }`
+	return listProjectVolumes + `for vol in $volumes; do
+  holders=$(docker ps -aq --filter volume="$vol") || { echo WYND_VOLUME_CHECK_FAILED; exit 1; }
+  [ -z "$holders" ] || { echo WYND_VOLUME_BUSY; exit 0; }
+done
+for vol in $volumes; do
+  docker volume rm "$vol" 2>&1 || { echo WYND_VOLUME_BUSY; exit 0; }
+done`
 }
 
 // Plan — что установщик сделает, до первого изменения (окно 3).
