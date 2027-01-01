@@ -274,7 +274,7 @@
 </script>
 
 {#if adding}
-	<FormLayout shell app title="Войти на сервер" onback={navigateBack}>
+	<FormLayout shell app title="Войти на сервер" onback={navigateBack} centered>
 		<!-- Плашка ответа над полем — та же принятая основа 03.12, что на
 		     стартовых экранах обёрток. Резерв высоты теперь несёт ServerPlate
 		     (план 85): поле и кнопки не прыгают при появлении состояния. -->
@@ -311,33 +311,27 @@
 					: 'Регистрация на этом сервере закрыта.'}
 				Если вы уже на этом сервере — войдите своей почтой.
 			</Hint>
-			<Label class="mt-16">Почта</Label>
-			<Input
-				active
-				type="email"
-				autocomplete="email"
-				bind:value={email}
-				onkeydown={enterSubmit(onSubmit)}
-			/>
-			<!-- То же действие, что «Получить код» на остальных формах входа:
-			     закрыт приём новых, но своя учётка входит почтой. -->
-			<Button {loading} disabled={!canSendCode} onclick={onSubmit}>Получить код</Button>
 		{:else}
-			<Label class="mt-16">Почта</Label>
-			<Input
-				active
-				type="email"
-				autocomplete="email"
-				bind:value={email}
-				onkeydown={enterSubmit(onSubmit)}
-			/>
-			<Hint>Пришлём код для входа. Пароля нет.</Hint>
-			<Button {loading} disabled={!canSendCode} onclick={onSubmit}>Получить код</Button>
+			<!-- Доверие серверу — рядом с адресом сервера, до поля почты (решение владельца 01.01). -->
 			<Hint>
 				Сервер хранит данные незашифрованными. Выбирайте сервер, которому доверяете, или
 				<a class="under" href={sourceUrl(origin)}>запустите свой</a>.
 			</Hint>
 		{/if}
+		<Label class="mt-16">Почта</Label>
+		<Input
+			active
+			type="email"
+			autocomplete="email"
+			bind:value={email}
+			onkeydown={enterSubmit(onSubmit)}
+		/>
+		{#if !blocked}
+			<Hint>Пришлём код для входа. Пароля нет.</Hint>
+		{/if}
+		<!-- То же действие, что «Получить код» на остальных формах входа:
+		     закрыт приём новых, но своя учётка входит почтой. -->
+		<Button {loading} disabled={!canSendCode} onclick={onSubmit}>Получить код</Button>
 		<!-- QR-кнопки — тем же путём, что и поле выше: сканер (`from=join`) возвращает
 		     login-ссылку в адрес и почту этой формы, приглашение открывает штатно, чужой код
 		     даёт ту же подсказку «Ссылка ведёт на другой сервер…»; фото — onLinkImageSelected. -->

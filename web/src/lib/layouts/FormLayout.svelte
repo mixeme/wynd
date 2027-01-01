@@ -17,6 +17,7 @@
 		shell = false,
 		dark = false,
 		app = false,
+		centered = false,
 		height,
 		class: className = '',
 		title,
@@ -43,6 +44,8 @@
 		shell?: boolean;
 		dark?: boolean;
 		app?: boolean;
+		/** Центрировать содержимое app-формы по высоте; при переполнении прокручивается с верха. */
+		centered?: boolean;
 		height?: string;
 		class?: string;
 		title?: string;
@@ -144,7 +147,7 @@
 			{@render children()}
 		</div>
 	{:else if app}
-		<div class="form-body" bind:this={formBody}>
+		<div class="form-body" class:center-body={centered} bind:this={formBody}>
 			{@render children()}
 		</div>
 	{:else}
@@ -154,3 +157,20 @@
 		{@render footer()}
 	{/if}
 </PhoneFrame>
+
+<style>
+	/* Центрирование через auto-распорки: при нехватке высоты auto становится 0,
+	   верхний блок не обрезается и остаётся доступен прокруткой. Поля 16 px сверху
+	   и снизу делают свободное место симметричным. */
+	.form-body.center-body {
+		display: flex;
+		flex-direction: column;
+		padding-top: 16px;
+	}
+	.form-body.center-body::before,
+	.form-body.center-body::after {
+		content: '';
+		margin-top: auto;
+		margin-bottom: auto;
+	}
+</style>
