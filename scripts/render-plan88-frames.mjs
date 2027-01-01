@@ -341,7 +341,7 @@ try {
         sha256(readFileSync(path.join(outDir, "base-390-invite.png"))) ===
         sha256(readFileSync(path.join(approvedDir, "join-390-invite.png"))),
     };
-  } else if (mode !== "ep") {
+  } else {
     const sizes = [
       { tag: "390", width: 390, height: 780 },
       { tag: "900", width: 900, height: 700 },
@@ -379,7 +379,7 @@ try {
       await sleep(200);
       // Пустое поле: честный старт /join?from=servers без параметра server для v2
       // (реальный новый старт), для прежних режимов — очистка после предзаполненного.
-      if (mode === "v2" || mode === "v3") {
+      if (mode === "v2" || mode === "v3" || mode === "v4") {
         await navigate(`${webBase}/join?from=servers&mock=ready`);
       } else {
         await navigate(
@@ -480,63 +480,6 @@ try {
         "foreign link hint",
       );
       await capture(`p88-${mode}-${size.tag}-foreign-link.png`, "foreign-link");
-    }
-  }
-
-  if (mode === "ep") {
-    const sizes = [
-      { tag: "390", width: 390, height: 780, labelY: 264 },
-      { tag: "900", width: 900, height: 700, labelY: 233.4 },
-    ];
-    const titles = {
-      a: "Адрес сервера",
-      b: "Сервер пока не указан",
-      c: "Сервер для входа",
-    };
-    for (const v of ["a", "b", "c"]) {
-      for (const size of sizes) {
-        viewport = { width: size.width, height: size.height };
-        await send("Emulation.setDeviceMetricsOverride", {
-          width: size.width,
-          height: size.height,
-          deviceScaleFactor: 1,
-          mobile: true,
-        });
-        await sleep(200);
-        // Пустой старт с плашкой пустого адреса: честное открытие без server.
-        await navigate(
-          `${webBase}/join?from=servers&mock=ready&ep=${v}`,
-        );
-        await until(
-          () =>
-            evaluate(
-              `(() => { const slot = document.querySelector('.server-slot'); return slot && slot.textContent.includes(${JSON.stringify(titles[v])}) && document.querySelector('input[type="text"]')?.value === ''; })()`,
-            ),
-          `ep-${v} ${size.tag} empty`,
-        );
-        await capture(`p88-ep-${v}-${size.tag}-empty.png`, `ep-${v}-empty`, (m) => {
-          assert.equal(m.codeDisabled, true, `ep-${v} empty: кнопка кода пассивна`);
-          assert.equal(m.addrLabel.y, size.labelY, `ep-${v} empty: label.y совпадает с v3`);
-          assert.equal(m.overflowX, false);
-          assert.equal(m.formBodyOverflowY, false);
-        });
-
-        // Ответ сервера: та же позиция плашки и полей (0 px сдвига).
-        await navigate(
-          `${webBase}/join?from=servers&mock=ready&ep=${v}&server=${encodeURIComponent("https://home.example.org")}`,
-        );
-        await until(
-          () =>
-            evaluate(
-              `document.querySelector('.server-slot')?.textContent.includes('Открыт для новых')`,
-            ),
-          `ep-${v} ${size.tag} ready`,
-        );
-        await capture(`p88-ep-${v}-${size.tag}-ready.png`, `ep-${v}-ready`, (m) => {
-          assert.equal(m.codeDisabled, false, `ep-${v} ready: кнопка кода активна`);
-          assert.equal(m.addrLabel.y, size.labelY, `ep-${v} ready: label.y без сдвига`);
-        });
-      }
     }
   }
 

@@ -31,8 +31,8 @@
 		connection?: 'checking' | 'unavailable' | 'outdated';
 		/**
 		 * Вид карточки: select — выбор, ok — галочка, warn — «!», info — без хвоста;
-		 * placeholder — нейтральная заглушка пустого адреса (приглушённый текст),
-		 * placeholder-dashed — та же заглушка с пунктирной рамкой и без фона.
+		 * placeholder-dashed — нейтральная заглушка пустого адреса (приглушённый
+		 * текст, пунктирная рамка и прозрачный фон).
 		 */
 		variant?: ServerRowVariant;
 		card?: boolean;

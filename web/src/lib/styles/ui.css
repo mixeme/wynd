@@ -2882,7 +2882,7 @@ img {
 	flex: 1;
 	min-width: 0;
 }
-/* Нейтральная заглушка пустого адреса (ServerRow variant placeholder*). */
+/* Нейтральная заглушка пустого адреса (ServerRow variant placeholder-dashed). */
 .row2.ph-muted {
 	color: var(--muted);
 }
