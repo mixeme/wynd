@@ -33,6 +33,9 @@
 	import { sourceUrl } from '$lib/instance/source.svelte';
 
 	let address = $state('');
+	// Текст поля адреса, по которому завершена последняя проверка. Пока текст в поле
+	// не совпадает с проверенным, «Получить код» не должна уводить на старый сервер.
+	let checkedAddress = $state('');
 	let email = $state('');
 	let origin = $state('');
 	let instance = $state<InstanceInfo | undefined>();
@@ -42,7 +45,6 @@
 	let checkGeneration = 0;
 	let error = $state('');
 	let linkPicker: FilePicker | undefined = $state();
-	let linkText = $state('');
 
 	// Два экрана на одном адресе. С «Войти» (1.6) — учётка на этом сервере:
 	// приложение открыто с него, адрес не спрашиваем. Из «Серверов»
@@ -65,19 +67,23 @@
 	// «Устарел» по версии — предупреждение, а не запрет (решение владельца 31.12).
 	// Кнопку гасит только недоступность сервера или реально закрытый браузером CORS.
 	const canSendCode = $derived(
-		instance !== undefined &&
+		address.trim() !== '' &&
+			address.trim() === checkedAddress &&
+			instance !== undefined &&
 			(!serverConnection || (serverConnection === 'outdated' && !serverCorsBlocked))
 	);
 
 	async function checkServer() {
 		const generation = ++checkGeneration;
+		const snapshot = address.trim();
 		serverError = '';
 		const resolved = resolveServerOrigin(address);
-		if (resolved !== origin) instance = undefined;
-		if (!resolved && !address.trim()) {
+		if (resolved !== origin || !snapshot) instance = undefined;
+		if (!snapshot) {
 			origin = '';
 			serverConnection = undefined;
 			serverCorsBlocked = false;
+			checkedAddress = '';
 			return;
 		}
 		serverConnection = 'checking';
@@ -87,10 +93,14 @@
 		const known = instance;
 		const card = await loadServerCard(resolved);
 		if (generation !== checkGeneration) return;
+		// Пока шла проверка, человек успел дописать адрес — ответ относится к
+		// старому тексту и не включает «Получить код».
+		if (snapshot !== address.trim()) return;
 		origin = resolved;
 		instance = card.info ?? known;
 		serverConnection = card.connection;
 		serverCorsBlocked = card.corsBlocked === true;
+		checkedAddress = snapshot;
 		if (card.connection === 'unavailable') {
 			serverError = instance
 				? 'Сервер не отвечает — попробуйте позже'
@@ -117,8 +127,8 @@
 				return;
 			}
 		}
-		// «Перейти на новый сервер» с баннера переехавшего круга (3.15): адрес
-		// приходит с собой.
+		// «Перейти на новый сервер» с баннера переехавшего круга (3.15) или
+		// возврат из камеры: адрес приходит с собой и сразу проверяется.
 		const preset = page.url.searchParams.get('server');
 		if (preset) {
 			adding = true;
@@ -128,79 +138,95 @@
 			void checkServer();
 			return;
 		}
-		if (typeof window !== 'undefined') {
+		// Из «Серверов» путь «адрес — проверка — почта — код» начинается с пустого
+		// поля без автоподстановки текущего хоста (контракт владельца 01.01.2027).
+		// На входе на свой сервер (не adding) текущий сервер проверяется сразу, как прежде.
+		if (!adding && typeof window !== 'undefined') {
 			address = displayHost('');
 			void checkServer();
 		}
 	});
 
-	const foreignLinkError = (origin: string) =>
-		`Ссылка ведёт на другой сервер (${origin}) — откройте её там`;
+	const foreignLinkError = (serverOrigin: string) =>
+		`Ссылка ведёт на другой сервер (${serverOrigin}) — откройте её там`;
 
-	// Ссылка подключения устройства (план 72): добавление сервера — адрес и
-	// почта заполняются, интерфейс не меняется. Возвращает, обработана ли.
-	function applyLoginLink(text: string): boolean {
-		const link = loginLinkTarget(text);
-		if (!link) return false;
-		error = '';
-		address = displayHost(link.origin);
-		email = link.email;
-		void checkServer();
-		return true;
-	}
-
-	function onAddressPaste(event: ClipboardEvent) {
-		const text = event.clipboardData?.getData('text') ?? '';
-		if (applyLoginLink(text)) {
-			event.preventDefault();
-			return;
-		}
-		const foreign = foreignWyndLinkOrigin(text);
-		if (foreign) {
-			event.preventDefault();
-			error = foreignLinkError(foreign);
-			return;
-		}
-		const path = parseWyndLink(text);
-		if (!path) return;
-		event.preventDefault();
-		goto(path);
-	}
-
-	// Своё поле для ссылки (план 46, C5): в PWA ссылку из мессенджера
-	// приложение не перехватывает — её копируют и вставляют сюда.
-	function openLinkText(text: string) {
+	// Единый разбор ссылки в одном поле (план 88): вставка, ручной ввод по
+	// завершении ввода и фото QR идут через одну функцию.
+	// Ссылка быстрого входа (план 72) подставляет адрес и почту и запускает ту же
+	// проверку сервера; дальше обычный путь «Получить код» после ответа сервера.
+	// Возвращает true, если текст разобран как ссылка и проверка адреса уже инициирована.
+	function routeLinkText(text: string): boolean {
 		const trimmed = text.trim();
-		if (!trimmed) return;
-		error = '';
+		if (!trimmed) return false;
+		const login = loginLinkTarget(trimmed);
+		if (login) {
+			error = '';
+			address = displayHost(login.origin);
+			email = login.email;
+			void checkServer();
+			return true;
+		}
 		const foreign = foreignWyndLinkOrigin(trimmed);
 		if (foreign) {
 			error = foreignLinkError(foreign);
-			return;
+			return true;
 		}
 		const path = parseWyndLink(trimmed);
-		if (path) goto(path);
-		else error = 'Это не ссылка-приглашение Wynd';
+		if (path) {
+			error = '';
+			void goto(path);
+			return true;
+		}
+		return false;
 	}
 
-	function onLinkPaste(event: ClipboardEvent) {
+	function onFieldInput() {
+		error = '';
+		if (address.trim() !== checkedAddress) checkedAddress = '';
+	}
+
+	// Завершение ввода (change, blur или Enter): если введена ссылка — разбираем
+	// её; иначе проверяем введённый адрес.
+	let commitInTick = false;
+	function onFieldCommit() {
+		if (commitInTick) return;
+		commitInTick = true;
+		queueMicrotask(() => (commitInTick = false));
+		if (routeLinkText(address)) return;
+		void checkServer();
+	}
+
+	function onFieldPaste(event: ClipboardEvent) {
 		const text = event.clipboardData?.getData('text') ?? '';
 		if (!text.trim()) return;
+		if (routeLinkText(text)) {
+			event.preventDefault();
+			return;
+		}
+		// Обычный адрес вставляется в позицию курсора и сразу проверяется.
 		event.preventDefault();
-		linkText = text.trim();
-		openLinkText(linkText);
+		const input = event.currentTarget as HTMLInputElement;
+		const start = input.selectionStart ?? address.length;
+		const end = input.selectionEnd ?? address.length;
+		address = address.slice(0, start) + text + address.slice(end);
+		input.setSelectionRange(start + text.length, start + text.length);
+		void checkServer();
+	}
+
+	function onFieldKeydown(event: KeyboardEvent) {
+		if (event.key !== 'Enter') return;
+		event.preventDefault();
+		onFieldCommit();
 	}
 
 	async function onLinkImageSelected(file: File) {
 		error = '';
 		try {
 			const text = await decodeQrFromFile(file);
-			if (applyLoginLink(text)) return;
-			const path = parseWyndLink(text);
-			const foreign = foreignWyndLinkOrigin(text);
-			if (path) goto(path);
-			else if (foreign) error = foreignLinkError(foreign);
-			else error = 'В коде нет ссылки Wynd';
+			if (routeLinkText(text)) return;
+			// Камера и фото идут через тот же разбор, что вставка и ручной ввод.
+			address = text.trim();
+			void checkServer();
 		} catch {
 			error = 'Не удалось прочитать код — попробуйте другое фото';
 		}
@@ -261,17 +287,22 @@
 			top={14}
 		/>
 		<!-- Состояние несёт сама плашка: текста ошибки под ней нет (10.12). -->
-		<Label>Адрес сервера</Label>
+		<Label>Адрес сервера или приглашение</Label>
 		<Input
 			active
 			mono
 			small
 			type="text"
 			spellcheck="false"
+			placeholder="wynd.example.org"
+			aria-label="Адрес сервера или приглашение"
+			autocomplete="off"
 			bind:value={address}
-			onchange={checkServer}
-			onblur={checkServer}
-			onpaste={onAddressPaste}
+			oninput={onFieldInput}
+			onchange={onFieldCommit}
+			onblur={onFieldCommit}
+			onpaste={onFieldPaste}
+			onkeydown={onFieldKeydown}
 		/>
 		{#if blocked}
 			<Hint class="mt-16">
@@ -307,28 +338,13 @@
 				<a class="under" href={sourceUrl(origin)}>запустите свой</a>.
 			</Hint>
 		{/if}
-		{#if instance && instance.registration_mode !== 'closed'}
-			<Label class="mt-16">Есть приглашение</Label>
-			<Input
-				active
-				mono
-				small
-				type="text"
-				spellcheck="false"
-				placeholder="вставьте ссылку"
-				bind:value={linkText}
-				onpaste={onLinkPaste}
-				onchange={() => openLinkText(linkText)}
-			/>
-			{#if blocked}
-				<Hint>Ссылку в круг даёт любой его участник, на сервер — тот, кто его держит.</Hint>
-			{/if}
-			<!-- Камерой — как на «Приглашении» (2.8); фото — если код прислали картинкой. -->
-			<Button class="mt-16" variant="ghost" onclick={() => goto('/invite/scan?from=join')}
-				>Сканировать QR-код</Button
-			>
-			<Button variant="ghost" onclick={() => linkPicker?.open()}>Фото с QR-кодом</Button>
-		{/if}
+		<!-- QR-кнопки — тем же путём, что и поле выше: сканер (`from=join`) возвращает
+		     login-ссылку в адрес и почту этой формы, приглашение открывает штатно, чужой код
+		     даёт ту же подсказку «Ссылка ведёт на другой сервер…»; фото — onLinkImageSelected. -->
+		<Button class="mt-16" variant="ghost" onclick={() => goto('/invite/scan?from=join')}
+			>Сканировать QR-код</Button
+		>
+		<Button variant="ghost" onclick={() => linkPicker?.open()}>Фото с QR-кодом</Button>
 		{#if error}
 			<Hint class="mt-8">{error}</Hint>
 		{/if}

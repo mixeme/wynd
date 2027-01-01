@@ -94,6 +94,7 @@ describe('вход при недоступном сервере', () => {
 		const { loadServerCard } = await import('$lib/instance/serverCard');
 		const { sendAuthCode } = await import('$lib/auth/auth');
 		vi.mocked(sendAuthCode).mockClear();
+		vi.mocked(loadServerCard).mockClear();
 		target = document.createElement('div');
 		document.body.append(target);
 		instance = mount(JoinPage, { target });
@@ -101,6 +102,18 @@ describe('вход при недоступном сервере', () => {
 			Array.from(target!.querySelectorAll('button')).find(
 				(b) => b.textContent?.trim() === 'Получить код'
 			)!;
+		// Пустой старт «Войти на сервер»: адрес не подставлен и не проверен.
+		await vi.waitFor(() => {
+			flushSync();
+			expect(target?.querySelector<HTMLInputElement>('input[type="text"]')?.value).toBe('');
+			expect(button().disabled).toBe(true);
+		});
+		expect(vi.mocked(loadServerCard).mock.calls.length).toBe(0);
+
+		const addrInput = target.querySelector<HTMLInputElement>('input[type="text"]')!;
+		addrInput.value = 'family.example.org';
+		addrInput.dispatchEvent(new Event('input', { bubbles: true }));
+		addrInput.dispatchEvent(new Event('change', { bubbles: true }));
 		await vi.waitFor(() => {
 			flushSync();
 			expect(target?.textContent).toContain('Сервер не отвечает');
@@ -115,6 +128,7 @@ describe('вход при недоступном сервере', () => {
 		);
 		expect(sendAuthCode).not.toHaveBeenCalled();
 		const cached = await loadServerCard('');
+		vi.mocked(loadServerCard).mockClear();
 		let resolveCheck!: (card: Awaited<ReturnType<typeof loadServerCard>>) => void;
 		vi.mocked(loadServerCard).mockImplementationOnce(
 			() =>
@@ -122,9 +136,12 @@ describe('вход при недоступном сервере', () => {
 					resolveCheck = resolve;
 				})
 		);
-		target
-			.querySelector<HTMLInputElement>('input[type="text"]')!
-			.dispatchEvent(new Event('change', { bubbles: true }));
+		addrInput.value = 'family.example.org:8443';
+		addrInput.dispatchEvent(new Event('input', { bubbles: true }));
+		flushSync();
+		// Пока текст не перепроверен, даже с прошлым instance кнопка пассивна.
+		expect(button().disabled).toBe(true);
+		addrInput.dispatchEvent(new Event('change', { bubbles: true }));
 		await vi.waitFor(() => {
 			flushSync();
 			expect(resolveCheck).toBeTypeOf('function');
@@ -159,6 +176,10 @@ describe('вход при недоступном сервере', () => {
 			Array.from(target!.querySelectorAll('button')).find(
 				(b) => b.textContent?.trim() === 'Получить код'
 			)!;
+		const addrInput = target.querySelector<HTMLInputElement>('input[type="text"]')!;
+		addrInput.value = 'old.example.org';
+		addrInput.dispatchEvent(new Event('input', { bubbles: true }));
+		addrInput.dispatchEvent(new Event('change', { bubbles: true }));
 		await vi.waitFor(() => {
 			flushSync();
 			expect(target?.textContent).toContain('Сервер устарел');
