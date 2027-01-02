@@ -318,9 +318,7 @@ func (r *Run) beginMode(command string, track bool) *liveLog {
 func (l *liveLog) Write(p []byte) (int, error) {
 	l.mu.Lock()
 	l.tail = append(l.tail, p...)
-	if extra := len(l.tail) - maxLogOutput; extra > 0 {
-		l.tail = append([]byte(nil), l.tail[extra:]...)
-	}
+	l.tail = tailUTF8(l.tail, maxLogOutput)
 	changed := false
 	if l.track {
 		l.line = append(l.line, p...)
@@ -337,9 +335,7 @@ func (l *liveLog) Write(p []byte) (int, error) {
 			}
 			l.line = append([]byte(nil), l.line[i+1:]...)
 		}
-		if len(l.line) > maxLogOutput {
-			l.line = append([]byte(nil), l.line[len(l.line)-maxLogOutput:]...)
-		}
+		l.line = tailUTF8(l.line, maxLogOutput)
 	}
 	due := time.Since(l.last) >= liveReport
 	if due {

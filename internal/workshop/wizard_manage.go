@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"gitea.mixdep.ru/mix/wynd/internal/relver"
 )
@@ -89,10 +90,21 @@ func (w *Wizard) BuildLogChunk(ctx context.Context, offset int64, limit int) Bui
 	if offset < 0 {
 		offset = 0
 	}
+	// Порция читается с запасом до 3 байт влево и сдвигается на начало целого
+	// UTF-8 символа: иначе разрез многобайтового символа на стыке порций (или
+	// со старым хвостом окна) превращался бы в U+FFFD при сериализации JSON.
+	readStart, count := offset, int64(limit)
+	if limit > 0 {
+		readStart = offset - 3
+		if readStart < 0 {
+			readStart = 0
+		}
+		count = offset + int64(limit) - readStart
+	}
 	// Одна короткая команда: размер, затем порция с нужного байта.
 	script := fmt.Sprintf("size=$(stat -c%%s %[1]s 2>/dev/null || echo 0); echo $size; "+
 		"if [ %[2]d -gt 0 ]; then tail -c +%[3]d %[1]s 2>/dev/null | head -c %[2]d; fi",
-		buildLogPath, limit, offset+1)
+		buildLogPath, count, readStart+1)
 	res, err := sess.Exec(ctx, script, nil, shortTimeout)
 	if err != nil {
 		return BuildLogChunk{Error: "Связь с сервером оборвалась"}
@@ -105,10 +117,43 @@ func (w *Wizard) BuildLogChunk(ctx context.Context, offset int64, limit int) Bui
 	} else if v, sErr := fmt.Sscan(strings.TrimSpace(out), &total); sErr == nil && v > 0 {
 		out = ""
 	}
-	if limit > 0 && len(out) > limit {
-		out = out[:limit]
+	if count > 0 && int64(len(out)) > count {
+		out = out[:count]
 	}
-	return BuildLogChunk{Text: out, Offset: offset, Total: total}
+	text, alignedOffset := trimLogChunkStart([]byte(out), readStart, offset)
+	return BuildLogChunk{Text: text, Offset: alignedOffset, Total: total}
+}
+
+// trimLogChunkStart сдвигает начало прочитанной порции вперёд/назад к первому
+// целому символу, содержащему исходный wantOffset. Конец порции не трогается:
+// он совпадает с уже существующей границей показанного текста. Возвращаются
+// текст и его точное байтовое смещение в файле.
+func trimLogChunkStart(raw []byte, readStart, wantOffset int64) (string, int64) {
+	pos := int(wantOffset - readStart)
+	if pos < 0 {
+		pos = 0
+	}
+	if pos >= len(raw) {
+		return "", readStart + int64(len(raw))
+	}
+	for pos > 0 && !utf8.RuneStart(raw[pos]) {
+		pos--
+	}
+	return string(raw[pos:]), readStart + int64(pos)
+}
+
+// tailUTF8 возвращает не больше max последних байт b, начиная ровно с
+// границы целого UTF-8 символа: усечённый хвост не начинается с мусорных
+// продолжений, а его длина в байтах совпадает с длиной текста в окне.
+func tailUTF8(b []byte, max int) []byte {
+	if max < 0 || len(b) <= max {
+		return b
+	}
+	start := len(b) - max
+	for start < len(b) && !utf8.RuneStart(b[start]) {
+		start++
+	}
+	return append([]byte(nil), b[start:]...)
 }
 
 // ServerPage читает состояние сервера и свежую версию.
