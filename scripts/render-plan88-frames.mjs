@@ -258,6 +258,9 @@ try {
 			qrBtn: r(qrBtn),
 			lastBottom: lastVisible ? r(lastVisible).bottom : null,
 			formBodyOverflowY: fb ? fb.scrollHeight > fb.clientHeight : false,
+			cardVisible: r(document.querySelector('.server-state .server-card')),
+			barBottom: (document.querySelector('.bar')?.getBoundingClientRect().bottom ?? null),
+			formBodyRect: r(fb),
 			overflowX: document.documentElement.scrollWidth > innerWidth,
 			text: document.body.innerText.replace(/\\s+/g, ' ').trim()
 		};
@@ -341,7 +344,7 @@ try {
         sha256(readFileSync(path.join(outDir, "base-390-invite.png"))) ===
         sha256(readFileSync(path.join(approvedDir, "join-390-invite.png"))),
     };
-  } else {
+  } else if (mode !== "pos") {
     const sizes = [
       { tag: "390", width: 390, height: 780 },
       { tag: "900", width: 900, height: 700 },
@@ -480,6 +483,50 @@ try {
         "foreign link hint",
       );
       await capture(`p88-${mode}-${size.tag}-foreign-link.png`, "foreign-link");
+    }
+  }
+
+  if (mode === "pos") {
+    const sizes = [
+      { tag: "390", width: 390, height: 780 },
+      { tag: "900", width: 900, height: 700 },
+    ];
+    for (const pos of ["w", "c", "t"]) {
+      for (const size of sizes) {
+        viewport = { width: size.width, height: size.height };
+        await send("Emulation.setDeviceMetricsOverride", {
+          width: size.width,
+          height: size.height,
+          deviceScaleFactor: 1,
+          mobile: true,
+        });
+        await sleep(200);
+        await navigate(`${webBase}/join?from=servers&mock=ready&pos=${pos}`);
+        await until(
+          () =>
+            evaluate(
+              `(() => { const i = document.querySelector('input[type="text"]'); return i && i.value === '' && document.querySelector('.server-state .server-card') !== null; })()`,
+            ),
+          `pos-${pos} ${size.tag} empty`,
+        );
+        const mEmpty = await capture(`p88-pos-${pos}-${size.tag}-empty.png`, `pos-${pos}-empty`, (m) => {
+          assert.equal(m.codeDisabled, true);
+          assert.equal(m.formBodyOverflowY, false);
+          assert.equal(m.overflowX, false);
+        });
+        console.log(`   visible card top=${mEmpty.cardVisible?.y}, bottom=${mEmpty.cardVisible?.bottom}, barBottom=${mEmpty.barBottom}, bottomGap=${(size.height - (mEmpty.lastBottom ?? 0)).toFixed(1)}, topGapFromScreen0=${mEmpty.cardVisible?.y}`);
+
+        await navigate(
+          `${webBase}/join?from=servers&mock=ready&pos=${pos}&server=${encodeURIComponent("https://home.example.org")}`,
+        );
+        await until(
+          () => evaluate(`document.querySelector('.server-slot')?.textContent.includes('Открыт для новых')`),
+          `pos-${pos} ${size.tag} ready`,
+        );
+        await capture(`p88-pos-${pos}-${size.tag}-ready.png`, `pos-${pos}-ready`, (m) => {
+          assert.equal(m.codeDisabled, false);
+        });
+      }
     }
   }
 

@@ -271,10 +271,18 @@
 	}
 
 	const serverAddress = $derived(displayHost(origin));
+	// Временный выбор варианта вертикального положения для съёмки (?pos=w|c|t).
+	const pos = $derived(page.url.searchParams.get('pos'));
 </script>
 
 {#if adding}
-	<FormLayout shell app title="Войти на сервер" onback={navigateBack} centered>
+	<FormLayout
+		shell
+		app
+		title="Войти на сервер"
+		onback={navigateBack}
+		centered={pos === 'w' ? 'window' : pos === 'c' ? 'compact' : pos === 't' ? false : true}
+	>
 		<!-- Плашка ответа над полем — та же принятая основа 03.12, что на
 		     стартовых экранах обёрток. Резерв высоты теперь несёт ServerPlate
 		     (план 85): поле и кнопки не прыгают при появлении состояния. -->
