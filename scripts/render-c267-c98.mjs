@@ -66,7 +66,7 @@ const edge = spawn(
 let socket;
 const runtimeErrors = [];
 const manifest = [];
-const measurements = {};
+let measurements = {};
 
 try {
 	await until(() => fetch(`${base}/`).then((r) => r.ok), `vite dev ${portNum}`);
