@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "0cf19abace57aeca50413d438f881bdb8f89b6dc",
+  "sourceCommit": "f9e0ed2f5063e632b4f56563b4a0a4cdd627d929",
   "baselineCommit": "d4f2d402",
   "metrics": {
     "smoke": [
@@ -671,7 +671,7 @@
       "file": "desktop-900-ready.png",
       "width": 900,
       "height": 700,
-      "sha256": "2f8269fb303ecfdf8fcfd0b9b27d788c0a2f9d025108d386a9ad6291f84e834c",
+      "sha256": "3571749575f1ff2e3b1bc9c7d82fab714a3e3b19cad7ce915d0cbad3bf5824a6",
       "geometry": {
         "title": "Войти",
         "titleBottom": 238.2,
