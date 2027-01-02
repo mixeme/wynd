@@ -525,3 +525,41 @@ describe('StreetLayout: прокрутка при возврате «Назад�
 		expect(third.scrollTop).toBe(0);
 	});
 });
+
+describe('StreetLayout: пустая улица на рейле 76 px (C267)', () => {
+	it('compactEmpty оставляет иконки действий и «+», а факты и сессию отдаёт каркасу', async () => {
+		const { loadStreet, loadStreetCached } = await import('$lib/circles/circles');
+		const emptyData = { circles: [], groups: [] } as unknown as Awaited<ReturnType<typeof loadStreet>>;
+		vi.mocked(loadStreetCached).mockResolvedValueOnce(emptyData);
+		vi.mocked(loadStreet).mockResolvedValue(emptyData);
+		const seen: Array<{ empty: boolean; facts: number; email?: string }> = [];
+		const target = document.createElement('div');
+		document.body.append(target);
+		const instance = mount(StreetLayout, {
+			target,
+			props: {
+				hideSearch: true,
+				compactEmpty: true,
+				onemptychange: (empty, info) => {
+					seen.push({ empty, facts: info?.facts.length ?? 0, email: info?.session?.email });
+				}
+			}
+		});
+		for (let i = 0; i < 20 && !target.querySelector('.rail-empty-actions'); i++) {
+			await new Promise((r) => setTimeout(r, 20));
+			await tick();
+		}
+		flushSync();
+		expect(target.querySelector('.rail-empty-actions')).not.toBeNull();
+		expect(target.querySelector('button[aria-label="Настройки"]')).not.toBeNull();
+		expect(target.querySelector('button[aria-label="У меня есть приглашение"]')).not.toBeNull();
+		expect(target.querySelector('.empty-state')).toBeNull();
+		expect(target.querySelector('.fab')).not.toBeNull();
+		const last = seen.at(-1);
+		expect(last?.empty).toBe(true);
+		expect(last?.facts).toBe(5);
+		expect(last?.email).toBe('anya@example.org');
+		unmount(instance);
+		target.remove();
+	});
+});

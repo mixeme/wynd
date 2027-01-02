@@ -20,7 +20,7 @@
 				session?: { email: string; name: string; host: string } | null;
 			}
 		) => void;
-		/** C267 (кандидат Б): пустая улица на рейле — только иконки и «+», приветствие справа. */
+		/** C267: пустая улица на рейле 76 px — только иконки и «+», полное приветствие справа. */
 		compactEmpty?: boolean;
 	} = $props();
 	import { PullRefresh } from '$lib/gestures/pullRefresh.svelte';

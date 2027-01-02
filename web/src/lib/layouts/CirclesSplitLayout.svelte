@@ -15,7 +15,6 @@
 		emptyTitle = 'Выберите круг',
 		emptyText = 'Откройте круг в списке слева — он появится здесь.',
 		ladder = false,
-		emptyActions,
 		emptyContent,
 		children
 	}: {
@@ -26,9 +25,7 @@
 		emptyText?: string;
 		/** План 89: лестница ширины списка кругов по ширине окна (76 / 200 / штатная). */
 		ladder?: boolean;
-		/** Действия в пустой правой панели (кадр приветствия пустой улицы). */
-		emptyActions?: Snippet;
-		/** Полное содержимое пустой правой панели вместо стандартного заглушка-текста. */
+		/** Полное содержимое пустой правой панели вместо штатной заглушки. */
 		emptyContent?: Snippet;
 		children: Snippet;
 	} = $props();
@@ -160,13 +157,13 @@
 		{#if empty}
 			<div
 				class="split-empty"
-				class:has-actions={Boolean(emptyActions || emptyContent)}
+				class:has-actions={Boolean(emptyContent)}
 				class:street-welcome-full={Boolean(emptyContent)}
 			>
 				{#if emptyContent}
 					{@render emptyContent()}
 				{:else}
-					<EmptyState place="tab" title={emptyTitle} actions={emptyActions}>{emptyText}</EmptyState>
+					<EmptyState place="tab" title={emptyTitle}>{emptyText}</EmptyState>
 				{/if}
 			</div>
 		{:else}

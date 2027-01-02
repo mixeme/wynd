@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { flushSync, mount, unmount } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import ComposeHeader from './ComposeHeader.svelte';
@@ -38,5 +39,23 @@ describe('ComposeHeader', () => {
 
 	it('без готового кадра действие выключено', () => {
 		expect(render().querySelector('.rt')?.hasAttribute('disabled')).toBe(true);
+	});
+});
+
+describe('ComposeHeader: промежуток при крупном системном шрифте (остаток C98)', () => {
+	const cssPath = existsSync('src/lib/styles/ui.css')
+		? 'src/lib/styles/ui.css'
+		: 'web/src/lib/styles/ui.css';
+	const css = readFileSync(cssPath, 'utf8');
+	it('полоса редактора — flex с зазором 8 px и несклеиваемыми кнопками, высота по правилу C98', () => {
+		const block = css.match(/\.cbar \.top\.compose-top \{[^}]*\}/)?.[0] ?? '';
+		expect(block).toContain('display: flex');
+		expect(block).toContain('gap: 8px');
+		expect(block).not.toContain('gap: 0');
+		const rt = css.match(/\.cbar \.top\.compose-top \.rt \{[^}]*\}/)?.[0] ?? '';
+		expect(rt).toContain('white-space: nowrap');
+		const t = css.match(/\.cbar \.top\.compose-top \.t \{[^}]*\}/)?.[0] ?? '';
+		expect(t).toContain('min-width: 0');
+		expect(t).toContain('text-overflow: ellipsis');
 	});
 });

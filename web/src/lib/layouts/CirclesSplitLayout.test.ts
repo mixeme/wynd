@@ -153,3 +153,29 @@ describe('CirclesSplitLayout: лестница списка кругов (пла
 		ladder.target.remove();
 	});
 });
+
+describe('CirclesSplitLayout: полное приветствие пустой улицы (C267)', () => {
+	it('emptyContent заменяет штатную заглушку правой панели', async () => {
+		const { target, instance } = mountLayout({
+			empty: true,
+			emptyContent: text('приветствие с фактами')
+		});
+		await tick();
+		const emptyPane = target.querySelector('.split-empty');
+		expect(emptyPane?.classList.contains('street-welcome-full')).toBe(true);
+		expect(emptyPane?.textContent).toContain('приветствие с фактами');
+		expect(emptyPane?.textContent).not.toContain('Выберите круг');
+		unmount(instance);
+		target.remove();
+	});
+
+	it('без emptyContent остаётся прежняя заглушка «Выберите круг»', async () => {
+		const { target, instance } = mountLayout({ empty: true });
+		await tick();
+		const emptyPane = target.querySelector('.split-empty');
+		expect(emptyPane?.classList.contains('street-welcome-full')).toBe(false);
+		expect(emptyPane?.textContent).toContain('Выберите круг');
+		unmount(instance);
+		target.remove();
+	});
+});
