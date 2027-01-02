@@ -12,8 +12,14 @@
 		selectedId?: string | null;
 		/** В раскладке поиск — в шапке правой панели; слева лупы нет. */
 		hideSearch?: boolean;
-		/** C267: сообщает каркасу, пуста ли улица. */
-		onemptychange?: (empty: boolean) => void;
+		/** C267: сообщает каркасу, пуста ли улица, и отдаёт данные приветствия. */
+		onemptychange?: (
+			empty: boolean,
+			welcome?: {
+				facts: { title: string; text: string }[];
+				session?: { email: string; name: string; host: string } | null;
+			}
+		) => void;
 		/** C267 (кандидат Б): пустая улица на рейле — только иконки и «+», приветствие справа. */
 		compactEmpty?: boolean;
 	} = $props();
@@ -357,7 +363,14 @@
 	const pinned = $derived(circles.filter((c) => c.pinned));
 	const rest = $derived(circles.filter((c) => !c.pinned && !groupedKeys.has(circleKey(c))));
 	const empty = $derived(!loading && circles.length === 0);
-	$effect(() => onemptychange?.(empty));
+	$effect(() =>
+		onemptychange?.(empty, {
+			facts: streetFacts,
+			session: streetSession
+				? { email: streetSession.email, name: streetSession.name, host: displayHost(streetSession.origin) }
+				: null
+		})
+	);
 	const streetSession = $derived(sessions[0]);
 
 	// Рассказ пустой улочки (2.6): что такое Wynd и чем он не соцсеть.

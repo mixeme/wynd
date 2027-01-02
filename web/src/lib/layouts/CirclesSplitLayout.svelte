@@ -16,6 +16,7 @@
 		emptyText = 'Откройте круг в списке слева — он появится здесь.',
 		ladder = false,
 		emptyActions,
+		emptyContent,
 		children
 	}: {
 		sidebar: Snippet;
@@ -27,6 +28,8 @@
 		ladder?: boolean;
 		/** Действия в пустой правой панели (кадр приветствия пустой улицы). */
 		emptyActions?: Snippet;
+		/** Полное содержимое пустой правой панели вместо стандартного заглушка-текста. */
+		emptyContent?: Snippet;
 		children: Snippet;
 	} = $props();
 
@@ -155,8 +158,16 @@
 	></div>
 	<div class="split-main">
 		{#if empty}
-			<div class="split-empty" class:has-actions={Boolean(emptyActions)}>
-				<EmptyState place="tab" title={emptyTitle} actions={emptyActions}>{emptyText}</EmptyState>
+			<div
+				class="split-empty"
+				class:has-actions={Boolean(emptyActions || emptyContent)}
+				class:street-welcome-full={Boolean(emptyContent)}
+			>
+				{#if emptyContent}
+					{@render emptyContent()}
+				{:else}
+					<EmptyState place="tab" title={emptyTitle} actions={emptyActions}>{emptyText}</EmptyState>
+				{/if}
 			</div>
 		{:else}
 			{@render children()}

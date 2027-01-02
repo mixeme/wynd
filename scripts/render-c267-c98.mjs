@@ -251,6 +251,12 @@ try {
 					gearRect: gearR ? { x: Math.round(gearR.x), y: Math.round(gearR.y), w: Math.round(gearR.width), h: Math.round(gearR.height) } : null,
 					newCircleBtnRect: rect(b1), inviteBtnRect: rect(b2),
 					newCircleInsideSide: inSide(b1), inviteInsideSide: inSide(b2),
+					mainScrollH: main.scrollHeight, mainClientH: main.clientHeight,
+					emptyPaneScrollH: document.querySelector('.split-empty')?.scrollHeight ?? null,
+					emptyPaneClientH: document.querySelector('.split-empty')?.clientHeight ?? null,
+					mainVertOverflow: main.scrollHeight > main.clientHeight + 1,
+					factsInMain: document.querySelectorAll('.split-main .street-welcome-facts .r').length,
+					welcomeFactsBottom: document.querySelector('.street-welcome-facts') ? Math.round(document.querySelector('.street-welcome-facts').getBoundingClientRect().bottom*10)/10 : null,
 					hasRailClass: document.querySelector('.ph.app.split')?.classList.contains('side-ladder') ?? null,
 					fabVisible: Boolean(side.querySelector('.fab') && side.querySelector('.fab').getBoundingClientRect().width > 0)
 				};

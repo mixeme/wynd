@@ -2,6 +2,10 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import Button from '$ui/forms/Button.svelte';
+	import Hint from '$ui/forms/Hint.svelte';
+	import EmptyState from '$ui/data/EmptyState.svelte';
+	import SectionLabel from '$ui/data/SectionLabel.svelte';
+	import SettingsRow from '$ui/data/SettingsRow.svelte';
 	import CircleSettingsNav from '$lib/layouts/CircleSettingsNav.svelte';
 	import CirclesSplitLayout from '$lib/layouts/CirclesSplitLayout.svelte';
 	import PayGateLayout from '$lib/layouts/PayGateLayout.svelte';
@@ -34,8 +38,13 @@
 	// План 89: лестница ширины — только для списка кругов слева, а не для
 	// настроек круга и результатов поиска в той же колонке.
 	const ladder = $derived(!settings && !(circle && Boolean(searchSource)));
-	// C267 (кандидат Б): на рейле 76 px слева — только иконки, приветствие и кнопки — справа.
+	// C267 (кандидат Б2): на рейле 76 px слева — только иконки, полное приветствие
+	// с блоком «Как устроен Wynd» и подписью входа — в правой панели.
 	let streetEmpty = $state(false);
+	let streetWelcome = $state<{
+		facts: { title: string; text: string }[];
+		session?: { email: string; name: string; host: string } | null;
+	}>({ facts: [] });
 	let railStep = $state(false);
 	$effect(() => {
 		const mq = window.matchMedia('(min-width: 1060px) and (max-width: 1199.98px)');
@@ -49,15 +58,7 @@
 
 <PayGateLayout>
 	{#if split}
-		<CirclesSplitLayout
-			empty={street}
-			{ladder}
-			emptyTitle={railWelcome ? 'Ни одного круга' : 'Выберите круг'}
-			emptyText={railWelcome
-				? 'Круг — это место, куда сворачивают. Заведите свой или откройте присланную ссылку.'
-				: 'Откройте круг в списке слева — он появится здесь.'}
-			emptyActions={railWelcome ? welcomeActions : undefined}
-		>
+		<CirclesSplitLayout empty={street} {ladder} emptyContent={railWelcome ? fullWelcome : undefined}>
 			{#snippet sidebar()}
 				{#if settings}
 					<CircleSettingsNav />
@@ -68,7 +69,10 @@
 						selectedId={circle ? id : null}
 						hideSearch
 						compactEmpty={railWelcome}
-						onemptychange={(v) => (streetEmpty = v)}
+						onemptychange={(v, info) => {
+							streetEmpty = v;
+							if (info) streetWelcome = info;
+						}}
 					/>
 				{/if}
 			{/snippet}
@@ -79,7 +83,23 @@
 	{/if}
 </PayGateLayout>
 
-{#snippet welcomeActions()}
-	<Button onclick={() => goto('/circles/new')}>Новый круг</Button>
-	<Button variant="ghost" onclick={() => goto('/invite')}>У меня есть приглашение</Button>
+{#snippet fullWelcome()}
+	<EmptyState title="Ни одного круга" place="screen">
+		Круг — это место, куда сворачивают. Заведите свой или откройте присланную ссылку.
+		{#snippet actions()}
+			<Button onclick={() => goto('/circles/new')}>Новый круг</Button>
+			<Button variant="ghost" onclick={() => goto('/invite')}>У меня есть приглашение</Button>
+		{/snippet}
+	</EmptyState>
+	<div class="street-welcome-facts">
+		<SectionLabel>Как устроен Wynd</SectionLabel>
+		{#each streetWelcome.facts as fact (fact.title)}
+			<SettingsRow title={fact.title} subtitle={fact.text} chevron={false} />
+		{/each}
+		{#if streetWelcome.session}
+			<Hint class="mt-16" centered>
+				Вы вошли как {streetWelcome.session.email}<br />в «{streetWelcome.session.name}» · {streetWelcome.session.host}
+			</Hint>
+		{/if}
+	</div>
 {/snippet}

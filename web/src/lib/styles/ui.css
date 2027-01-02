@@ -5504,3 +5504,18 @@ select {
 	max-width: 440px;
 	margin-inline: auto;
 }
+
+/* C267 (кандидат Б2): полное приветствие с блоком «Как устроен Wynd» в правой панели. */
+.street-welcome-full {
+	padding-bottom: var(--sp-3);
+	box-sizing: border-box;
+}
+.street-welcome-full .empty-state.is-screen > .h1s {
+	margin-top: var(--sp-3);
+}
+.street-welcome-facts {
+	max-width: 540px;
+	margin: var(--sp-3) auto 0;
+	padding: 0 var(--sp-3);
+	box-sizing: border-box;
+}
