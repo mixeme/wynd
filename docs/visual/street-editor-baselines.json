@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "product": "Пустая улица на рейле 76 px (C267, вариант Б2) и шапка редактора при шрифте 1,35 (остаток C98, вариант Б) — Настольный / веб-клиент",
+  "approval": "Владелец выбрал вариант Б для шапки («Шапка. Б», 2027-01-02 13:40 МСК), подтвердил вариант Б2 для C267 и ответил «Принимаем.» (2027-01-02 15:22 МСК) на предложение «Принимаем Б2 для C267 и Б для шапки». Смысл и вёрстка приняты отдельно для каждого из двух пунктов. Прежний вариант Б для C267 без блока «Как устроен Wynd» отклонён и не является основой.",
+  "record": "docs/testing/c267-c98-frames-2027-01-02/README.md",
+  "source": {
+    "routes": [
+      "/circles",
+      "/circles/c1/compose"
+    ],
+    "commitShown": "68609d1d440fc57f422253287fa775fbe5b6ea1c",
+    "acceptedUiCommit": "840365888960718a28fdbcb9740da8e8d26225b9",
+    "baseCommit": "39914ac9418d645cb2cd2fd358c4895a1a9977c5"
+  },
+  "viewport": {
+    "note": "C267: окно 1060×780 CSS px, DPR 1. C98: WebView 1,0 и 1,35 — 360×728 CSS px, DPR 2 (PNG 720×1456); Firefox 1,0 — 360×672, DPR 2 (PNG 720×1344); Firefox 1,35 — 264×492, DPR 30/11 (PNG 720×1342). Светлая тема. WebView 1,35 смоделирован кеглями 18,225/22,95 px по JSON протокола OPPO.",
+    "dpr": "1 (C267) и 2 / 30/11 (C98)",
+    "theme": "light"
+  },
+  "frames": {
+    "c267-b2-empty-1060": {
+      "file": "docs/testing/c267-c98-frames-2027-01-02/approved-c267-empty-1060x780.png",
+      "width": 1060,
+      "height": 780,
+      "sha256": "2e375f1cc6cd49fe0ecb466046b6c339c39dc7472cd281639d4acf3f71dd81e6"
+    },
+    "c267-b2-nonempty-control-1060": {
+      "file": "docs/testing/c267-c98-frames-2027-01-02/approved-c267-nonempty-1060x780.png",
+      "width": 1060,
+      "height": 780,
+      "sha256": "aea10975b94b30ef5a3652de550b687d564381154ef7c2e60fad018d4e1435dc"
+    },
+    "c98-b-wv-normal": {
+      "file": "docs/testing/c267-c98-frames-2027-01-02/approved-c98-wv-normal.png",
+      "width": 720,
+      "height": 1456,
+      "sha256": "776c7f140ce1ca8fe776f87d8019948b236a55539b61b01b2de904d499e2c4cb"
+    },
+    "c98-b-wv-large": {
+      "file": "docs/testing/c267-c98-frames-2027-01-02/approved-c98-wv-large.png",
+      "width": 720,
+      "height": 1456,
+      "sha256": "91a289a61fbabfad89df8356323e2c03d5b06ae9af563c7f57b733b85c65394a"
+    },
+    "c98-b-fx-normal": {
+      "file": "docs/testing/c267-c98-frames-2027-01-02/approved-c98-fx-normal.png",
+      "width": 720,
+      "height": 1344,
+      "sha256": "daaac798dbe4ffacd6c43e7f640754ad2feed3f1eb76d2256b82ebb2e7bc8eea"
+    },
+    "c98-b-fx-large": {
+      "file": "docs/testing/c267-c98-frames-2027-01-02/approved-c98-fx-large.png",
+      "width": 720,
+      "height": 1342,
+      "sha256": "15f6a1a2d8c7c90477ee8b834d3ed7b45ba384338fb40fed3c0e84f9117b6764"
+    }
+  }
+}
