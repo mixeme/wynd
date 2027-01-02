@@ -6,13 +6,16 @@
 	let {
 		selectedId = null,
 		hideSearch = false,
-		onemptychange
+		onemptychange,
+		compactEmpty = false
 	}: {
 		selectedId?: string | null;
 		/** В раскладке поиск — в шапке правой панели; слева лупы нет. */
 		hideSearch?: boolean;
-		/** C267: сообщает каркасу, пуста ли улица (пока кругов нет — без рейла). */
+		/** C267: сообщает каркасу, пуста ли улица. */
 		onemptychange?: (empty: boolean) => void;
+		/** C267 (кандидат Б): пустая улица на рейле — только иконки и «+», приветствие справа. */
+		compactEmpty?: boolean;
 	} = $props();
 	import { PullRefresh } from '$lib/gestures/pullRefresh.svelte';
 	import EmptyState from '$ui/data/EmptyState.svelte';
@@ -1159,7 +1162,7 @@
 	searchDisabled={hideSearch ? false : empty}
 	onsearch={hideSearch || empty ? undefined : openSearch}
 	onsettings={openSettings}
-	fab={empty ? undefined : plusFab}
+	fab={empty && !compactEmpty ? undefined : plusFab}
 	{fabMenuOpen}
 	onfabmenuclose={() => (fabMenuOpen = false)}
 	fabMenuItems={[
@@ -1214,7 +1217,12 @@
 			<div class="street-banners-flow">
 				{@render streetBanners('all')}
 			</div>
-			{#if empty}
+			{#if empty && compactEmpty}
+				<div class="rail-empty-actions">
+					<IconButton name="gear" label="Настройки" onclick={openSettings} />
+					<IconButton name="mail" label="У меня есть приглашение" onclick={openInvite} />
+				</div>
+			{:else if empty}
 				<EmptyState title="Ни одного круга" place="list">
 					Круг — это место, куда сворачивают. Заведите свой или откройте присланную ссылку.
 					{#snippet actions()}

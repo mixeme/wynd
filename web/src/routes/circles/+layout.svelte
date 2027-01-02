@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
+	import Button from '$ui/forms/Button.svelte';
 	import CircleSettingsNav from '$lib/layouts/CircleSettingsNav.svelte';
 	import CirclesSplitLayout from '$lib/layouts/CirclesSplitLayout.svelte';
 	import PayGateLayout from '$lib/layouts/PayGateLayout.svelte';
@@ -32,15 +34,30 @@
 	// План 89: лестница ширины — только для списка кругов слева, а не для
 	// настроек круга и результатов поиска в той же колонке.
 	const ladder = $derived(!settings && !(circle && Boolean(searchSource)));
-	// C267 (кандидат А): пустая улица держит штатную колонку 340 px со всеми
-	// действиями и настройками; рейл по плану 89 — когда круги уже есть.
-	let streetEmpty = $state(true);
-	const ladderOn = $derived(ladder && !(street && streetEmpty));
+	// C267 (кандидат Б): на рейле 76 px слева — только иконки, приветствие и кнопки — справа.
+	let streetEmpty = $state(false);
+	let railStep = $state(false);
+	$effect(() => {
+		const mq = window.matchMedia('(min-width: 1060px) and (max-width: 1199.98px)');
+		const update = () => (railStep = mq.matches);
+		update();
+		mq.addEventListener('change', update);
+		return () => mq.removeEventListener('change', update);
+	});
+	const railWelcome = $derived(street && streetEmpty && railStep);
 </script>
 
 <PayGateLayout>
 	{#if split}
-		<CirclesSplitLayout empty={street} ladder={ladderOn}>
+		<CirclesSplitLayout
+			empty={street}
+			{ladder}
+			emptyTitle={railWelcome ? 'Ни одного круга' : 'Выберите круг'}
+			emptyText={railWelcome
+				? 'Круг — это место, куда сворачивают. Заведите свой или откройте присланную ссылку.'
+				: 'Откройте круг в списке слева — он появится здесь.'}
+			emptyActions={railWelcome ? welcomeActions : undefined}
+		>
 			{#snippet sidebar()}
 				{#if settings}
 					<CircleSettingsNav />
@@ -50,6 +67,7 @@
 					<StreetLayout
 						selectedId={circle ? id : null}
 						hideSearch
+						compactEmpty={railWelcome}
 						onemptychange={(v) => (streetEmpty = v)}
 					/>
 				{/if}
@@ -60,3 +78,8 @@
 		{@render children()}
 	{/if}
 </PayGateLayout>
+
+{#snippet welcomeActions()}
+	<Button onclick={() => goto('/circles/new')}>Новый круг</Button>
+	<Button variant="ghost" onclick={() => goto('/invite')}>У меня есть приглашение</Button>
+{/snippet}

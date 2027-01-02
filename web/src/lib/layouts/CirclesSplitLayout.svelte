@@ -15,6 +15,7 @@
 		emptyTitle = 'Выберите круг',
 		emptyText = 'Откройте круг в списке слева — он появится здесь.',
 		ladder = false,
+		emptyActions,
 		children
 	}: {
 		sidebar: Snippet;
@@ -24,6 +25,8 @@
 		emptyText?: string;
 		/** План 89: лестница ширины списка кругов по ширине окна (76 / 200 / штатная). */
 		ladder?: boolean;
+		/** Действия в пустой правой панели (кадр приветствия пустой улицы). */
+		emptyActions?: Snippet;
 		children: Snippet;
 	} = $props();
 
@@ -152,8 +155,8 @@
 	></div>
 	<div class="split-main">
 		{#if empty}
-			<div class="split-empty">
-				<EmptyState place="tab" title={emptyTitle}>{emptyText}</EmptyState>
+			<div class="split-empty" class:has-actions={Boolean(emptyActions)}>
+				<EmptyState place="tab" title={emptyTitle} actions={emptyActions}>{emptyText}</EmptyState>
 			</div>
 		{:else}
 			{@render children()}

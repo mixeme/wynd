@@ -5470,3 +5470,33 @@ select {
 		animation: none;
 	}
 }
+
+/* C267 (кандидат Б): пустая улица на рейле 76 px — иконки действий слева,
+   приветствие и кнопки в правой панели. */
+.rail-empty-actions {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	padding-top: 4px;
+}
+.rail-empty-actions .ib {
+	width: 44px;
+	height: 44px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 12px;
+	color: var(--ink);
+}
+.rail-empty-actions .ib:hover {
+	background: var(--hover-veil);
+}
+.split-empty.has-actions .empty-act {
+	max-width: 320px;
+	margin: 0 auto;
+}
+.split-empty.has-actions .empty-state > .hint {
+	max-width: 440px;
+	margin-inline: auto;
+}
