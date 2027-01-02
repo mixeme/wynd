@@ -38,4 +38,17 @@ describe('сторож клавиатуры', () => {
 	it('на нынешнем дереве метка без resizes-content', () => {
 		expect(checkViewportMeta(webRoot)).toEqual([]);
 	});
+
+	// Остаток Firefox (планшет): полоса вне слоя холста красится фиксированной
+	// подложкой в бумагу и тёмную тему, а не композиторным белым.
+	it('подложка за пределами layout viewport закрашена в бумагу и тёмную тему', () => {
+		const src = fs.readFileSync(path.join(webRoot, 'src/routes/+layout.svelte'), 'utf8');
+		const light = src.match(/:global\(body::before\)\s*\{[^}]*\}/)?.[0] ?? '';
+		expect(light).toContain('position: fixed');
+		expect(light).toContain('background: var(--paper)');
+		expect(light).toContain('z-index: -1');
+		expect(light).toContain('pointer-events: none');
+		const dark = src.match(/:global\(body\.dark::before\)\s*\{[^}]*\}/)?.[0] ?? '';
+		expect(dark).toContain('background: #211e1c');
+	});
 });
