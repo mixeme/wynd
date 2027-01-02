@@ -4,11 +4,11 @@ import (
 	"context"
 	"fmt"
 	"math"
-	"net"
 	"strings"
 	"time"
 
 	"gitea.mixdep.ru/mix/wynd/internal/proxy"
+	"github.com/mixeme/ngxside"
 )
 
 // Status is the outcome of a single instance check.
@@ -58,7 +58,7 @@ type Input struct {
 	// «Хранилища». LimitBytes ≤ 0 — предел не прочитан.
 	UsedBytes  int64
 	LimitBytes int64
-	External        *ExternalReport
+	External   *ExternalReport
 	// ReachedThisServer: браузер открыл панель по имени из public_url и
 	// получил из /probe метку этого процесса.
 	ReachedThisServer bool
@@ -290,142 +290,157 @@ func checkBackup(in Input, now time.Time) Result {
 	return r
 }
 
+func sideInput(in Input) ngxside.EvalInput {
+	return ngxside.EvalInput{
+		PublicURL:             in.PublicURL,
+		Loopback:              in.Loopback,
+		External:              sideReport(in.External),
+		MinReadTimeoutSeconds: proxy.ReadTimeoutSeconds,
+	}
+}
+
+func sideReport(ext *ExternalReport) *ngxside.ExternalReport {
+	if ext == nil {
+		return nil
+	}
+	return &ngxside.ExternalReport{
+		HTTPSOK:           ext.HTTPSOK,
+		HTTPSMS:           ext.HTTPSMS,
+		RedirectPermanent: ext.RedirectPermanent,
+		RedirectStatus:    ext.RedirectStatus,
+		FromOutside:       ext.FromOutside,
+		ProxyHTTPS:        ext.ProxyHTTPS,
+		ProxyBodyLimitOK:  ext.ProxyBodyLimitOK,
+		ProxySSEOK:        ext.ProxySSEOK,
+		ProxyStreamOK:     ext.ProxyStreamOK,
+		ProxyReadTimeout:  ext.ProxyReadTimeout,
+		ClientIP:          ext.ClientIP,
+		XForwardedFor:     ext.XForwardedFor,
+		XRealIP:           ext.XRealIP,
+	}
+}
+
 func checkHTTPSOutside(in Input) Result {
 	r := Result{ID: "https_outside", Title: "HTTPS снаружи"}
-	if in.Loopback {
-		r.Status = StatusNA
-		r.Detail = "на loopback не применимо"
-		return r
+	d := ngxside.EvalHTTPSOutside(sideInput(in))
+	switch d.Code {
+	case ngxside.CodeLoopbackSkip:
+		r.Status, r.Detail = StatusNA, "на loopback не применимо"
+	case ngxside.CodeNoReport:
+		r.Status, r.Detail = StatusWarn, "ожидается проверка из браузера"
+	case ngxside.CodeNotFromOutside:
+		r.Status, r.Detail = StatusWarn, "браузер не подтвердил доступ из другой сети"
+	case ngxside.CodeHTTPSFailed:
+		r.Status, r.Detail = StatusFail, "HTTPS снаружи недоступен"
+	default:
+		r.Status = StatusOK
+		r.Detail = fmt.Sprintf("200 за %d мс; ваш браузер вышел из другой сети", in.External.HTTPSMS)
 	}
-	if in.External == nil {
-		r.Status = StatusWarn
-		r.Detail = "ожидается проверка из браузера"
-		return r
-	}
-	if !in.External.FromOutside {
-		r.Status = StatusWarn
-		r.Detail = "браузер не подтвердил доступ из другой сети"
-		return r
-	}
-	if !in.External.HTTPSOK {
-		r.Status = StatusFail
-		r.Detail = "HTTPS снаружи недоступен"
-		return r
-	}
-	r.Status = StatusOK
-	r.Detail = fmt.Sprintf("200 за %d мс; ваш браузер вышел из другой сети", in.External.HTTPSMS)
 	return r
 }
 
 func checkHTTPRedirect(in Input) Result {
 	r := Result{ID: "http_redirect", Title: "HTTP → HTTPS"}
-	if in.Loopback {
-		r.Status = StatusNA
-		r.Detail = "на loopback не применимо"
-		return r
-	}
-	if !strings.HasPrefix(strings.ToLower(in.PublicURL), "https://") {
-		r.Status = StatusWarn
-		r.Detail = "public_url без HTTPS"
-		return r
-	}
-	if !RedirectApplies(in.PublicURL) {
-		r.Status = StatusNA
-		r.Detail = "HTTPS на нестандартном порту — перенаправление с 80 не проверяется"
-		return r
-	}
-	if in.External == nil {
-		r.Status = StatusWarn
-		r.Detail = "ожидается проверка сервера"
-		return r
-	}
-	if in.External.RedirectPermanent {
+	d := ngxside.EvalHTTPRedirect(sideInput(in))
+	switch d.Code {
+	case ngxside.CodeLoopbackSkip:
+		r.Status, r.Detail = StatusNA, "на loopback не применимо"
+	case ngxside.CodeNonHTTPSURL:
+		r.Status, r.Detail = StatusWarn, "public_url без HTTPS"
+	case ngxside.CodeNonStandardPortSkip:
+		r.Status, r.Detail = StatusNA, "HTTPS на нестандартном порту — перенаправление с 80 не проверяется"
+	case ngxside.CodeNoReport:
+		r.Status, r.Detail = StatusWarn, "ожидается проверка сервера"
+	case ngxside.CodeRedirectOK:
 		code := in.External.RedirectStatus
 		if code == 0 {
 			code = 308
 		}
-		r.Status = StatusOK
-		r.Detail = fmt.Sprintf("%d, постоянный", code)
-		return r
+		r.Status, r.Detail = StatusOK, fmt.Sprintf("%d, постоянный", code)
+	default:
+		r.Status, r.Detail = StatusFail, "HTTP не перенаправляет на HTTPS"
 	}
-	r.Status = StatusFail
-	r.Detail = "HTTP не перенаправляет на HTTPS"
 	return r
 }
 
 func checkProxyClient(in Input) Result {
-	return proxyCheck(in, "proxy_client", "Настоящий адрес клиента", func(ext *ExternalReport) (Status, string) {
-		xff := strings.TrimSpace(ext.XForwardedFor)
-		xri := strings.TrimSpace(ext.XRealIP)
-		if xff == "" && xri == "" {
-			return StatusFail, "X-Forwarded-For не приходит: лимит запросов кода по адресу общий на всех"
+	d := ngxside.EvalProxyClientIP(sideInput(in))
+	return proxyDecision(in, "proxy_client", "Настоящий адрес клиента", d, func(code string) string {
+		switch code {
+		case ngxside.CodeClientIPHeadersLost:
+			return "X-Forwarded-For не приходит: лимит запросов кода по адресу общий на всех"
+		case ngxside.CodeClientIPLoopback:
+			return "сервер видит клиента как 127.0.0.1 — лимит кодов общий"
+		default:
+			return "X-Forwarded-For доходит до Wynd"
 		}
-		ip := net.ParseIP(strings.TrimSpace(ext.ClientIP))
-		if ip != nil && ip.IsLoopback() {
-			return StatusFail, "сервер видит клиента как 127.0.0.1 — лимит кодов общий"
-		}
-		return StatusOK, "X-Forwarded-For доходит до Wynd"
 	})
 }
 
 func checkProxyHeaders(in Input) Result {
-	return proxyCheck(in, "proxy_headers", "Протокол", func(ext *ExternalReport) (Status, string) {
-		if ext.ProxyHTTPS {
-			return StatusOK, "X-Forwarded-Proto: https — ссылки в письмах верные"
+	d := ngxside.EvalProxyHeaders(sideInput(in))
+	return proxyDecision(in, "proxy_headers", "Протокол", d, func(code string) string {
+		if code == ngxside.CodeForwardedProtoOK {
+			return "X-Forwarded-Proto: https — ссылки в письмах верные"
 		}
-		return StatusFail, "ожидается X-Forwarded-Proto: https"
+		return "ожидается X-Forwarded-Proto: https"
 	})
 }
 
 func checkProxyBodyLimit(in Input) Result {
-	return proxyCheck(in, "proxy_body_limit", "Потолок тела запроса", func(ext *ExternalReport) (Status, string) {
-		if ext.ProxyBodyLimitOK {
-			return StatusOK, "лимит достаточен для загрузок"
+	d := ngxside.EvalProxyBodyLimit(sideInput(in))
+	return proxyDecision(in, "proxy_body_limit", "Потолок тела запроса", d, func(code string) string {
+		if code == ngxside.CodeBodyLimitOK {
+			return "лимит достаточен для загрузок"
 		}
-		return StatusFail, "лимит тела запроса слишком мал — фото вернётся с 413"
+		return "лимит тела запроса слишком мал — фото вернётся с 413"
 	})
 }
 
 func checkProxySSE(in Input) Result {
-	return proxyCheck(in, "proxy_sse", "Буферизация", func(ext *ExternalReport) (Status, string) {
-		if ext.ProxySSEOK {
-			return StatusOK, "выключена, SSE доходит сразу"
+	d := ngxside.EvalProxySSE(sideInput(in))
+	return proxyDecision(in, "proxy_sse", "Буферизация", d, func(code string) string {
+		if code == ngxside.CodeSSEOK {
+			return "выключена, SSE доходит сразу"
 		}
-		return StatusFail, "SSE буферизуется или обрывается"
+		return "SSE буферизуется или обрывается"
 	})
 }
 
 func checkProxyTimeout(in Input) Result {
-	return proxyCheck(in, "proxy_timeout", "Таймаут", func(ext *ExternalReport) (Status, string) {
-		sec := ext.ProxyReadTimeout
+	d := ngxside.EvalProxyTimeout(sideInput(in))
+	return proxyDecision(in, "proxy_timeout", "Таймаут", d, func(code string) string {
+		if code == ngxside.CodeStreamBroken {
+			return "прокси обрывает длинную отдачу — загрузка может не дойти"
+		}
+		sec := in.External.ProxyReadTimeout
 		if sec <= 0 {
 			sec = proxy.ReadTimeoutSeconds
 		}
-		if !ext.ProxyStreamOK {
-			return StatusFail, "прокси обрывает длинную отдачу — загрузка может не дойти"
-		}
-		return StatusOK, fmt.Sprintf("%d с, длинная загрузка не рвётся", sec)
+		return fmt.Sprintf("%d с, длинная загрузка не рвётся", sec)
 	})
 }
 
-func proxyCheck(in Input, id, title string, eval func(*ExternalReport) (Status, string)) Result {
+func proxyDecision(in Input, id, title string, d ngxside.Decision, detail func(code string) string) Result {
 	r := Result{ID: id, Title: title}
-	if in.Loopback {
-		r.Status = StatusNA
-		r.Detail = "на loopback не применимо"
-		return r
+	switch d.Code {
+	case ngxside.CodeLoopbackSkip:
+		r.Status, r.Detail = StatusNA, "на loopback не применимо"
+	case ngxside.CodeNonHTTPSURL:
+		r.Status, r.Detail = StatusWarn, "public_url без HTTPS"
+	case ngxside.CodeNoReport:
+		r.Status, r.Detail = StatusWarn, "ожидается проверка из браузера"
+	default:
+		switch d.Status {
+		case ngxside.StatusPass:
+			r.Status = StatusOK
+		case ngxside.StatusFail:
+			r.Status = StatusFail
+		default:
+			r.Status = StatusWarn
+		}
+		r.Detail = detail(d.Code)
 	}
-	if strings.HasPrefix(strings.ToLower(in.PublicURL), "http://") {
-		r.Status = StatusWarn
-		r.Detail = "public_url без HTTPS"
-		return r
-	}
-	if in.External == nil {
-		r.Status = StatusWarn
-		r.Detail = "ожидается проверка из браузера"
-		return r
-	}
-	r.Status, r.Detail = eval(in.External)
 	return r
 }
 

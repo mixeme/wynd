@@ -19,6 +19,8 @@ type fakeHost struct {
 	docker  bool
 	images  map[string]bool
 	files   map[string]string
+	links   map[string]string
+	reloads int
 	running bool
 	synced  bool
 	// siteDown — сайт не отвечает и с самого сервера.
@@ -53,11 +55,44 @@ type fakeHost struct {
 }
 
 func newFakeHost() *fakeHost {
-	return &fakeHost{images: map[string]bool{}, files: map[string]string{}, freeKB: 5 << 20, memKB: 4 << 20}
+	return &fakeHost{images: map[string]bool{}, files: map[string]string{}, links: map[string]string{}, freeKB: 5 << 20, memKB: 4 << 20}
 }
 
 const testToken = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 const testLink = "https://family.example.ru/admin/bootstrap?token=" + testToken
+
+// shFields разбирает простую команду с одинарными кавычками sh на слова.
+func shFields(cmd string) []string {
+	var out []string
+	var cur strings.Builder
+	inQ := false
+	for i := 0; i < len(cmd); i++ {
+		c := cmd[i]
+		if inQ {
+			if c == '\'' {
+				inQ = false
+			} else {
+				cur.WriteByte(c)
+			}
+		} else {
+			switch c {
+			case '\'':
+				inQ = true
+			case ' ', '\t':
+				if cur.Len() > 0 {
+					out = append(out, cur.String())
+					cur.Reset()
+				}
+			default:
+				cur.WriteByte(c)
+			}
+		}
+	}
+	if cur.Len() > 0 {
+		out = append(out, cur.String())
+	}
+	return out
+}
 
 func (h *fakeHost) handle(command string, stdin []byte) (string, int) {
 	h.mu.Lock()
@@ -154,6 +189,107 @@ func (h *fakeHost) handle(command string, stdin []byte) (string, int) {
 		}
 		h.cert = true
 		return "Successfully received certificate.\n", 0
+	case strings.HasPrefix(command, "test -e ") && strings.Contains(command, " || test -L "):
+		left, right, _ := strings.Cut(command, " || ")
+		lw, rw := shFields(left), shFields(right)
+		if len(lw) < 3 || len(rw) < 3 {
+			return "", 2
+		}
+		_, inFiles := h.files[lw[2]]
+		_, inLinks := h.links[lw[2]]
+		_, isLink := h.links[rw[2]]
+		return "", exit(!(inFiles || inLinks || isLink))
+	case strings.HasPrefix(command, "test -L "):
+		w := shFields(command)
+		if len(w) != 3 {
+			return "", 2
+		}
+		_, ok := h.links[w[2]]
+		return "", exit(!ok)
+	case strings.HasPrefix(command, "test -e "):
+		w := shFields(command)
+		if len(w) != 3 {
+			return "", 2
+		}
+		_, inFiles := h.files[w[2]]
+		_, inLinks := h.links[w[2]]
+		return "", exit(!(inFiles || inLinks))
+	case strings.HasPrefix(command, "readlink "):
+		w := shFields(command)
+		if len(w) != 2 {
+			return "", 2
+		}
+		target, ok := h.links[w[1]]
+		if !ok {
+			return "", 1
+		}
+		return target + "\n", 0
+	case strings.HasPrefix(command, "ln -sfn "):
+		w := shFields(command)
+		if len(w) != 4 {
+			return "", 2
+		}
+		change()
+		delete(h.files, w[3])
+		h.links[w[3]] = w[2]
+		return "", 0
+	case strings.HasPrefix(command, "mv -f "):
+		w := shFields(command)
+		if len(w) != 4 {
+			return "", 2
+		}
+		body, ok := h.files[w[2]]
+		if !ok {
+			return "mv: cannot stat source\n", 1
+		}
+		change()
+		h.files[w[3]] = body
+		delete(h.files, w[2])
+		return "", 0
+	case strings.HasPrefix(command, "rm -f "):
+		w := shFields(command)
+		for _, p := range w[2:] {
+			delete(h.files, p)
+			delete(h.links, p)
+		}
+		return "", 0
+	case command == "nginx -t":
+		for p, body := range h.files {
+			if !(strings.HasPrefix(p, "/etc/nginx/sites-available/") || strings.HasPrefix(p, "/etc/nginx/conf.d/")) || !strings.Contains(body, siteMark) {
+				continue
+			}
+			if h.rejectsSite {
+				return "nginx: [emerg] unknown directive\nnginx: configuration file /etc/nginx/nginx.conf test failed\n", 1
+			}
+			if h.rejectsIPv6 && strings.Contains(body, "listen [::]") {
+				return "nginx: [emerg] socket() [::]:80 failed (97: Address family not supported by protocol)\nnginx: configuration file /etc/nginx/nginx.conf test failed\n", 1
+			}
+		}
+		return "nginx: configuration file /etc/nginx/nginx.conf test is successful\n", 0
+	case command == "systemctl reload nginx":
+		h.reloads++
+		return "", 0
+	case strings.HasPrefix(command, "cat > ") && strings.Contains(command, " && chmod "):
+		left, _, _ := strings.Cut(command, " && chmod ")
+		w := shFields(left)
+		if len(w) != 3 {
+			return "", 2
+		}
+		change()
+		h.files[w[2]] = string(stdin)
+		return "", 0
+	case strings.HasPrefix(command, "cat -- "):
+		w := shFields(strings.TrimSuffix(command, " 2>/dev/null"))
+		if len(w) != 3 {
+			return "", 2
+		}
+		if strings.HasSuffix(w[2], "/keys/bootstrap") {
+			return testToken + "\n", 0
+		}
+		if body, ok := h.files[w[2]]; ok {
+			return body, 0
+		}
+		return "", 1
 	case strings.HasPrefix(command, "set -e\nkeep="):
 		change()
 		_, rest, _ := strings.Cut(command, "/site.new\nmv "+installDir+"/site.new ")

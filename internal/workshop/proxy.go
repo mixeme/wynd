@@ -1,12 +1,17 @@
 package workshop
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
+	"io"
+	"io/fs"
 	"path"
 	"strings"
 	"time"
+
+	"github.com/mixeme/ngxside"
 )
 
 // Сервер с чужим веб-сервером (план 45, срез 3). Wynd встаёт за ним: контейнер
@@ -225,38 +230,24 @@ const nginxLocation = `    location / {
 // сокет [::] не забирает на себя IPv4, и оба слушателя уживаются (решение
 // владельца 2026-12-23: условный listen по IPv6).
 func NginxSite(domain string, withCert, ipv6 bool, l Layout) string {
-	listen80 := "    listen 80;\n"
-	listen443 := "    listen 443 ssl;\n"
-	if ipv6 {
-		listen80 += "    listen [::]:80 ipv6only=on;\n"
-		listen443 += "    listen [::]:443 ssl ipv6only=on;\n"
-	}
-	s := siteMark + ` Сайт Wynd за nginx; устроен так же, как
-# deploy/proxy/nginx.conf в исходниках. Чтобы убрать — удалите этот файл и
-# попросите nginx перечитать настройку.
-
-server {
-` + listen80 + `    server_name ` + domain + `;
-
-    location /.well-known/acme-challenge/ {
-        root ` + l.Acme() + `;
-    }
-    location / {
-        return 301 https://$host$request_uri;
-    }
+	s, _ := renderNginxSite(domain, withCert, ipv6, "", l)
+	return s
 }
-`
-	if !withCert {
-		return s
-	}
-	return s + `
-server {
-` + listen443 + `    server_name ` + domain + `;
-    ssl_certificate /etc/letsencrypt/live/` + domain + `/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/` + domain + `/privkey.pem;
 
-` + nginxLocation + `}
-`
+func renderNginxSite(domain string, withCert, ipv6 bool, extraNote string, l Layout) (string, error) {
+	return ngxside.RenderSite(ngxside.RenderOptions{
+		Domain:        domain,
+		OwnershipMark: siteMark,
+		HeaderSuffix: ` Сайт Wynd за nginx; устроен так же, как
+# deploy/proxy/nginx.conf в исходниках. Чтобы убрать — удалите этот файл и
+# попросите nginx перечитать настройку.`,
+		BackendURL:    "http://127.0.0.1:7676",
+		WithTLS:       withCert,
+		ACMEWebRoot:   l.Acme(),
+		IPv6:          ipv6,
+		LocationBlock: nginxLocation,
+		ExtraNote:     extraNote,
+	})
 }
 
 // ipv6RefusedNote — пометка в файле сайта, который положили без слушателей
@@ -267,7 +258,8 @@ const ipv6RefusedNote = "\n# Слушатели IPv6 nginx не принял —
 // Пометка отличает его от файла, который положила прежняя версия Мастерской:
 // повтор установки не пробует IPv6 заново и не переписывает файл.
 func nginxSiteRefused(domain string, withCert bool, l Layout) string {
-	return NginxSite(domain, withCert, false, l) + ipv6RefusedNote
+	s, _ := renderNginxSite(domain, withCert, false, ipv6RefusedNote, l)
+	return s
 }
 
 // nginxIPv6 — есть ли на сервере IPv6: глобальный адрес (ссылка «только для
@@ -470,6 +462,9 @@ func sitePaths(ctx context.Context, r *Run) (file, link string, err error) {
 // или ничего), и веб-сервер не трогаем.
 func applySite(ctx context.Context, r *Run, file, link, content string) error {
 	kind := proxyOf(r.spec.Proxy)
+	if r.spec.Proxy == ProxyNginx {
+		return applyNginxViaLib(ctx, r, kind, file, link, content)
+	}
 	enable, disable := "", ""
 	if link != "" {
 		enable = "ln -sfn " + file + " " + link
@@ -509,6 +504,108 @@ fi`
 		}
 	}
 	return &commandError{command: script, output: res.Output, code: res.Code}
+}
+
+// ngxSessionRunner — ngxside.Runner поверх SSH-сессии Мастерской: клиент SSH
+// остаётся в Мастерской, библиотека получает только выполнение команд и файлы.
+type ngxSessionRunner struct{ sess *Session }
+
+func (s *ngxSessionRunner) Exec(ctx context.Context, command string, stdin io.Reader, _ int64) (ngxside.ExecResult, error) {
+	timeout := shortTimeout
+	if deadline, ok := ctx.Deadline(); ok {
+		if left := time.Until(deadline); left < timeout {
+			timeout = left
+		}
+	}
+	if timeout <= 0 {
+		timeout = time.Second
+	}
+	res, err := s.sess.Exec(ctx, command, stdin, timeout)
+	if err != nil {
+		return ngxside.ExecResult{}, err
+	}
+	return ngxside.ExecResult{Stdout: res.Output, Code: res.Code}, nil
+}
+
+func (s *ngxSessionRunner) ReadFile(ctx context.Context, p string) ([]byte, error) {
+	res, err := s.sess.Exec(ctx, "cat -- "+shQuote(p), nil, shortTimeout)
+	if err != nil {
+		return nil, err
+	}
+	if res.Code != 0 {
+		return nil, fmt.Errorf("cat %s: %s", p, strings.TrimSpace(res.Output))
+	}
+	return []byte(res.Output), nil
+}
+
+func (s *ngxSessionRunner) WriteFile(ctx context.Context, p string, data []byte, perm fs.FileMode) error {
+	cmd := "cat > " + shQuote(p) + " && chmod " + fmt.Sprintf("%04o", perm.Perm()) + " " + shQuote(p)
+	res, err := s.sess.Exec(ctx, cmd, bytes.NewReader(data), shortTimeout)
+	if err != nil {
+		return err
+	}
+	if res.Code != 0 {
+		return fmt.Errorf("write %s: %s", p, strings.TrimSpace(res.Output))
+	}
+	return nil
+}
+
+// applyNginxViaLib кладёт наш файл сайта через ngxside: проверка владения по
+// siteMark, nginx -t до изменений и до reload, перечитывание (не перезапуск) и
+// строгий откат только своего файла и своей ссылки при отказе. Тексты ошибок
+// для окна прежние.
+func applyNginxViaLib(ctx context.Context, r *Run, kind proxyKind, file, link, content string) error {
+	layoutKind := ngxside.LayoutConfD
+	if link != "" || strings.Contains(file, "/sites-available/") {
+		layoutKind = ngxside.LayoutSites
+	}
+	sr := &ngxSessionRunner{sess: r.sess}
+	plan, err := ngxside.BuildPlan(ctx, sr, ngxside.ApplyOptions{
+		Domain:         r.spec.Domain,
+		Prefix:         "wynd-",
+		OwnershipMark:  siteMark,
+		Content:        content,
+		Root:           kind.root,
+		LayoutKind:     layoutKind,
+		FilePath:       file,
+		LinkPath:       link,
+		StageDir:       r.layout.Root(),
+		TestCommand:    kind.test,
+		ReloadCommand:  kind.reload,
+		CommandTimeout: shortTimeout,
+	})
+	if err != nil {
+		var pre *ngxside.PreexistingError
+		if errors.As(err, &pre) {
+			r.record(kind.test, pre.Output)
+			return &StepError{
+				Message: kind.name + " уже не проходит свою проверку",
+				Advice:  "Свой файл мы не клали: чужие сайты не должны пострадать. Исправьте настройку nginx и нажмите «Проверить снова» — подробности ответа nginx ниже.",
+			}
+		}
+		return err
+	}
+	_, err = ngxside.Apply(ctx, sr, plan)
+	logCmd := kind.test + " && " + kind.reload + " (ngxside)"
+	if err == nil {
+		r.record(logCmd, "ok")
+		return nil
+	}
+	var rejected *ngxside.RejectedError
+	var reloadErr *ngxside.ReloadError
+	switch {
+	case errors.As(err, &rejected):
+		r.record(logCmd, rejected.Output)
+		return &StepError{
+			Message: kind.name + " не принял настройку сайта Wynd",
+			Advice:  "Свой файл мы убрали, " + kind.name + " не трогали — остальные сайты на сервере работают как раньше. Что ответил " + kind.name + ", видно в «подробностях».",
+		}
+	case errors.As(err, &reloadErr):
+		r.record(logCmd, reloadErr.Output)
+		return &commandError{command: kind.reload, output: reloadErr.Output, code: 1}
+	default:
+		return err
+	}
 }
 
 func certPresent(domain string) string {

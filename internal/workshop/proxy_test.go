@@ -182,11 +182,18 @@ func TestApplySiteChecksBeforeReload(t *testing.T) {
 	host, spec := behindNginx(t)
 	sess := dialHost(t, host)
 	r := &Run{sess: sess, spec: spec, steps: StepTitles(spec), report: func() {}}
-	if err := applySite(context.Background(), r, "/etc/nginx/sites-available/x.conf", "/etc/nginx/sites-enabled/x.conf", "content"); err != nil {
+	content := siteMark + "\nserver {\n    server_name x.conf;\n}\n"
+	if err := applySite(context.Background(), r, "/etc/nginx/sites-available/x.conf", "/etc/nginx/sites-enabled/x.conf", content); err != nil {
 		t.Fatal(err)
 	}
-	if host.files["/etc/nginx/sites-available/x.conf"] != "content" {
+	if host.files["/etc/nginx/sites-available/x.conf"] != content {
 		t.Fatalf("файл: %v", host.files)
+	}
+	if host.links["/etc/nginx/sites-enabled/x.conf"] != "/etc/nginx/sites-available/x.conf" {
+		t.Fatalf("ссылка sites-enabled не создана: %v", host.links)
+	}
+	if host.reloads != 1 {
+		t.Fatalf("nginx перечитан %d раз, ждали 1", host.reloads)
 	}
 	for _, kind := range []string{ProxyNginx, ProxyCaddy} {
 		k := proxyOf(kind)
