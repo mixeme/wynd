@@ -32,18 +32,26 @@
 	// План 89: лестница ширины — только для списка кругов слева, а не для
 	// настроек круга и результатов поиска в той же колонке.
 	const ladder = $derived(!settings && !(circle && Boolean(searchSource)));
+	// C267 (кандидат А): пустая улица держит штатную колонку 340 px со всеми
+	// действиями и настройками; рейл по плану 89 — когда круги уже есть.
+	let streetEmpty = $state(true);
+	const ladderOn = $derived(ladder && !(street && streetEmpty));
 </script>
 
 <PayGateLayout>
 	{#if split}
-		<CirclesSplitLayout empty={street} {ladder}>
+		<CirclesSplitLayout empty={street} ladder={ladderOn}>
 			{#snippet sidebar()}
 				{#if settings}
 					<CircleSettingsNav />
 				{:else if circle && searchSource}
 					<SearchPane sourceUrl={searchSource.url} />
 				{:else}
-					<StreetLayout selectedId={circle ? id : null} hideSearch />
+					<StreetLayout
+						selectedId={circle ? id : null}
+						hideSearch
+						onemptychange={(v) => (streetEmpty = v)}
+					/>
 				{/if}
 			{/snippet}
 			{@render children()}

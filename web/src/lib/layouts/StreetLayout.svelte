@@ -5,11 +5,14 @@
 	// кругом — этот круг отмечается в списке. Телефонный экран не меняется.
 	let {
 		selectedId = null,
-		hideSearch = false
+		hideSearch = false,
+		onemptychange
 	}: {
 		selectedId?: string | null;
 		/** В раскладке поиск — в шапке правой панели; слева лупы нет. */
 		hideSearch?: boolean;
+		/** C267: сообщает каркасу, пуста ли улица (пока кругов нет — без рейла). */
+		onemptychange?: (empty: boolean) => void;
 	} = $props();
 	import { PullRefresh } from '$lib/gestures/pullRefresh.svelte';
 	import EmptyState from '$ui/data/EmptyState.svelte';
@@ -351,6 +354,7 @@
 	const pinned = $derived(circles.filter((c) => c.pinned));
 	const rest = $derived(circles.filter((c) => !c.pinned && !groupedKeys.has(circleKey(c))));
 	const empty = $derived(!loading && circles.length === 0);
+	$effect(() => onemptychange?.(empty));
 	const streetSession = $derived(sessions[0]);
 
 	// Рассказ пустой улочки (2.6): что такое Wynd и чем он не соцсеть.
