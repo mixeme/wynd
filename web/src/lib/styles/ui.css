@@ -357,12 +357,13 @@ html.wide-readable .ph.app.split .split-main > .ph {
 	font-size: 11.5px;
 	color: var(--faint);
 }
+/* Остаток C98, кандидат А: кнопки целиком своей ширины, название занимает
+   середину между ними (многоточие при нехватке), зазор не меньше 12 px. */
 .cbar .top.compose-top {
-	display: grid;
-	grid-template-columns: 1fr auto 1fr;
+	display: flex;
 	align-items: center;
 	width: 100%;
-	gap: 0;
+	gap: 12px;
 	min-height: 40px;
 }
 .cbar .top.compose-top .act {
@@ -374,10 +375,11 @@ html.wide-readable .ph.app.split .split-main > .ph {
 	padding: 0;
 	font: inherit;
 	-webkit-tap-highlight-color: transparent;
-	justify-self: start;
+	flex: 0 0 auto;
+	white-space: nowrap;
 }
 .cbar .top.compose-top .back {
-	justify-self: start;
+	flex: 0 0 auto;
 }
 .cbar .top.compose-top .act:disabled,
 .cbar .top.compose-top .rt:disabled {
@@ -385,7 +387,8 @@ html.wide-readable .ph.app.split .split-main > .ph {
 	cursor: default;
 }
 .cbar .top.compose-top .rt {
-	justify-self: end;
+	flex: 0 0 auto;
+	white-space: nowrap;
 	font-weight: 600;
 	color: #fff;
 	font-size: 13.5px;
@@ -397,9 +400,10 @@ html.wide-readable .ph.app.split .split-main > .ph {
 	-webkit-tap-highlight-color: transparent;
 }
 .cbar .top.compose-top .t {
-	justify-self: center;
+	flex: 1 1 0;
+	min-width: 0;
 	text-align: center;
-	max-width: 42vw;
+	max-width: none;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
