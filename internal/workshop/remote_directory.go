@@ -76,6 +76,22 @@ func transportLost(ctx context.Context, err error) bool {
 	return err != nil && ctx.Err() == nil && errors.Is(err, ErrUnreachable)
 }
 
+// createDirExecFailure — отказ создания папки (C272): «Связь с сервером
+// прервалась» и сброс сессии — только при реальной потере транспорта, а не при
+// таймауте команды на живом соединении или отмене со стороны окна.
+func createDirExecFailure(ctx context.Context, err error) (msg string, disconnected, dropSession bool) {
+	if transportLost(ctx, err) {
+		return "Связь с сервером прервалась. Проверьте список папок перед повтором.", true, true
+	}
+	if ctx.Err() != nil {
+		return "Создание папки отменено", false, false
+	}
+	if errors.Is(err, ErrTimeout) {
+		return "Сервер не ответил вовремя. Проверьте список папок перед повтором — папка могла уже создаться.", false, false
+	}
+	return "Не удалось создать папку на сервере", false, false
+}
+
 // CreateInstallDirectory creates one folder inside the parent shown in the picker.
 func (w *Wizard) CreateInstallDirectory(ctx context.Context, parent, name string) RemoteDirectoryCreation {
 	if !path.IsAbs(parent) || !validRemoteDirectoryName(parent) || path.Clean(parent) != parent {
@@ -110,11 +126,11 @@ if [ -e "$name" ] || [ -L "$name" ]; then exit 3; fi
 exit 4`
 	result, err := sess.Exec(ctx, script, nil, shortTimeout)
 	if err != nil {
-		if transportLost(ctx, err) {
+		msg, disconnected, drop := createDirExecFailure(ctx, err)
+		if drop {
 			w.dropSession(sess)
-			return RemoteDirectoryCreation{Message: "Связь с сервером прервалась. Проверьте список папок перед повтором.", Disconnected: true}
 		}
-		return RemoteDirectoryCreation{Message: "Связь с сервером прервалась. Проверьте список папок перед повтором."}
+		return RemoteDirectoryCreation{Message: msg, Disconnected: disconnected}
 	}
 	switch result.Code {
 	case 0:

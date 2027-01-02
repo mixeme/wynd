@@ -326,7 +326,7 @@ func LocalBackup(ctx context.Context, sess *Session, spec LocalBackupSpec, repor
 			do: func(ctx context.Context, r *Run) error {
 				out, err := r.must(ctx, r.layout.BackupListScript(), shortTimeout)
 				if err != nil {
-					return err
+					return fetchStepError(ctx, err, &fetched, &total)
 				}
 				files := parseListing(out)
 				if bad := unsafeListing(files); bad != "" {
@@ -349,7 +349,7 @@ func LocalBackup(ctx context.Context, sess *Session, spec LocalBackupSpec, repor
 						return err
 					}
 					if err := fetchOne(ctx, r, spec, f, work, key, done[f.Path], prevFiles, &fetched); err != nil {
-						return err
+						return fetchStepError(ctx, err, &fetched, &total)
 					}
 					if !done[f.Path] {
 						markFetched(work, f.Path)
@@ -366,13 +366,6 @@ func LocalBackup(ctx context.Context, sess *Session, spec LocalBackupSpec, repor
 					return localErr(err)
 				}
 				return localErr(os.Remove(filepath.Join(work, fetchedFile)))
-			},
-			// Кадр 8г; «Прошлый бэкап в папке не тронут…» окно пишет под рамкой.
-			explain: func(_ error, output string) *StepError {
-				return &StepError{
-					Message: "Связь с сервером прервалась",
-					Advice:  "Скачано " + fetchedOf(fetched.Load(), total.Load()) + ". Скачанное осталось в папке — повтор продолжит с того же места.",
-				}
 			},
 		},
 		{
@@ -421,6 +414,21 @@ func LocalBackup(ctx context.Context, sess *Session, spec LocalBackupSpec, repor
 		}
 	}
 	return p
+}
+
+// fetchStepError — отказ шага «Скачиваем» (C273): принятый кадр 8г
+// («Связь с сервером прервалась» и сколько уже скачано) — только на настоящем
+// обрыве транспорта. Прежде текст стоял в explain, которую failure() вызывает
+// только после веток ErrTimeout и ErrUnreachable, — настоящий обрыв показывал
+// общий текст, а ошибка команды без обрыва обвиняла связь.
+func fetchStepError(ctx context.Context, err error, fetched, total *atomic.Int64) error {
+	if err != nil && transportLost(ctx, err) {
+		return &StepError{
+			Message: "Связь с сервером прервалась",
+			Advice:  "Скачано " + fetchedOf(fetched.Load(), total.Load()) + ". Скачанное осталось в папке — повтор продолжит с того же места.",
+		}
+	}
+	return err
 }
 
 // fetchedOf — «56 из 140 МБ» (кадр 8г).
@@ -504,6 +512,10 @@ func fetchOne(ctx context.Context, r *Run, spec LocalBackupSpec, f RemoteFile, w
 	}
 	r.record(cmd, "")
 	err = r.sess.Download(ctx, cmd, &countWriter{w: w, n: fetched})
+	var ce *commandError
+	if errors.As(err, &ce) {
+		r.record(cmd, ce.output)
+	}
 	if enc != nil && err == nil {
 		err = enc.Close()
 	}

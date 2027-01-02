@@ -5,6 +5,7 @@ import (
 	"path"
 	"regexp"
 	"strings"
+	"unicode"
 )
 
 // Layout — размещение установки Wynd на сервере: корень и всё, что от него
@@ -42,15 +43,15 @@ func NewLayout(root string) (Layout, error) {
 	if !strings.HasPrefix(raw, "/") {
 		return Layout{}, fmt.Errorf("каталог установки должен быть абсолютным: %q", root)
 	}
-	// Управляющие символы ломают команды и журнал; NUL и переводы строк в имени
-	// серверу всё равно не нужны.
-	if strings.ContainsAny(raw, "\x00\n\r\t") {
+	// Управляющие символы ломают команды и журнал (C274: все IsControl, как в
+	// validRemoteDirectoryName и аудите 12.12, а не только NUL/CR/LF/табуляция).
+	if strings.IndexFunc(raw, unicode.IsControl) >= 0 {
 		return Layout{}, fmt.Errorf("в каталоге установки недопустимый символ: %q", root)
 	}
+	// Сегменты «..» нормализует path.Clean, а ниже проверяется уже очищенный
+	// путь (/ и systemRoots) — см. TestLayoutCleansRoot. Подстрока «..» в имени
+	// папки (/opt/wynd..bak) законна и не отклоняется (C274).
 	clean := path.Clean(raw)
-	if strings.Contains(clean, "..") {
-		return Layout{}, fmt.Errorf("каталог установки с «..» не принимается: %q", root)
-	}
 	if clean == "/" {
 		return Layout{}, fmt.Errorf("корень файловой системы каталогом установки быть не может")
 	}

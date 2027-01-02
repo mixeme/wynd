@@ -1433,6 +1433,11 @@ const installMark = "установщик Wynd"
 func placeScript(l Layout) string {
 	return `root=` + l.ShellRoot() + `
 if [ -L "$root" ]; then echo ` + shQuote(placeSymlink) + `; exit 3; fi
+if [ -e "$root" ] && [ ! -d "$root" ]; then echo ` + shQuote(placeFile) + `; exit 7; fi
+d=$root
+while [ ! -e "$d" ] && [ ! -L "$d" ] && [ "$d" != "/" ]; do d=$(dirname "$d"); done
+if [ ! -d "$d" ]; then echo ` + shQuote(placeNotDir) + `; exit 6; fi
+if [ -d "$root" ] && ! ls -A "$root" >/dev/null 2>&1; then echo ` + shQuote(placeUnreadable) + `; exit 8; fi
 if [ -e "$root" ] && [ -n "$(ls -A "$root" 2>/dev/null)" ]; then
   if [ ! -f "$root/compose.yaml" ]; then echo ` + shQuote(placeForeign) + `; exit 4; fi
   if ! grep -qF ` + shQuote(installMark) + ` "$root/compose.yaml" 2>/dev/null; then echo ` + shQuote(placeOtherCompose) + `; exit 5; fi
@@ -1450,6 +1455,9 @@ const (
 	placeSymlink      = "@symlink"
 	placeForeign      = "@foreign"
 	placeOtherCompose = "@othercompose"
+	placeNotDir       = "@notdir"
+	placeFile         = "@file"
+	placeUnreadable   = "@unreadable"
 )
 
 // placementRefusal переводит ответ проверки в слова отказа; nil — можно писать.
@@ -1474,6 +1482,21 @@ func placementRefusal(res ExecResult, root string) *StepError {
 		return &StepError{
 			Message: "В каталоге " + root + " уже есть свой compose.yaml",
 			Advice:  "Это не установка Мастерской: её файл подписан иначе. Возьмите пустой каталог — чужую настройку Мастерская не перезаписывает.",
+		}
+	case 6:
+		return &StepError{
+			Message: "В пути установки файл вместо папки",
+			Advice:  "Путь " + root + " проходит через обычный файл, а не каталог. Укажите папку для установки внутри другой папки, а не внутри файла.",
+		}
+	case 7:
+		return &StepError{
+			Message: "Указанный путь — обычный файл, а не каталог",
+			Advice:  "По пути " + root + " уже лежит файл. Укажите для установки папку — файл Мастерская не перезаписывает.",
+		}
+	case 8:
+		return &StepError{
+			Message: "Не удалось прочитать каталог установки",
+			Advice:  "Нет доступа к папке " + root + " на сервере. Проверьте права на папку или укажите другой каталог установки.",
 		}
 	}
 	return &StepError{

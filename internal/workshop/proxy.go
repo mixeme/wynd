@@ -585,8 +585,8 @@ const proxyNetworkCheck = `docker network ls -q 2>/dev/null | while read -r n; d
   sub=$(docker network inspect -f '{{range .IPAM.Config}}{{.Subnet}} {{end}}' "$n" 2>/dev/null)
   case " $sub " in
     *" ` + proxySubnet + ` "*)
-      proj=$(docker network inspect -f '{{index .Labels "com.docker.compose.project"}}' "$n" 2>/dev/null)
-      echo "$proj|$n"
+      line=$(docker network inspect -f '{{index .Labels "com.docker.compose.project"}}|{{.Name}}' "$n" 2>/dev/null)
+      if [ -n "$line" ]; then echo "$line"; fi
       ;;
   esac
 done`
