@@ -106,6 +106,10 @@ type MoveMark struct {
 	// этого отменять переезд нельзя — на новом могли уже писать.
 	Transferred bool `json:"transferred,omitempty"`
 	Launched    bool `json:"launched,omitempty"`
+	// PreCopied — предкопия до остановки сайта завершена (только переезд
+	// установки Мастерской); пишется шагом «Сайт на старом остановлен», чтобы
+	// «Повторить» не начинал предкопию заново.
+	PreCopied bool `json:"pre_copied,omitempty"`
 }
 
 // markCmd записывает пометку переезда на старом сервере.
@@ -200,159 +204,180 @@ func moveSteps(old *Session, spec MoveSpec) []step {
 	}
 	stopOld, _, markAt := oldControl(spec.Foreign, oldLayout)
 	files := filesStep(Spec{Domain: spec.Domain, Version: spec.Version, Image: spec.Image, Root: spec.newRoot(), PushDomain: spec.PushDomain, PushCache: spec.PushCache})
-	return []step{
-		// Чужую непустую папку на новом не заливаем архивом: проверка та же,
-		// что у установки (C185).
-		placeStep(Spec{}),
-		{
-			id: "install", title: install,
-			do: func(ctx context.Context, r *Run) error {
-				if err := runStep(ctx, r, docker); err != nil {
-					return err
-				}
-				if err := runStep(ctx, r, image); err != nil {
-					return err
-				}
-				if !spec.DataOnly {
-					return nil
-				}
-				// Своя установка, как обычная: compose.yaml и Caddyfile
-				// Мастерской, папки данных и Caddy; данные приедут следом.
-				return runStep(ctx, r, files)
-			},
-		},
-		{
-			id: "stop", title: "Сайт на старом остановлен",
-			do: func(ctx context.Context, r *Run) error {
-				_, err := onOld(ctx, r, old, markCmdAt(markAt, *mark)+" && "+stopOld, shortTimeout)
-				return err
-			},
-		},
-		{
-			id: "transfer", title: moved,
-			do: func(ctx context.Context, r *Run) error {
-				if mark.Transferred {
-					r.note("перенесено раньше")
-					return nil
-				}
-				out, err := r.must(ctx, "test -f "+moveKey+" || ssh-keygen -q -t ed25519 -N '' -C "+moveKeyLabel+" -f "+moveKey+"; cat "+moveKey+".pub", shortTimeout)
-				if err != nil {
-					return err
-				}
-				pub, ok := movePublicKey(out)
-				if !ok {
-					return &StepError{Message: "Новый сервер не назвал ключ для переноса", Advice: "Нажмите «Повторить»."}
-				}
-				hostKey, err := onOld(ctx, r, old, "cat /etc/ssh/ssh_host_ed25519_key.pub 2>/dev/null || cat /etc/ssh/ssh_host_ecdsa_key.pub", shortTimeout)
-				if err != nil {
-					return err
-				}
-				fields := strings.Fields(hostKey)
-				if len(fields) < 2 || !hostKeyRe.MatchString(fields[0]+" "+fields[1]) {
-					return &StepError{Message: "Старый сервер не назвал свой ключ", Advice: "Нажмите «Повторить»."}
-				}
-				// Старый отдаёт по этому ключу только архив папки Wynd.
-				line := transferKeyLine(sendTar, pub) + " " + moveKeyLabel
-				if _, err := onOld(ctx, r, old, "umask 077; mkdir -p /root/.ssh && grep -qF "+shQuote(pub)+" /root/.ssh/authorized_keys 2>/dev/null || printf '%s\\n' "+shQuote(line)+" >> /root/.ssh/authorized_keys", shortTimeout); err != nil {
-					return err
-				}
-				known := spec.OldIP + " " + fields[0] + " " + fields[1]
-				// Архив старого сервера — недоверенный: он принимается в
-				// промежуточный каталог, проверяется и только потом встаёт на
-				// место (moveStage; аудит 2026-11-29).
-				stage := moveStage{root: layout.Root(), oldIP: spec.OldIP, dataOnly: spec.DataOnly}
-				_, pullErr := r.must(ctx, stage.pullCmd(known), imageTimeout)
-				var placed string
-				if pullErr == nil {
-					var placeErr error
-					placed, placeErr = r.must(ctx, stage.placeCmd(), imageTimeout)
-					pullErr = placeErr
-				}
-				if pullErr == nil && spec.Image != nil {
-					// Данные приехали со своим uid/gid; контейнер запускается
-					// от пользователя образа. Находка переезда 2026-12-17:
-					// без выравнивания контейнер падал на /data/keys.
-					_, pullErr = r.must(ctx, dataOwnerCmd(spec.Image.Ref(spec.Version), layout.Data()), imageTimeout)
-				}
-				// Ключ — с обоих серверов, даже если перенос не вышел.
-				_, _ = onOld(ctx, r, old, "sed -i '/ "+moveKeyLabel+"$/d' /root/.ssh/authorized_keys", shortTimeout)
-				_, _ = r.sh(ctx, "rm -f "+moveKey+" "+moveKey+".pub "+moveKnown, shortTimeout)
-				if pullErr != nil {
-					if message, advice, ok := stageFailure(placed); ok {
-						return &StepError{Message: message, Advice: advice}
-					}
-					return pullErr
-				}
-				mark.Transferred = true
-				_, err = onOld(ctx, r, old, markCmdAt(markAt, *mark), shortTimeout)
-				return err
-			},
-			explain: func(_ error, output string) *StepError {
-				if containsAny(output, "Connection timed out", "Connection refused", "No route to host", "Could not resolve") {
-					return &StepError{
-						Message: "Новый сервер не достучался до старого",
-						Advice:  "Серверы друг друга не видят: старый принимает подключения не от всех. Разрешите на старом вход по SSH с адреса " + spec.NewIP + " и нажмите «Повторить».",
-					}
-				}
-				return &StepError{Message: "Папку перенести не получилось", Advice: "Нажмите «Повторить». Что ответили серверы — в «подробностях»."}
-			},
-		},
-		dnsStep(spec),
-		{
-			id: "start", title: "Wynd на новом сервере запущен",
-			do: func(ctx context.Context, r *Run) error {
-				if _, err := r.must(ctx, r.layout.ComposeCommand()+"up -d --quiet-pull 2>&1", packageTimeout); err != nil {
-					return err
-				}
-				if err := waitHealthy(ctx, r); err != nil {
-					return err
-				}
-				mark.Launched = true
-				if _, err := onOld(ctx, r, old, markCmdAt(markAt, *mark), shortTimeout); err != nil {
-					return err
-				}
-				if spec.Probe == nil {
-					return nil
-				}
-				r.note("проверяем сайт")
-				deadline := time.Now().Add(certWait)
-				for {
-					body, err := spec.Probe(ctx, "https://"+spec.Domain+"/api/v1/instance")
-					if err == nil && strings.Contains(body, `"version":"`+spec.Version+`"`) {
-						return nil
-					}
-					if time.Now().After(deadline) {
-						return &StepError{
-							Message: "Сайт " + spec.Domain + " не открывается с нового сервера",
-							Advice:  "Wynd на новом сервере запущен. Возможно, адрес ещё не везде сменился — подождите и нажмите «Повторить».",
-						}
-					}
-					if err := sleep(ctx, pollInterval); err != nil {
-						return err
-					}
-				}
-			},
-		},
-		{
-			id: "old", title: "Старый сервер",
-			do: func(ctx context.Context, r *Run) error {
-				if spec.Foreign != nil {
-					// Чужую установку не убираем и не помечаем (кадр 7з): только снимаем пометку.
-					_, err := onOld(ctx, r, old, "rm -f "+shQuote(markAt), shortTimeout)
-					return err
-				}
-				if spec.RemoveOld {
-					// Сертификат не отзываем: он переехал и работает на новом —
-					// или он чужой (9б2), и его судьба не наша. Файл сайта
-					// чужого веб-сервера тоже не наш: остаётся.
-					_, err := onOld(ctx, r, old, oldLayout.ComposeCommand()+"down 2>&1; rm -rf "+ShellPath(oldLayout.Root()), packageTimeout)
-					return err
-				}
-				_, err := onOld(ctx, r, old, "rm -f "+ShellPath(oldLayout.MoveMark())+" && date -u +%Y-%m-%dT%H:%M:%SZ > "+ShellPath(oldLayout.StoppedMark()), shortTimeout)
-				return err
-			},
+	stopStep := step{
+		id: "stop", title: "Сайт на старом остановлен",
+		do: func(ctx context.Context, r *Run) error {
+			_, err := onOld(ctx, r, old, markCmdAt(markAt, *mark)+" && "+stopOld, shortTimeout)
+			return err
 		},
 	}
+	transferStep := step{
+		id: "transfer", title: moved,
+		do: func(ctx context.Context, r *Run) error {
+			if mark.Transferred {
+				r.note("перенесено раньше")
+				return nil
+			}
+			out, err := r.must(ctx, "test -f "+moveKey+" || ssh-keygen -q -t ed25519 -N '' -C "+moveKeyLabel+" -f "+moveKey+"; cat "+moveKey+".pub", shortTimeout)
+			if err != nil {
+				return err
+			}
+			pub, ok := movePublicKey(out)
+			if !ok {
+				return &StepError{Message: "Новый сервер не назвал ключ для переноса", Advice: "Нажмите «Повторить»."}
+			}
+			hostKey, err := onOld(ctx, r, old, "cat /etc/ssh/ssh_host_ed25519_key.pub 2>/dev/null || cat /etc/ssh/ssh_host_ecdsa_key.pub", shortTimeout)
+			if err != nil {
+				return err
+			}
+			fields := strings.Fields(hostKey)
+			if len(fields) < 2 || !hostKeyRe.MatchString(fields[0]+" "+fields[1]) {
+				return &StepError{Message: "Старый сервер не назвал свой ключ", Advice: "Нажмите «Повторить»."}
+			}
+			// Старый отдаёт по этому ключу только архив папки Wynd.
+			line := transferKeyLine(sendTar, pub) + " " + moveKeyLabel
+			if _, err := onOld(ctx, r, old, "umask 077; mkdir -p /root/.ssh && grep -qF "+shQuote(pub)+" /root/.ssh/authorized_keys 2>/dev/null || printf '%s\\n' "+shQuote(line)+" >> /root/.ssh/authorized_keys", shortTimeout); err != nil {
+				return err
+			}
+			known := spec.OldIP + " " + fields[0] + " " + fields[1]
+			// Архив старого сервера — недоверенный: он принимается в
+			// промежуточный каталог, проверяется и только потом встаёт на
+			// место (moveStage; аудит 2026-11-29).
+			stage := moveStage{root: layout.Root(), oldIP: spec.OldIP, dataOnly: spec.DataOnly}
+			_, pullErr := r.must(ctx, stage.pullCmd(known), imageTimeout)
+			var placed string
+			if pullErr == nil {
+				var placeErr error
+				placed, placeErr = r.must(ctx, stage.placeCmd(), imageTimeout)
+				pullErr = placeErr
+			}
+			if pullErr == nil && spec.Image != nil {
+				// Данные приехали со своим uid/gid; контейнер запускается
+				// от пользователя образа. Находка переезда 2026-12-17:
+				// без выравнивания контейнер падал на /data/keys.
+				_, pullErr = r.must(ctx, dataOwnerCmd(spec.Image.Ref(spec.Version), layout.Data()), imageTimeout)
+			}
+			// Ключ — с обоих серверов, даже если перенос не вышел.
+			_, _ = onOld(ctx, r, old, "sed -i '/ "+moveKeyLabel+"$/d' /root/.ssh/authorized_keys", shortTimeout)
+			_, _ = r.sh(ctx, "rm -f "+moveKey+" "+moveKey+".pub "+moveKnown, shortTimeout)
+			if pullErr != nil {
+				if message, advice, ok := stageFailure(placed); ok {
+					return &StepError{Message: message, Advice: advice}
+				}
+				return pullErr
+			}
+			mark.Transferred = true
+			_, err = onOld(ctx, r, old, markCmdAt(markAt, *mark), shortTimeout)
+			return err
+		},
+		explain: func(_ error, output string) *StepError {
+			if containsAny(output, "Connection timed out", "Connection refused", "No route to host", "Could not resolve") {
+				return &StepError{
+					Message: "Новый сервер не достучался до старого",
+					Advice:  "Серверы друг друга не видят: старый принимает подключения не от всех. Разрешите на старом вход по SSH с адреса " + spec.NewIP + " и нажмите «Повторить».",
+				}
+			}
+			return &StepError{Message: "Папку перенести не получилось", Advice: "Нажмите «Повторить». Что ответили серверы — в «подробностях»."}
+		},
+	}
+	oldStep := step{
+		id: "old", title: "Старый сервер",
+		do: func(ctx context.Context, r *Run) error {
+			if spec.Foreign != nil {
+				// Чужую установку не убираем и не помечаем (кадр 7з): только снимаем пометку.
+				_, err := onOld(ctx, r, old, "rm -f "+shQuote(markAt), shortTimeout)
+				return err
+			}
+			if spec.RemoveOld {
+				// Сертификат не отзываем: он переехал и работает на новом —
+				// или он чужой (9б2), и его судьба не наша. Файл сайта
+				// чужого веб-сервера тоже не наш: остаётся.
+				_, err := onOld(ctx, r, old, oldLayout.ComposeCommand()+"down 2>&1; rm -rf "+ShellPath(oldLayout.Root()), packageTimeout)
+				return err
+			}
+			_, err := onOld(ctx, r, old, "rm -f "+ShellPath(oldLayout.MoveMark())+" && date -u +%Y-%m-%dT%H:%M:%SZ > "+ShellPath(oldLayout.StoppedMark()), shortTimeout)
+			return err
+		},
+	}
+	startStep := step{
+		id: "start", title: "Wynd на новом сервере запущен",
+		do: func(ctx context.Context, r *Run) error {
+			if _, err := r.must(ctx, r.layout.ComposeCommand()+"up -d --quiet-pull 2>&1", packageTimeout); err != nil {
+				return err
+			}
+			if err := waitHealthy(ctx, r); err != nil {
+				return err
+			}
+			mark.Launched = true
+			if _, err := onOld(ctx, r, old, markCmdAt(markAt, *mark), shortTimeout); err != nil {
+				return err
+			}
+			if spec.Probe == nil {
+				return nil
+			}
+			r.note("проверяем сайт")
+			deadline := time.Now().Add(certWait)
+			for {
+				body, err := spec.Probe(ctx, "https://"+spec.Domain+"/api/v1/instance")
+				if err == nil && strings.Contains(body, `"version":"`+spec.Version+`"`) {
+					return nil
+				}
+				if time.Now().After(deadline) {
+					return &StepError{
+						Message: "Сайт " + spec.Domain + " не открывается с нового сервера",
+						Advice:  "Wynd на новом сервере запущен. Возможно, адрес ещё не везде сменился — подождите и нажмите «Повторить».",
+					}
+				}
+				if err := sleep(ctx, pollInterval); err != nil {
+					return err
+				}
+			}
+		},
+	}
+
+	// Чужую непустую папку на новом не заливаем архивом: проверка та же,
+	// что у установки (C185).
+	list := []step{placeStep(Spec{}), {
+		id: "install", title: install,
+		do: func(ctx context.Context, r *Run) error {
+			if err := runStep(ctx, r, docker); err != nil {
+				return err
+			}
+			if err := runStep(ctx, r, image); err != nil {
+				return err
+			}
+			if !spec.DataOnly {
+				return nil
+			}
+			// Своя установка, как обычная: compose.yaml и Caddyfile
+			// Мастерской, папки данных и Caddy; данные приедут следом.
+			return runStep(ctx, r, files)
+		},
+	}}
+
+	if spec.Foreign == nil {
+		// Предкопия при работающем сайте, затем короткий синк после остановки.
+		stopStep.do = func(ctx context.Context, r *Run) error {
+			_, err := onOld(ctx, r, old, markCmdAt(markAt, *mark)+" && "+stopOld+" && touch "+ShellPath(moveDeltaFlag), shortTimeout)
+			return err
+		}
+		transferStep.do = func(ctx context.Context, r *Run) error {
+			if mark.Transferred {
+				r.note("перенесено раньше")
+				return nil
+			}
+			return presyncTransfer(ctx, r, old, spec, oldLayout, layout, mark, markAt)
+		}
+		transferStep.explain = presyncTransferExplain(spec)
+		oldClean := oldStep.do
+		oldStep.do = func(ctx context.Context, r *Run) error {
+			_, _ = onOld(ctx, r, old, "rm -f"+presyncOldFiles(true), shortTimeout)
+			return oldClean(ctx, r)
+		}
+		list = append(list, presyncPrecopyStep(old, oldLayout, layout, spec, mark))
+	}
+	list = append(list, stopStep, transferStep, dnsStep(spec), startStep, oldStep)
+	return list
 }
 
 // dnsStep ждёт, пока адрес сайта укажет на новый сервер (9в).
@@ -422,9 +447,12 @@ func CancelMoveAt(ctx context.Context, old, sess *Session, oldLayout, newLayout 
 		return r.log, err
 	}
 	_, _ = onOld(ctx, r, old, "sed -i '/ "+moveKeyLabel+"$/d' /root/.ssh/authorized_keys", shortTimeout)
+	if foreign == nil {
+		_, _ = onOld(ctx, r, old, "rm -f"+presyncOldFiles(true), shortTimeout)
+	}
 	if sess != nil {
 		// Промежуточный каталог приёма уходит вместе с папкой (moveStage).
-		_, _ = r.sh(ctx, "cd "+newLayout.ShellRoot()+" 2>/dev/null && docker compose down 2>&1; rm -rf "+ShellPath(newLayout.Root())+" "+ShellPath((moveStage{root: newLayout.Root()}).stageDir())+" "+moveKey+" "+moveKey+".pub "+moveKnown, packageTimeout)
+		_, _ = r.sh(ctx, "cd "+newLayout.ShellRoot()+" 2>/dev/null && docker compose down 2>&1; rm -rf "+ShellPath(newLayout.Root())+" "+ShellPath((moveStage{root: newLayout.Root()}).stageDir())+" "+moveKey+" "+moveKey+".pub "+moveKnown+" "+ShellPath(moveRecvSnar), packageTimeout)
 	}
 	return r.log, nil
 }

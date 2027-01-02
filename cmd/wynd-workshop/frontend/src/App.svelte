@@ -1084,21 +1084,34 @@
 				>Поставим Wynd {p.mplan.version}{dataOnly ? ' и Caddy' : ''} на новый сервер
 				<span class="ins-dim">— пока без данных и не запуская</span></MarkRow
 			>
-			<MarkRow mark="2"
+			{#if !p.mplan.foreign}
+				<MarkRow mark="2"
+					>Скопируем {dataOnly ? 'основные данные' : 'основную часть папки'} на новый сервер
+					<span class="ins-dim">— {gb(p.mplan.size)}, напрямую со старого, пока сайт работает</span></MarkRow
+				>
+			{/if}
+			<MarkRow mark={p.mplan.foreign ? '2' : '3'}
 				>Остановим сайт на старом <span class="ins-dim">— с этой минуты он не открывается</span
 				></MarkRow
 			>
-			<MarkRow mark="3"
-				>Перенесём {dataOnly ? 'данные' : 'папку'} Wynd на новый сервер
-				<span class="ins-dim">— {gb(p.mplan.size)}, напрямую со старого, мимо этого компьютера</span
-				></MarkRow
-			>
-			<MarkRow mark="4"
+			{#if p.mplan.foreign}
+				<MarkRow mark="3"
+					>Перенесём {dataOnly ? 'данные' : 'папку'} Wynd на новый сервер
+					<span class="ins-dim">— {gb(p.mplan.size)}, напрямую со старого, мимо этого компьютера</span
+					></MarkRow
+				>
+			{:else}
+				<MarkRow mark="4"
+					>Докопируем изменения на новый сервер
+					<span class="ins-dim">— напрямую со старого, мимо этого компьютера</span></MarkRow
+				>
+			{/if}
+			<MarkRow mark={p.mplan.foreign ? '4' : '5'}
 				>Вы смените адрес <span class="ins-dim"
 					>— у записи A для {p.mplan.domain} поставите {p.mplan.new_ip}</span
 				></MarkRow
 			>
-			<MarkRow mark="5"
+			<MarkRow mark={p.mplan.foreign ? '5' : '6'}
 				>{dataOnly
 					? 'Запустим Wynd на новом, получим сертификат сайта и проверим сайт'
 					: 'Запустим Wynd на новом и проверим сайт'}</MarkRow

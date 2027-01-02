@@ -382,7 +382,7 @@ export const SCENES: Scene[] = [
 	{ name: '9b-mplan-blocked', fake: { ...toPult(pult), MovePlan: () => ({ ...movePlan, ok: false, message: 'На новом сервере уже есть веб-сервер', advice: 'Уберите nginx.' }) }, acts: [...go, { click: 'Перенести' }, {destination:'new'}, { click: 'Подключиться и проверить' }] },
 	{ name: '9b-mplan', fake: toPult(pult), acts: [...go, { click: 'Перенести' }, {destination:'new'}, { click: 'Подключиться и проверить' }] },
 	{ name: '9b2-mplan-data', fake: { ...toPult(pult), MovePlan: () => ({ ...movePlan, data_only: true, old_proxy: 'nginx' }) }, acts: [...go, { click: 'Перенести' }, {destination:'new'}, { click: 'Подключиться и проверить' }] },
-	{ name: '9v-move', fake: { ...toPult(pult), StartMove: () => progress(steps(['Wynd на новом', 'done'], ['Сайт на старом остановлен', 'running'], ['Перенос', 'pending'])) }, acts: [...go, { click: 'Перенести' }, {destination:'new'}, { click: 'Подключиться и проверить' }, { click: 'Переехать' }] },
+	{ name: '9v-move', fake: { ...toPult(pult), StartMove: () => progress(steps(['Wynd на новом', 'done'], ['Данные скопированы заранее', 'done'], ['Сайт на старом остановлен', 'done'], ['Папка Wynd перенесена', 'running'], ['Ждём новый адрес', 'pending'])) }, acts: [...go, { click: 'Перенести' }, {destination:'new'}, { click: 'Подключиться и проверить' }, { click: 'Переехать' }] },
 	{
 		name: '9v-move-dns',
 		fake: { ...toPult(pult), StartMove: () => ({ ...progress(steps(['Перенос', 'done'])), steps: [{ id: 'dns', title: 'Ждём новый адрес', status: 'running', note: 'family.example.ru пока указывает на 45.144.64.241' }] }) },
@@ -401,7 +401,7 @@ export const SCENES: Scene[] = [
 		fake: {
 			...toPult(moving),
 			MovePlan: () => ({ ...movePlan, resume: true }),
-			StartMove: () => progress(steps(['Wynd на новом', 'done'], ['Сайт на старом остановлен', 'done'], ['Папка Wynd перенесена', 'done', 'перенесено раньше'], ['Ждём новый адрес', 'running']))
+			StartMove: () => progress(steps(['Wynd на новом', 'done'], ['Данные скопированы заранее', 'done'], ['Сайт на старом остановлен', 'done'], ['Папка Wynd перенесена', 'done', 'перенесено раньше'], ['Ждём новый адрес', 'running']))
 		},
 		acts: [...go, { click: 'Продолжить переезд' }, {destination:'new'}, { click: 'Подключиться и проверить' }]
 	},
