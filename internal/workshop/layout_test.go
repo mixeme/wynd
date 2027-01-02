@@ -449,3 +449,45 @@ func TestRollbackReportsBusyVolume(t *testing.T) {
 		}
 	}
 }
+
+func TestRollbackChecksAllVolumesBeforeRemovingAny(t *testing.T) {
+	const dockerStub = `
+docker() {
+  case "$1 $2" in
+    'volume ls') printf '%s\n' free busy ;;
+    'ps -aq')
+      if [ "$4" = volume=busy ]; then
+        [ "${CHECK_FAIL:-}" != yes ] || return 1
+        if [ -n "$HOLDER_PROJECT" ]; then echo holder; fi
+      fi
+      ;;
+    'container inspect') echo "$HOLDER_PROJECT" ;;
+    'volume rm') echo "removed:$3" ;;
+    *) return 1 ;;
+  esac
+}
+proj=ours
+`
+	cases := []struct {
+		name   string
+		setup  string
+		guard  string
+		want   string
+		forbid string
+		code   int
+	}{
+		{"foreign holder before shutdown", "HOLDER_PROJECT=other\n", foreignVolumesGuarded(), "WYND_VOLUME_BUSY", "continued", 0},
+		{"own holder will stop with compose", "HOLDER_PROJECT=ours\n", foreignVolumesGuarded(), "continued", "removed:", 0},
+		{"busy after shutdown preserves both volumes", "HOLDER_PROJECT=other\n", removeVolumesGuarded(), "WYND_VOLUME_BUSY", "removed:", 0},
+		{"all volumes free", "HOLDER_PROJECT=\n", removeVolumesGuarded(), "removed:free\nremoved:busy\ncontinued", "WYND_VOLUME_BUSY", 0},
+		{"unavailable inspection does not delete", "HOLDER_PROJECT=\nCHECK_FAIL=yes\n", removeVolumesGuarded(), "WYND_VOLUME_CHECK_FAILED", "removed:", 1},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			out, code := runStage(t, dockerStub+tc.setup+tc.guard+"\necho continued")
+			if code != tc.code || !strings.Contains(out, tc.want) || strings.Contains(out, tc.forbid) {
+				t.Fatalf("exit=%d, output=%q; want %q without %q", code, out, tc.want, tc.forbid)
+			}
+		})
+	}
+}
