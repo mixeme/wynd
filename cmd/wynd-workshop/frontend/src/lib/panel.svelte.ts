@@ -945,6 +945,20 @@ export class Panel {
 		await this.input.onprofileschange();
 	}
 
+	// C268: SSH-транспорт оборвался, мёртвая сессия в Go уже закрыта. Показываем
+	// для этого профиля обычное состояние отключённого сервера и сохраняем
+	// причину отказа; другие профили не затрагиваются.
+	connectionLost = (message?: string) => {
+		this.stopPoll();
+		this.plan = undefined;
+		this.inspection = undefined;
+		this.domainCheck = undefined;
+		this.failure = undefined;
+		this.connection = 'disconnected';
+		this.screen = 'offline';
+		this.operationError = message ?? '';
+	};
+
 	toPlan = async () => {
 		if (this.planning || !this.canPlan) return;
 		this.planning = true;

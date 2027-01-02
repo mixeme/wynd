@@ -369,9 +369,11 @@ export interface RemoteDirectoryFolder {
 
 export type RemoteDirectoryList =
 	| { ok: true; path: string; parent?: string; folders: RemoteDirectoryFolder[]; can_select: boolean; truncated?: boolean }
-	| { ok: false; message: string };
+	| { ok: false; message: string; disconnected?: boolean };
 
-export type RemoteDirectoryCreation = { ok: true; path: string } | { ok: false; message: string };
+export type RemoteDirectoryCreation =
+	| { ok: true; path: string }
+	| { ok: false; message: string; disconnected?: boolean };
 
 export interface ExternalSiteCheck {
 	ok: boolean;

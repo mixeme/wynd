@@ -35,11 +35,14 @@ export class InstallDirectories {
 	});
 	truncated = $derived(this.rows.some(row => this.expanded.includes(row.path) && this.lists[row.path]?.truncated));
 
-	constructor(private readonly api: Backend) {}
+	constructor(private readonly api: Backend, private readonly onDisconnected: (message: string) => void = () => {}) {}
 
 	private async browse(path: string, allowParent = false): Promise<DirectoryList> {
 		const result = await this.api.BrowseInstallDirectories(path);
-		if (!result.ok) throw new Error(result.message);
+		if (!result.ok) {
+			if (result.disconnected) this.onDisconnected(result.message);
+			throw new Error(result.message);
+		}
 		if (!allowParent && result.path !== path) {
 			throw new Error('Путь к папке изменился. Откройте выбор каталога заново.');
 		}
@@ -138,7 +141,10 @@ export class InstallDirectories {
 		try {
 			const list = this.lists[parent] ?? await this.browse(parent);
 			const result = await this.api.CreateInstallDirectory(parent, name);
-			if (!result.ok) throw new Error(result.message);
+			if (!result.ok) {
+				if (result.disconnected) this.onDisconnected(result.message);
+				throw new Error(result.message);
+			}
 			this.lists[parent] = this.addFolder(list, { name, has_folders: false, can_select: true });
 			const expanded = new Set(this.expanded);
 			for (let path = parent; path; path = this.lists[path].parent ?? '') expanded.add(path);

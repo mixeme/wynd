@@ -80,7 +80,10 @@
 		onmoved: (id) => onmoved(id)
 	});
 	const { api } = p;
-	const directories = new InstallDirectories(api);
+	const directories = new InstallDirectories(api, (message) => {
+		directories.close();
+		p.connectionLost(message);
+	});
 	const installDirectoryID = $derived(`install-directory-${profile.id}`);
 	const newFolderID = $derived(`new-folder-name-${profile.id}`);
 	const directoryAvailable = $derived(active && p.screen === 'inspect' && !p.knownRoot && !p.st?.installed);

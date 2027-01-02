@@ -2,6 +2,7 @@ package workshop
 
 import (
 	"context"
+	"errors"
 	"path"
 	"slices"
 	"strconv"
@@ -21,6 +22,9 @@ type RemoteDirectoryList struct {
 	CanSelect bool                    `json:"can_select"`
 	Truncated bool                    `json:"truncated,omitempty"`
 	Message   string                  `json:"message,omitempty"`
+	// Disconnected — отказ был обрывом SSH-транспорта: сессия уже закрыта,
+	// окно должно перестать показывать профиль подключённым.
+	Disconnected bool `json:"disconnected,omitempty"`
 }
 
 type RemoteDirectoryFolder struct {
@@ -30,9 +34,10 @@ type RemoteDirectoryFolder struct {
 }
 
 type RemoteDirectoryCreation struct {
-	OK      bool   `json:"ok"`
-	Path    string `json:"path,omitempty"`
-	Message string `json:"message,omitempty"`
+	OK           bool   `json:"ok"`
+	Path         string `json:"path,omitempty"`
+	Message      string `json:"message,omitempty"`
+	Disconnected bool   `json:"disconnected,omitempty"`
 }
 
 func (w *Wizard) BrowseInstallDirectories(ctx context.Context, directory string) RemoteDirectoryList {
@@ -45,7 +50,30 @@ func (w *Wizard) BrowseInstallDirectories(ctx context.Context, directory string)
 	if sess == nil {
 		return RemoteDirectoryList{Message: "Сначала подключитесь к серверу"}
 	}
-	return browseInstallDirectories(ctx, sess, directory)
+	list := browseInstallDirectories(ctx, sess, directory)
+	if list.Disconnected {
+		w.dropSession(sess)
+	}
+	return list
+}
+
+// dropSession закрывает и убирает мёртвую сессию этого профиля после обрыва
+// транспорта (C268): бейдж больше не врёт «Подключён», а следующее «Подключиться»
+// войдёт начисто. Сессии других профилей и сессия, уже заменённая новым входом,
+// не трогаются.
+func (w *Wizard) dropSession(sess *Session) {
+	_ = sess.Close()
+	w.mu.Lock()
+	if w.session == sess {
+		w.session = nil
+	}
+	w.mu.Unlock()
+}
+
+// transportLost — ошибка связи, а не таймаут команды (ErrTimeout) и не отмена
+// самого окна: при отмене контекста ExecWatch тоже оборачивает ErrUnreachable.
+func transportLost(ctx context.Context, err error) bool {
+	return err != nil && ctx.Err() == nil && errors.Is(err, ErrUnreachable)
 }
 
 // CreateInstallDirectory creates one folder inside the parent shown in the picker.
@@ -82,6 +110,10 @@ if [ -e "$name" ] || [ -L "$name" ]; then exit 3; fi
 exit 4`
 	result, err := sess.Exec(ctx, script, nil, shortTimeout)
 	if err != nil {
+		if transportLost(ctx, err) {
+			w.dropSession(sess)
+			return RemoteDirectoryCreation{Message: "Связь с сервером прервалась. Проверьте список папок перед повтором.", Disconnected: true}
+		}
 		return RemoteDirectoryCreation{Message: "Связь с сервером прервалась. Проверьте список папок перед повтором."}
 	}
 	switch result.Code {
@@ -124,7 +156,7 @@ done
 printf '\000'`
 	result, err := sess.Exec(ctx, script, nil, shortTimeout)
 	if err != nil {
-		return RemoteDirectoryList{Message: "Не удалось получить список папок на сервере"}
+		return RemoteDirectoryList{Message: "Не удалось получить список папок на сервере", Disconnected: transportLost(ctx, err)}
 	}
 	if result.Code != 0 {
 		return RemoteDirectoryList{Message: "Не удалось открыть каталог на сервере"}

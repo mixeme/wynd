@@ -1,6 +1,7 @@
 package workshop
 
 import (
+	"context"
 	"slices"
 	"strconv"
 	"strings"
@@ -111,5 +112,62 @@ func TestCreateInstallDirectoryRejectsInvalidPathsBeforeSSH(t *testing.T) {
 		if result := w.CreateInstallDirectory(t.Context(), test.parent, test.name); result.OK {
 			t.Errorf("accepted %q in %q: %+v", test.name, test.parent, result)
 		}
+	}
+}
+
+// C268: убитый сокет одного профиля помечает отказ Disconnected и закрывает
+// его мёртвую сессию, не трогая живую сессию другого профиля.
+func TestBrowseInstallDirectoriesDropsOnlyBrokenSession(t *testing.T) {
+	alive := dialTestHost(t, func(string, []byte) (string, int) {
+		return "/srv\x000wynd\x00\x00", 0
+	})
+	dead := dialTestHost(t, func(string, []byte) (string, int) {
+		return "", 0
+	})
+	wAlive := &Wizard{session: alive}
+	wDead := &Wizard{session: dead}
+
+	// Физический обрыв: закрываем транспорт до чтения каталога.
+	_ = dead.client.Close()
+	list := wDead.BrowseInstallDirectories(t.Context(), "/opt/wynd")
+	if list.OK || !list.Disconnected {
+		t.Fatalf("wanted Disconnected on broken transport, got %+v", list)
+	}
+	if wDead.session != nil {
+		t.Fatal("dead session kept in Wizard after transport drop")
+	}
+	// Повтор до переподключения — честное «сначала подключитесь», без ложного успеха.
+	if again := wDead.BrowseInstallDirectories(t.Context(), "/opt/wynd"); again.OK || again.Disconnected || again.Message != "Сначала подключитесь к серверу" {
+		t.Fatalf("after drop: %+v", again)
+	}
+	// Другой профиль продолжает читать свою сессию.
+	other := wAlive.BrowseInstallDirectories(t.Context(), "/srv")
+	if !other.OK || other.Disconnected || len(other.Folders) != 1 || other.Folders[0].Name != "wynd" {
+		t.Fatalf("other profile disturbed: %+v", other)
+	}
+}
+
+// Создание папки на убитом сокете тоже сбрасывает сессию и сообщает об обрыве.
+func TestCreateInstallDirectoryDropsBrokenSession(t *testing.T) {
+	dead := dialTestHost(t, func(string, []byte) (string, int) { return "", 0 })
+	w := &Wizard{session: dead}
+	_ = dead.client.Close()
+	res := w.CreateInstallDirectory(t.Context(), "/opt", "wynd")
+	if res.OK || !res.Disconnected || w.session != nil {
+		t.Fatalf("create on dead session: %+v, session=%v", res, w.session)
+	}
+}
+
+// Отмена контекста самого окна — не обрыв SSH: сессия остаётся живой.
+func TestBrowseInstallDirectoriesContextCancelKeepsSession(t *testing.T) {
+	sess := dialTestHost(t, func(string, []byte) (string, int) {
+		return "/opt\x000wynd\x00\x00", 0
+	})
+	w := &Wizard{session: sess}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	list := w.BrowseInstallDirectories(ctx, "/opt/wynd")
+	if list.Disconnected || w.session != sess {
+		t.Fatalf("caller cancel dropped healthy session: %+v", list)
 	}
 }

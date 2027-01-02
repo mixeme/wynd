@@ -846,3 +846,50 @@ test('approved first launch keeps its primary action in the bottom panel', async
 	assert.equal(ui.elements('.ins-welcome button').length, 0);
 	assert.equal(ui.dom.window.getComputedStyle(footer).marginTop, 'auto');
 });
+
+test('C268: SSH transport drop switches only that profile to disconnected and reconnects cleanly', async (t) => {
+	const cleanReport = { ok: true, report: { ...report.report, findings: [] } };
+	let dropB = false;
+	const ui = await open(t, [profile('a'), profile('b')], {
+		Inspect: () => cleanReport,
+		BrowseInstallDirectories: (id, path) => {
+			if (id === 'b' && dropB) {
+				return { ok: false, message: 'Не удалось получить список папок на сервере', disconnected: true };
+			}
+			return { ok: true, path: '/opt', parent: '/', folders: [], can_select: true };
+		}
+	});
+	const railStatus = (id) => {
+		const entry = ui.dom.window.document.querySelector(`.ins-server-entry[data-profile="${id}"]`);
+		return entry.querySelectorAll('small').item(1).textContent;
+	};
+	const callsOf = (name) => ui.calls.filter(([n]) => n === name);
+
+	for (const id of ['a', 'b']) {
+		await ui.select(id);
+		await ui.click('Подключиться');
+	}
+	assert.equal(railStatus('a'), 'Подключён');
+	assert.equal(railStatus('b'), 'Подключён');
+
+	await ui.click('Установить Wynd');
+	assert.ok(ui.elements('input[aria-label="Каталог на сервере"]').length === 1);
+	dropB = true;
+	await ui.click('Выбрать…');
+
+	// Второй профиль честно показывает отключение и кнопку подключения, первый жив.
+	assert.equal(railStatus('b'), 'Нет подключения');
+	assert.equal(railStatus('a'), 'Подключён');
+	assert.ok(ui.elements('h2').some((e) => e.textContent === 'Подключитесь, чтобы проверить сервер'));
+	assert.equal(ui.elements('button').filter((b) => b.textContent.trim() === 'Отключиться' && !b.closest('.ins-hidden')).length, 0);
+	assert.ok(ui.elements('[role="alert"]').some((e) => e.textContent.includes('Не удалось получить список папок на сервере')));
+	// Мёртвую сессию повторно не дёргали RPC Disconnect — закрыла её Go-сторона.
+	assert.equal(callsOf('Disconnect').length, 0);
+
+	// Повторное подключение идёт заново именно для b и снова даёт «Подключён».
+	dropB = false;
+	await ui.click('Подключиться');
+	assert.deepEqual(callsOf('Connect').map((c) => c[1]), ['a', 'b', 'b']);
+	assert.equal(railStatus('b'), 'Подключён');
+	assert.equal(railStatus('a'), 'Подключён');
+});
