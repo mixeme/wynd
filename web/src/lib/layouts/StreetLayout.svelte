@@ -367,7 +367,11 @@
 		onemptychange?.(empty, {
 			facts: streetFacts,
 			session: streetSession
-				? { email: streetSession.email, name: streetSession.name, host: displayHost(streetSession.origin) }
+				? {
+						email: streetSession.email,
+						name: streetSession.name,
+						host: displayHost(streetSession.origin)
+					}
 				: null
 		})
 	);

@@ -4,7 +4,11 @@
 	import { navigateBack } from '$lib/navigation/up';
 	import { detailEntryOptions } from '$lib/navigation/detailEntry';
 	import { resolveCircleOrigin } from '$lib/circles/origin';
-	import { fetchCircleSettings, loadSettingsBundleCached, type CircleSettings } from '$lib/circles/settings';
+	import {
+		fetchCircleSettings,
+		loadSettingsBundleCached,
+		type CircleSettings
+	} from '$lib/circles/settings';
 	import { isTransportError } from '$lib/queue/transport';
 	import { registerRefetch } from '$lib/sync/sync';
 	import Loading from '$ui/Loading.svelte';
@@ -23,7 +27,9 @@
 	const isOwner = $derived(ready && permissions?.settings?.is_owner === true);
 	const canInvite = $derived(
 		isOwner ||
-			(ready && permissions?.settings?.status === 'active' && permissions.settings.invite_who === 'all')
+			(ready &&
+				permissions?.settings?.status === 'active' &&
+				permissions.settings.invite_who === 'all')
 	);
 
 	// Права принадлежат конкретному кругу. При переходе между кругами не

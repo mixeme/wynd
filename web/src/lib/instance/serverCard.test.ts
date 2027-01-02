@@ -56,7 +56,7 @@ describe('server card information', () => {
 		const fresh = { ...known, name: 'Новое имя', allow_name_erasure: undefined };
 		vi.mocked(fetchInstance).mockResolvedValue(fresh);
 		vi.mocked(putSnapshot).mockRejectedValue(new Error('no storage'));
-		expect(await loadServerCard('')).toEqual({ info: fresh });
+		expect(await loadServerCard('', '0.78.0')).toEqual({ info: fresh });
 	});
 
 	// C123, шаг 5: сервер без CORS слышен, но браузер не пускает вход с чужого

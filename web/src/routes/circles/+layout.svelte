@@ -58,7 +58,11 @@
 
 <PayGateLayout>
 	{#if split}
-		<CirclesSplitLayout empty={street} {ladder} emptyContent={railWelcome ? fullWelcome : undefined}>
+		<CirclesSplitLayout
+			empty={street}
+			{ladder}
+			emptyContent={railWelcome ? fullWelcome : undefined}
+		>
 			{#snippet sidebar()}
 				{#if settings}
 					<CircleSettingsNav />
@@ -98,7 +102,8 @@
 		{/each}
 		{#if streetWelcome.session}
 			<Hint class="mt-16" centered>
-				Вы вошли как {streetWelcome.session.email}<br />в «{streetWelcome.session.name}» · {streetWelcome.session.host}
+				Вы вошли как {streetWelcome.session.email}<br />в «{streetWelcome.session.name}» · {streetWelcome
+					.session.host}
 			</Hint>
 		{/if}
 	</div>

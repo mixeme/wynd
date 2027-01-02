@@ -529,7 +529,9 @@ describe('StreetLayout: прокрутка при возврате «Назад�
 describe('StreetLayout: пустая улица на рейле 76 px (C267)', () => {
 	it('compactEmpty оставляет иконки действий и «+», а факты и сессию отдаёт каркасу', async () => {
 		const { loadStreet, loadStreetCached } = await import('$lib/circles/circles');
-		const emptyData = { circles: [], groups: [] } as unknown as Awaited<ReturnType<typeof loadStreet>>;
+		const emptyData = { circles: [], groups: [] } as unknown as Awaited<
+			ReturnType<typeof loadStreet>
+		>;
 		vi.mocked(loadStreetCached).mockResolvedValueOnce(emptyData);
 		vi.mocked(loadStreet).mockResolvedValue(emptyData);
 		const seen: Array<{ empty: boolean; facts: number; email?: string }> = [];

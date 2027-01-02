@@ -63,22 +63,29 @@ describe('wide circle settings permissions', () => {
 		{ owner: false, policy: 'all', status: 'active', expected: restricted.slice(0, 2) },
 		{ owner: false, policy: 'all', status: 'left_with_access', expected: [] },
 		{ owner: true, policy: 'owner', status: 'active', expected: restricted }
-	])('shows applicable actions for $status / $owner / $policy', async ({ owner, policy, status, expected }) => {
-		mocks.fetchSettings.mockResolvedValue({ is_owner: owner, invite_who: policy, status });
-		open();
-		expect(visibleRestricted()).toEqual([]);
-		await vi.waitFor(() => {
-			expect(target.textContent).toContain('Кто вы в этом круге');
-			expect(visibleRestricted()).toEqual(expected);
-		});
-		expect(mocks.fetchSettings).toHaveBeenCalledWith('', 'circle');
-	});
+	])(
+		'shows applicable actions for $status / $owner / $policy',
+		async ({ owner, policy, status, expected }) => {
+			mocks.fetchSettings.mockResolvedValue({ is_owner: owner, invite_who: policy, status });
+			open();
+			expect(visibleRestricted()).toEqual([]);
+			await vi.waitFor(() => {
+				expect(target.textContent).toContain('Кто вы в этом круге');
+				expect(visibleRestricted()).toEqual(expected);
+			});
+			expect(mocks.fetchSettings).toHaveBeenCalledWith('', 'circle');
+		}
+	);
 
 	it('updates the open menu when synced permissions change', async () => {
 		mocks.fetchSettings.mockResolvedValue({ is_owner: false, invite_who: 'all', status: 'active' });
 		open();
 		await vi.waitFor(() => expect(visibleRestricted()).toEqual(restricted.slice(0, 2)));
-		mocks.fetchSettings.mockResolvedValue({ is_owner: false, invite_who: 'owner', status: 'active' });
+		mocks.fetchSettings.mockResolvedValue({
+			is_owner: false,
+			invite_who: 'owner',
+			status: 'active'
+		});
 		await refresh();
 		flushSync();
 		expect(visibleRestricted()).toEqual([]);
