@@ -1,0 +1,1088 @@
+{
+  "mode": "v5",
+  "sourceCommit": "43918dadf19bf947e5955bd100ff4d3894e328f6",
+  "capturedRouteSha256": "156d13fc94d504e705bc1ca37da23eb93a68f799050293038a13f50e4ef6b7d3",
+  "webBase": "http://127.0.0.1:60892",
+  "manifest": [
+    {
+      "file": "p88-v5-390-empty.png",
+      "scene": "empty",
+      "width": 390,
+      "height": 780,
+      "dpr": 1,
+      "theme": "light",
+      "sha256": "8de225b4085b72388c0c6f4ce209bf25b7a37aa80e745e7a1c0194056efe4cec",
+      "geometry": {
+        "title": "Войти на сервер",
+        "slot": {
+          "x": 0,
+          "y": 48,
+          "w": 390,
+          "h": 100,
+          "bottom": 148
+        },
+        "addrLabelText": "Адрес сервера или приглашение",
+        "addrLabel": {
+          "x": 16,
+          "y": 164,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 180.7
+        },
+        "addrInput": {
+          "x": 16,
+          "y": 184.7,
+          "w": 358,
+          "h": 44.1,
+          "bottom": 228.8
+        },
+        "addrValue": "",
+        "placeholder": "wynd.example.org",
+        "mailLabel": {
+          "x": 16,
+          "y": 290.3,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 307
+        },
+        "codeBtn": {
+          "x": 16,
+          "y": 399.3,
+          "w": 358,
+          "h": 49.6,
+          "bottom": 448.8
+        },
+        "codeDisabled": true,
+        "qrBtn": {
+          "x": 16,
+          "y": 464.8,
+          "w": 358,
+          "h": 49.6,
+          "bottom": 514.4
+        },
+        "lastBottom": 580,
+        "formBodyOverflowY": false,
+        "cardVisible": {
+          "x": 16,
+          "y": 62,
+          "w": 358,
+          "h": 86,
+          "bottom": 148
+        },
+        "barBottom": 48,
+        "formBodyRect": {
+          "x": 0,
+          "y": 48,
+          "w": 390,
+          "h": 732,
+          "bottom": 780
+        },
+        "overflowX": false,
+        "text": "Войти на сервер Сервер пока не указан Введите адрес или приглашение Название и режим входа появятся здесь АДРЕС СЕРВЕРА ИЛИ ПРИГЛАШЕНИЕ Сервер хранит данные незашифрованными. Выбирайте сервер, которому доверяете, или запустите свой. ПОЧТА Пришлём код для входа. Пароля нет. Получить код Сканировать QR-код Фото с QR-кодом"
+      }
+    },
+    {
+      "file": "p88-v5-390-ready.png",
+      "scene": "ready",
+      "width": 390,
+      "height": 780,
+      "dpr": 1,
+      "theme": "light",
+      "sha256": "39cdb699d6ada15970e257217ef6779d22d9e61c5d5f5660757d5fd218767ee7",
+      "geometry": {
+        "title": "Войти на сервер",
+        "slot": {
+          "x": 0,
+          "y": 48,
+          "w": 390,
+          "h": 100,
+          "bottom": 148
+        },
+        "addrLabelText": "Адрес сервера или приглашение",
+        "addrLabel": {
+          "x": 16,
+          "y": 164,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 180.7
+        },
+        "addrInput": {
+          "x": 16,
+          "y": 184.7,
+          "w": 358,
+          "h": 44.1,
+          "bottom": 228.8
+        },
+        "addrValue": "home.example.org",
+        "placeholder": "wynd.example.org",
+        "mailLabel": {
+          "x": 16,
+          "y": 290.3,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 307
+        },
+        "codeBtn": {
+          "x": 16,
+          "y": 399.3,
+          "w": 358,
+          "h": 49.6,
+          "bottom": 448.8
+        },
+        "codeDisabled": false,
+        "qrBtn": {
+          "x": 16,
+          "y": 464.8,
+          "w": 358,
+          "h": 49.6,
+          "bottom": 514.4
+        },
+        "lastBottom": 580,
+        "formBodyOverflowY": false,
+        "cardVisible": {
+          "x": 16,
+          "y": 62,
+          "w": 358,
+          "h": 86,
+          "bottom": 148
+        },
+        "barBottom": 48,
+        "formBodyRect": {
+          "x": 0,
+          "y": 48,
+          "w": 390,
+          "h": 732,
+          "bottom": 780
+        },
+        "overflowX": false,
+        "text": "Войти на сервер Дом Ани home.example.org Открыт для новых АДРЕС СЕРВЕРА ИЛИ ПРИГЛАШЕНИЕ Сервер хранит данные незашифрованными. Выбирайте сервер, которому доверяете, или запустите свой. ПОЧТА Пришлём код для входа. Пароля нет. Получить код Сканировать QR-код Фото с QR-кодом"
+      }
+    },
+    {
+      "file": "p88-v5-390-invite.png",
+      "scene": "invite",
+      "width": 390,
+      "height": 780,
+      "dpr": 1,
+      "theme": "light",
+      "sha256": "a9ab894f196f7b7b2177dd63e2752858d0ce2e5d796ae031461da9206c66b885",
+      "geometry": {
+        "title": "Войти на сервер",
+        "slot": {
+          "x": 0,
+          "y": 48,
+          "w": 390,
+          "h": 100,
+          "bottom": 148
+        },
+        "addrLabelText": "Адрес сервера или приглашение",
+        "addrLabel": {
+          "x": 16,
+          "y": 164,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 180.7
+        },
+        "addrInput": {
+          "x": 16,
+          "y": 184.7,
+          "w": 358,
+          "h": 44.1,
+          "bottom": 228.8
+        },
+        "addrValue": "invite.example.org",
+        "placeholder": "wynd.example.org",
+        "mailLabel": {
+          "x": 16,
+          "y": 298.3,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 315
+        },
+        "codeBtn": {
+          "x": 16,
+          "y": 380.5,
+          "w": 358,
+          "h": 49.6,
+          "bottom": 430.1
+        },
+        "codeDisabled": false,
+        "qrBtn": {
+          "x": 16,
+          "y": 446.1,
+          "w": 358,
+          "h": 49.6,
+          "bottom": 495.7
+        },
+        "lastBottom": 561.2,
+        "formBodyOverflowY": false,
+        "cardVisible": {
+          "x": 16,
+          "y": 62,
+          "w": 358,
+          "h": 86,
+          "bottom": 148
+        },
+        "barBottom": 48,
+        "formBodyRect": {
+          "x": 0,
+          "y": 48,
+          "w": 390,
+          "h": 732,
+          "bottom": 780
+        },
+        "overflowX": false,
+        "text": "Войти на сервер Дом Ани invite.example.org Только по приглашению АДРЕС СЕРВЕРА ИЛИ ПРИГЛАШЕНИЕ Для регистрации нужна ссылка-приглашение. Если вы уже на этом сервере — войдите своей почтой. ПОЧТА Получить код Сканировать QR-код Фото с QR-кодом"
+      }
+    },
+    {
+      "file": "p88-v5-390-closed.png",
+      "scene": "closed",
+      "width": 390,
+      "height": 780,
+      "dpr": 1,
+      "theme": "light",
+      "sha256": "4e41aba5be1f364fd0e8d9ed84a2d5aa4ea809019a9831ee55770cbf23bcf9d2",
+      "geometry": {
+        "title": "Войти на сервер",
+        "slot": {
+          "x": 0,
+          "y": 48,
+          "w": 390,
+          "h": 100,
+          "bottom": 148
+        },
+        "addrLabelText": "Адрес сервера или приглашение",
+        "addrLabel": {
+          "x": 16,
+          "y": 164,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 180.7
+        },
+        "addrInput": {
+          "x": 16,
+          "y": 184.7,
+          "w": 358,
+          "h": 44.1,
+          "bottom": 228.8
+        },
+        "addrValue": "closed.example.org",
+        "placeholder": "wynd.example.org",
+        "mailLabel": {
+          "x": 16,
+          "y": 298.3,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 315
+        },
+        "codeBtn": {
+          "x": 16,
+          "y": 380.5,
+          "w": 358,
+          "h": 49.6,
+          "bottom": 430.1
+        },
+        "codeDisabled": false,
+        "qrBtn": {
+          "x": 16,
+          "y": 446.1,
+          "w": 358,
+          "h": 49.6,
+          "bottom": 495.7
+        },
+        "lastBottom": 561.2,
+        "formBodyOverflowY": false,
+        "cardVisible": {
+          "x": 16,
+          "y": 62,
+          "w": 358,
+          "h": 86,
+          "bottom": 148
+        },
+        "barBottom": 48,
+        "formBodyRect": {
+          "x": 0,
+          "y": 48,
+          "w": 390,
+          "h": 732,
+          "bottom": 780
+        },
+        "overflowX": false,
+        "text": "Войти на сервер Дом Ани closed.example.org Регистрация закрыта АДРЕС СЕРВЕРА ИЛИ ПРИГЛАШЕНИЕ Регистрация на этом сервере закрыта. Если вы уже на этом сервере — войдите своей почтой. ПОЧТА Получить код Сканировать QR-код Фото с QR-кодом"
+      }
+    },
+    {
+      "file": "p88-v5-390-unavailable.png",
+      "scene": "unavailable",
+      "width": 390,
+      "height": 780,
+      "dpr": 1,
+      "theme": "light",
+      "sha256": "66b3c693304f093d8e01ceb538ac9d60a6d1fc0f36574261ed9223dfd1548f23",
+      "geometry": {
+        "title": "Войти на сервер",
+        "slot": {
+          "x": 0,
+          "y": 48,
+          "w": 390,
+          "h": 100,
+          "bottom": 148
+        },
+        "addrLabelText": "Адрес сервера или приглашение",
+        "addrLabel": {
+          "x": 16,
+          "y": 164,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 180.7
+        },
+        "addrInput": {
+          "x": 16,
+          "y": 184.7,
+          "w": 358,
+          "h": 44.1,
+          "bottom": 228.8
+        },
+        "addrValue": "offline.example.org",
+        "placeholder": "wynd.example.org",
+        "mailLabel": {
+          "x": 16,
+          "y": 290.3,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 307
+        },
+        "codeBtn": {
+          "x": 16,
+          "y": 399.3,
+          "w": 358,
+          "h": 49.6,
+          "bottom": 448.8
+        },
+        "codeDisabled": true,
+        "qrBtn": {
+          "x": 16,
+          "y": 464.8,
+          "w": 358,
+          "h": 49.6,
+          "bottom": 514.4
+        },
+        "lastBottom": 580,
+        "formBodyOverflowY": false,
+        "cardVisible": {
+          "x": 16,
+          "y": 62,
+          "w": 358,
+          "h": 86,
+          "bottom": 148
+        },
+        "barBottom": 48,
+        "formBodyRect": {
+          "x": 0,
+          "y": 48,
+          "w": 390,
+          "h": 732,
+          "bottom": 780
+        },
+        "overflowX": false,
+        "text": "Войти на сервер Сервер offline.example.org Сервер не отвечает АДРЕС СЕРВЕРА ИЛИ ПРИГЛАШЕНИЕ Сервер хранит данные незашифрованными. Выбирайте сервер, которому доверяете, или запустите свой. ПОЧТА Пришлём код для входа. Пароля нет. Получить код Сканировать QR-код Фото с QR-кодом"
+      }
+    },
+    {
+      "file": "p88-v5-390-checking.png",
+      "scene": "checking",
+      "width": 390,
+      "height": 780,
+      "dpr": 1,
+      "theme": "light",
+      "sha256": "fd002ed3facc913c5d9e7e899fb6a00091bec36c0b866a6e5080883b72626571",
+      "geometry": {
+        "title": "Войти на сервер",
+        "slot": {
+          "x": 0,
+          "y": 48,
+          "w": 390,
+          "h": 100,
+          "bottom": 148
+        },
+        "addrLabelText": "Адрес сервера или приглашение",
+        "addrLabel": {
+          "x": 16,
+          "y": 164,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 180.7
+        },
+        "addrInput": {
+          "x": 16,
+          "y": 184.7,
+          "w": 358,
+          "h": 44.1,
+          "bottom": 228.8
+        },
+        "addrValue": "checking.example.org",
+        "placeholder": "wynd.example.org",
+        "mailLabel": {
+          "x": 16,
+          "y": 290.3,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 307
+        },
+        "codeBtn": {
+          "x": 16,
+          "y": 399.3,
+          "w": 358,
+          "h": 49.6,
+          "bottom": 448.8
+        },
+        "codeDisabled": true,
+        "qrBtn": {
+          "x": 16,
+          "y": 464.8,
+          "w": 358,
+          "h": 49.6,
+          "bottom": 514.4
+        },
+        "lastBottom": 580,
+        "formBodyOverflowY": false,
+        "cardVisible": {
+          "x": 16,
+          "y": 62,
+          "w": 358,
+          "h": 86,
+          "bottom": 148
+        },
+        "barBottom": 48,
+        "formBodyRect": {
+          "x": 0,
+          "y": 48,
+          "w": 390,
+          "h": 732,
+          "bottom": 780
+        },
+        "overflowX": false,
+        "text": "Войти на сервер Сервер checking.example.org Проверяем связь… АДРЕС СЕРВЕРА ИЛИ ПРИГЛАШЕНИЕ Сервер хранит данные незашифрованными. Выбирайте сервер, которому доверяете, или запустите свой. ПОЧТА Пришлём код для входа. Пароля нет. Получить код Сканировать QR-код Фото с QR-кодом"
+      }
+    },
+    {
+      "file": "p88-v5-390-foreign-link.png",
+      "scene": "foreign-link",
+      "width": 390,
+      "height": 780,
+      "dpr": 1,
+      "theme": "light",
+      "sha256": "bf4b0f7035531cb05ca34c94aa0fc50ebafd79e823db5a0a1c3c5d2af0166ea8",
+      "geometry": {
+        "title": "Войти на сервер",
+        "slot": {
+          "x": 0,
+          "y": 48,
+          "w": 390,
+          "h": 100,
+          "bottom": 148
+        },
+        "addrLabelText": "Адрес сервера или приглашение",
+        "addrLabel": {
+          "x": 16,
+          "y": 164,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 180.7
+        },
+        "addrInput": {
+          "x": 16,
+          "y": 184.7,
+          "w": 358,
+          "h": 44.1,
+          "bottom": 228.8
+        },
+        "addrValue": "home.example.org",
+        "placeholder": "wynd.example.org",
+        "mailLabel": {
+          "x": 16,
+          "y": 290.3,
+          "w": 358,
+          "h": 16.7,
+          "bottom": 307
+        },
+        "codeBtn": {
+          "x": 16,
+          "y": 399.3,
+          "w": 358,
+          "h": 49.6,
+          "bottom": 448.8
+        },
+        "codeDisabled": false,
+        "qrBtn": {
+          "x": 16,
+          "y": 464.8,
+          "w": 358,
+          "h": 49.6,
+          "bottom": 514.4
+        },
+        "lastBottom": 580,
+        "formBodyOverflowY": false,
+        "cardVisible": {
+          "x": 16,
+          "y": 62,
+          "w": 358,
+          "h": 86,
+          "bottom": 148
+        },
+        "barBottom": 48,
+        "formBodyRect": {
+          "x": 0,
+          "y": 48,
+          "w": 390,
+          "h": 732,
+          "bottom": 780
+        },
+        "overflowX": false,
+        "text": "Войти на сервер Дом Ани home.example.org Открыт для новых АДРЕС СЕРВЕРА ИЛИ ПРИГЛАШЕНИЕ Сервер хранит данные незашифрованными. Выбирайте сервер, которому доверяете, или запустите свой. ПОЧТА Пришлём код для входа. Пароля нет. Получить код Сканировать QR-код Фото с QR-кодом Ссылка ведёт на другой сервер (https://other.example.org) — откройте её там"
+      }
+    },
+    {
+      "file": "p88-v5-900-empty.png",
+      "scene": "empty",
+      "width": 900,
+      "height": 700,
+      "dpr": 1,
+      "theme": "light",
+      "sha256": "12ad812bf66ac9f99705278b94a0bcd7b930c7c81f374ab8d466106fbafb8624",
+      "geometry": {
+        "title": "Войти на сервер",
+        "slot": {
+          "x": 90,
+          "y": 48,
+          "w": 720,
+          "h": 100,
+          "bottom": 148
+        },
+        "addrLabelText": "Адрес сервера или приглашение",
+        "addrLabel": {
+          "x": 106,
+          "y": 164,
+          "w": 688,
+          "h": 16.7,
+          "bottom": 180.7
+        },
+        "addrInput": {
+          "x": 106,
+          "y": 184.7,
+          "w": 688,
+          "h": 44.1,
+          "bottom": 228.8
+        },
+        "addrValue": "",
+        "placeholder": "wynd.example.org",
+        "mailLabel": {
+          "x": 106,
+          "y": 271.5,
+          "w": 688,
+          "h": 16.7,
+          "bottom": 288.2
+        },
+        "codeBtn": {
+          "x": 106,
+          "y": 380.5,
+          "w": 688,
+          "h": 49.6,
+          "bottom": 430.1
+        },
+        "codeDisabled": true,
+        "qrBtn": {
+          "x": 106,
+          "y": 446.1,
+          "w": 688,
+          "h": 49.6,
+          "bottom": 495.7
+        },
+        "lastBottom": 561.2,
+        "formBodyOverflowY": false,
+        "cardVisible": {
+          "x": 106,
+          "y": 62,
+          "w": 688,
+          "h": 86,
+          "bottom": 148
+        },
+        "barBottom": 48,
+        "formBodyRect": {
+          "x": 90,
+          "y": 48,
+          "w": 720,
+          "h": 652,
+          "bottom": 700
+        },
+        "overflowX": false,
+        "text": "Войти на сервер Сервер пока не указан Введите адрес или приглашение Название и режим входа появятся здесь АДРЕС СЕРВЕРА ИЛИ ПРИГЛАШЕНИЕ Сервер хранит данные незашифрованными. Выбирайте сервер, которому доверяете, или запустите свой. ПОЧТА Пришлём код для входа. Пароля нет. Получить код Сканировать QR-код Фото с QR-кодом"
+      }
+    },
+    {
+      "file": "p88-v5-900-ready.png",
+      "scene": "ready",
+      "width": 900,
+      "height": 700,
+      "dpr": 1,
+      "theme": "light",
+      "sha256": "09c9b24b2018d0fe801fb97005ba38648c26aad05201f02664893ea6df0a7780",
+      "geometry": {
+        "title": "Войти на сервер",
+        "slot": {
+          "x": 90,
+          "y": 48,
+          "w": 720,
+          "h": 100,
+          "bottom": 148
+        },
+        "addrLabelText": "Адрес сервера или приглашение",
+        "addrLabel": {
+          "x": 106,
+          "y": 164,
+          "w": 688,
+          "h": 16.7,
+          "bottom": 180.7
+        },
+        "addrInput": {
+          "x": 106,
+          "y": 184.7,
+          "w": 688,
+          "h": 44.1,
+          "bottom": 228.8
+        },
+        "addrValue": "home.example.org",
+        "placeholder": "wynd.example.org",
+        "mailLabel": {
+          "x": 106,
+          "y": 271.5,
+          "w": 688,
+          "h": 16.7,
+          "bottom": 288.2
+        },
+        "codeBtn": {
+          "x": 106,
+          "y": 380.5,
+          "w": 688,
+          "h": 49.6,
+          "bottom": 430.1
+        },
+        "codeDisabled": false,
+        "qrBtn": {
+          "x": 106,
+          "y": 446.1,
+          "w": 688,
+          "h": 49.6,
+          "bottom": 495.7
+        },
+        "lastBottom": 561.2,
+        "formBodyOverflowY": false,
+        "cardVisible": {
+          "x": 106,
+          "y": 62,
+          "w": 688,
+          "h": 86,
+          "bottom": 148
+        },
+        "barBottom": 48,
+        "formBodyRect": {
+          "x": 90,
+          "y": 48,
+          "w": 720,
+          "h": 652,
+          "bottom": 700
+        },
+        "overflowX": false,
+        "text": "Войти на сервер Дом Ани home.example.org Открыт для новых АДРЕС СЕРВЕРА ИЛИ ПРИГЛАШЕНИЕ Сервер хранит данные незашифрованными. Выбирайте сервер, которому доверяете, или запустите свой. ПОЧТА Пришлём код для входа. Пароля нет. Получить код Сканировать QR-код Фото с QR-кодом"
+      }
+    },
+    {
+      "file": "p88-v5-900-invite.png",
+      "scene": "invite",
+      "width": 900,
+      "height": 700,
+      "dpr": 1,
+      "theme": "light",
+      "sha256": "fa9b2a14394187e377c7a97bcc2a024a2e53987cec9860afd0b428347ca17213",
+      "geometry": {
+        "title": "Войти на сервер",
+        "slot": {
+          "x": 90,
+          "y": 48,
+          "w": 720,
+          "h": 100,
+          "bottom": 148
+        },
+        "addrLabelText": "Адрес сервера или приглашение",
+        "addrLabel": {
+          "x": 106,
+          "y": 164,
+          "w": 688,
+          "h": 16.7,
+          "bottom": 180.7
+        },
+        "addrInput": {
+          "x": 106,
+          "y": 184.7,
+          "w": 688,
+          "h": 44.1,
+          "bottom": 228.8
+        },
+        "addrValue": "invite.example.org",
+        "placeholder": "wynd.example.org",
+        "mailLabel": {
+          "x": 106,
+          "y": 279.5,
+          "w": 688,
+          "h": 16.7,
+          "bottom": 296.2
+        },
+        "codeBtn": {
+          "x": 106,
+          "y": 361.8,
+          "w": 688,
+          "h": 49.6,
+          "bottom": 411.3
+        },
+        "codeDisabled": false,
+        "qrBtn": {
+          "x": 106,
+          "y": 427.3,
+          "w": 688,
+          "h": 49.6,
+          "bottom": 476.9
+        },
+        "lastBottom": 542.5,
+        "formBodyOverflowY": false,
+        "cardVisible": {
+          "x": 106,
+          "y": 62,
+          "w": 688,
+          "h": 86,
+          "bottom": 148
+        },
+        "barBottom": 48,
+        "formBodyRect": {
+          "x": 90,
+          "y": 48,
+          "w": 720,
+          "h": 652,
+          "bottom": 700
+        },
+        "overflowX": false,
+        "text": "Войти на сервер Дом Ани invite.example.org Только по приглашению АДРЕС СЕРВЕРА ИЛИ ПРИГЛАШЕНИЕ Для регистрации нужна ссылка-приглашение. Если вы уже на этом сервере — войдите своей почтой. ПОЧТА Получить код Сканировать QR-код Фото с QR-кодом"
+      }
+    },
+    {
+      "file": "p88-v5-900-closed.png",
+      "scene": "closed",
+      "width": 900,
+      "height": 700,
+      "dpr": 1,
+      "theme": "light",
+      "sha256": "af5b2391bdf727a266286c274ae46f1d9082b7a07af9727c47b92aec49176f37",
+      "geometry": {
+        "title": "Войти на сервер",
+        "slot": {
+          "x": 90,
+          "y": 48,
+          "w": 720,
+          "h": 100,
+          "bottom": 148
+        },
+        "addrLabelText": "Адрес сервера или приглашение",
+        "addrLabel": {
+          "x": 106,
+          "y": 164,
+          "w": 688,
+          "h": 16.7,
+          "bottom": 180.7
+        },
+        "addrInput": {
+          "x": 106,
+          "y": 184.7,
+          "w": 688,
+          "h": 44.1,
+          "bottom": 228.8
+        },
+        "addrValue": "closed.example.org",
+        "placeholder": "wynd.example.org",
+        "mailLabel": {
+          "x": 106,
+          "y": 279.5,
+          "w": 688,
+          "h": 16.7,
+          "bottom": 296.2
+        },
+        "codeBtn": {
+          "x": 106,
+          "y": 361.8,
+          "w": 688,
+          "h": 49.6,
+          "bottom": 411.3
+        },
+        "codeDisabled": false,
+        "qrBtn": {
+          "x": 106,
+          "y": 427.3,
+          "w": 688,
+          "h": 49.6,
+          "bottom": 476.9
+        },
+        "lastBottom": 542.5,
+        "formBodyOverflowY": false,
+        "cardVisible": {
+          "x": 106,
+          "y": 62,
+          "w": 688,
+          "h": 86,
+          "bottom": 148
+        },
+        "barBottom": 48,
+        "formBodyRect": {
+          "x": 90,
+          "y": 48,
+          "w": 720,
+          "h": 652,
+          "bottom": 700
+        },
+        "overflowX": false,
+        "text": "Войти на сервер Дом Ани closed.example.org Регистрация закрыта АДРЕС СЕРВЕРА ИЛИ ПРИГЛАШЕНИЕ Регистрация на этом сервере закрыта. Если вы уже на этом сервере — войдите своей почтой. ПОЧТА Получить код Сканировать QR-код Фото с QR-кодом"
+      }
+    },
+    {
+      "file": "p88-v5-900-unavailable.png",
+      "scene": "unavailable",
+      "width": 900,
+      "height": 700,
+      "dpr": 1,
+      "theme": "light",
+      "sha256": "984f6711e0d599f9b5215890ef1e3d880e830081f189efe4409dc234815afa85",
+      "geometry": {
+        "title": "Войти на сервер",
+        "slot": {
+          "x": 90,
+          "y": 48,
+          "w": 720,
+          "h": 100,
+          "bottom": 148
+        },
+        "addrLabelText": "Адрес сервера или приглашение",
+        "addrLabel": {
+          "x": 106,
+          "y": 164,
+          "w": 688,
+          "h": 16.7,
+          "bottom": 180.7
+        },
+        "addrInput": {
+          "x": 106,
+          "y": 184.7,
+          "w": 688,
+          "h": 44.1,
+          "bottom": 228.8
+        },
+        "addrValue": "offline.example.org",
+        "placeholder": "wynd.example.org",
+        "mailLabel": {
+          "x": 106,
+          "y": 271.5,
+          "w": 688,
+          "h": 16.7,
+          "bottom": 288.2
+        },
+        "codeBtn": {
+          "x": 106,
+          "y": 380.5,
+          "w": 688,
+          "h": 49.6,
+          "bottom": 430.1
+        },
+        "codeDisabled": true,
+        "qrBtn": {
+          "x": 106,
+          "y": 446.1,
+          "w": 688,
+          "h": 49.6,
+          "bottom": 495.7
+        },
+        "lastBottom": 561.2,
+        "formBodyOverflowY": false,
+        "cardVisible": {
+          "x": 106,
+          "y": 62,
+          "w": 688,
+          "h": 86,
+          "bottom": 148
+        },
+        "barBottom": 48,
+        "formBodyRect": {
+          "x": 90,
+          "y": 48,
+          "w": 720,
+          "h": 652,
+          "bottom": 700
+        },
+        "overflowX": false,
+        "text": "Войти на сервер Сервер offline.example.org Сервер не отвечает АДРЕС СЕРВЕРА ИЛИ ПРИГЛАШЕНИЕ Сервер хранит данные незашифрованными. Выбирайте сервер, которому доверяете, или запустите свой. ПОЧТА Пришлём код для входа. Пароля нет. Получить код Сканировать QR-код Фото с QR-кодом"
+      }
+    },
+    {
+      "file": "p88-v5-900-checking.png",
+      "scene": "checking",
+      "width": 900,
+      "height": 700,
+      "dpr": 1,
+      "theme": "light",
+      "sha256": "debe82a01b1e433a3fc36e09d9f14d757c804b3d767394daff40fb7386806f36",
+      "geometry": {
+        "title": "Войти на сервер",
+        "slot": {
+          "x": 90,
+          "y": 48,
+          "w": 720,
+          "h": 100,
+          "bottom": 148
+        },
+        "addrLabelText": "Адрес сервера или приглашение",
+        "addrLabel": {
+          "x": 106,
+          "y": 164,
+          "w": 688,
+          "h": 16.7,
+          "bottom": 180.7
+        },
+        "addrInput": {
+          "x": 106,
+          "y": 184.7,
+          "w": 688,
+          "h": 44.1,
+          "bottom": 228.8
+        },
+        "addrValue": "checking.example.org",
+        "placeholder": "wynd.example.org",
+        "mailLabel": {
+          "x": 106,
+          "y": 271.5,
+          "w": 688,
+          "h": 16.7,
+          "bottom": 288.2
+        },
+        "codeBtn": {
+          "x": 106,
+          "y": 380.5,
+          "w": 688,
+          "h": 49.6,
+          "bottom": 430.1
+        },
+        "codeDisabled": true,
+        "qrBtn": {
+          "x": 106,
+          "y": 446.1,
+          "w": 688,
+          "h": 49.6,
+          "bottom": 495.7
+        },
+        "lastBottom": 561.2,
+        "formBodyOverflowY": false,
+        "cardVisible": {
+          "x": 106,
+          "y": 62,
+          "w": 688,
+          "h": 86,
+          "bottom": 148
+        },
+        "barBottom": 48,
+        "formBodyRect": {
+          "x": 90,
+          "y": 48,
+          "w": 720,
+          "h": 652,
+          "bottom": 700
+        },
+        "overflowX": false,
+        "text": "Войти на сервер Сервер checking.example.org Проверяем связь… АДРЕС СЕРВЕРА ИЛИ ПРИГЛАШЕНИЕ Сервер хранит данные незашифрованными. Выбирайте сервер, которому доверяете, или запустите свой. ПОЧТА Пришлём код для входа. Пароля нет. Получить код Сканировать QR-код Фото с QR-кодом"
+      }
+    },
+    {
+      "file": "p88-v5-900-foreign-link.png",
+      "scene": "foreign-link",
+      "width": 900,
+      "height": 700,
+      "dpr": 1,
+      "theme": "light",
+      "sha256": "cd898adbc6faaa509f819bff4b0a85e86a2eb337ae9e8e701eda81b326cd8264",
+      "geometry": {
+        "title": "Войти на сервер",
+        "slot": {
+          "x": 90,
+          "y": 48,
+          "w": 720,
+          "h": 100,
+          "bottom": 148
+        },
+        "addrLabelText": "Адрес сервера или приглашение",
+        "addrLabel": {
+          "x": 106,
+          "y": 164,
+          "w": 688,
+          "h": 16.7,
+          "bottom": 180.7
+        },
+        "addrInput": {
+          "x": 106,
+          "y": 184.7,
+          "w": 688,
+          "h": 44.1,
+          "bottom": 228.8
+        },
+        "addrValue": "home.example.org",
+        "placeholder": "wynd.example.org",
+        "mailLabel": {
+          "x": 106,
+          "y": 271.5,
+          "w": 688,
+          "h": 16.7,
+          "bottom": 288.2
+        },
+        "codeBtn": {
+          "x": 106,
+          "y": 380.5,
+          "w": 688,
+          "h": 49.6,
+          "bottom": 430.1
+        },
+        "codeDisabled": false,
+        "qrBtn": {
+          "x": 106,
+          "y": 446.1,
+          "w": 688,
+          "h": 49.6,
+          "bottom": 495.7
+        },
+        "lastBottom": 561.2,
+        "formBodyOverflowY": false,
+        "cardVisible": {
+          "x": 106,
+          "y": 62,
+          "w": 688,
+          "h": 86,
+          "bottom": 148
+        },
+        "barBottom": 48,
+        "formBodyRect": {
+          "x": 90,
+          "y": 48,
+          "w": 720,
+          "h": 652,
+          "bottom": 700
+        },
+        "overflowX": false,
+        "text": "Войти на сервер Дом Ани home.example.org Открыт для новых АДРЕС СЕРВЕРА ИЛИ ПРИГЛАШЕНИЕ Сервер хранит данные незашифрованными. Выбирайте сервер, которому доверяете, или запустите свой. ПОЧТА Пришлём код для входа. Пароля нет. Получить код Сканировать QR-код Фото с QR-кодом Ссылка ведёт на другой сервер (https://other.example.org) — откройте её там"
+      }
+    }
+  ],
+  "approvedMatch": {},
+  "runtimeErrors": []
+}
