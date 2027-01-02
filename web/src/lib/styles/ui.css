@@ -357,13 +357,13 @@ html.wide-readable .ph.app.split .split-main > .ph {
 	font-size: 11.5px;
 	color: var(--faint);
 }
-/* Остаток C98, кандидат А: кнопки целиком своей ширины, название занимает
-   середину между ними (многоточие при нехватке), зазор не меньше 12 px. */
+/* Остаток C98, кандидат Б: кнопки целиком своей ширины, название в центре
+   середины, компактный зазор 8 px между блоками (широкое название целее). */
 .cbar .top.compose-top {
 	display: flex;
 	align-items: center;
 	width: 100%;
-	gap: 12px;
+	gap: 8px;
 	min-height: 40px;
 }
 .cbar .top.compose-top .act {

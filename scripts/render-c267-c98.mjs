@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -307,7 +307,11 @@ try {
 					barH: bar.getBoundingClientRect().height,
 					centerOffsetY: Math.round(((cr.top + cr.height/2) - (bar.getBoundingClientRect().top + bar.getBoundingClientRect().height/2))*100)/100,
 					pubOverflowRight: Math.round((pr.right - bar.getBoundingClientRect().right)*100)/100,
-					titleFont: getComputedStyle(title).fontSize
+					titleFont: getComputedStyle(title).fontSize,
+					titleBoxW: Math.round(cr.width*100)/100,
+					titleScrollW: title.scrollWidth,
+					titleClipped: title.scrollWidth > title.clientWidth + 1,
+					pubClipped: pub.scrollWidth > pub.clientWidth + 1
 				};
 			})()`);
 			measurements.c98[c.id] = m;
@@ -317,7 +321,16 @@ try {
 		}
 	}
 
-	writeFileSync(path.join(outDir, `manifest-${tag}.json`), `${JSON.stringify({ tag, part, measurements, files: manifest, runtimeErrors }, null, '\t')}\n`);
+	const manifestFile = path.join(outDir, `manifest-${tag}.json`);
+	if (existsSync(manifestFile)) {
+		const prev = JSON.parse(readFileSync(manifestFile, 'utf8'));
+		measurements = { ...prev.measurements, ...measurements };
+		const byName = new Map((prev.files || []).map((f) => [f.file, f]));
+		for (const f of manifest) byName.set(f.file, f);
+		manifest.length = 0;
+		manifest.push(...byName.values());
+	}
+	writeFileSync(manifestFile, `${JSON.stringify({ tag, part, measurements, files: manifest, runtimeErrors }, null, '\t')}\n`);
 	assert.equal(runtimeErrors.length, 0, `runtime errors: ${runtimeErrors.join(' | ')}`);
 	console.log('DONE', tag);
 } finally {
