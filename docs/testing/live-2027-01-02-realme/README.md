@@ -104,4 +104,87 @@
 ![Улица после входа по коду через «старый» сервер](c123-old-server-after-login.png)
 ![Мёртвый адрес на /join: «Сервер не отвечает», «Получить код» погашена](c123-dead-address-join.png)
 
+
+## C22 — Системный медиапикер и «Файл» с GPS (02–03.01.2027)
+
+**Условия:** realme RMX3085 (Android 13), `mixeme.wynd.debug` 0.1.34 (вшитый интерфейс 0.79.0). Временный круг `QAC159Realme` (`01a2d820-71f5-7136-ad97-1638b044273c`) на `wynd2.mixfed.ru`, учётка A (`GeoOwner`). Тестовый файл `/sdcard/Pictures/wynd-rc-test/gps_moscow.jpg`: 8432 Б, 800×600, EXIF `DateTimeOriginal=2027:01:01 12:34:56`, EXIF GPS `55.7539, 37.6208` (Москва).
+
+**Расширение Photo Picker и права:**
+- Мост `window.__wyndPhotoLocation` вернул `{protocol: 1, offerChoice: false}` — `offersPhotoPickerChoice()` = false, `pickerSupportsLocation()` = true. Поэтому системный диалог выбора приложения пикера «Файлы / Галерея» («Запомнить выбор») на этом realme **не предлагается** — эта подветка требует аппарата с `offerChoice: true`.
+- Права на старте: `ACCESS_MEDIA_LOCATION granted=false`; в ходе п.1 выдано `granted=true` (сброса в ходе серии не делали).
+- Настройка «Место со снимков» (`share_place`) менялась переключателем на `/circles/{cid}/settings` (`aria-label="Место со снимков"`); в конце возвращена в `true` (исходное).
+
+**Шаги, ожидание и факт (проверены серверные `geo_lat`/`geo_lng`, `/map` пины и байты блоба `GET /api/v1/blobs/{id}`):**
+
+| Путь и настройка | Результат в редакторе и сервере | Кадры |
+|---|---|---|
+| 1. «Файл» (SAF `documentsui`) + место ON, системный запрос доступа к геоданным → **«Запретить»** | Значка места в редакторе нет. Пост «C22 File Deny GPS»: `geo_lat/lng` нет, новой точки Москвы на карте нет (осталось 2 тестовых Лондон/Париж), файл 8432 Б, но EXIF GPS обнулён до `0/0` | `c22-media-location-sys-prompt.png`, `c22-file-deny-editor.png` |
+| 2. «Файл» (SAF) + место ON → **«Разрешить»** | В редакторе активен значок «Место со снимков уйдёт с записью». Пост «C22 File Allow GPS»: **новая точка Москвы `55.7539, 37.6208`**, `geo_lat=55.7539, geo_lng=37.6208`, серверный файл — **те же 8432 Б**, EXIF `DateTimeOriginal=2027:01:01 12:34:56` и EXIF GPS сохранены | `c22-file-allow-editor-loc.png`, `c22-file-allow-map-result.png` |
+| 3. «Файл» (SAF) + место OFF | Открылся тот же SAF, без системного запроса. Значок неактивен («Место со снимков не уйдёт», «· без места»). Пост «C22 File placeOFF»: точки нет, `geo_lat/lng` нет, EXIF GPS `0/0` | `c22-file-place-off-editor.png` |
+| 4. Photo Picker из редактора («Фото и видео») + место OFF | Открылся `com.google.android.photopicker` сразу без диалога «Файлы/Галерея». Пост «C22 PhotoPicker placeOFF»: значка места нет, `geo_lat/lng` нет, точек новых нет, файл — копия пикера 1430 Б без EXIF GPS | `c22-photopicker-off-open.png` |
+| 5a. Photo Picker + место ON, выбор снимка → собственный диалог пикера **«Включить данные о местоположении?» → «Не включать»** | Диалог: «Приложение "Wynd" запрашивает доступ к геоданным вместе с выбранными вами фотографиями и видео». После «Не включать» значок геоданных внизу справа пикера стал перечёркнутым, выделение сбросилось. Повторный выбор и «Готово» — пост «C22 PP refuse» без `geo_lat` и без точки на карте, 1430 Б | `c22-photopicker-on-after-select.png`, `c22-photopicker-refuse-editor.png` |
+| 5b. Повторное открытие Photo Picker + место ON после отказа | Собственный диалог **не появился повторно** (пикер запомнил отказ), значок геоданных остался перечёркнутым (`c22-pp-on-allow-dialog-or-sheet.png`). Пост «C22 PP allow»: `geo_lat` нет, 1430 Б | `c22-pp-on-allow-dialog-or-sheet.png` |
+| 5c. Явное включение геоданных внутри Photo Picker (касание перечёркнутого значка → синий пин) + место ON | В редакторе `aria-label="Место со снимков уйдёт с записью"`, `aria-pressed="true"`. Пост «C22 PP locON real»: **`geo_lat=55.7539, geo_lng=37.6208`, точка Москвы на карте есть**. Но серверный JPEG — **производная копия пикера 1430 Б** (разрешение 800×600 то же), **`EXIF DateTimeOriginal=None` и EXIF GPS=None** | `c22-pp-loc-toggle-tapped.png`, `c22-pp-loc-enabled-editor.png` |
+| 6. «Отмена» в Photo Picker системной «Назад» | Вернула на `/compose`, файла не добавлено, ошибки «Не удалось открыть» нет | `c22-photopicker-cancel.png` |
+| 7. Из ленты, кнопка «Фото» в нижнем композере: место ON и место OFF | При ON пикер открылся со включённым значком геоданных → выбор перевёл в редактор с активным `loc` → пост «C22 Feed placeON» (`geo_lat/lng=55.7539/37.6208`, точка есть, файл 1430 Б без EXIF GPS). При OFF выбор дал редактор без значка `loc` → пост «C22 Feed placeOFF» (`geo_lat=None`, точки нет) | `c22-feed-composer-picker-open.png`, `c22-feed-after-photo-select.png` |
+
+**Итог и граница для решения владельца:**
+- Исходный дефект C22 («GPS снимка с известными координатами теряется при включённой передаче места и согласии») исправлен: и «Файл», и Photo Picker при включённом месте и согласии дают точку на карте и `geo_lat/lng` на сервере; все пути отказа/выключения гасят GPS и в `geo_lat`, и в EXIF оригинала (SAF).
+- **Особенность Photo Picker при согласии на геоданные:** сервер получает не исходный файл, а производную копию пикера (1430 Б вместо 8432 Б), в которой исчезает `EXIF DateTimeOriginal` (и EXIF GPS — координаты при этом передаются отдельными полями `geo_lat/lng` и точкой на карте). По коду `MediaChromeClient.filesReturned` (`wantsOriginals = selectionOriginals && !pickerHandlesLocation`) при `pickerHandlesLocation=true` запрос оригинала через `setRequireOriginal` пропускается. Чекбоксы C22 оставлены открытыми: нужно решение владельца — считать производную копию пикера нормой или запрашивать оригинал и после согласия пикера — плюс проверка подветки `offerChoice=true` на другом устройстве.
+
+![Системный запрос доступа к геоданным при выборе «Файл»](c22-media-location-sys-prompt.png)
+![«Файл» с разрешением: активное место, координаты и дата сохранены](c22-file-allow-editor-loc.png)
+![Photo Picker при месте ON: собственный диалог «Включить данные о местоположении?»](c22-photopicker-on-after-select.png)
+![После отказа значок геоданных в пикере перечёркнут](c22-pp-on-allow-dialog-or-sheet.png)
+![Включённый значок геоданных в пикере](c22-pp-loc-toggle-tapped.png)
+![Редактор после пикера с включённым местом](c22-pp-loc-enabled-editor.png)
+
+## 15/17 — Телефонная ширина 360 CSS px (03.01.2027)
+
+**Условия:** realme RMX3085, 1080×2400, плотность 3.0 → `innerWidth = 360` CSS px (меньше и 720, и 1060 px). Веб-клиент 0.79.0 в `mixeme.wynd.debug`.
+
+- **§15 (меньше 720 px):** на `/circles` карточка круга — кнопка шириной `360` px во весь экран, переполнения по ширине нет, второй колонки и рейла нет (`s15-phone-circles-list.png`). Касание карточки открыло `/circles/{cid}` — лента на всю ширину, плавающих боковых панелей нет (`s15-phone-circle-open.png`). Нажата настоящая системная «Назад» (`input keyevent KEYCODE_BACK`) — открылась `/circles` с карточкой круга (`s15-phone-after-back.png`). Пункт «Телефон, меньше 720 px» закрыт `[x]`; раздел §15 полностью закрыт (строка из реестра задач удалена).
+- **§17 (меньше 1060 px):** `/settings` (`s17-phone-settings.png`), `/circles/{id}/settings` (`s17-phone-circle-settings.png`) и `/circles/{id}/search` (`s17-phone-search.png`, в т.ч. с открытой клавиатурой SwiftKey) — все одной колонкой, `asides: []`, видимого рейла `nav` нет (`navs: []`). Пункт «Телефон, меньше 1060 px» закрыт `[x]`. В §17 остаётся только «Не-владелец круга» (открытых шагов 1).
+
+## Шапка редактора при системном шрифте 1,35 (бывший C98) — ПРОЙДЕНО в WebView и Firefox (03.01.2027)
+
+**Как ставили 1,35 на ColorOS 13:** `settings put system font_scale 1.35` из shell игнорируется (`get` остаётся `1.0`). Значение выставлено через системный UI «Настройки → Экран и яркость → Шрифт» (рекламный попап магазина шрифтов закрывается одним «Назад»): ползунок `COUISeekBar` на ~65 % ширины даёт подпись «Большой» → «Применить» → `settings get system font_scale` = `1.35`.
+
+**Android WebView (вшитый интерфейс 0.79.0):** маршрут `/circles/{cid}/compose`, введён текст чтобы «Опубликовать» была активной (`pubDisabled=false`), системный шрифт 1,35 (`getComputedStyle(document.body).fontSize` = 21,6 px = 16×1,35):
+- `.compose-top` — `display: flex`, `gap: 8px`; замеренный промежуток между правым краем названия (`right=211.0`) и левым краем кнопки «Опубликовать» (`x=219.0`) — **ровно `8.00` CSS px**;
+- «Опубликовать»: `white-space: nowrap`, `flex-shrink: 0`, текст не обрезан и не переносится; «Отмена» слева тоже с зазором 8 px от названия;
+- название круга «QAC159Realme» (`scrollWidth=171 > clientWidth=122`) аккуратно сокращается многоточием «QAC159…» в свободной середине и не наезжает на кнопки (`c98-font135-compose-top.png`, проверено визуально).
+
+**Firefox (`org.mozilla.firefox`) на том же realme:** выполнен вход на `https://wynd2.mixfed.ru` тестовой учёткой A по коду из письма, открыт `/circles/{cid}/compose`. При `font_scale = 1.35` шапка показывает «Отмена  QAC15…  Опубликовать» — промежуток между названием с многоточием и «Опубликовать» чистый, кнопки не сжаты и не перенесены, наложения нет (`c98-font135-firefox-compose.png`).
+
+**Возврат настроек:** `font_scale` возвращён в `1.0` («Стандартный» → «Применить», проверено `settings get system font_scale` = `1.0`). Все три тестовые вкладки Wynd в Firefox закрыты через переключатель вкладок (чужие вкладки владельца не тронуты). Карточка в `debt.plans.md` и строка в `tasks.md` закрыты и удалены.
+
+![WebView: шапка при font_scale 1,35 — зазор 8 px, многоточие, активная «Опубликовать»](c98-font135-compose-top.png)
+![Firefox: шапка редактора при font_scale 1,35 — зазор сохранён, многоточие](c98-font135-firefox-compose.png)
+
+## C257 — Перезагрузка глубоких маршрутов из APK (03.01.2027)
+
+**Условия:** realme RMX3085, `mixeme.wynd.debug` 0.1.34 из `main` `2c5478d8` (потомок коммита критерия `18c67a48`; `git diff 18c67a48 2c5478d8 -- android/` содержит только одну строку `InterfaceServer.java` — добавление поля `version` в JSON списка серверов; перехватчик `embedded` и SW не менялись). CDP-подключение к WebView, текущий origin `http://127.0.0.1:7698` (через локальный прокси, честно ведущий лог всех сетевых запросов).
+
+**Шаги и факт:**
+1. `logcat -c` (очистка журнала), снят размер лога прокси по `GET /settings`.
+2. Для каждого из трёх глубоких маршрутов выполнена полная загрузка документа `location.href = '<path>'` (не SPA `pushState`):
+   - `/settings` → отрисованы «Настройки / Серверы / Приложение…», `performance.getEntriesByType('navigation')[0].transferSize = 300`, `type = 'navigate'`;
+   - `/settings/app` → отрисован раздел «Приложение» (`transferSize = 300`, `type = 'navigate'`);
+   - `/settings/app/notify` → отрисован экран «Уведомления» (`transferSize = 300`, `type = 'navigate'`).
+3. Затем явный `location.reload()` на `/settings/app/notify` — новый `timeOrigin`, `type = 'reload'`, `transferSize = 300`, страница отрисована (`c257-deep-route-reload.png`).
+4. `navigator.serviceWorker.getRegistrations()` после всех переходов — **0** (старых service worker нет).
+5. Журнал logcat (`tag = WyndAndroid`) содержит `main frame embedded intercept=true` для **всех четырёх** загрузок:
+   ```
+   D WyndAndroid: main frame embedded intercept=true url=http://127.0.0.1:7698/settings
+   D WyndAndroid: main frame embedded intercept=true url=http://127.0.0.1:7698/settings/app
+   D WyndAndroid: main frame embedded intercept=true url=http://127.0.0.1:7698/settings/app/notify   (navigate)
+   D WyndAndroid: main frame embedded intercept=true url=http://127.0.0.1:7698/settings/app/notify   (reload)
+   ```
+6. В логе сетевого прокси **0 строк `GET /settings*`** — HTML-документ ни разу не запрашивался у сервера, все документы отдал APK.
+
+**Итог:** цель критерия (полная перезагрузка глубокого маршрута из APK с CDP и `transferSize = 300`) достигнута 4/4. Формальная оговорка: сборка сделана из потомка `18c67a48` (`2c5478d8`), а не из самого хэша, при идентичном коде перехватчика и воркера. Чекбокс C257 оставлен открытым до решения владельца принять эту эквивалентную сборку (или прогнать на точном хэше).
+
+![Уведомления после полной перезагрузки глубокого маршрута из APK](c257-deep-route-reload.png)
+
 <!-- продолжение протокола дописывается по ходу прогона -->
