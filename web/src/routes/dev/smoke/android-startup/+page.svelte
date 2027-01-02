@@ -264,7 +264,20 @@
 		subtitle={serverHost}
 		detail="Сервер доступен"
 	>
-		{#if photoError}<Hint>{photoError}</Hint>{/if}
+		{#if photoError}
+			<Hint>{photoError}</Hint>
+		{:else if !address.trim()}
+			<!-- Пустая плашка сервера — принятая в плане 88 заглушка (как на /join).
+			     top={0}, как у карточек ответа на этом экране: слот и поля не двигаются. -->
+			<ServerRow
+				name="Сервер пока не указан"
+				subtitle="Введите адрес или приглашение"
+				detail="Название и режим входа появятся здесь"
+				variant="placeholder-dashed"
+				card
+				top={0}
+			/>
+		{/if}
 	</ServerPlate>
 {/snippet}
 
