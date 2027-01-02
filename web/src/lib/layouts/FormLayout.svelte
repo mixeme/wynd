@@ -17,7 +17,6 @@
 		shell = false,
 		dark = false,
 		app = false,
-		centered = false,
 		height,
 		class: className = '',
 		title,
@@ -44,8 +43,6 @@
 		shell?: boolean;
 		dark?: boolean;
 		app?: boolean;
-		/** Центрировать содержимое app-формы по высоте; при переполнении прокручивается с верха. */
-		centered?: boolean | 'window' | 'compact';
 		height?: string;
 		class?: string;
 		title?: string;
@@ -147,13 +144,7 @@
 			{@render children()}
 		</div>
 	{:else if app}
-		<div
-			class="form-body"
-			class:center-body={centered === true}
-			class:center-window-body={centered === 'window'}
-			class:compact-top-body={centered === 'compact'}
-			bind:this={formBody}
-		>
+		<div class="form-body" bind:this={formBody}>
 			{@render children()}
 		</div>
 	{:else}
@@ -163,34 +154,3 @@
 		{@render footer()}
 	{/if}
 </PhoneFrame>
-
-<style>
-	/* Центрирование через auto-распорки: при нехватке высоты auto становится 0,
-	   верхний блок не обрезается и остаётся доступен прокруткой. Поля 16 px сверху
-	   и снизу делают свободное место симметричным. */
-	.form-body.center-body {
-		display: flex;
-		flex-direction: column;
-		padding-top: 16px;
-	}
-	.form-body.center-body::before,
-	.form-body.center-body::after,
-	.form-body.center-window-body::before,
-	.form-body.center-window-body::after {
-		content: '';
-		margin-top: auto;
-		margin-bottom: auto;
-	}
-	/* Середина всего окна по видимым элементам: компенсируем высоту шапки (48 px)
-	   нижним полем и 14 px верхнего поля карточки внутри резерва плашки. */
-	.form-body.center-window-body {
-		display: flex;
-		flex-direction: column;
-		padding-top: 16px;
-		padding-bottom: 78px;
-	}
-	/* Верх формы с умеренным отступом 16 px под шапкой (без центрирования). */
-	.form-body.compact-top-body {
-		padding-top: 16px;
-	}
-</style>

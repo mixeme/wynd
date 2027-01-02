@@ -271,18 +271,10 @@
 	}
 
 	const serverAddress = $derived(displayHost(origin));
-	// Временный выбор варианта вертикального положения для съёмки (?pos=w|c|t).
-	const pos = $derived(page.url.searchParams.get('pos'));
 </script>
 
 {#if adding}
-	<FormLayout
-		shell
-		app
-		title="Войти на сервер"
-		onback={navigateBack}
-		centered={pos === 'w' ? 'window' : pos === 'c' ? 'compact' : pos === 't' ? false : true}
-	>
+	<FormLayout shell app title="Войти на сервер" onback={navigateBack}>
 		<!-- Плашка ответа над полем — та же принятая основа 03.12, что на
 		     стартовых экранах обёрток. Резерв высоты теперь несёт ServerPlate
 		     (план 85): поле и кнопки не прыгают при появлении состояния. -->
@@ -352,7 +344,7 @@
 		{/if}
 		<!-- То же действие, что «Получить код» на остальных формах входа:
 		     закрыт приём новых, но своя учётка входит почтой. stableHeight — чтобы
-		     рамка пассивного состояния не меняла высоту группы при центрировании (как план 85). -->
+		     рамка пассивного состояния не меняла высоту кнопки и формы (как план 85). -->
 		<Button stableHeight {loading} disabled={!canSendCode} onclick={onSubmit}>Получить код</Button>
 		<!-- QR-кнопки — тем же путём, что и поле выше: сканер (`from=join`) возвращает
 		     login-ссылку в адрес и почту этой формы, приглашение открывает штатно, чужой код
