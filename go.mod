@@ -14,6 +14,7 @@ ignore ./tmp
 
 require (
 	filippo.io/age v1.2.1
+	github.com/mixeme/sqlsnap v0.0.0
 	github.com/SherClockHolmes/webpush-go v1.4.0
 	github.com/danieljoos/wincred v1.2.3
 	github.com/go-toast/toast v0.0.0-20190211030409-01e6764cf0a4
@@ -45,3 +46,6 @@ require (
 
 // C210: Wails v3.2.0 with composition drag-and-drop from upstream PR #6566.
 replace github.com/wailsapp/wails/v3 => github.com/mixeme/wails/v3 v3.0.0-20261225202910-192b6bf7b005
+
+// Локальный модуль до решения владельца об адресе и версии публикации (ветка l91-1-extract).
+replace github.com/mixeme/sqlsnap => ../libs/sqlsnap
