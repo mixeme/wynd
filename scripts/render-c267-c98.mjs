@@ -231,13 +231,13 @@ try {
 				const side = document.querySelector('.split-side');
 				const body = side?.querySelector('.shell-body');
 				const main = document.querySelector('.split-main');
-				const gear = side?.querySelector('button[aria-label="Настройки"]');
+				const gear = [...side.querySelectorAll('button[aria-label="Настройки"]')].find((b) => b.getBoundingClientRect().width > 0);
 				const rect = (el) => el ? { x: Math.round(el.getBoundingClientRect().x*10)/10, y: Math.round(el.getBoundingClientRect().y*10)/10, w: Math.round(el.getBoundingClientRect().width*10)/10, h: Math.round(el.getBoundingClientRect().height*10)/10 } : null;
 				const gearR = gear?.getBoundingClientRect();
 				const sr = side.getBoundingClientRect();
-				const btn = (t) => [...side.querySelectorAll('button')].find((b) => b.textContent.replace(/\\s+/g,' ').trim() === t);
+				const btn = (t) => [...document.querySelectorAll('button')].find((b) => b.getBoundingClientRect().width > 0 && b.textContent.replace(/\s+/g,' ').trim() === t);
 				const b1 = btn('Новый круг'), b2 = btn('У меня есть приглашение');
-				const inSide = (b) => { if (!b) return null; const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= sr.left - 0.5 && r.right <= sr.right + 0.5 && r.top >= sr.top - 0.5 && r.bottom <= sr.bottom + 0.5; };
+				const inSide = (b) => { if (!b) return false; const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= sr.left - 0.5 && r.right <= sr.right + 0.5 && r.top >= sr.top - 0.5 && r.bottom <= sr.bottom + 0.5; };
 				return {
 					sideWidth: sr.width,
 					sideX: sr.x,
