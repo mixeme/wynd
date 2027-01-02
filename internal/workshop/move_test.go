@@ -93,8 +93,17 @@ func TestMoveStepOrder(t *testing.T) {
 	for _, s := range MoveTitles(MoveSpec{Version: "0.43.2", Image: RegistryImage{Repo: DefaultRegistry}}) {
 		ids = append(ids, s.ID)
 	}
-	if got := strings.Join(ids, ","); got != "place,install,stop,transfer,dns,start,old" {
+	if got := strings.Join(ids, ","); got != "place,install,precopy,stop,transfer,dns,start,old" {
 		t.Fatalf("шаги: %s", got)
+	}
+	// Чужая установка (7з) остаётся на однопроходном переносе без предкопии.
+	ids = nil
+	foreign := &ForeignWynd{DataDir: "/srv/wynd/data", stop: "docker stop wynd", start: "docker start wynd"}
+	for _, s := range MoveTitles(MoveSpec{Version: "0.43.2", Image: RegistryImage{Repo: DefaultRegistry}, Foreign: foreign}) {
+		ids = append(ids, s.ID)
+	}
+	if got := strings.Join(ids, ","); got != "place,install,stop,transfer,dns,start,old" {
+		t.Fatalf("шаги чужой установки: %s", got)
 	}
 }
 
@@ -164,11 +173,18 @@ func TestMoveResumeSkipsTransfer(t *testing.T) {
 	spec := MoveSpec{Version: "0.43.2", Image: RegistryImage{Repo: DefaultRegistry}, NewIP: "203.0.113.7", RemoveOld: true,
 		Resume: &MoveMark{To: "203.0.113.7", Started: "2026-10-26T12:28:00Z", Transferred: true}}
 	steps := moveSteps(nil, spec)
-	if steps[3].id != "transfer" {
-		t.Fatalf("четвёртый шаг: %s", steps[3].id)
+	idx := -1
+	for i, s := range steps {
+		if s.id == "transfer" {
+			idx = i
+			break
+		}
+	}
+	if idx < 0 {
+		t.Fatal("шаг transfer не найден")
 	}
 	r := &Run{steps: []StepState{{ID: "transfer"}}, report: func() {}}
-	if err := steps[3].do(context.Background(), r); err != nil {
+	if err := steps[idx].do(context.Background(), r); err != nil {
 		t.Fatal(err)
 	}
 	if r.steps[0].Note != "перенесено раньше" || len(r.log) != 0 {
