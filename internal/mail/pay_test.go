@@ -42,8 +42,8 @@ func TestPayRequestApprovedLetter(t *testing.T) {
 		t.Fatal(err)
 	}
 	msg := waitPayLetter(t, received)
-	if !strings.Contains(msg, "To: ana@example.com") {
-		t.Fatalf("не тому: %q", msg)
+	if got := toAddress(t, msg); got != "ana@example.com" {
+		t.Fatalf("To = %q, want ana@example.com: %q", got, msg)
 	}
 	if subject := paySubject(t, msg); subject != "Заявка об оплате утверждена" {
 		t.Fatalf("тема: %q", subject)

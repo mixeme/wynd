@@ -115,8 +115,8 @@ func TestSaveConfigAndSendViaFakeSMTP(t *testing.T) {
 
 	select {
 	case msg := <-received:
-		if !strings.Contains(msg, "To: bob@example.com") {
-			t.Fatalf("missing recipient: %q", msg)
+		if got := toAddress(t, msg); got != "bob@example.com" {
+			t.Fatalf("To = %q, want bob@example.com: %q", got, msg)
 		}
 		if !strings.Contains(msg, "Subject:") {
 			t.Fatalf("missing subject: %q", msg)
@@ -355,6 +355,20 @@ func atoi(s string) int {
 		n = n*10 + int(c-'0')
 	}
 	return n
+}
+
+// toAddress — адрес получателя из заголовка To, разобранного RFC-парсером.
+func toAddress(t *testing.T, raw string) string {
+	t.Helper()
+	m, err := netmail.ReadMessage(strings.NewReader(raw))
+	if err != nil {
+		t.Fatalf("письмо не разбирается: %v", err)
+	}
+	a, err := netmail.ParseAddress(m.Header.Get("To"))
+	if err != nil {
+		t.Fatalf("заголовок To %q: %v", m.Header.Get("To"), err)
+	}
+	return a.Address
 }
 
 // plainText — текстовая часть письма, раскодированная из quoted-printable.

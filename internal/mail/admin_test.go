@@ -65,8 +65,8 @@ func TestAdminQuotaAndPayLetters(t *testing.T) {
 		t.Fatal(err)
 	}
 	msg := <-received
-	if !strings.Contains(msg, "To: admin@example.com") {
-		t.Fatalf("не тому: %q", msg)
+	if got := toAddress(t, msg); got != "admin@example.com" {
+		t.Fatalf("To = %q, want admin@example.com: %q", got, msg)
 	}
 	if body := plainText(t, msg); !strings.Contains(body, "anya@example.com просит 2,0 ГБ вместо 1,0 ГБ для круга «Семья».") &&
 		!strings.Contains(body, "anya@example.com просит 2 ГБ вместо 1 ГБ для круга «Семья».") {

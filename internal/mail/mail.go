@@ -3,22 +3,23 @@ package mail
 import (
 	"bytes"
 	"context"
-	"crypto/rand"
 	"crypto/tls"
+	"crypto/x509"
 	"database/sql"
+	"errors"
 	"fmt"
 	"html"
 	"log"
 	"mime"
-	"mime/quotedprintable"
 	"net"
 	netmail "net/mail"
-	"net/smtp"
 	"regexp"
 	"strconv"
 	"strings"
 	"sync/atomic"
 	"time"
+
+	gomail "github.com/wneessen/go-mail"
 
 	"gitea.mixdep.ru/mix/wynd/internal/auth"
 	"gitea.mixdep.ru/mix/wynd/internal/store"
@@ -242,12 +243,16 @@ func (s *Service) Probe(ctx context.Context, cfg Config) error {
 	}
 	ctx, cancel := context.WithTimeout(ctx, sendTimeout)
 	defer cancel()
-	client, err := s.smtpClient(ctx, cfg)
+	client, addr, err := s.goMailClient(cfg)
 	if err != nil {
-		return err
+		return sendErr(ReasonProtocol, err)
 	}
-	defer client.Close()
-	if err := client.Quit(); err != nil {
+	smtpClient, err := client.DialToSMTPClientWithContext(ctx)
+	if err != nil {
+		return classifyDialError(err, addr)
+	}
+	defer smtpClient.Close()
+	if err := smtpClient.Quit(); err != nil {
 		return sendErr(ReasonProtocol, err)
 	}
 	return nil
@@ -263,108 +268,128 @@ func (s *Service) sendMessage(ctx context.Context, cfg Config, to, subject, body
 		return ErrInvalid
 	}
 
-	msg := buildMessage(withSenderName(cfg.From, s.instanceName(ctx)), to, subject, body)
-	client, err := s.smtpClient(ctx, cfg)
+	msg := newMessage(withSenderName(cfg.From, s.instanceName(ctx)), to, subject, body)
+	client, addr, err := s.goMailClient(cfg)
 	if err != nil {
-		return err
+		return sendErr(ReasonProtocol, err)
 	}
-	defer client.Close()
+	smtpClient, err := client.DialToSMTPClientWithContext(ctx)
+	if err != nil {
+		return classifyDialError(err, addr)
+	}
+	defer smtpClient.Close()
 
-	if err := client.Mail(from); err != nil {
-		return sendErr(ReasonProtocol, err)
+	sendErrRaw := client.SendWithSMTPClient(smtpClient, msg)
+	quitErr := smtpClient.Quit()
+	if sendErrRaw != nil {
+		return sendErr(ReasonProtocol, sendErrRaw)
 	}
-	if err := client.Rcpt(rcpt); err != nil {
-		return sendErr(ReasonProtocol, err)
-	}
-	w, err := client.Data()
-	if err != nil {
-		return sendErr(ReasonProtocol, err)
-	}
-	if _, err := w.Write(msg); err != nil {
-		return sendErr(ReasonProtocol, err)
-	}
-	if err := w.Close(); err != nil {
-		return sendErr(ReasonProtocol, err)
-	}
-	if err := client.Quit(); err != nil {
-		return sendErr(ReasonProtocol, err)
+	if quitErr != nil {
+		return sendErr(ReasonProtocol, quitErr)
 	}
 	return nil
 }
 
-func (s *Service) smtpClient(ctx context.Context, cfg Config) (*smtp.Client, error) {
+// stageError помечает сбой установки TCP-соединения или implicit TLS внутри
+// DialContextFunc go-mail: go-mail оборачивает ошибки этих этапов общим текстом,
+// поэтому точную причину передаём своим типом ошибки.
+type stageError struct {
+	reason string
+	err    error
+}
+
+func (e *stageError) Error() string { return e.err.Error() }
+func (e *stageError) Unwrap() error { return e.err }
+
+func (s *Service) goMailClient(cfg Config) (*gomail.Client, string, error) {
 	host := strings.TrimSpace(cfg.Host)
 	port := cfg.Port
 	if port <= 0 {
 		port = 587
 	}
 	addr := net.JoinHostPort(host, strconv.Itoa(port))
-	conn, err := s.dial(ctx, addr)
-	if err != nil {
-		return nil, sendErrf(ReasonDial, "dial %s: %w", addr, err)
-	}
-	if deadline, ok := ctx.Deadline(); ok {
-		_ = conn.SetDeadline(deadline)
-	}
-	if useImplicitTLS(port) {
-		tlsConn := tls.Client(conn, &tls.Config{ServerName: host})
-		if err := tlsConn.HandshakeContext(ctx); err != nil {
-			_ = conn.Close()
-			return nil, sendErrf(ReasonTLS, "tls: %w", err)
-		}
-		conn = tlsConn
-	}
-	client, err := smtp.NewClient(conn, host)
-	if err != nil {
-		_ = conn.Close()
-		return nil, sendErrf(ReasonProtocol, "smtp client: %w", err)
-	}
-	if !useImplicitTLS(port) {
-		starttls, _ := client.Extension("STARTTLS")
-		switch {
-		case starttls:
-			if err := client.StartTLS(&tls.Config{ServerName: host}); err != nil {
-				_ = client.Close()
-				return nil, sendErrf(ReasonTLS, "starttls: %w", err)
+	tlsCfg := &tls.Config{ServerName: host}
+
+	opts := []gomail.Option{
+		gomail.WithPort(port),
+		gomail.WithTimeout(sendTimeout),
+		gomail.WithTLSConfig(tlsCfg),
+		gomail.WithDialContextFunc(func(ctx context.Context, _, _ string) (net.Conn, error) {
+			conn, err := s.dial(ctx, addr)
+			if err != nil {
+				return nil, &stageError{reason: ReasonDial, err: err}
 			}
-		case isLoopbackHost(host):
-			// Локальный релей на той же машине — открытый канал допустим.
-		default:
-			// Посредник может вырезать 250-STARTTLS из ответа, и письмо с
-			// кодом входа уйдёт открытым текстом. Молча так не делаем (SEC-5).
-			_ = client.Close()
-			return nil, sendErrf(ReasonSTARTTLSRequired, "STARTTLS required by %s", addr)
-		}
+			if useImplicitTLS(port) {
+				tc := tls.Client(conn, tlsCfg)
+				if err := tc.HandshakeContext(ctx); err != nil {
+					_ = conn.Close()
+					return nil, &stageError{reason: ReasonTLS, err: err}
+				}
+				return tc, nil
+			}
+			return conn, nil
+		}),
 	}
-	if err := authenticate(client, cfg); err != nil {
-		_ = client.Close()
-		return nil, err
+
+	if useImplicitTLS(port) {
+		// implicit TLS (465): сокет уже обёрнут в TLS нашим dialer, повторный
+		// STARTTLS go-mail не должен запрашивать.
+		opts = append(opts, gomail.WithSSL(), gomail.WithTLSPolicy(gomail.TLSMandatory))
+	} else if isLoopbackHost(host) {
+		// Локальный релей на той же машине — открытый канал допустим, но если
+		// STARTTLS объявлен, пользуемся им.
+		opts = append(opts, gomail.WithTLSPolicy(gomail.TLSOpportunistic))
+	} else {
+		// Посредник может вырезать 250-STARTTLS из ответа, и письмо с кодом
+		// входа уйдёт открытым текстом. Молча так не делаем (SEC-5).
+		opts = append(opts, gomail.WithTLSPolicy(gomail.TLSMandatory))
 	}
-	return client, nil
+
+	if strings.TrimSpace(cfg.Username) != "" {
+		opts = append(opts,
+			gomail.WithUsername(cfg.Username),
+			gomail.WithPassword(cfg.Password),
+			gomail.WithOpportunisticSMTPAuth(gomail.SMTPAuthPlain, gomail.SMTPAuthLogin),
+		)
+	}
+
+	client, err := gomail.NewClient(host, opts...)
+	if err != nil {
+		return nil, addr, err
+	}
+	return client, addr, nil
 }
 
-func authenticate(client *smtp.Client, cfg Config) error {
-	if strings.TrimSpace(cfg.Username) == "" {
+func classifyDialError(err error, addr string) error {
+	if err == nil {
 		return nil
 	}
-	ok, mechs := client.Extension("AUTH")
-	if !ok {
-		return sendErrf(ReasonAuth, "server has no AUTH")
+	var se *stageError
+	if errors.As(err, &se) {
+		return sendErr(se.reason, se.err)
 	}
-	var a smtp.Auth
-	upper := strings.ToUpper(mechs)
+	var notTLS *tls.RecordHeaderError
+	var certErr *tls.CertificateVerificationError
+	var unknownAuth x509.UnknownAuthorityError
+	var hostErr x509.HostnameError
+	msg := err.Error()
 	switch {
-	case strings.Contains(upper, "PLAIN"):
-		a = smtp.PlainAuth("", cfg.Username, cfg.Password, cfg.Host)
-	case strings.Contains(upper, "LOGIN"):
-		a = loginAuth{username: cfg.Username, password: cfg.Password}
-	default:
-		a = smtp.PlainAuth("", cfg.Username, cfg.Password, cfg.Host)
-	}
-	if err := client.Auth(a); err != nil {
+	case strings.Contains(msg, "does not support STARTTLS"):
+		return sendErr(ReasonSTARTTLSRequired, fmt.Errorf("STARTTLS required by %s: %w", addr, err))
+	case errors.Is(err, gomail.ErrPlainAuthNotSupported),
+		errors.Is(err, gomail.ErrLoginAuthNotSupported),
+		errors.Is(err, gomail.ErrNoSupportedAuthDiscovered),
+		strings.Contains(msg, "SMTP AUTH"),
+		strings.Contains(msg, "SMTP auth"):
 		return sendErr(ReasonAuth, err)
+	case errors.As(err, &notTLS), errors.As(err, &certErr),
+		errors.As(err, &unknownAuth), errors.As(err, &hostErr),
+		strings.Contains(strings.ToLower(msg), "tls:"),
+		strings.Contains(msg, "STARTTLS"):
+		return sendErr(ReasonTLS, err)
+	default:
+		return sendErr(ReasonProtocol, err)
 	}
-	return nil
 }
 
 func useImplicitTLS(port int) bool {
@@ -421,44 +446,44 @@ func encodeHeader(s string) string {
 	return s
 }
 
-func messageID(from string) string {
-	addr := envelopeAddress(from)
-	domain := "localhost"
-	if i := strings.LastIndex(addr, "@"); i >= 0 && i+1 < len(addr) {
-		domain = addr[i+1:]
-	}
-	var rnd [8]byte
-	if _, err := rand.Read(rnd[:]); err != nil {
-		return ""
-	}
-	return fmt.Sprintf("<%d.%x@%s>", time.Now().UnixNano(), rnd, domain)
-}
-
-func buildMessage(from, to, subject, body string) []byte {
+func newMessage(from, to, subject, body string) *gomail.Msg {
 	from = headerSafe(from)
 	to = headerSafe(to)
 	subject = headerSafe(subject)
-	var b strings.Builder
-	b.WriteString("From: ")
-	b.WriteString(formatAddressHeader(from))
-	b.WriteString("\r\nTo: ")
-	b.WriteString(to)
-	b.WriteString("\r\nSubject: ")
-	b.WriteString(encodeHeader(subject))
-	b.WriteString("\r\nDate: ")
-	b.WriteString(time.Now().UTC().Format("Mon, 02 Jan 2006 15:04:05 -0700"))
-	if id := messageID(from); id != "" {
-		b.WriteString("\r\nMessage-ID: ")
-		b.WriteString(id)
+
+	msg := gomail.NewMsg(
+		gomail.WithCharset(gomail.CharsetUTF8),
+		gomail.WithEncoding(gomail.EncodingQP),
+		gomail.WithNoDefaultUserAgent(),
+	)
+	fromAddr, err := netmail.ParseAddress(formatAddressHeader(from))
+	if err != nil {
+		fromAddr = &netmail.Address{Address: envelopeAddress(from)}
 	}
-	boundary := mimeBoundary()
-	b.WriteString("\r\nAuto-Submitted: auto-generated")
-	b.WriteString("\r\nMIME-Version: 1.0")
-	b.WriteString("\r\nContent-Type: multipart/alternative; boundary=\"" + boundary + "\"\r\n\r\n")
-	writePart(&b, boundary, "text/plain", body)
-	writePart(&b, boundary, "text/html", htmlBody(subject, body))
-	b.WriteString("--" + boundary + "--\r\n")
-	return []byte(b.String())
+	msg.SetAddrHeaderFromMailAddress(gomail.HeaderFrom, fromAddr)
+	msg.SetAddrHeaderFromMailAddress(gomail.HeaderEnvelopeFrom, &netmail.Address{Address: envelopeAddress(from)})
+	msg.SetAddrHeaderFromMailAddress(gomail.HeaderTo, &netmail.Address{Address: envelopeAddress(to)})
+	msg.SetGenHeaderPreformatted(gomail.HeaderSubject, encodeHeader(subject))
+	msg.SetGenHeaderPreformatted(gomail.Header("Auto-Submitted"), "auto-generated")
+
+	// go-mail кодирует тело в quoted-printable штатным писателем stdlib, который
+	// переводит LF в CRLF. Вход нормализуем к LF, чтобы CRLF-вход не превращался
+	// в лишние \r или \r\r\n, а содержимое частей при декодировании совпадало
+	// с исходным текстом.
+	msg.SetBodyString(gomail.TypeTextPlain, normalizeNewlines(body), gomail.WithPartEncoding(gomail.EncodingQP))
+	msg.AddAlternativeString(gomail.TypeTextHTML, normalizeNewlines(htmlBody(subject, body)), gomail.WithPartEncoding(gomail.EncodingQP))
+	return msg
+}
+
+func normalizeNewlines(s string) string {
+	s = strings.ReplaceAll(s, "\r\n", "\n")
+	return strings.ReplaceAll(s, "\r", "\n")
+}
+
+func buildMessage(from, to, subject, body string) []byte {
+	var buf bytes.Buffer
+	_, _ = newMessage(from, to, subject, body).WriteTo(&buf)
+	return buf.Bytes()
 }
 
 // instanceName — имя сервера из панели: подпись отправителя и текст письма.
@@ -493,28 +518,6 @@ func withSenderName(from, server string) string {
 		name = "Wynd · " + server
 	}
 	return fmt.Sprintf("%s <%s>", name, from)
-}
-
-func mimeBoundary() string {
-	var rnd [12]byte
-	if _, err := rand.Read(rnd[:]); err != nil {
-		return "wynd-boundary"
-	}
-	return fmt.Sprintf("wynd-%x", rnd)
-}
-
-// writePart — часть письма в quoted-printable: кириллица не идёт сырыми
-// 8-битными байтами в письме, которое без заголовка считается 7-битным.
-func writePart(b *strings.Builder, boundary, contentType, content string) {
-	b.WriteString("--" + boundary + "\r\n")
-	b.WriteString("Content-Type: " + contentType + "; charset=UTF-8\r\n")
-	b.WriteString("Content-Transfer-Encoding: quoted-printable\r\n\r\n")
-	var buf bytes.Buffer
-	w := quotedprintable.NewWriter(&buf)
-	_, _ = w.Write([]byte(strings.ReplaceAll(content, "\n", "\r\n")))
-	_ = w.Close()
-	b.Write(buf.Bytes())
-	b.WriteString("\r\n")
 }
 
 // htmlBody — то же письмо простым HTML: абзацы, шестизначный код крупно.
