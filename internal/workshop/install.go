@@ -64,8 +64,10 @@ const (
 	// подкачки сервер не падает с ошибкой, а перестаёт отвечать. Замер: на
 	// пике занято 1,6 ГБ памяти вместе с подкачкой.
 	buildMemoryKB = 2 << 20
-	// Сборочный кэш и образ — 2 ГБ по замеру, плюс запас.
-	minFreeForBuild = 2300 << 20
+	// Сборочные слои и кэш (npm ci, go mod download, go build) с запасом:
+	// на 3,13 ГиБ свободных сборка 0.78.0 упала с ENOSPC на шаге go build
+	// (C269, wynd3, 2027-01-01) — прежних 2,25 ГиБ кэша не хватало.
+	minFreeForBuild = 4 << 30
 	healthWait      = 90 * time.Second
 	// Образ, Caddy и база должны поместиться и после установки Docker.
 	minFreeForImage = 1 << 30
@@ -1284,6 +1286,15 @@ func (s SourceImage) Provide(ctx context.Context, r *Run, tag string) error {
 		return &StepError{
 			Message: "Этой версии Wynd в открытом коде ещё нет",
 			Advice:  "Мастерская ищет метку v" + version + " в " + s.Repo + ", а её там нет. Скачайте свежую версию Мастерской или попробуйте позже.",
+		}
+	case containsAny(out, "no space left on device", "ENOSPC"):
+		// C269: сборка упала на диске уже после прохождения проверки места.
+		// Смысл и текст — те же, что у принятого отказа по месту (C71): код
+		// выхода shTracked уже дописал в журнал, полный вывод лежит в файле
+		// сборки на сервере и открывается кнопкой «Полный вывод сборки».
+		return &StepError{
+			Message: "На сервере кончилось место",
+			Advice:  "Wynd не поместился на диск. Увеличьте диск в панели хостинга и нажмите «Повторить».",
 		}
 	case containsAny(out, "heap out of memory", "exit code: 137", "signal: killed", "Killed", "cannot allocate memory", "out of memory"):
 		return &StepError{

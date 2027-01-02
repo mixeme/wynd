@@ -33,6 +33,8 @@ type fakeHost struct {
 	freeKB int
 	// buildKilled — сборке не хватит памяти.
 	buildKilled bool
+	// buildENOSPC — предпроверка места пройдена, но диск кончился внутри docker build.
+	buildENOSPC bool
 	// memKB — память вместе с подкачкой; swap — размер временной подкачки, пока она включена.
 	memKB int
 	swap  int
@@ -243,6 +245,9 @@ func (h *fakeHost) build(command string) (string, int) {
 	h.swapAtBuild = swap
 	if h.buildKilled {
 		return "ERROR: process \"/bin/sh -c cd web && npm run build\" did not complete successfully: exit code: 137\n", 1
+	}
+	if h.buildENOSPC {
+		return "#22 [build 4/4] RUN go build ./cmd/wynd\n#22 45.1 go: writing /go/pkg/mod/cache: no space left on device\n#22 ERROR: process \"/bin/sh -c go build ./cmd/wynd\" did not complete successfully: exit code: 1\n", 1
 	}
 	h.images["wynd:9.9.9"] = true
 	return "sha256:abc\n", 0
@@ -908,6 +913,7 @@ func TestInstallFromSourceAddsSwapOnSmallServer(t *testing.T) {
 	fastPolls(t)
 	host := newFakeHost()
 	host.memKB = 725000
+	host.freeKB = 6 << 20 // 6 ГиБ: 4 ГиБ под сборку + 1,31 ГиБ временного свопа с запасом
 	sess := dialHost(t, host)
 	if res := Install(context.Background(), sess, sourceSpec(t), nil); !res.Done {
 		t.Fatalf("установка: %+v", res.Failure)
@@ -927,11 +933,58 @@ func TestInstallFromSourceRefusesWithoutRoom(t *testing.T) {
 	if res.Failure == nil || res.Failure.Step != "image" || !strings.Contains(res.Failure.Message, "мало места, чтобы собрать") {
 		t.Fatalf("ждали отказ по месту для сборки: %+v", res.Failure)
 	}
-	if !strings.Contains(res.Failure.Advice, "нужно 3,6 ГБ") || !strings.Contains(res.Failure.Advice, "есть 3,0 ГБ") {
+	if !strings.Contains(res.Failure.Advice, "нужно 5,3 ГБ") || !strings.Contains(res.Failure.Advice, "есть 3,0 ГБ") {
 		t.Fatalf("в совете должны быть цифры: %q", res.Failure.Advice)
 	}
 	if host.builds != 0 {
 		t.Fatal("сборка началась")
+	}
+}
+
+// C269: на wynd3 при 3 282 280 КиБ свободных и небольшом свопе прежняя оценка
+// допускала сборку, которая падала ENOSPC на go build. Теперь такой сервер
+// останавливается до сборки и просит больше места или готовый образ.
+func TestInstallFromSourceRoomEstimateCoversWynd3Failure(t *testing.T) {
+	host := newFakeHost()
+	host.freeKB = 3282280   // ровно свободное место wynd3 из протокола C269
+	host.memKB = 2200 << 10 // RAM+swap около 2,15 ГиБ — временный своп около 565 МиБ
+	sess := dialHost(t, host)
+	res := Install(context.Background(), sess, sourceSpec(t), nil)
+	if res.Failure == nil || res.Failure.Step != "image" || !strings.Contains(res.Failure.Message, "мало места, чтобы собрать") {
+		t.Fatalf("ждали отказ по месту до сборки при 3,13 ГиБ: %+v", res.Failure)
+	}
+	if host.builds != 0 {
+		t.Fatal("сборка началась на месте, которого уже не хватило wynd3")
+	}
+}
+
+// C269: ENOSPC внутри docker build объясняется словами про диск (принятый текст),
+// а не общим «кодом 1»; код выхода и вывод остаются в журнале и файле сборки.
+func TestInstallFromSourceExplainsDiskFullDuringBuild(t *testing.T) {
+	host := newFakeHost() // 5 ГиБ свободно — предпроверка проходит
+	host.buildENOSPC = true
+	sess := dialHost(t, host)
+	res := Install(context.Background(), sess, sourceSpec(t), nil)
+	if res.Failure == nil || res.Failure.Step != "image" {
+		t.Fatalf("ждали отказ шага image: %+v", res.Failure)
+	}
+	if res.Failure.Message != "На сервере кончилось место" {
+		t.Fatalf("сообщение по месту: %q", res.Failure.Message)
+	}
+	if !strings.Contains(res.Failure.Advice, "Увеличьте диск") || strings.Contains(res.Failure.Message, "кодом") {
+		t.Fatalf("совет по месту: %+v", res.Failure)
+	}
+	foundCode, foundCause := false, false
+	for _, entry := range res.Log {
+		if strings.Contains(entry.Output, "Сборка завершилась с кодом 1") {
+			foundCode = true
+		}
+		if strings.Contains(entry.Output, "no space left on device") {
+			foundCause = true
+		}
+	}
+	if !foundCode || !foundCause {
+		t.Fatalf("в журнале потерян код или причина ENOSPC: code=%v cause=%v", foundCode, foundCause)
 	}
 }
 
