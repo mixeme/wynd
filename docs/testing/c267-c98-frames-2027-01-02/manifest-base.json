@@ -1,0 +1,325 @@
+{
+	"tag": "base",
+	"part": "all",
+	"measurements": {
+		"c267": {
+			"empty": {
+				"sideWidth": 76,
+				"sideX": 0,
+				"mainX": 76,
+				"sideScrollW": 75,
+				"sideClientW": 75,
+				"bodyScrollH": 2965,
+				"bodyClientH": 765,
+				"bodyScrollW": 134,
+				"bodyClientW": 60,
+				"horizOverflow": true,
+				"vertOverflow": true,
+				"gearVisible": false,
+				"gearRect": null,
+				"newCircleBtnRect": {
+					"x": 16,
+					"y": 362.9,
+					"w": 28,
+					"h": 67.1
+				},
+				"inviteBtnRect": {
+					"x": 16,
+					"y": 446,
+					"w": 30,
+					"h": 108.3
+				},
+				"newCircleInsideSide": true,
+				"inviteInsideSide": true,
+				"hasRailClass": true,
+				"fabVisible": false
+			},
+			"nonempty": {
+				"sideWidth": 76,
+				"sideX": 0,
+				"mainX": 76,
+				"sideScrollW": 75,
+				"sideClientW": 75,
+				"bodyScrollH": 780,
+				"bodyClientH": 780,
+				"bodyScrollW": 75,
+				"bodyClientW": 75,
+				"horizOverflow": false,
+				"vertOverflow": false,
+				"gearVisible": false,
+				"gearRect": null,
+				"newCircleBtnRect": null,
+				"inviteBtnRect": null,
+				"newCircleInsideSide": false,
+				"inviteInsideSide": false,
+				"hasRailClass": true,
+				"fabVisible": true
+			}
+		},
+		"c98": {
+			"wv-normal": {
+				"viewportW": 360,
+				"viewportH": 728,
+				"dpr": 2,
+				"bar": [
+					0,
+					0,
+					360,
+					48
+				],
+				"barFont": "13.5px",
+				"cancelBox": [
+					14,
+					14.22,
+					50.03,
+					19.56
+				],
+				"titleBox": [
+					136.52,
+					11.67,
+					86.97,
+					24.64
+				],
+				"pubBox": [
+					251.89,
+					14.22,
+					94.11,
+					19.56
+				],
+				"cancelText": [
+					14,
+					15.22,
+					50.03,
+					16
+				],
+				"titleText": [
+					136.52,
+					12.67,
+					86.97,
+					21
+				],
+				"pubText": [
+					251.89,
+					15.22,
+					94.11,
+					16
+				],
+				"gapWrapperRight": 28.41,
+				"gapTextRight": 28.4,
+				"gapTextLeft": 72.49,
+				"barH": 48,
+				"centerOffsetY": -0.01,
+				"pubOverflowRight": -14,
+				"titleFont": "17px",
+				"titleBoxW": 86.97,
+				"titleScrollW": 87,
+				"titleClipped": false,
+				"pubClipped": false
+			},
+			"wv-large": {
+				"viewportW": 360,
+				"viewportH": 728,
+				"dpr": 2,
+				"bar": [
+					0,
+					0,
+					360,
+					48
+				],
+				"barFont": "18.225px",
+				"cancelBox": [
+					14,
+					10.78,
+					67.52,
+					26.42
+				],
+				"titleBox": [
+					101.58,
+					10.78,
+					117.42,
+					26.42
+				],
+				"pubBox": [
+					219,
+					10.78,
+					127,
+					26.42
+				],
+				"cancelText": [
+					14,
+					12.78,
+					67.52,
+					22
+				],
+				"titleText": [
+					101.58,
+					9.78,
+					117.42,
+					27
+				],
+				"pubText": [
+					219,
+					12.78,
+					127,
+					22
+				],
+				"gapWrapperRight": 0,
+				"gapTextRight": 0,
+				"gapTextLeft": 20.06,
+				"barH": 48,
+				"centerOffsetY": -0.01,
+				"pubOverflowRight": -14,
+				"titleFont": "22.95px",
+				"titleBoxW": 117.42,
+				"titleScrollW": 117,
+				"titleClipped": false,
+				"pubClipped": false
+			},
+			"fx-normal": {
+				"viewportW": 360,
+				"viewportH": 672,
+				"dpr": 2,
+				"bar": [
+					0,
+					0,
+					360,
+					48
+				],
+				"barFont": "13.5px",
+				"cancelBox": [
+					14,
+					14.22,
+					50.03,
+					19.56
+				],
+				"titleBox": [
+					136.52,
+					11.67,
+					86.97,
+					24.64
+				],
+				"pubBox": [
+					251.89,
+					14.22,
+					94.11,
+					19.56
+				],
+				"cancelText": [
+					14,
+					15.22,
+					50.03,
+					16
+				],
+				"titleText": [
+					136.52,
+					12.67,
+					86.97,
+					21
+				],
+				"pubText": [
+					251.89,
+					15.22,
+					94.11,
+					16
+				],
+				"gapWrapperRight": 28.41,
+				"gapTextRight": 28.4,
+				"gapTextLeft": 72.49,
+				"barH": 48,
+				"centerOffsetY": -0.01,
+				"pubOverflowRight": -14,
+				"titleFont": "17px",
+				"titleBoxW": 86.97,
+				"titleScrollW": 87,
+				"titleClipped": false,
+				"pubClipped": false
+			},
+			"fx-large": {
+				"viewportW": 264,
+				"viewportH": 492,
+				"dpr": 2.7272727489471436,
+				"bar": [
+					0,
+					0,
+					264,
+					48
+				],
+				"barFont": "13.5px",
+				"cancelBox": [
+					14,
+					14.22,
+					50.03,
+					19.56
+				],
+				"titleBox": [
+					68.92,
+					11.67,
+					86.97,
+					24.64
+				],
+				"pubBox": [
+					155.89,
+					14.22,
+					94.11,
+					19.56
+				],
+				"cancelText": [
+					14,
+					15.22,
+					50.03,
+					16
+				],
+				"titleText": [
+					68.92,
+					12.67,
+					86.97,
+					21
+				],
+				"pubText": [
+					155.89,
+					15.22,
+					94.11,
+					16
+				],
+				"gapWrapperRight": 0,
+				"gapTextRight": 0,
+				"gapTextLeft": 4.89,
+				"barH": 48,
+				"centerOffsetY": -0.01,
+				"pubOverflowRight": -14,
+				"titleFont": "17px",
+				"titleBoxW": 86.97,
+				"titleScrollW": 87,
+				"titleClipped": false,
+				"pubClipped": false
+			}
+		}
+	},
+	"files": [
+		{
+			"file": "base-c267-empty-1060x780.png",
+			"sha256": "9ec0280ddab06556d990569a97a06deea6d00d0b1cea16aa20f7af61b743f514"
+		},
+		{
+			"file": "base-c267-nonempty-1060x780.png",
+			"sha256": "6430aaaf05876d1fbd71d1a1a213affc67981247d4ffda8880a0b5b16d51e5a8"
+		},
+		{
+			"file": "base-c98-wv-normal.png",
+			"sha256": "69abbebf233d54b21ac76bc2eb364cda07715258afa0f70982294f91067199d8"
+		},
+		{
+			"file": "base-c98-wv-large.png",
+			"sha256": "ac77dd0e9f338dd03ea81df3690b71b49550ed761e074a755bcdea371b12ad6a"
+		},
+		{
+			"file": "base-c98-fx-normal.png",
+			"sha256": "126a135cfffbcbda81533087afdf6b2c4dcb458a162ac9a981c716c3802d68b5"
+		},
+		{
+			"file": "base-c98-fx-large.png",
+			"sha256": "869bd7837d179a7fb32eddda61e195e128dd273c8a6ac5ae72ee8b199219e581"
+		}
+	],
+	"runtimeErrors": []
+}

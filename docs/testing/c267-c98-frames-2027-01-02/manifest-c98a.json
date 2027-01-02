@@ -1,0 +1,263 @@
+{
+	"tag": "c98a",
+	"part": "c98",
+	"measurements": {
+		"c98": {
+			"wv-normal": {
+				"viewportW": 360,
+				"viewportH": 728,
+				"dpr": 2,
+				"bar": [
+					0,
+					0,
+					360,
+					48
+				],
+				"barFont": "13.5px",
+				"cancelBox": [
+					14,
+					14.22,
+					50.03,
+					19.56
+				],
+				"titleBox": [
+					76.03,
+					11.67,
+					163.86,
+					24.64
+				],
+				"pubBox": [
+					251.89,
+					14.22,
+					94.11,
+					19.56
+				],
+				"cancelText": [
+					14,
+					15.22,
+					50.03,
+					16
+				],
+				"titleText": [
+					114.47,
+					12.67,
+					86.97,
+					21
+				],
+				"pubText": [
+					251.89,
+					15.22,
+					94.11,
+					16
+				],
+				"gapWrapperRight": 12,
+				"gapTextRight": 50.45,
+				"gapTextLeft": 50.44,
+				"barH": 48,
+				"centerOffsetY": -0.01,
+				"pubOverflowRight": -14,
+				"titleFont": "17px",
+				"titleBoxW": 163.86,
+				"titleScrollW": 164,
+				"titleClipped": false,
+				"pubClipped": false
+			},
+			"wv-large": {
+				"viewportW": 360,
+				"viewportH": 728,
+				"dpr": 2,
+				"bar": [
+					0,
+					0,
+					360,
+					48
+				],
+				"barFont": "18.225px",
+				"cancelBox": [
+					14,
+					10.78,
+					67.52,
+					26.42
+				],
+				"titleBox": [
+					93.52,
+					10.78,
+					113.48,
+					26.42
+				],
+				"pubBox": [
+					219,
+					10.78,
+					127,
+					26.42
+				],
+				"cancelText": [
+					14,
+					12.78,
+					67.52,
+					22
+				],
+				"titleText": [
+					93.52,
+					9.78,
+					117.42,
+					27
+				],
+				"pubText": [
+					219,
+					12.78,
+					127,
+					22
+				],
+				"gapWrapperRight": 12,
+				"gapTextRight": 8.06,
+				"gapTextLeft": 12,
+				"barH": 48,
+				"centerOffsetY": -0.01,
+				"pubOverflowRight": -14,
+				"titleFont": "22.95px",
+				"titleBoxW": 113.48,
+				"titleScrollW": 117,
+				"titleClipped": true,
+				"pubClipped": false
+			},
+			"fx-normal": {
+				"viewportW": 360,
+				"viewportH": 672,
+				"dpr": 2,
+				"bar": [
+					0,
+					0,
+					360,
+					48
+				],
+				"barFont": "13.5px",
+				"cancelBox": [
+					14,
+					14.22,
+					50.03,
+					19.56
+				],
+				"titleBox": [
+					76.03,
+					11.67,
+					163.86,
+					24.64
+				],
+				"pubBox": [
+					251.89,
+					14.22,
+					94.11,
+					19.56
+				],
+				"cancelText": [
+					14,
+					15.22,
+					50.03,
+					16
+				],
+				"titleText": [
+					114.47,
+					12.67,
+					86.97,
+					21
+				],
+				"pubText": [
+					251.89,
+					15.22,
+					94.11,
+					16
+				],
+				"gapWrapperRight": 12,
+				"gapTextRight": 50.45,
+				"gapTextLeft": 50.44,
+				"barH": 48,
+				"centerOffsetY": -0.01,
+				"pubOverflowRight": -14,
+				"titleFont": "17px",
+				"titleBoxW": 163.86,
+				"titleScrollW": 164,
+				"titleClipped": false,
+				"pubClipped": false
+			},
+			"fx-large": {
+				"viewportW": 264,
+				"viewportH": 492,
+				"dpr": 2.7272727489471436,
+				"bar": [
+					0,
+					0,
+					264,
+					48
+				],
+				"barFont": "13.5px",
+				"cancelBox": [
+					14,
+					14.22,
+					50.03,
+					19.56
+				],
+				"titleBox": [
+					76.03,
+					11.67,
+					67.86,
+					24.64
+				],
+				"pubBox": [
+					155.89,
+					14.22,
+					94.11,
+					19.56
+				],
+				"cancelText": [
+					14,
+					15.22,
+					50.03,
+					16
+				],
+				"titleText": [
+					76.03,
+					12.67,
+					86.97,
+					21
+				],
+				"pubText": [
+					155.89,
+					15.22,
+					94.11,
+					16
+				],
+				"gapWrapperRight": 12,
+				"gapTextRight": -7.11,
+				"gapTextLeft": 12,
+				"barH": 48,
+				"centerOffsetY": -0.01,
+				"pubOverflowRight": -14,
+				"titleFont": "17px",
+				"titleBoxW": 67.86,
+				"titleScrollW": 87,
+				"titleClipped": true,
+				"pubClipped": false
+			}
+		}
+	},
+	"files": [
+		{
+			"file": "c98a-c98-wv-normal.png",
+			"sha256": "776c7f140ce1ca8fe776f87d8019948b236a55539b61b01b2de904d499e2c4cb"
+		},
+		{
+			"file": "c98a-c98-wv-large.png",
+			"sha256": "874dc197f9b07e7ad1f0bfb330053ec1db6c63180c3ad3d5164ac6fbbb242768"
+		},
+		{
+			"file": "c98a-c98-fx-normal.png",
+			"sha256": "daaac798dbe4ffacd6c43e7f640754ad2feed3f1eb76d2256b82ebb2e7bc8eea"
+		},
+		{
+			"file": "c98a-c98-fx-large.png",
+			"sha256": "d026f92f64c30a2b93b16794cfe4bc2dbba42f0aa721c557504a1b292c7da7b3"
+		}
+	],
+	"runtimeErrors": []
+}
